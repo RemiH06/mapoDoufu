@@ -130,3 +130,45 @@
     }
   }
 }
+
+@layer components {
+  .config-qr {
+    width: 200px;
+    margin: 10px 0;
+    padding: 8px;
+    /* El QR siempre negro sobre blanco: las apps no leen uno invertido. */
+    background: #fff;
+    color: #000;
+  }
+  .config-qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .config-clave {
+    display: inline-block;
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 15px;
+    word-break: break-all;
+  }
+  .config-pasos {
+    display: grid;
+    gap: 14px;
+    padding-left: 1.2em;
+    list-style: decimal;
+  }
+  .config-codigos {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 6px 28px;
+    margin: 10px 0;
+    padding-left: 1.6em;
+    list-style: decimal;
+    font-family: var(--mono);
+    font-size: 16px;
+  }
+  .config-registro .alerta > span:first-child {
+    color: var(--accent);
+  }
+}

@@ -23,6 +23,9 @@ config :mapo, MapoWeb.Endpoint,
   secret_key_base: "squ2NOeMnihMygK+mcyfpaaW0RQjAO4L6TMqoYKIyAYeOmrichNxNlhp+6oYMqwX",
   server: false
 
+# La limpieza de cada hora no corre sola: las pruebas llaman a Mapo.Limpieza.limpiar/1.
+config :mapo, Mapo.Limpieza, activa: false
+
 # In test we don't send emails
 config :mapo, Mapo.Mailer, adapter: Swoosh.Adapters.Test
 

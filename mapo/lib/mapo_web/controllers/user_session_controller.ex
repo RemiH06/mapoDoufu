@@ -2,12 +2,22 @@ defmodule MapoWeb.UserSessionController do
   use MapoWeb, :controller
 
   alias Mapo.Accounts
+  alias Mapo.Accounts.Seguridad
   alias Mapo.Limite
   alias MapoWeb.UserAuth
 
   # Por correo, exista o no la cuenta, para no revelar cuáles existen.
   @max_contrasena 10
   @ventana_contrasena 15 * 60
+
+  # Segundo paso: intentos por cuenta y cuánto dura el paso pendiente.
+  @max_segundo 5
+  @ventana_segundo 15 * 60
+  @vigencia_segundo 5 * 60
+
+  # Quien vuelve a entrar desde la configuración (modo sudo) regresa al apartado
+  # del que venía. Solo apartados conocidos: nada de rutas arbitrarias.
+  @apartados ~w(cuenta seguridad apariencia formato avisos uso datos ayuda)
 
   def create(conn, %{"_action" => "confirmed"} = params) do
     create(conn, params, "Cuenta confirmada con éxito.")
@@ -22,10 +32,7 @@ defmodule MapoWeb.UserSessionController do
     case Accounts.login_user_by_magic_link(token) do
       {:ok, {user, tokens_to_disconnect}} ->
         UserAuth.disconnect_sessions(tokens_to_disconnect)
-
-        conn
-        |> put_flash(:info, info)
-        |> UserAuth.log_in_user(user, user_params)
+        entrar(conn, user, user_params, "enlace", info)
 
       _ ->
         conn
@@ -48,13 +55,15 @@ defmodule MapoWeb.UserSessionController do
         |> redirect(to: ~p"/users/log-in")
 
       user = Accounts.get_user_by_email_and_password(email, password) ->
-        conn
-        |> volver_a(user_params)
-        |> put_flash(:info, info)
-        |> UserAuth.log_in_user(user, user_params)
+        entrar(conn, user, user_params, "contrasena", info)
 
       true ->
-        # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
+        # La persona dueña del correo lo ve en su registro de actividad; a quien
+        # intenta no se le dice si el correo existe.
+        if user = Accounts.get_user_by_email(email) do
+          Seguridad.registrar(user, "entrada_fallida", UserAuth.meta(conn))
+        end
+
         conn
         |> put_flash(:error, "Correo o contraseña inválidos")
         |> put_flash(:email, String.slice(email, 0, 160))
@@ -62,26 +71,131 @@ defmodule MapoWeb.UserSessionController do
     end
   end
 
-  # Quien vuelve a entrar desde la configuración (modo sudo) regresa al apartado
-  # del que venía. Solo apartados conocidos: nada de rutas arbitrarias.
-  @apartados ~w(cuenta seguridad apariencia formato avisos uso datos ayuda)
+  # Con segundo factor, el primer paso solo deja pendiente la entrada (en la
+  # cookie firmada de sesión, por 5 minutos) y pide el código.
+  defp entrar(conn, user, params, con, info) do
+    conn = volver_a(conn, params)
+
+    if Seguridad.totp_activo?(user) do
+      conn
+      |> put_session(:segundo_paso, %{
+        "id" => user.id,
+        "en" => System.os_time(:second),
+        "recordar" => params["remember_me"] == "true",
+        "con" => con
+      })
+      |> redirect(to: ~p"/users/segundo-paso")
+    else
+      Seguridad.registrar(user, "entrada", UserAuth.meta(conn), %{"con" => con})
+
+      conn
+      |> put_flash(:info, info)
+      |> UserAuth.log_in_user(user, params)
+    end
+  end
 
   defp volver_a(conn, %{"volver" => apartado}) when apartado in @apartados,
     do: put_session(conn, :user_return_to, "/configuracion/" <> apartado)
 
   defp volver_a(conn, _params), do: conn
 
-  def update_password(conn, %{"user" => user_params} = params) do
+  def segundo_paso(conn, _params) do
+    if pendiente(conn) do
+      render(conn, :segundo_paso, page_title: "Segundo paso")
+    else
+      expirado(conn)
+    end
+  end
+
+  def verificar(conn, %{"segundo" => %{"codigo" => codigo}}) when is_binary(codigo) do
+    with %{"id" => id} = paso <- pendiente(conn),
+         %Accounts.User{} = user <- Accounts.get_user(id),
+         true <- Limite.permitir?({:segundo_paso, id}, @max_segundo, @ventana_segundo) || :limite,
+         {:ok, user, como} <- Seguridad.verificar(user, String.slice(codigo, 0, 40)) do
+      meta = UserAuth.meta(conn)
+
+      if como == :recuperacion do
+        Seguridad.registrar(user, "codigo_usado", meta, %{
+          "quedan" => length(user.codigos_recuperacion)
+        })
+      end
+
+      Seguridad.registrar(user, "entrada", meta, %{
+        "con" => paso["con"],
+        "segundo" => to_string(como)
+      })
+
+      conn
+      |> delete_session(:segundo_paso)
+      |> put_flash(:info, aviso_codigos(como, user))
+      |> UserAuth.log_in_user(
+        user,
+        if(paso["recordar"], do: %{"remember_me" => "true"}, else: %{})
+      )
+    else
+      :limite ->
+        conn
+        |> put_flash(
+          :error,
+          "Demasiados intentos. Espera 15 minutos o entra con un código de recuperación más tarde."
+        )
+        |> redirect(to: ~p"/users/segundo-paso")
+
+      {:error, :codigo} ->
+        %{"id" => id} = pendiente(conn)
+        Seguridad.registrar(id, "segundo_paso_fallido", UserAuth.meta(conn))
+
+        conn
+        |> put_flash(
+          :error,
+          "Ese código no sirve. Revisa que sea el de Mapo y que el reloj del teléfono esté a la hora."
+        )
+        |> redirect(to: ~p"/users/segundo-paso")
+
+      _ ->
+        expirado(conn)
+    end
+  end
+
+  def verificar(conn, _params), do: redirect(conn, to: ~p"/users/segundo-paso")
+
+  defp aviso_codigos(:recuperacion, %{codigos_recuperacion: []}),
+    do: "Entraste con tu último código de recuperación: genera otros en Configuración, Seguridad."
+
+  defp aviso_codigos(:recuperacion, %{codigos_recuperacion: quedan}),
+    do: "Entraste con un código de recuperación; te quedan #{length(quedan)}."
+
+  defp aviso_codigos(_, _), do: "De vuelta en la mesa."
+
+  defp pendiente(conn) do
+    case get_session(conn, :segundo_paso) do
+      %{"en" => en} = paso -> if System.os_time(:second) - en <= @vigencia_segundo, do: paso
+      _ -> nil
+    end
+  end
+
+  defp expirado(conn) do
+    conn
+    |> delete_session(:segundo_paso)
+    |> put_flash(:error, "Pasaron más de 5 minutos: vuelve a entrar.")
+    |> redirect(to: ~p"/users/log-in")
+  end
+
+  def update_password(conn, %{"user" => user_params}) do
     user = conn.assigns.current_scope.user
     true = Accounts.sudo_mode?(user)
-    {:ok, {_user, expired_tokens}} = Accounts.update_user_password(user, user_params)
+    {:ok, {user, expired_tokens}} = Accounts.update_user_password(user, user_params)
+    Seguridad.registrar(user, "contrasena", UserAuth.meta(conn))
 
     # disconnect all existing LiveViews with old sessions
     UserAuth.disconnect_sessions(expired_tokens)
 
+    # Ya estaba en modo sudo (con su segundo factor, si lo tiene): entra de
+    # nuevo sin pedirlo otra vez.
     conn
     |> put_session(:user_return_to, ~p"/configuracion/seguridad")
-    |> create(params, "¡Contraseña actualizada con éxito!")
+    |> put_flash(:info, "¡Contraseña actualizada con éxito!")
+    |> UserAuth.log_in_user(user, user_params)
   end
 
   def delete(conn, _params) do

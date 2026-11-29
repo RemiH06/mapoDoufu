@@ -17,6 +17,9 @@ defmodule Mapo.Accounts.UserToken do
     field :context, :string
     field :sent_to, :string
     field :authenticated_at, :utc_datetime
+    # De dónde se abrió la sesión (29j): navegador y sistema, e IP.
+    field :agente, :string
+    field :ip, :string
     belongs_to :user, Mapo.Accounts.User
 
     timestamps(type: :utc_datetime, updated_at: false)
@@ -41,11 +44,23 @@ defmodule Mapo.Accounts.UserToken do
   and devices in the UI and allow users to explicitly expire any
   session they deem invalid.
   """
-  def build_session_token(user) do
+  def build_session_token(user, meta \\ %{}) do
     token = :crypto.strong_rand_bytes(@rand_size)
     dt = user.authenticated_at || DateTime.utc_now(:second)
-    {token, %UserToken{token: token, context: "session", user_id: user.id, authenticated_at: dt}}
+
+    {token,
+     %UserToken{
+       token: token,
+       context: "session",
+       user_id: user.id,
+       authenticated_at: dt,
+       agente: meta[:agente],
+       ip: meta[:ip]
+     }}
   end
+
+  @doc "Cuántos días dura una sesión."
+  def dias_sesion, do: @session_validity_in_days
 
   @doc """
   Checks if the token is valid and returns its underlying lookup query.

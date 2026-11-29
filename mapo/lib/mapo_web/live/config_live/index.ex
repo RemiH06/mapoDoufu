@@ -15,7 +15,10 @@ defmodule MapoWeb.ConfigLive.Index do
 
   alias Mapo.Accounts
   alias Mapo.MapoCore
+  alias Mapo.Accounts.Seguridad, as: Seg
   alias MapoWeb.ConfigLive.Ayuda
+  alias MapoWeb.ConfigLive.Seguridad
+  alias MapoWeb.UserAuth
   alias MapoWeb.Preferencias
   alias MapoWeb.ZonaSelector
 
@@ -161,6 +164,15 @@ defmodule MapoWeb.ConfigLive.Index do
         </div>
       </.form>
     </div>
+
+    <Seguridad.segundo_factor
+      user={@current_scope.user}
+      sudo?={@sudo?}
+      totp_nuevo={@totp_nuevo}
+      codigos={@codigos}
+    />
+    <Seguridad.sesiones sesiones={@sesiones} token_actual={@token_actual} />
+    <Seguridad.registro eventos={@eventos} />
     """
   end
 
@@ -172,9 +184,17 @@ defmodule MapoWeb.ConfigLive.Index do
         Se guarda en este dispositivo, no en la cuenta: el botón de la esquina cambia lo mismo.
       </p>
 
-      <div id="tema-opciones" class="config-opciones" phx-update="ignore" role="group" aria-label="Tema">
+      <div
+        id="tema-opciones"
+        class="config-opciones"
+        phx-update="ignore"
+        role="group"
+        aria-label="Tema"
+      >
         <button
-          :for={{valor, texto} <- [{"sistema", "Como el sistema"}, {"light", "Claro"}, {"dark", "Oscuro"}]}
+          :for={
+            {valor, texto} <- [{"sistema", "Como el sistema"}, {"light", "Claro"}, {"dark", "Oscuro"}]
+          }
           type="button"
           class="boton"
           data-tema-opcion={valor}
@@ -186,9 +206,16 @@ defmodule MapoWeb.ConfigLive.Index do
       </div>
     </div>
 
-    <.form for={@pref_form} id="pref_accesibilidad" phx-change="preferencias" class="doc-seccion grid gap-4">
+    <.form
+      for={@pref_form}
+      id="pref_accesibilidad"
+      phx-change="preferencias"
+      class="doc-seccion grid gap-4"
+    >
       <h2>Accesibilidad</h2>
-      <p class="secundario">Estas sí van con la cuenta: valen en cualquier dispositivo donde entres.</p>
+      <p class="secundario">
+        Estas sí van con la cuenta: valen en cualquier dispositivo donde entres.
+      </p>
 
       <fieldset class="config-campo">
         <legend>Movimiento</legend>
@@ -227,7 +254,10 @@ defmodule MapoWeb.ConfigLive.Index do
       </fieldset>
 
       <div class="config-muestra" aria-label="Muestra de colores de categoría">
-        <span :for={v <- ~w(--f-movilidad --f-urbanismo --f-demografia --f-comercio --f-seguridad)} style={"--v: var(#{v})"}></span>
+        <span
+          :for={v <- ~w(--f-movilidad --f-urbanismo --f-demografia --f-comercio --f-seguridad)}
+          style={"--v: var(#{v})"}
+        ></span>
       </div>
     </.form>
     """
@@ -316,7 +346,8 @@ defmodule MapoWeb.ConfigLive.Index do
   def mount(%{"token" => token}, _session, socket) do
     socket =
       case Accounts.update_user_email(socket.assigns.current_scope.user, token) do
-        {:ok, _user} ->
+        {:ok, user} ->
+          Seg.registrar(user, "correo", UserAuth.meta(socket))
           put_flash(socket, :info, "Correo cambiado con éxito.")
 
         {:error, _} ->
@@ -326,7 +357,7 @@ defmodule MapoWeb.ConfigLive.Index do
     {:ok, push_navigate(socket, to: ~p"/configuracion/cuenta")}
   end
 
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     user = socket.assigns.current_scope.user
 
     {:ok,
@@ -340,7 +371,13 @@ defmodule MapoWeb.ConfigLive.Index do
        trigger_submit: false,
        zona: nil,
        zona_cargada?: false,
-       cortes: nil
+       cortes: nil,
+       meta: UserAuth.meta(socket),
+       token_actual: session["user_token"],
+       totp_nuevo: nil,
+       codigos: nil,
+       sesiones: [],
+       eventos: []
      )
      |> assign_pref_form()}
   end
@@ -373,7 +410,13 @@ defmodule MapoWeb.ConfigLive.Index do
     |> start_async(:cortes, fn -> Ayuda.cargar_cortes(&MapoCore.carga/1) end)
   end
 
+  defp cargar(socket, "seguridad"), do: cargar_seguridad(socket)
   defp cargar(socket, _apartado), do: socket
+
+  defp cargar_seguridad(socket) do
+    scope = socket.assigns.current_scope
+    assign(socket, sesiones: Seg.list_sesiones(scope), eventos: Seg.list_eventos(scope))
+  end
 
   @impl true
   def handle_async(:zona, {:ok, zona}, socket), do: {:noreply, assign(socket, zona: zona)}
@@ -406,6 +449,110 @@ defmodule MapoWeb.ConfigLive.Index do
     end
   end
 
+  def handle_event("totp_empezar", _params, socket) do
+    if sudo(socket),
+      do: {:noreply, assign(socket, totp_nuevo: Seg.nuevo_secreto(), codigos: nil)},
+      else: {:noreply, sin_sudo(socket)}
+  end
+
+  def handle_event("totp_cancelar", _params, socket),
+    do: {:noreply, assign(socket, totp_nuevo: nil)}
+
+  def handle_event("totp_activar", %{"totp" => %{"codigo" => codigo}}, socket) do
+    with true <- sudo(socket),
+         secreto when is_binary(secreto) <- socket.assigns.totp_nuevo,
+         {:ok, user, codigos} <- Seg.activar_totp(socket.assigns.current_scope, secreto, codigo) do
+      Seg.registrar(user, "totp_activado", socket.assigns.meta)
+
+      {:noreply,
+       socket
+       |> con_usuario(user)
+       |> assign(totp_nuevo: nil, codigos: codigos)
+       |> cargar_seguridad()
+       |> put_flash(:info, "Segundo factor activado. Guarda los códigos de recuperación.")}
+    else
+      false ->
+        {:noreply, sin_sudo(socket)}
+
+      nil ->
+        {:noreply, socket}
+
+      {:error, :codigo} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Ese código no coincide. Revisa la hora del teléfono e inténtalo con el siguiente."
+         )}
+    end
+  end
+
+  def handle_event("totp_desactivar", %{"totp" => %{"codigo" => codigo}}, socket) do
+    with true <- sudo(socket),
+         {:ok, user} <- Seg.desactivar_totp(socket.assigns.current_scope, codigo) do
+      Seg.registrar(user, "totp_desactivado", socket.assigns.meta)
+
+      {:noreply,
+       socket
+       |> con_usuario(user)
+       |> assign(codigos: nil)
+       |> cargar_seguridad()
+       |> put_flash(:info, "Segundo factor desactivado.")}
+    else
+      false -> {:noreply, sin_sudo(socket)}
+      {:error, _} -> {:noreply, put_flash(socket, :error, "Ese código no sirve.")}
+    end
+  end
+
+  def handle_event("codigos_nuevos", _params, socket) do
+    with true <- sudo(socket),
+         true <- Seg.totp_activo?(socket.assigns.current_scope.user),
+         {:ok, user, codigos} <- Seg.regenerar_codigos(socket.assigns.current_scope) do
+      Seg.registrar(user, "codigos_nuevos", socket.assigns.meta)
+      {:noreply, socket |> con_usuario(user) |> assign(codigos: codigos) |> cargar_seguridad()}
+    else
+      false -> {:noreply, sin_sudo(socket)}
+      _ -> {:noreply, put_flash(socket, :error, "No se pudieron generar.")}
+    end
+  end
+
+  def handle_event("ocultar_codigos", _params, socket),
+    do: {:noreply, assign(socket, codigos: nil)}
+
+  def handle_event("cerrar_sesion", %{"id" => id}, socket) do
+    scope = socket.assigns.current_scope
+    actual = Enum.find(socket.assigns.sesiones, &(&1.token == socket.assigns.token_actual))
+
+    with {id, ""} <- Integer.parse(id),
+         false <- actual && actual.id == id,
+         [_ | _] = tokens <- Seg.cerrar_sesion(scope, id) do
+      UserAuth.disconnect_sessions(tokens)
+      Seg.registrar(scope.user, "sesion_cerrada", socket.assigns.meta)
+      {:noreply, socket |> cargar_seguridad() |> put_flash(:info, "Sesión cerrada.")}
+    else
+      _ -> {:noreply, cargar_seguridad(socket)}
+    end
+  end
+
+  def handle_event("cerrar_demas", _params, socket) do
+    scope = socket.assigns.current_scope
+
+    case socket.assigns.token_actual && Seg.cerrar_demas(scope, socket.assigns.token_actual) do
+      [_ | _] = tokens ->
+        UserAuth.disconnect_sessions(tokens)
+
+        Seg.registrar(scope.user, "sesiones_cerradas", socket.assigns.meta, %{
+          "cuantas" => length(tokens)
+        })
+
+        {:noreply,
+         socket |> cargar_seguridad() |> put_flash(:info, "Se cerraron las demás sesiones.")}
+
+      _ ->
+        {:noreply, cargar_seguridad(socket)}
+    end
+  end
+
   def handle_event("validate_email", %{"user" => user_params}, socket) do
     email_form =
       socket.assigns.current_scope.user
@@ -428,7 +575,11 @@ defmodule MapoWeb.ConfigLive.Index do
       )
 
       {:noreply,
-       put_flash(socket, :info, "Se envió un enlace de confirmación a la nueva dirección de correo.")}
+       put_flash(
+         socket,
+         :info,
+         "Se envió un enlace de confirmación a la nueva dirección de correo."
+       )}
     else
       false -> {:noreply, sin_sudo(socket)}
       changeset -> {:noreply, assign(socket, :email_form, to_form(changeset, action: :insert))}
@@ -463,7 +614,18 @@ defmodule MapoWeb.ConfigLive.Index do
   defp sin_sudo(socket) do
     socket
     |> assign(sudo?: false)
-    |> put_flash(:error, "Pasaron más de 10 minutos desde que entraste: vuelve a entrar para cambiarlo.")
+    |> put_flash(
+      :error,
+      "Pasaron más de 10 minutos desde que entraste: vuelve a entrar para cambiarlo."
+    )
+  end
+
+  defp con_usuario(socket, user) do
+    scope = socket.assigns.current_scope
+    # Lo virtual (authenticated_at, para el modo sudo) viene de la sesión, no de la base.
+    assign(socket,
+      current_scope: %{scope | user: %{user | authenticated_at: scope.user.authenticated_at}}
+    )
   end
 
   defp assign_pref_form(socket) do
@@ -490,5 +652,6 @@ defmodule MapoWeb.ConfigLive.Index do
     "#{cifra(1_385_629.5, 1)} habitantes, cargada el #{fecha(Date.utc_today())}"
   end
 
-  defp titulo(clave), do: Enum.find_value(@apartados, "Configuración", fn {c, t} -> c == clave && t end)
+  defp titulo(clave),
+    do: Enum.find_value(@apartados, "Configuración", fn {c, t} -> c == clave && t end)
 end

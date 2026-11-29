@@ -22,8 +22,16 @@ defmodule MapoWeb.Endpoint do
   # "No encontramos conexion a internet". La carga HTTP de cada pagina
   # sigue recompilando, asi que no se pierde nada al editar.
   socket "/live", Phoenix.LiveView.Socket,
-    websocket: [connect_info: [session: @session_options], compress: true, code_reloader: false],
-    longpoll: [connect_info: [session: @session_options], code_reloader: false]
+    # IP y navegador: para el registro de actividad de la cuenta (29j).
+    websocket: [
+      connect_info: [:peer_data, :user_agent, :x_headers, session: @session_options],
+      compress: true,
+      code_reloader: false
+    ],
+    longpoll: [
+      connect_info: [:peer_data, :user_agent, :x_headers, session: @session_options],
+      code_reloader: false
+    ]
 
   # Serve at "/" the static files from "priv/static" directory.
   #

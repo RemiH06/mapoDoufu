@@ -2,6 +2,7 @@ defmodule MapoWeb.ConfigLiveTest do
   use MapoWeb.ConnCase, async: true
 
   alias Mapo.Accounts
+  alias Mapo.Accounts.{Scope, Seguridad}
   import Phoenix.LiveViewTest
   import Mapo.AccountsFixtures
 
@@ -28,7 +29,9 @@ defmodule MapoWeb.ConfigLiveTest do
       assert redirected_to(conn) == ~p"/configuracion/cuenta"
     end
 
-    test "sin modo sudo se ve, pero el correo y la contraseña piden volver a entrar", %{conn: conn} do
+    test "sin modo sudo se ve, pero el correo y la contraseña piden volver a entrar", %{
+      conn: conn
+    } do
       hace_rato = DateTime.add(DateTime.utc_now(:second), -11, :minute)
       conn = log_in_user(conn, user_fixture(), token_authenticated_at: hace_rato)
 
@@ -63,7 +66,9 @@ defmodule MapoWeb.ConfigLiveTest do
     test "dice qué está mal", %{conn: conn, user: user} do
       {:ok, lv, _html} = live(conn, ~p"/configuracion/cuenta")
 
-      assert lv |> element("#email_form") |> render_change(%{"user" => %{"email" => "con espacios"}}) =~
+      assert lv
+             |> element("#email_form")
+             |> render_change(%{"user" => %{"email" => "con espacios"}}) =~
                "debe tener un signo @ y sin espacios"
 
       assert lv |> form("#email_form", %{"user" => %{"email" => user.email}}) |> render_submit() =~
@@ -83,7 +88,11 @@ defmodule MapoWeb.ConfigLiveTest do
 
       form =
         form(lv, "#password_form", %{
-          "user" => %{"email" => user.email, "password" => nueva, "password_confirmation" => nueva}
+          "user" => %{
+            "email" => user.email,
+            "password" => nueva,
+            "password_confirmation" => nueva
+          }
         })
 
       render_submit(form)
@@ -122,7 +131,12 @@ defmodule MapoWeb.ConfigLiveTest do
       %{conn: log_in_user(conn, user), token: token, email: email, user: user}
     end
 
-    test "con el enlace de siempre, una sola vez", %{conn: conn, user: user, token: token, email: email} do
+    test "con el enlace de siempre, una sola vez", %{
+      conn: conn,
+      user: user,
+      token: token,
+      email: email
+    } do
       {:error, {:live_redirect, %{to: path, flash: flash}}} =
         live(conn, ~p"/users/settings/confirm-email/#{token}")
 
@@ -149,7 +163,11 @@ defmodule MapoWeb.ConfigLiveTest do
 
       lv
       |> form("#pref_accesibilidad", %{
-        "preferencias" => %{"movimiento" => "reducido", "contraste" => "normal", "daltonismo" => "true"}
+        "preferencias" => %{
+          "movimiento" => "reducido",
+          "contraste" => "normal",
+          "daltonismo" => "true"
+        }
       })
       |> render_change()
 
@@ -201,7 +219,11 @@ defmodule MapoWeb.ConfigLiveTest do
     test "fecha de carga de cada fuente, o que no se pudo consultar", %{conn: conn} do
       Req.Test.stub(Mapo.MapoCore, fn conn ->
         tabla = conn.query_params["tabla"]
-        Req.Test.json(conn, %{"tabla" => tabla, "cargada" => if(tabla == "shf", do: nil, else: "2026-11-03")})
+
+        Req.Test.json(conn, %{
+          "tabla" => tabla,
+          "cargada" => if(tabla == "shf", do: nil, else: "2026-11-03")
+        })
       end)
 
       {:ok, lv, _html} = live(conn, ~p"/configuracion/ayuda")
@@ -229,7 +251,11 @@ defmodule MapoWeb.ConfigLiveTest do
 
       conn =
         post(conn, ~p"/users/log-in", %{
-          "user" => %{"email" => user.email, "password" => valid_user_password(), "volver" => "seguridad"}
+          "user" => %{
+            "email" => user.email,
+            "password" => valid_user_password(),
+            "volver" => "seguridad"
+          }
         })
 
       assert redirected_to(conn) == ~p"/configuracion/seguridad"
@@ -240,10 +266,75 @@ defmodule MapoWeb.ConfigLiveTest do
 
       conn =
         post(conn, ~p"/users/log-in", %{
-          "user" => %{"email" => user.email, "password" => valid_user_password(), "volver" => "//otro.sitio"}
+          "user" => %{
+            "email" => user.email,
+            "password" => valid_user_password(),
+            "volver" => "//otro.sitio"
+          }
         })
 
       assert redirected_to(conn) == ~p"/"
+    end
+  end
+
+  describe "seguridad" do
+    setup %{conn: conn} do
+      user = user_fixture()
+      %{conn: log_in_user(conn, user), user: user}
+    end
+
+    test "activar el segundo factor muestra el QR, pide un código y enseña los diez de recuperación",
+         %{conn: conn, user: user} do
+      {:ok, lv, _html} = live(conn, ~p"/configuracion/seguridad")
+
+      html = lv |> element("button", "Activar segundo factor") |> render_click()
+      assert html =~ "<svg"
+      [clave] = Regex.run(~r/class="config-clave">([A-Z2-7 ]+)</, html, capture: :all_but_first)
+      secreto = clave |> String.replace(" ", "") |> Base.decode32!(padding: false)
+
+      assert lv |> form("#totp_activar", %{"totp" => %{"codigo" => "000000"}}) |> render_submit() =~
+               "no coincide"
+
+      html =
+        lv
+        |> form("#totp_activar", %{"totp" => %{"codigo" => NimbleTOTP.verification_code(secreto)}})
+        |> render_submit()
+
+      assert html =~ "Códigos de recuperación"
+      assert length(Regex.scan(~r/<li>[a-z2-7]{5}-[a-z2-7]{5}<\/li>/, html)) == 10
+      assert html =~ "Activó el segundo factor"
+      assert Seguridad.totp_activo?(Accounts.get_user!(user.id))
+
+      html = lv |> element("button", "Ya los guardé") |> render_click()
+      assert html =~ "Te quedan"
+      refute html =~ "config-codigos"
+    end
+
+    test "lista las sesiones y cierra otra, no la propia", %{conn: conn, user: user} do
+      Accounts.generate_user_session_token(user, %{
+        ip: "200.1.2.3",
+        agente: "Mozilla/5.0 (Android 14) Chrome/131.0"
+      })
+
+      {:ok, lv, html} = live(conn, ~p"/configuracion/seguridad")
+      assert html =~ "Chrome en Android"
+      assert html =~ "200.1.2.3"
+      assert html =~ "Esta"
+
+      html = lv |> element("#sesiones-abiertas button[phx-click=cerrar_sesion]") |> render_click()
+      refute html =~ "200.1.2.3"
+      assert html =~ "Cerró otra sesión"
+      assert [_] = Seguridad.list_sesiones(Scope.for_user(user))
+    end
+
+    test "sin modo sudo no se puede activar", %{user: user} do
+      hace_rato = DateTime.add(DateTime.utc_now(:second), -11, :minute)
+      conn = log_in_user(build_conn(), user, token_authenticated_at: hace_rato)
+
+      {:ok, lv, html} = live(conn, ~p"/configuracion/seguridad")
+      assert html =~ "Para activarlo hay que confirmar que eres tú"
+      refute has_element?(lv, "button", "Activar segundo factor")
+      assert render_click(lv, "totp_empezar", %{}) =~ "vuelve a entrar"
     end
   end
 end

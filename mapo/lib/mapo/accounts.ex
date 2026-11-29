@@ -76,6 +76,9 @@ defmodule Mapo.Accounts do
   """
   def get_user!(id), do: Repo.get!(User, id)
 
+  @doc "La cuenta con ese id, o `nil`."
+  def get_user(id), do: Repo.get(User, id)
+
   ## User registration
 
   @doc """
@@ -188,8 +191,8 @@ defmodule Mapo.Accounts do
   @doc """
   Generates a session token.
   """
-  def generate_user_session_token(user) do
-    {token, user_token} = UserToken.build_session_token(user)
+  def generate_user_session_token(user, meta \\ %{}) do
+    {token, user_token} = UserToken.build_session_token(user, meta)
     Repo.insert!(user_token)
     token
   end

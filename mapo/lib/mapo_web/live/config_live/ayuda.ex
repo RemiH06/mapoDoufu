@@ -36,7 +36,10 @@ defmodule MapoWeb.ConfigLive.Ayuda do
   """
   def cargar_cortes(carga) do
     @fuentes
-    |> Task.async_stream(fn {tabla, _, _} -> carga.(tabla) end, timeout: 15_000, on_timeout: :kill_task)
+    |> Task.async_stream(fn {tabla, _, _} -> carga.(tabla) end,
+      timeout: 15_000,
+      on_timeout: :kill_task
+    )
     |> Enum.zip(@fuentes)
     |> Enum.map(fn
       {{:ok, fecha}, {_, nombre, doc}} -> {nombre, @docs <> doc, fecha}
@@ -96,7 +99,8 @@ defmodule MapoWeb.ConfigLive.Ayuda do
         <p>
           Revisa primero el documento de la fuente (abajo): varios errores conocidos de las
           fuentes ya están ahí, con lo que hace Mapo con ellos. Si no está, escríbelo al
-          contacto del <.link href={~p"/privacidad"}>aviso de privacidad</.link> con la zona y la cifra.
+          contacto del <.link href={~p"/privacidad"}>aviso de privacidad</.link>
+          con la zona y la cifra.
         </p>
       </details>
     </div>
@@ -114,8 +118,12 @@ defmodule MapoWeb.ConfigLive.Ayuda do
         tablas por estado dicen la de la carga más reciente.
       </p>
 
-      <p :if={@cortes in [nil, :cargando]} class="secundario" role="status">Consultando las fechas...</p>
-      <p :if={@cortes == []} class="nota">No se pudieron consultar las fechas. Inténtalo en un momento.</p>
+      <p :if={@cortes in [nil, :cargando]} class="secundario" role="status">
+        Consultando las fechas...
+      </p>
+      <p :if={@cortes == []} class="nota">
+        No se pudieron consultar las fechas. Inténtalo en un momento.
+      </p>
 
       <ul :if={is_list(@cortes) and @cortes != []} class="lista-doc">
         <li :for={{nombre, enlace, cargada} <- @cortes} class="lista-fila">
@@ -134,12 +142,16 @@ defmodule MapoWeb.ConfigLive.Ayuda do
     <div class="doc-seccion">
       <h2>Privacidad y licencia</h2>
       <p>
-        Qué se guarda de tu cuenta, quién lo ve y cómo pedir tus datos: el
-        <.link href={~p"/privacidad"}>aviso de privacidad</.link>.
+        Qué se guarda de tu cuenta, quién lo ve y cómo pedir tus datos: el <.link href={
+          ~p"/privacidad"
+        }>aviso de privacidad</.link>.
       </p>
       <p>
-        El código de Mapo es público con la
-        <a href="https://github.com/RemiH06/mapoDoufu/blob/master/LICENSE" rel="noopener" target="_blank">
+        El código de Mapo es público con la <a
+          href="https://github.com/RemiH06/mapoDoufu/blob/master/LICENSE"
+          rel="noopener"
+          target="_blank"
+        >
           Business Source License 1.1
         </a>: libre para uso personal, académico, de investigación o sin fines de lucro;
         ofrecerlo como servicio de paga necesita licencia comercial. Cada versión pasa a

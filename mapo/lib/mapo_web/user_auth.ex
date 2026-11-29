@@ -6,6 +6,7 @@ defmodule MapoWeb.UserAuth do
 
   alias Mapo.Accounts
   alias Mapo.Accounts.Scope
+  alias Mapo.Accounts.Seguridad
 
   # Make the remember me cookie valid for 14 days. This should match
   # the session validity setting in UserToken.
@@ -49,6 +50,11 @@ defmodule MapoWeb.UserAuth do
   def log_out_user(conn) do
     user_token = get_session(conn, :user_token)
     user_token && Accounts.delete_user_session_token(user_token)
+
+    case conn.assigns[:current_scope] do
+      %Scope{user: %Accounts.User{} = user} -> Seguridad.registrar(user, "salida", meta(conn))
+      _ -> :ok
+    end
 
     if live_socket_id = get_session(conn, :live_socket_id) do
       MapoWeb.Endpoint.broadcast(live_socket_id, "disconnect", %{})
@@ -113,7 +119,7 @@ defmodule MapoWeb.UserAuth do
   # function will clear the session to avoid fixation attacks. See the
   # renew_session function to customize this behaviour.
   defp create_or_extend_session(conn, user, params) do
-    token = Accounts.generate_user_session_token(user)
+    token = Accounts.generate_user_session_token(user, meta(conn))
     remember_me = get_session(conn, :user_remember_me)
 
     conn
@@ -171,6 +177,41 @@ defmodule MapoWeb.UserAuth do
     |> put_session(:user_token, token)
     |> put_session(:live_socket_id, user_session_topic(token))
   end
+
+  @doc """
+  IP y navegador de la petición, para las sesiones y el registro de actividad.
+  Detrás del túnel de Cloudflare la IP de la conexión es la del túnel: se toma
+  `cf-connecting-ip` si viene. Solo se muestra; nada decide con ella.
+  """
+  def meta(%Plug.Conn{} = conn) do
+    ip = List.first(get_req_header(conn, "cf-connecting-ip")) || ip_texto(conn.remote_ip)
+    %{ip: ip, agente: List.first(get_req_header(conn, "user-agent"))}
+  end
+
+  # Lo mismo desde el `mount` de una LiveView conectada (connect_info del endpoint).
+  def meta(%Phoenix.LiveView.Socket{} = socket) do
+    if Phoenix.LiveView.connected?(socket) do
+      # connect_info solo trae los encabezados x-*: el último de
+      # x-forwarded-for es el que agregó Cloudflare (lo de antes lo manda el cliente).
+      cf =
+        Enum.find_value(Phoenix.LiveView.get_connect_info(socket, :x_headers) || [], fn
+          {"x-forwarded-for", v} -> v |> String.split(",") |> List.last() |> String.trim()
+          _ -> nil
+        end)
+
+      peer = Phoenix.LiveView.get_connect_info(socket, :peer_data)
+
+      %{
+        ip: cf || (peer && ip_texto(peer.address)),
+        agente: Phoenix.LiveView.get_connect_info(socket, :user_agent)
+      }
+    else
+      %{}
+    end
+  end
+
+  defp ip_texto(nil), do: nil
+  defp ip_texto(ip), do: ip |> :inet.ntoa() |> to_string()
 
   @doc """
   Disconnects existing sockets for the given tokens.

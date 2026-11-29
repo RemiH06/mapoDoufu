@@ -3,6 +3,20 @@
 //
 //   node config29j.js <corrida> [apartados|preferencias|equipos]
 const path = require("path");
+const crypto = require("crypto");
+
+// TOTP de RFC 6238 (SHA-1, 6 cifras, 30 s), para probar el segundo factor.
+function totp(base32, t = Date.now() / 1000) {
+  const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const c of base32.replace(/ /g, "")) bits += alfabeto.indexOf(c).toString(2).padStart(5, "0");
+  const llave = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const contador = Buffer.alloc(8);
+  contador.writeBigUInt64BE(BigInt(Math.floor(t / 30)));
+  const h = crypto.createHmac("sha1", llave).update(contador).digest();
+  const o = h[19] & 0xf;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, "0");
+}
 const { BASE, conectado, quieto, iniciarSinIds, porCadaVista, carpeta } = require("./comun");
 
 const corrida = process.argv[2] || "29j";
@@ -48,6 +62,48 @@ async function preferencias(p, valores) {
       await conectado(p);
       await quieto(p, 8000);
       await p.screenshot({ path: nombre("riesgos-normal") });
+    }
+
+    if (que === "segundo" && tn === "escritorio" && modo === "light") {
+      // Activar, salir, entrar con código (captura del segundo paso) y desactivar.
+      await p.goto(`${BASE}/configuracion/seguridad`);
+      await conectado(p);
+      await p.getByRole("button", { name: "Activar segundo factor" }).click();
+      await p.waitForSelector(".config-clave");
+      await p.screenshot({ path: nombre("totp-qr"), fullPage: true });
+      const clave = (await p.locator(".config-clave").textContent()).trim();
+      await p.fill("#totp_activar input", totp(clave));
+      await p.locator("#totp_activar button").click();
+      await p.waitForSelector("#codigos-recuperacion");
+      await p.screenshot({ path: nombre("totp-codigos"), fullPage: true });
+      await p.getByRole("button", { name: "Ya los guardé" }).click();
+
+      await p.goto(`${BASE}/`);
+      await p.locator("summary", { hasText: "Cuenta" }).click();
+      await p.getByRole("link", { name: "Salir" }).click();
+      await p.waitForLoadState("domcontentloaded");
+      await p.goto(`${BASE}/users/log-in`);
+      await conectado(p);
+      const f = p.locator("#login_form_password");
+      await f.locator("input[type=email]").fill(process.env.MAPO_CORREO);
+      await f.locator("input[type=password]").fill(process.env.MAPO_CLAVE);
+      await Promise.all([p.waitForURL(/segundo-paso/), f.locator("button").last().click()]);
+      await quieto(p, 800);
+      await p.screenshot({ path: nombre("segundo-paso"), fullPage: true });
+      // Un código nuevo: el de la activación ya se gastó.
+      await p.waitForTimeout((30 - (Math.floor(Date.now() / 1000) % 30) + 1) * 1000);
+      await p.fill("#segundo_paso_form input[name='segundo[codigo]']", totp(clave));
+      await Promise.all([p.waitForURL((u) => !u.pathname.includes("segundo-paso")), p.locator("#segundo_paso_form button").click()]);
+
+      await p.goto(`${BASE}/configuracion/seguridad`);
+      await conectado(p);
+      await quieto(p, 800);
+      await p.screenshot({ path: nombre("seguridad-activo"), fullPage: true });
+      await p.waitForTimeout((30 - (Math.floor(Date.now() / 1000) % 30) + 1) * 1000);
+      await p.fill("#totp_desactivar input", totp(clave));
+      await p.locator("#totp_desactivar button").click();
+      await p.waitForSelector("text=Segundo factor desactivado");
+      await p.screenshot({ path: nombre("seguridad-desactivado"), fullPage: true });
     }
 
     if (que === "equipos") {

@@ -19,7 +19,7 @@ se vuelve a revisar, porque el plazo se vence con la página abierta.
 - **Cuenta:** correo (con enlace de confirmación al nuevo) y la zona en la que opera,
   con el mismo selector de las vistas (`docs/producto/zona.md`).
 - **Seguridad:** contraseña (de 12 a 72 caracteres; al guardarla se cierran las demás
-  sesiones).
+  sesiones), segundo factor, sesiones abiertas y registro de actividad (abajo).
 - **Apariencia:** tema y accesibilidad (abajo).
 - **Cifras y fechas:** separadores y forma de las fechas (abajo).
 - **Ayuda y fuentes:** preguntas frecuentes, la fecha de carga de cada fuente citable
@@ -50,3 +50,55 @@ GeoJSON, citas) no cambia: siempre punto decimal y sin separador de miles.
 
 El plano y los mapas chicos vuelven a pintar sus tintas cuando cambian
 `data-contraste` o `data-daltonismo`, igual que con el tema.
+
+## Seguridad
+
+### Segundo factor (TOTP)
+
+`Mapo.Accounts.Seguridad`, con `nimble_totp` (RFC 6238: SHA-1, 6 cifras, 30 s) y
+`eqrcode` para el QR. Las passkeys quedan para otra sesión.
+
+- **Activar** (modo sudo): se genera un secreto que no se guarda hasta que la persona
+  escribe un código de su app; así se sabe que la app lo tiene bien. Se muestra el QR
+  (`otpauth://`, siempre negro sobre blanco) y la clave en base32 para escribirla a mano.
+- **Secreto cifrado** con la `secret_key_base` (`Plug.Crypto.encrypt`): quien solo lee la
+  base no puede generar códigos. Si la llave cambia, los secretos no se descifran: cada
+  quien entra con un código de recuperación y vuelve a activarlo.
+- **Códigos de recuperación:** diez de 10 caracteres de base32 (50 bits), en dos grupos de
+  5; se guarda el SHA-256 de cada uno y se muestran una sola vez. Cada uno sirve una vez
+  (se gasta con un `array_remove` atómico); se aceptan con mayúsculas, espacios o sin guion.
+  "Generar códigos nuevos" invalida los anteriores.
+- **Verificar:** vale el código del periodo actual o del anterior (reloj del teléfono
+  atrasado), y nunca uno de un periodo igual o anterior al último usado: el mismo código
+  no sirve dos veces, ni con dos peticiones a la vez (`totp_ultimo`, actualización
+  condicionada).
+- **Desactivar** (modo sudo) pide un código vigente o uno de recuperación.
+
+### Segundo paso al entrar
+
+Con segundo factor, la contraseña o el enlace mágico no abren la sesión: dejan en la
+cookie firmada de sesión `segundo_paso` (cuenta, hora, "recordarme", con qué entró) y
+llevan a `/users/segundo-paso`. Dura 5 minutos; hay 5 intentos por cuenta cada 15 minutos
+(`Mapo.Limite`). Un código equivocado queda en el registro de la cuenta. Al cambiar la
+contraseña desde la configuración no se vuelve a pedir: ya estaba en modo sudo.
+
+### Sesiones abiertas
+
+Cada cookie de sesión vigente (14 días) con navegador y sistema (`MapoWeb.Agente`, del
+`User-Agent`), IP y desde cuándo. Se cierra una (nunca la propia, que se cierra con
+"Salir") o todas las demás; sus LiveViews se desconectan al momento. Una sesión que se
+renueva a los 7 días deja la anterior viva hasta que vence, así que un navegador puede
+salir dos veces. Las sesiones de antes de la 29j no tienen navegador ni IP.
+
+La IP: detrás del túnel de Cloudflare, `cf-connecting-ip` en las peticiones y el último
+valor de `x-forwarded-for` en el WebSocket (el que agrega Cloudflare); si no vienen, la
+de la conexión. Solo se muestra: nada se decide con ella.
+
+### Registro de actividad
+
+`eventos_cuenta`: entradas (con qué y si con segundo factor), contraseña equivocada para
+ese correo, código equivocado en el segundo paso, salidas, cambios de contraseña y de
+correo, segundo factor activado o desactivado, códigos nuevos o usados y sesiones
+cerradas, con IP y navegador. Se ven los últimos 50; `Mapo.Limpieza` borra cada hora lo
+de más de 90 días. A quien intenta entrar no se le dice si el correo existe; lo ve la
+persona dueña de la cuenta.

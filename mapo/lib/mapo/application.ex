@@ -14,6 +14,7 @@ defmodule Mapo.Application do
       {Phoenix.PubSub, name: Mapo.PubSub},
       MapoWeb.Presence,
       Mapo.Limite,
+      Mapo.Limpieza,
       # Start a worker by calling: Mapo.Worker.start_link(arg)
       # {Mapo.Worker, arg},
       # Start to serve requests, typically the last entry

@@ -10,6 +10,11 @@ defmodule Mapo.Accounts.User do
     field :authenticated_at, :utc_datetime, virtual: true
     # Clave de la zona común: mun:14039, zm:14.1.01... (docs/producto/zona.md).
     field :zona_operacion, :string
+    field :totp_secreto, :string, redact: true
+    field :totp_desde, :utc_datetime
+    field :totp_ultimo, :integer
+    field :codigos_recuperacion, {:array, :binary}, default: [], redact: true
+
     embeds_one :preferencias, Mapo.Accounts.Preferencias,
       on_replace: :update,
       defaults_to_struct: true
