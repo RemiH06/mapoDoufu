@@ -48,4 +48,4 @@ Remi; borrar con 30 días de gracia; sin API (no hay llaves). Todo en
 
 Capturas: `scripts/capturas/config29j.js` (`apartados`, `preferencias`, `segundo`, que
 activa y desactiva el segundo factor con un TOTP calculado en Node, `baja` y `equipos`).
-Sin desplegar a producción: Remi revisa y despliega.
+Desplegada el 2026-11-29 (`deploy-20261129c`), con respaldo antes de las tres migraciones.
