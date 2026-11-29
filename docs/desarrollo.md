@@ -3,6 +3,74 @@
 Todo corre en Docker; no hace falta Elixir ni Python instalados en la
 máquina.
 
+Desde el 2026-11-29 las pruebas, las capturas y la revisión en navegador
+corren en Pixilate ([Pruebas en Pixilate](#pruebas-en-pixilate)): dev en
+la laptop ocupaba unos 40 GB (la base, las imágenes, el mapa base y los
+crudos) y la dejaba sin disco. En la laptop se edita; lo de abajo sigue
+sirviendo para levantar dev en cualquier máquina.
+
+## Pruebas en Pixilate
+
+Un proyecto de Compose aparte, `mapo-pruebas`, en `~/srv/mapo-pruebas` del
+WSL de Pixilate: es dev (`mix phx.server`, code reloader, `/dev/mailbox`),
+con su propia base y sin tocar nada de `mapo-prod`
+(`docker-compose.pruebas.yml`).
+
+- **Código:** `scripts/pruebas/sincronizar.sh` (desde la laptop, en Git Bash)
+  manda el árbol de trabajo tal cual, con cambios sin commit y archivos
+  nuevos no ignorados, y del otro lado copia solo lo que cambió y borra lo
+  que ya no está. No hay rsync en ninguna de las dos máquinas: sale de un
+  índice temporal y `git archive`, así que llega con LF. Tarda unos 10 s.
+  El código queda en el disco de WSL, no montado desde Windows: inotify
+  funciona y las páginas no tardan los segundos del montaje 9p.
+- **Base:** `scripts/pruebas/base.sh` rehace `mapo_dev` desde el último
+  respaldo de producción (`~/srv/mapo-respaldos`, unos 20 minutos) y le
+  quita usuarios, equipos y todo lo que cuelga de ellos. Las cuentas de
+  producción nunca llegan a pruebas. `mapo_test` la crean `mix test` y
+  `conftest.py` como en dev.
+- **OSRM:** el de producción, por un reenvío (`osrm`, socat) que es el único
+  contenedor en las dos redes; los de pruebas no entran a la red de
+  producción. Así hay cuotas, casetas y matrices grandes sin cargar otro
+  OSRM (5 GB de RAM).
+- **Mapa base y crudos:** `~/srv/mapo-plano` y `~/srv/mapo-crudos` (este,
+  en `/crudos` de `mapo_core`, de lectura).
+- **Puerto:** `127.0.0.1:1866` del WSL; la base y `mapo_core` no salen al
+  host. Para verlo desde la laptop, `ssh -N -L 1866:127.0.0.1:1866 pixilate`
+  y `http://127.0.0.1:1866`.
+
+Pixilate tiene unos 4 GB de RAM libres con producción, Bakers y lo demás
+arriba: conviene apagar pruebas al terminar.
+
+```bash
+# laptop
+scripts/pruebas/sincronizar.sh
+
+# Pixilate (ssh pixilate, wsl -d Debian), en ~/srv/mapo-pruebas.
+# dc.sh es docker compose con los dos archivos, desde cualquier carpeta.
+bash scripts/pruebas/base.sh                # la primera vez (construye y compila), o para refrescar la base
+bash scripts/pruebas/dc.sh up -d
+bash scripts/pruebas/dc.sh exec mapo mix precommit        # ~40 s
+bash scripts/pruebas/dc.sh exec mapo_core pytest          # ~2 min
+MAPO_CORREO=... MAPO_CLAVE=... bash scripts/pruebas/cuenta.sh       # cuenta con equipo para capturas
+MAPO_CORREO=... MAPO_CLAVE=... bash scripts/pruebas/capturas.sh logistica29i.js antes
+bash scripts/pruebas/dc.sh stop             # al terminar
+```
+
+Desde la laptop, sin entrar: `ssh pixilate "wsl -d Debian --cd ~ -- bash
+srv/mapo-pruebas/scripts/pruebas/dc.sh exec -T mapo mix precommit"` (las
+variables se pasan con `-- env MAPO_CORREO=... bash ...`). Sin `--cd ~`, `wsl`
+arranca en la carpeta de Windows.
+
+`capturas.sh` corre los scripts de `scripts/capturas/` en la imagen de
+Playwright de la misma versión que `package.json` (trae Chromium; no hace
+falta Node en WSL), en la red del contenedor de `mapo` y por
+`http://127.0.0.1:4000`: la cookie de sesión es `secure` y Chromium solo la
+acepta por http en localhost (con `http://mapo:4000` el inicio de sesión
+regresa al formulario). Las
+capturas quedan en `~/srv/mapo-pruebas/scripts/capturas/salida/`; para
+verlas en la laptop, desde `scripts/capturas/salida`:
+`ssh pixilate "wsl -d Debian -- tar c -C ~/srv/mapo-pruebas/scripts/capturas/salida <corrida>" | tar x`.
+
 ## Levantar
 
 ```bash

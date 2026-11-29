@@ -1,0 +1,40 @@
+# Entorno de pruebas en Pixilate: se monta encima de docker-compose.yml.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.pruebas.yml up -d
+#
+# Es dev (mix phx.server, code reloader, /dev/mailbox), pero con el código en el
+# disco de WSL y no montado desde Windows. Detalle en docs/desarrollo.md,
+# "Pruebas en Pixilate". `name` lo separa de mapo-prod: su base es otra.
+name: mapo-pruebas
+
+services:
+  db:
+    # Sin puerto en el host: se entra con `docker compose exec db psql`
+    ports: !reset []
+
+  mapo_core:
+    ports: !reset []
+    environment:
+      MAPO_OSRM_URL: http://osrm:5000
+    volumes:
+      # Crudos de las fuentes que se cargan a mano, de lectura
+      - ${MAPO_CRUDOS:-../mapo-crudos}:/crudos:ro
+
+  mapo:
+    # 1866 y no 1864: el 1865 es producción y así nunca se confunden
+    ports: !override
+      - "127.0.0.1:1866:4000"
+    volumes:
+      - ${MAPO_PLANO_DATOS:-../mapo-plano}:/plano:ro
+
+  # El OSRM de producción, sin meter los contenedores de pruebas a su red:
+  # solo este reenvío está en las dos. Cargar otro OSRM costaría 5 GB de RAM.
+  osrm:
+    image: alpine/socat:1.8.0.3
+    command: TCP-LISTEN:5000,fork,reuseaddr TCP:mapo-prod-osrm-1:5000
+    networks: [default, produccion]
+
+networks:
+  produccion:
+    name: mapo-prod_interna
+    external: true
