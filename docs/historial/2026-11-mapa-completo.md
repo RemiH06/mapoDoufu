@@ -62,3 +62,11 @@ sale de Mapo y la CSP quedó en `font-src 'self'`.
 
 - **Abreviaturas en el buscador de zonas** (pedidas por Remi el mismo día): ZMG,
   CDMX, "ZM de ..." y las de cada estado (`../producto/zona.md`, "Abreviaturas").
+- **Diálogo rehecho y descarga de datos** (pedidos por Remi el mismo día): se
+  llama "Descargar", con pestañas Mapa y Datos y el cierre fijo en su esquina;
+  el área se elige moviendo un plano vivo dentro de la hoja; los datos de cada
+  acetato salen en ocho formatos (`../producto/descargas.md`), escritos en
+  `mapo_core/exportar.py` (pyarrow es dependencia nueva) y validados con GDAL.
+  Bug de la vuelta: un atributo sin valor (`data-marco`) es HTML válido pero no
+  XML, y el navegador ya no podía pintar el SVG en el lienzo: el PNG y el PDF
+  fallaban con "The source image cannot be decoded".

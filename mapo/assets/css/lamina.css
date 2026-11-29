@@ -1,6 +1,7 @@
-/* Mapa completo (docs/producto/mapa-completo.md). Clases `completo-*`: `.lamina`
-   ya es de la portada. el diálogo con las opciones
-   a la izquierda y la vista previa de la lámina a la derecha. */
+/* "Descargar" de /mapa (docs/producto/mapa-completo.md y descargas.md): cabecera
+   con pestañas y el cierre siempre en su esquina; en Mapa, opciones a la
+   izquierda y la hoja a la derecha con el plano vivo por su hueco; en Datos,
+   acetatos y formato. Clases `completo-*`: `.lamina` ya es de la portada. */
 
 @layer components {
   .rotulo .rotulo-accion {
@@ -20,95 +21,193 @@
   }
 
   .completo {
-    width: min(1180px, calc(100vw - 32px));
+    width: min(1220px, calc(100vw - 32px));
     max-width: none;
-    height: min(860px, calc(100dvh - 32px));
+    height: min(880px, calc(100dvh - 32px));
     max-height: none;
     margin: auto;
     padding: 0;
     border: 1.5px solid var(--text);
     background: var(--bg);
     color: var(--text);
+    overflow: hidden;
+  }
+  .completo[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .completo::backdrop {
     background: color-mix(in srgb, var(--text) 45%, transparent);
   }
+
+  /* Cabecera: título, pestañas y el cierre en la esquina, siempre a la vista. */
+  .completo-cabeza {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 12px 64px 0 20px;
+    border-bottom: 1.5px solid var(--text);
+  }
+  .completo-cabeza h2 {
+    padding-bottom: 8px;
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: 24px;
+  }
+  .completo-pestanas {
+    display: flex;
+    gap: 4px;
+  }
+  .completo-pestanas [role="tab"] {
+    min-height: 40px;
+    padding: 6px 18px;
+    border: 1.5px solid transparent;
+    border-bottom: 0;
+    margin-bottom: -1.5px;
+    font-family: var(--cond);
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--text2);
+    cursor: pointer;
+  }
+  .completo-pestanas [role="tab"][aria-selected="true"] {
+    border-color: var(--text);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .completo-cerrar {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .completo-cerrar:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
   .completo-caja {
     display: grid;
-    grid-template-columns: minmax(280px, 340px) 1fr;
-    /* Sin tope, el renglón crece con las opciones y nada se desplaza. */
+    grid-template-columns: minmax(280px, 330px) 1fr;
     grid-template-rows: minmax(0, 1fr);
-    height: 100%;
+    min-height: 0;
+  }
+  .completo-caja[hidden],
+  .completo-datos[hidden] {
+    display: none;
   }
   .completo-form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
     padding: 16px 18px;
     overflow-y: auto;
     border-right: 1px solid var(--line);
   }
-  .completo-cabeza {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+  .completo-grupo {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    border: 0;
+    padding: 0;
   }
-  .completo-cabeza h2 {
+  .completo-grupo > legend,
+  .completo-grupo > h3 {
+    margin-bottom: 2px;
     font-family: var(--cond);
     font-weight: 700;
-    font-size: 22px;
-  }
-  .completo-cabeza .enlace,
-  .completo-campo .enlace {
-    color: var(--accent);
-    text-decoration: underline;
-    cursor: pointer;
-  }
-  .completo-ayuda {
-    font-size: 13px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--text2);
   }
   .completo-campo {
     display: grid;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
   }
   .completo-campo .cinta-control {
     width: 100%;
   }
-  fieldset.completo-campo {
+  .completo-ayuda {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .completo-ayuda b {
+    color: var(--text);
+  }
+  .completo .enlace {
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+    justify-self: start;
+  }
+
+  /* Opciones de dos o tres como botones pegados: se ve cuál está puesta. */
+  .completo-segmentos {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
     border: 0;
     padding: 0;
+    min-width: 0;
   }
-  fieldset.completo-campo legend {
+  .completo-segmentos > legend {
     width: 100%;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
-  fieldset.completo-campo label {
-    display: inline-flex;
+  .completo-segmentos label {
+    flex: 1;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    min-height: 32px;
+    justify-content: center;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1.5px solid var(--text);
+    margin-left: -1.5px;
+    cursor: pointer;
+    font-size: 15px;
   }
-  fieldset.completo-campo:disabled {
-    opacity: 0.5;
+  .completo-segmentos label:first-of-type {
+    margin-left: 0;
   }
-  .completo-fila {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+  .completo-segmentos input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .completo-segmentos label:has(input:checked) {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .completo-segmentos label:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .completo-segmentos:disabled {
+    opacity: 0.45;
   }
   .completo-infografia {
     display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
-    padding-top: 8px;
+    padding-top: 10px;
     border-top: 1px dashed var(--line);
   }
   .completo-infografia[hidden] {
     display: none;
+  }
+  .completo-ancho {
+    grid-column: 1 / -1;
   }
   .completo-color {
     width: 100%;
@@ -116,56 +215,146 @@
     border: 1px solid var(--line);
     background: transparent;
   }
-  /* Los botones siempre a la vista, aunque las opciones no quepan. */
-  .completo-pie {
-    position: sticky;
-    bottom: -16px;
-    margin: auto -18px -16px;
-    padding: 8px 18px 16px;
-    border-top: 1px solid var(--line);
-    background: var(--bg);
+
+  /* Derecha: el área, la hoja y los botones de descarga. */
+  .completo-derecha {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    background: var(--bg2);
   }
-  .completo-botones {
+  .completo-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 18px;
+  }
+  .completo-area-botones {
     display: flex;
     gap: 8px;
   }
-  .completo-botones .boton {
-    flex: 1;
-  }
-  .completo-estado {
-    min-height: 1.3em;
-    font-size: 13px;
+  .boton.chico {
+    min-height: 32px;
+    padding: 4px 12px;
+    font-size: 14px;
   }
   .completo-previa {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    place-items: center;
-    gap: 6px;
     min-height: 0;
-    padding: 18px;
-    background: var(--bg2);
+    padding: 0 18px 12px;
   }
-  /* La hoja llena el hueco y el SVG se acomoda dentro sin deformarse
-     (preserveAspectRatio por omisión): vertical u horizontal, cabe. */
-  .completo-hoja {
+  .completo-lienzo {
+    position: relative;
     width: 100%;
     height: 100%;
-    min-height: 0;
   }
-  .completo-hoja svg {
-    filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--text) 25%, transparent));
+  /* El plano vivo va debajo y el papel encima, con un hueco en el marco. El
+     papel no toma clics: llegan al plano. */
+  .completo-vivo {
+    position: absolute;
+    z-index: 0;
   }
-  .completo-hoja[aria-busy="true"] {
-    opacity: 0.55;
+  .completo-hoja {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
   }
   .completo-hoja svg {
     display: block;
     width: 100%;
     height: 100%;
+    filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--text) 25%, transparent));
   }
-  .completo-previa figcaption {
+  .completo-hoja[aria-busy="true"] {
+    opacity: 0.7;
+  }
+  .completo-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .completo-estado {
+    flex: 1 1 200px;
+    min-height: 1.3em;
+    font-size: 13px;
+  }
+  .completo-botones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .completo-botones .boton {
+    min-width: 72px;
+  }
+
+  /* Pestaña Datos. */
+  .completo-datos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0 24px;
+    min-height: 0;
+  }
+  .completo-datos > .completo-grupo {
+    align-content: start;
+    padding: 18px 20px;
+    overflow-y: auto;
+  }
+  .completo-datos > .completo-pie {
+    grid-column: 1 / -1;
+  }
+  .completo-lista {
+    display: grid;
+    gap: 6px;
+    list-style: none;
+  }
+  .completo-lista label {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .completo-lista em {
+    font-style: normal;
+    font-family: var(--mono);
     font-size: 12px;
     color: var(--text2);
+  }
+  .completo-lista .completo-nota {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .completo-formatos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+  }
+  .completo-formatos label {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .completo-formatos b {
+    display: block;
+    font-family: var(--cond);
+    font-size: 16px;
+    color: var(--text);
+  }
+  .completo-formatos label:has(input:checked) {
+    border: 1.5px solid var(--text);
+    background: var(--bg2);
   }
 
   /* Donde mapa.css esconde el rótulo. */
@@ -181,17 +370,34 @@
       height: 100dvh;
       border: 0;
     }
+    .completo-cabeza {
+      gap: 12px;
+      padding-left: 12px;
+    }
+    .completo-cabeza h2 {
+      font-size: 20px;
+    }
     .completo-caja {
       grid-template-columns: 1fr;
-      grid-template-rows: auto 46dvh;
+      grid-template-rows: none;
       overflow-y: auto;
+    }
+    .completo-derecha {
+      order: -1;
+      grid-template-rows: auto 52dvh auto;
     }
     .completo-form {
       border-right: 0;
       overflow: visible;
     }
-    .completo-previa {
-      order: -1;
+    .completo-pie {
+      position: sticky;
+      bottom: 0;
+    }
+    .completo-datos {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      overflow-y: auto;
     }
   }
 }

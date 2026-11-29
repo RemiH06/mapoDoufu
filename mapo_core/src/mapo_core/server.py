@@ -28,6 +28,7 @@ from mapo_core import (
     transporte,
     vivienda_vista,
 )
+from mapo_core import exportar as exportar_mod
 from mapo_core import zona as zona_comun
 from mapo_core.coloreado_mapa import PoligonoColoreable, colorear_mapa
 from mapo_core.consultas import INDICADORES_CHOROPLETH, TOLERANCIA_SIMPLIFICACION as _TOLERANCIA_SIMPLIFICACION, dibujo
@@ -199,6 +200,23 @@ async def datos_leer(request: Request, formato: str) -> dict:
         "avisos": tabla.avisos,
         "sugerencia": datos_propios.sugerir(tabla),
     }
+
+
+_TIPOS_DESCARGA = {"zip": "application/zip", "gpkg": "application/geopackage+sqlite3",
+                   "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
+
+
+@app.post("/exportar")
+async def exportar(request: Request, formato: str = Query(max_length=10)) -> Response:
+    """Lo puesto en /mapa en el formato pedido (exportar.py). 422 si no se puede."""
+    try:
+        cuerpo = json.loads(await _cuerpo_acotado(request))
+        if not isinstance(cuerpo, dict):
+            raise exportar_mod.DescargaInvalida("se esperaba un objeto")
+        datos, ext = await asyncio.to_thread(exportar_mod.exportar, cuerpo, formato)
+    except (exportar_mod.DescargaInvalida, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return Response(datos, media_type=_TIPOS_DESCARGA[ext], headers={"X-Extension": ext})
 
 
 @app.post("/datos/raster_valores")

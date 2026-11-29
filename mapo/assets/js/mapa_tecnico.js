@@ -93,6 +93,8 @@ export const MapaTecnico = {
     cargarPeligros(this.el)
     this.colorRutas = "frecuencia"
     this.datos = Object.fromEntries(Object.keys(ENFOQUE).map(id => [id, null]))
+    // La descarga de datos (lamina.js) se lleva lo que hay en el plano, tal cual.
+    this.el.acetatosMapo = () => this.datos
     this.orden = Object.keys(ENFOQUE)
     this.propias = []
     this.rasters = []

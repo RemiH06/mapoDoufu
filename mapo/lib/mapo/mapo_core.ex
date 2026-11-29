@@ -343,6 +343,32 @@ defmodule Mapo.MapoCore do
   def cruce_calcular(solicitud),
     do: post("/cruce/calcular", solicitud, receive_timeout: 120_000)
 
+  @doc """
+  Lo puesto en /mapa en un formato de datos (docs/producto/descargas.md).
+  `cuerpo` es el JSON tal como lo manda el navegador; regresa los bytes y la
+  extensión. Sin decodificar: un zip lo abriría Req.
+  """
+  def exportar(cuerpo, formato) do
+    opts =
+      [
+        base_url: Application.fetch_env!(:mapo, :mapo_core_url),
+        url: "/exportar",
+        params: [formato: formato],
+        body: cuerpo,
+        headers: [content_type: "application/json"],
+        decode_body: false,
+        receive_timeout: 120_000
+      ] ++ Application.get_env(:mapo, :mapo_core_req_options, [])
+
+    case Req.post(opts) do
+      {:ok, %Req.Response{status: 200, body: body} = r} ->
+        {:ok, body, r |> Req.Response.get_header("x-extension") |> List.first()}
+
+      otro ->
+        request(otro)
+    end
+  end
+
   defp post_archivo(path, contenido, params) do
     opts =
       [

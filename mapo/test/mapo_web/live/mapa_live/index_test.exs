@@ -1834,8 +1834,11 @@ defmodule MapoWeb.MapaLive.IndexTest do
         sesion: "Recorrido",
         enlace: enlace,
         fuentes: fuentes,
-        fecha: fecha
+        fecha: fecha,
+        fuentes_por_capa: %{"coropleta" => [censo], "coloreado" => [_marco]}
       })
+
+      assert censo in fuentes
 
       assert fecha =~ ~r/^\d{1,2} de [a-z]+ de \d{4}$/
       # El enlace es la vista; la sesión del equipo no va en él.

@@ -1,8 +1,20 @@
 # Mapa completo (exportar `/mapa`)
 
-Sesión 29l. Desde `/mapa`, "Mapa completo" (en el rótulo; en el celular, al
-final de la charola) arma una lámina con lo que se ve del plano y la descarga
-en PNG, PDF o SVG. Todo se compone en el navegador (`assets/js/lamina.js`);
+Sesión 29l. Desde `/mapa`, "Descargar" (en el rótulo; en el celular, al final
+de la charola) abre un diálogo con dos pestañas: **Mapa**, que arma una lámina
+y la baja en PNG, PDF o SVG, y **Datos** (`descargas.md`). El cierre está fijo
+en la esquina de arriba.
+
+## El diálogo
+
+- A la izquierda, las opciones por grupo: Hoja (tamaño y orientación), Textos
+  (título, bajada, quién elaboró, notas de método) y Estilo (técnico o
+  infografía, como botones pegados).
+- A la derecha, la hoja. **El área se elige moviendo el plano dentro de ella:**
+  el papel tiene un hueco en el marco y debajo va un plano vivo (copia del de la
+  persona) que se arrastra y se acerca. "Como en la pantalla" y "Toda la zona"
+  lo llevan a esos encuadres. Lo que se ve en el hueco es lo que sale.
+- Abajo, siempre a la vista, el estado y "Descargar como" PNG, PDF o SVG. Todo se compone en el navegador (`assets/js/lamina.js`);
 el servidor solo da lo que el plano no sabe (evento `lamina`).
 
 ## Qué lleva
@@ -41,9 +53,8 @@ el servidor solo da lo que el plano no sabe (evento `lamina`).
 - **PDF:** una página del tamaño del papel con el PNG en JPEG (calidad 0.92)
   adentro, escrito a mano (`pdfDe`, sin librería). El texto es imagen a 300
   ppp: para editar, el SVG.
-- El plano exportado cubre lo que se ve (sin lo que tapan la hoja y la cinta)
-  y lo que cabe alrededor en la proporción del marco. Para otro encuadre, se
-  mueve el plano antes de abrir el diálogo.
+- El plano exportado es el recuadro del plano vivo de la vista previa (o su
+  centro y zoom, si está inclinado), al tamaño y la resolución de salida.
 
 ## Leyenda leída de las cintas
 

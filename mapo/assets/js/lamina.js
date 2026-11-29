@@ -1,4 +1,4 @@
-import {cargar, distancia, MEXICO} from "./plano"
+import {cargar, distancia, bordes, MEXICO} from "./plano"
 
 // Mapa completo (docs/producto/mapa-completo.md): el plano de /mapa compuesto
 // como lámina, con título, leyenda, escala gráfica, norte, mapa de ubicación,
@@ -268,7 +268,7 @@ function recuadroVisible(map) {
 // persona, del tamaño del marco y a la resolución de salida. Regresa el
 // lienzo copiado, cuántos metros mide una unidad abajo del marco, las marcas
 // en unidades del marco y el recuadro que cubre.
-async function fotografiar(map, ancho, alto, razon, encuadre) {
+async function fotografiar(map, ancho, alto, razon, vista) {
   const {ml} = await cargar()
   const tope = maximoLienzo()
   razon = Math.min(razon, tope / Math.max(ancho, alto))
@@ -276,7 +276,9 @@ async function fotografiar(map, ancho, alto, razon, encuadre) {
   el.style.cssText = `position:fixed;left:-20000px;top:0;width:${ancho}px;height:${alto}px;pointer-events:none`
   el.setAttribute("aria-hidden", "true")
   document.body.append(el)
-  const inclinado = map.getPitch() > 0
+  // Inclinado no hay recuadro que encuadrar: centro y zoom, corregido por el
+  // ancho del marco contra el del plano de la vista previa.
+  const inclinado = vista.pitch > 0
   const clon = new ml.Map({
     container: el,
     style: map.getStyle(),
@@ -288,8 +290,8 @@ async function fotografiar(map, ancho, alto, razon, encuadre) {
     maxCanvasSize: [tope, tope],
     canvasContextAttributes: {preserveDrawingBuffer: true},
     ...(inclinado
-      ? {center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing()}
-      : {bounds: encuadre, fitBoundsOptions: {padding: 0}}),
+      ? {center: vista.center, zoom: vista.zoom + Math.log2(ancho / vista.ancho), pitch: vista.pitch, bearing: vista.bearing}
+      : {bounds: vista.bounds, fitBoundsOptions: {padding: 0}}),
   })
   // Íconos que el hook puso a mano (los peligros): no van en el estilo.
   clon.on("styleimagemissing", e => {
@@ -526,10 +528,14 @@ export async function componer(opciones, servidor, foto, frontera) {
   const tomada = await foto(Math.round(anchoPlano), Math.round(altoPlano))
   const L = plan.L
 
-  // El plano, recortado a su marco, con las marcas encima.
+  // El plano, recortado a su marco, con las marcas encima. En la vista previa
+  // no hay imagen: el papel deja un hueco y debajo va el plano que se mueve.
   const imagen = tomada.url
-  let svg = `<clipPath id="lamina-marco"><rect x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}"/></clipPath>`
-  svg += `<image x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}" href="${imagen}" preserveAspectRatio="none" clip-path="url(#lamina-marco)"/>`
+  let svg = ""
+  if (imagen) {
+    svg += `<clipPath id="lamina-marco"><rect x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}"/></clipPath>`
+    svg += `<image x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}" href="${imagen}" preserveAspectRatio="none" clip-path="url(#lamina-marco)"/>`
+  }
   for (const m of tomada.marcas) {
     const x = xp + m.x, y = yp + m.y
     const col = color(m.color).rgb
@@ -540,7 +546,7 @@ export async function componer(opciones, servidor, foto, frontera) {
       svg += `<g paint-order="stroke" stroke="${c.papel}" stroke-width="${n(2.5 * plan.k)}" stroke-linejoin="round">${textoSVG(r, x + dx, y - L.marca.tam * 0.7, L.marca, col)}</g>`
     }
   }
-  svg += `<rect x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}" fill="none" stroke="${c.tinta}" stroke-width="1"/>`
+  svg += `<rect data-marco="1" x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}" fill="none" stroke="${c.tinta}" stroke-width="1"/>`
 
   // Escala y norte, abajo a la izquierda del plano, sobre una placa de papel.
   const barra = escalaGrafica(tomada.metros, Math.min(150, anchoPlano * 0.3) * plan.k, L.cifra, c.tinta, c.papel)
@@ -556,7 +562,9 @@ export async function componer(opciones, servidor, foto, frontera) {
   const ub = ubicacion(frontera, tomada.recuadro, plan.ubicacion.ancho, c.tinta, c.tenue, c.acento, c.papel)
   svg += `<g transform="translate(${n(plan.ubicacion.x)} ${n(plan.ubicacion.y)})">${textoSVG(["Ubicación"], 0, 0, L.seccion, c.tinta)}<g transform="translate(0 ${n(L.seccion.tam * 1.5)})">${ub.svg}</g></g>`
 
-  const fondo = `<rect width="${n(W)}" height="${n(H)}" fill="${c.papel}"/>`
+  const fondo = imagen
+    ? `<rect width="${n(W)}" height="${n(H)}" fill="${c.papel}"/>`
+    : `<path fill-rule="evenodd" fill="${c.papel}" d="M0 0H${n(W)}V${n(H)}H0Z M${n(xp)} ${n(yp)}h${n(anchoPlano)}v${n(altoPlano)}h${n(-anchoPlano)}Z"/>`
   const rayas = `<pattern id="lamina-rayas" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${c.linea}" stroke-width="1"/></pattern>`
   const cuerpo = `<defs>${rayas}${plan.defs}</defs>${fondo}${plan.svg}${svg}`
   return {pag, cuerpo, usadas: usadas(L, opciones), titulo: opciones.titulo || servidor.lugar, autor: opciones.autor}
@@ -853,29 +861,122 @@ export async function leerLogo(archivo) {
   return {url, proporcion: img.naturalWidth / img.naturalHeight}
 }
 
-// ------------------------------------------------------------- foto
-
-export function camara(map) {
-  const encuadre = recuadroVisible(map)
-  const cache = new Map()
-  return (razon, formato) => async (ancho, alto) => {
-    const clave = `${ancho}x${alto}@${n(razon)}:${formato}`
-    if (!cache.has(clave)) {
-      cache.set(clave, fotografiar(map, ancho, alto, razon, encuadre).then(f => ({
-        ...f,
-        url: formato === "png" ? f.lienzo.toDataURL("image/png") : f.lienzo.toDataURL("image/jpeg", 0.9),
-      })).catch(e => { cache.delete(clave); throw e }))
-    }
-    return cache.get(clave)
-  }
-}
-
-export async function cargarTipografias(opciones) {
+async function cargarTipografias(opciones) {
   const L = letras(opciones, 1)
   await Promise.all(usadas(L, opciones).map(t => document.fonts.load(`${t.peso} 12px "${t.familia}"`, "Áéíóúñ09")))
 }
 
-export const tamanos = TAMANOS
+// ------------------------------------------------------------- área
+
+// Lo que se exporta: el recuadro del plano vivo de la vista previa y, si está
+// inclinado, su centro y zoom (`ancho` es el del marco en que se vio).
+function vistaDe(map, bounds) {
+  return {bounds, center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), ancho: map.getContainer().clientWidth}
+}
+
+const cajaDe = b => [[b.getWest(), b.getSouth()], [b.getEast(), b.getNorth()]]
+
+// La foto de la vista previa no es foto: los metros por unidad y el recuadro
+// salen del plano vivo, que se ve por el hueco del papel.
+function fotoPrevia(vivo) {
+  return async (ancho) => {
+    const b = vivo.getBounds()
+    const y = vivo.getContainer().clientHeight - 30
+    const pxs = vivo.getContainer().clientWidth || ancho
+    const metros = vivo.getPitch() > 0 ? null
+      : distancia(vivo.unproject([20, y]).toArray(), vivo.unproject([120, y]).toArray()) / 100 * (pxs / ancho)
+    return {url: null, metros, marcas: [], recuadro: cajaDe(b)}
+  }
+}
+
+// El plano vivo: copia del de la persona (estilo, datos y lo inclinado), para
+// mover y acercar dentro de la hoja.
+async function planoVivo(map, contenedor, vista) {
+  const {ml} = await cargar()
+  const vivo = new ml.Map({
+    container: contenedor,
+    style: map.getStyle(),
+    attributionControl: false,
+    renderWorldCopies: false,
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false,
+    fadeDuration: 0,
+    minZoom: 3,
+    maxZoom: 19,
+    ...(vista.pitch > 0 ? {center: vista.center, zoom: vista.zoom, pitch: vista.pitch} : {bounds: vista.bounds}),
+  })
+  vivo.touchZoomRotate.disableRotation()
+  vivo.addControl(new ml.NavigationControl({showCompass: false}), "top-right")
+  vivo.on("styleimagemissing", e => {
+    const im = map.getImage?.(e.id)
+    if (im?.data) vivo.addImage(e.id, {width: im.data.width, height: im.data.height, data: im.data.data}, {pixelRatio: im.pixelRatio, sdf: im.sdf})
+  })
+  await new Promise(r => vivo.once("load", r))
+  return vivo
+}
+
+// ------------------------------------------------------------- datos
+
+// Los GeoJSON que el plano tiene de cada acetato puesto, tal como se dibujaron.
+// "Tus datos" no: ya son del equipo y el plano solo tiene su ubicación.
+function coleccionesDe(v, ruta = [], salida = []) {
+  if (!v || typeof v !== "object") return salida
+  if (v.type === "FeatureCollection" && Array.isArray(v.features)) {
+    if (v.features.length) salida.push({ruta, fc: v})
+    return salida
+  }
+  if (Array.isArray(v)) v.forEach((x, i) => coleccionesDe(x, [...ruta, x?.clave || x?.nombre || String(i)], salida))
+  else for (const [k, x] of Object.entries(v)) coleccionesDe(x, [...ruta, k], salida)
+  return salida
+}
+
+const RUTA_VACIA = new Set(["geojson", "datos", "plano", "capas", "features"])
+
+export function tablasPuestas(servidor) {
+  const acetatos = document.getElementById("mapa-tecnico")?.acetatosMapo?.()
+  if (!acetatos) return []
+  const tablas = []
+  for (const pestana of document.querySelectorAll("#charola .pestana[data-capa][aria-pressed=true]")) {
+    const id = pestana.dataset.capa
+    const titulo = limpio(document.querySelector(`#cinta-${id} .cinta-titulo h2`)?.textContent) || id
+    if (id === "propios") {
+      tablas.push({id, titulo, propia: true, objetos: 0})
+      continue
+    }
+    for (const {ruta, fc} of coleccionesDe(acetatos[id])) {
+      const parte = ruta.filter(r => !RUTA_VACIA.has(r))
+      tablas.push({
+        id,
+        nombre: [id, ...parte].join("_"),
+        titulo: parte.length ? `${titulo}: ${parte.join(", ")}` : titulo,
+        fuentes: servidor?.fuentes_por_capa?.[id] || [],
+        objetos: fc.features.length,
+        fc,
+      })
+    }
+  }
+  return tablas
+}
+
+async function pedirDatos(formato, elegidas, servidor) {
+  const cuerpo = JSON.stringify({
+    titulo: servidor.lugar,
+    zona: servidor.lugar,
+    fecha: servidor.fecha,
+    enlace: servidor.enlace,
+    tablas: elegidas.map(t => ({nombre: t.nombre, titulo: t.titulo, fuentes: t.fuentes, objetos: t.fc.features})),
+  })
+  const token = document.querySelector("meta[name='csrf-token']")?.content
+  const r = await fetch(`/mapa/descarga?formato=${encodeURIComponent(formato)}&nombre=${encodeURIComponent(servidor.lugar || "mapo")}`, {
+    method: "POST",
+    headers: {"content-type": "application/octet-stream", "x-csrf-token": token},
+    body: cuerpo,
+  })
+  if (!r.ok) throw new Error((await r.text()) || `el servidor respondió ${r.status}`)
+  const nombre = (r.headers.get("content-disposition") || "").match(/filename="?([^";]+)"?/)?.[1] || `mapo-${formato}`
+  return {blob: await r.blob(), nombre: decodeURIComponent(nombre)}
+}
 
 // ------------------------------------------------------------- hook
 
@@ -890,24 +991,38 @@ const guardarLocal = (clave, valor) => {
 }
 
 const nombreArchivo = (titulo, tamano) =>
-  `${(titulo || "mapa").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "mapa"}-${tamano}`
+  `${(titulo || "mapa").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "mapa"}-${tamano}`
 
-// El diálogo de /mapa (MapoWeb.MapaLive.Index, `lamina_dialogo`). Se abre con
-// cualquier botón [data-abrir-lamina]: el del rótulo y el de la charola en el
-// celular.
+const megas = bytes => (bytes / 1048576).toLocaleString("es-MX", {maximumFractionDigits: 1})
+
+function bajar(blob, nombre) {
+  const url = URL.createObjectURL(blob)
+  const a = Object.assign(document.createElement("a"), {href: url, download: nombre})
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
+const sinDeclaracion = svg => svg.replace(/^<\?xml[^>]*>\s*/, "")
+
+// El diálogo "Descargar" de /mapa (MapoWeb.MapaLive.Index, `descarga_dialogo`):
+// pestaña Mapa (la lámina en PNG, PDF o SVG) y pestaña Datos (las tablas de los
+// acetatos). Se abre con cualquier botón [data-abrir-lamina].
 export const Lamina = {
   mounted() {
     this.dialogo = this.el.querySelector("dialog")
-    this.form = this.el.querySelector("form")
+    this.form = this.el.querySelector("[data-form-mapa]")
     this.hoja = this.el.querySelector("[data-hoja]")
+    this.capaViva = this.el.querySelector("[data-vivo]")
     this.estado = this.el.querySelector("[data-estado]")
+    this.estadoDatos = this.el.querySelector("[data-estado-datos]")
     this.generacion = 0
     this.logo = null
     this.alAbrir = e => { if (e.target.closest("[data-abrir-lamina]")) this.abrir() }
     document.addEventListener("click", this.alAbrir)
 
-    const pref = leerLocal(PREFERENCIAS, {})
-    for (const [nombre, valor] of Object.entries(pref)) {
+    for (const [nombre, valor] of Object.entries(leerLocal(PREFERENCIAS, {}))) {
       const campo = this.form.elements[nombre]
       if (campo && typeof valor === "string") campo.value = valor
     }
@@ -919,11 +1034,13 @@ export const Lamina = {
       clearTimeout(espera)
       espera = setTimeout(() => this.previa(), 350)
     })
+    this.form.addEventListener("submit", e => e.preventDefault())
     this.form.addEventListener("change", async e => {
       if (e.target.name !== "logo" || !e.target.files[0]) return
       try {
         this.logo = await leerLogo(e.target.files[0])
         if (!guardarLocal(logoClave(this.servidor?.equipo), this.logo)) this.avisar("El logo sirve en esta lámina; es muy grande para recordarlo en este navegador.")
+        this.ajustar()
         this.previa()
       } catch (error) {
         this.avisar(error.message)
@@ -934,20 +1051,50 @@ export const Lamina = {
     this.el.querySelector("[data-quitar-logo]").addEventListener("click", () => {
       this.logo = null
       try { localStorage.removeItem(logoClave(this.servidor?.equipo)) } catch {}
+      this.ajustar()
       this.previa()
     })
     for (const boton of this.el.querySelectorAll("[data-formato]"))
       boton.addEventListener("click", () => this.descargar(boton.dataset.formato))
-    this.dialogo.addEventListener("close", () => { this.generacion++; this.hoja.replaceChildren() })
+    this.el.querySelector("[data-encuadre=pantalla]").addEventListener("click", () => this.encuadrar(recuadroVisible(this.plano())))
+    this.el.querySelector("[data-encuadre=zona]").addEventListener("click", () => {
+      const zona = this.plano()?.getSource("zsel-f")?.serialize()?.data
+      const caja = zona && bordes(zona)
+      if (caja) this.encuadrar(caja, 12)
+      else this.avisar("No hay una zona elegida: el área es lo que se ve en la pantalla.")
+    })
+    this.el.querySelector("[data-cerrar]").addEventListener("click", () => this.dialogo.close())
+    const pestanas = [...this.el.querySelectorAll("[role=tab]")]
+    for (const t of pestanas) {
+      t.addEventListener("click", () => this.pestana(t.dataset.pestana))
+      // Flechas entre pestañas, como pide el patrón de ARIA.
+      t.addEventListener("keydown", e => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return
+        const otra = pestanas[(pestanas.indexOf(t) + (e.key === "ArrowRight" ? 1 : -1) + pestanas.length) % pestanas.length]
+        otra.focus()
+        this.pestana(otra.dataset.pestana)
+      })
+    }
+    this.el.querySelector("[data-bajar-datos]").addEventListener("click", () => this.descargarDatos())
+    // Si la ventana cambia, la hoja cambia de tamaño y el plano vivo la sigue.
+    this.observador = new ResizeObserver(() => { if (this.vivo) this.acomodarVivo() })
+    this.observador.observe(this.capaViva.parentElement)
+    this.dialogo.addEventListener("close", () => {
+      this.generacion++
+      this.vivo?.remove()
+      this.vivo = null
+      this.hoja.replaceChildren()
+    })
   },
 
   destroyed() {
     document.removeEventListener("click", this.alAbrir)
+    this.observador?.disconnect()
+    this.vivo?.remove()
   },
 
   opciones() {
-    const d = new FormData(this.form)
-    const o = Object.fromEntries([...d.entries()].filter(([k]) => k !== "logo"))
+    const o = Object.fromEntries([...new FormData(this.form).entries()].filter(([k]) => k !== "logo"))
     return {...o, logo: o.modo === "infografia" ? this.logo : null}
   },
 
@@ -956,8 +1103,8 @@ export const Lamina = {
     const o = this.opciones()
     this.el.querySelector("[data-orientacion]").disabled = o.tamano === "social"
     this.el.querySelector("[data-infografia]").hidden = o.modo !== "infografia"
-    const {titulo, bajada, notas, ...resto} = o
-    guardarLocal(PREFERENCIAS, {...resto, logo: undefined})
+    const {titulo, bajada, notas, logo, ...resto} = o
+    guardarLocal(PREFERENCIAS, resto)
     this.el.querySelector("[data-quitar-logo]").hidden = !this.logo
   },
 
@@ -969,12 +1116,23 @@ export const Lamina = {
     return document.getElementById("mapa-tecnico")?.planoMapo
   },
 
+  pestana(cual) {
+    for (const t of this.el.querySelectorAll("[role=tab]")) {
+      const activa = t.dataset.pestana === cual
+      t.setAttribute("aria-selected", String(activa))
+      t.tabIndex = activa ? 0 : -1
+      this.el.querySelector(`#${t.getAttribute("aria-controls")}`).hidden = !activa
+    }
+    if (cual === "datos") this.listarDatos()
+    else this.previa()
+  },
+
   abrir() {
     const map = this.plano()
     if (!map) return
     this.pushEvent("lamina", {}, servidor => {
       this.servidor = servidor
-      this.camara = camara(map)
+      this.vista = vistaDe(map, recuadroVisible(map))
       this.logo = leerLocal(logoClave(servidor.equipo), null)
       const titulo = this.form.elements.titulo
       if (!titulo.value || titulo.value === this.tituloPrevio) titulo.value = servidor.lugar
@@ -983,28 +1141,72 @@ export const Lamina = {
       if (!autor.value && servidor.equipo) autor.value = servidor.equipo
       this.ajustar()
       this.avisar("")
+      this.estadoDatos.textContent = ""
       this.dialogo.showModal()
-      this.previa()
+      this.pestana("mapa")
     })
   },
 
+  // El área: se mueve el plano vivo; los botones lo llevan a la pantalla o a la zona.
+  encuadrar(caja, relleno = 0) {
+    if (!this.vivo) return
+    this.vivo.fitBounds(caja, {padding: relleno, animate: false})
+    this.vista = vistaDe(this.vivo, cajaDe(this.vivo.getBounds()))
+    this.previa()
+  },
+
   async previa() {
-    if (!this.dialogo.open) return
+    if (!this.dialogo.open || this.el.querySelector("#panel-mapa").hidden) return
     const yo = ++this.generacion
     const opciones = this.opciones()
     this.hoja.setAttribute("aria-busy", "true")
     try {
       await cargarTipografias(opciones)
       const {frontera} = await cargar()
-      const lamina = await componer(opciones, this.servidor, this.camara(1, "jpeg"), frontera)
+      const primera = !this.vivo
+      // La primera vez no hay plano vivo: la composición dice dónde va el marco
+      // y la escala sale en la segunda vuelta.
+      const foto = this.vivo ? fotoPrevia(this.vivo) : async () => ({url: null, metros: null, marcas: [], recuadro: this.vista.bounds})
+      const lamina = await componer(opciones, this.servidor, foto, frontera)
       if (yo !== this.generacion) return
-      const svg = await svgCompleto(lamina, {incrustar: false})
-      if (yo !== this.generacion) return
-      this.hoja.innerHTML = svg.replace(/^<\?xml[^>]*>\s*/, "")
+      this.hoja.innerHTML = sinDeclaracion(await svgCompleto(lamina, {incrustar: false}))
+      await this.acomodarVivo()
+      if (primera && this.vivo && yo === this.generacion) {
+        const otra = await componer(opciones, this.servidor, fotoPrevia(this.vivo), frontera)
+        if (yo === this.generacion) this.hoja.innerHTML = sinDeclaracion(await svgCompleto(otra, {incrustar: false}))
+      }
     } catch (error) {
       if (yo === this.generacion) this.avisar(`No se pudo armar la vista previa: ${error.message}`)
     } finally {
       if (yo === this.generacion) this.hoja.removeAttribute("aria-busy")
+    }
+  },
+
+  // El plano vivo, debajo del hueco del papel.
+  async acomodarVivo() {
+    const marco = this.hoja.querySelector("[data-marco]")
+    if (!marco) return
+    const caja = marco.getBoundingClientRect(), base = this.capaViva.parentElement.getBoundingClientRect()
+    Object.assign(this.capaViva.style, {
+      left: `${caja.left - base.left}px`, top: `${caja.top - base.top}px`,
+      width: `${caja.width}px`, height: `${caja.height}px`,
+    })
+    if (!this.vivo) {
+      const vivo = await planoVivo(this.plano(), this.capaViva, this.vista)
+      if (!this.dialogo.open) return vivo.remove()
+      this.vivo = vivo
+      let espera = null
+      // Solo lo que mueve la persona cambia el área (no el encuadre de código).
+      vivo.on("moveend", e => {
+        if (!e.originalEvent) return
+        this.vista = vistaDe(vivo, cajaDe(vivo.getBounds()))
+        clearTimeout(espera)
+        espera = setTimeout(() => this.previa(), 300)
+      })
+    } else {
+      this.vivo.resize()
+      if (this.vista.pitch > 0) this.vivo.jumpTo({center: this.vista.center, zoom: this.vista.zoom + Math.log2(caja.width / this.vista.ancho)})
+      else this.vivo.fitBounds(this.vista.bounds, {padding: 0, animate: false})
     }
   },
 
@@ -1018,24 +1220,74 @@ export const Lamina = {
     try {
       await cargarTipografias(opciones)
       const {frontera} = await cargar()
-      const lamina = await componer(opciones, this.servidor, this.camara(pag.factor, formato === "png" ? "png" : "jpeg"), frontera)
+      const map = this.plano()
+      const vista = this.vista
+      const foto = async (ancho, alto) => {
+        const f = await fotografiar(map, ancho, alto, pag.factor, vista)
+        return {...f, url: formato === "png" ? f.lienzo.toDataURL("image/png") : f.lienzo.toDataURL("image/jpeg", 0.9)}
+      }
+      const lamina = await componer(opciones, this.servidor, foto, frontera)
       let blob
       if (formato === "svg") blob = new Blob([await svgCompleto(lamina)], {type: "image/svg+xml"})
       else {
         const lienzo = await lienzoDe(lamina)
         blob = formato === "pdf" ? await pdfDe(lienzo, pag, {titulo: lamina.titulo, autor: opciones.autor}) : await pngDe(lienzo)
       }
-      const url = URL.createObjectURL(blob)
-      const a = Object.assign(document.createElement("a"), {href: url, download: `${nombreArchivo(lamina.titulo, opciones.tamano)}.${formato}`})
-      document.body.append(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 60000)
-      this.avisar(`Listo: ${a.download} (${(blob.size / 1048576).toLocaleString("es-MX", {maximumFractionDigits: 1})} MB).`)
+      const nombre = `${nombreArchivo(lamina.titulo, opciones.tamano)}.${formato}`
+      bajar(blob, nombre)
+      this.avisar(`Listo: ${nombre} (${megas(blob.size)} MB).`)
     } catch (error) {
       this.avisar(`No se pudo armar el ${formato.toUpperCase()}: ${error.message}`)
     } finally {
       botones.forEach(b => { b.disabled = false })
+    }
+  },
+
+  listarDatos() {
+    this.tablas = tablasPuestas(this.servidor)
+    const lista = this.el.querySelector("[data-lista-datos]")
+    lista.replaceChildren()
+    const publicas = this.tablas.filter(t => !t.propia)
+    for (const [i, t] of this.tablas.entries()) {
+      const li = document.createElement("li")
+      if (t.propia) {
+        li.className = "completo-nota"
+        li.textContent = `${t.titulo}: tus archivos se bajan completos desde la página de tu equipo.`
+      } else {
+        const label = document.createElement("label")
+        const caja = Object.assign(document.createElement("input"), {type: "checkbox", checked: true, value: String(i), name: "tabla"})
+        const texto = document.createElement("span")
+        texto.textContent = `${t.titulo} `
+        const cuantos = document.createElement("em")
+        cuantos.textContent = `${t.objetos.toLocaleString("es-MX")} ${t.objetos === 1 ? "objeto" : "objetos"}`
+        texto.append(cuantos)
+        label.append(caja, texto)
+        li.append(label)
+      }
+      lista.append(li)
+    }
+    this.el.querySelector("[data-sin-datos]").hidden = publicas.length > 0
+    this.el.querySelector("[data-bajar-datos]").disabled = publicas.length === 0
+  },
+
+  async descargarDatos() {
+    const formato = this.el.querySelector("input[name=formato_datos]:checked")?.value || "csv"
+    const elegidas = [...this.el.querySelectorAll("[data-lista-datos] input[name=tabla]:checked")].map(c => this.tablas[+c.value])
+    if (!elegidas.length) {
+      this.estadoDatos.textContent = "Elige al menos un acetato."
+      return
+    }
+    const boton = this.el.querySelector("[data-bajar-datos]")
+    boton.disabled = true
+    this.estadoDatos.textContent = "Armando el archivo..."
+    try {
+      const {blob, nombre} = await pedirDatos(formato, elegidas, this.servidor)
+      bajar(blob, nombre)
+      this.estadoDatos.textContent = `Listo: ${nombre} (${megas(blob.size)} MB).`
+    } catch (error) {
+      this.estadoDatos.textContent = `No se pudo: ${error.message}`
+    } finally {
+      boton.disabled = false
     }
   },
 }

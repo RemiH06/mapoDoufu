@@ -1,0 +1,60 @@
+# Descarga de datos (`/mapa`, pestaña Datos)
+
+Desde el 2026-11-29. En "Descargar" (rótulo de `/mapa`; en el celular, al final
+de la charola), la pestaña **Datos** baja lo que está puesto en el plano: una
+tabla por acetato, en la zona elegida, tal como se dibujó. La pestaña **Mapa**
+es la lámina (`mapa-completo.md`).
+
+## Qué se baja
+
+- Los GeoJSON que el plano tiene de cada acetato puesto (`acetatosMapo()` del
+  hook `MapaTecnico`): si un acetato trae varios (transporte: rutas y paradas;
+  riesgos: un peligro por tabla), cada uno es una tabla.
+- Las propiedades de cada objeto como columnas: un nivel de anidado se vuelve
+  `a_b`; listas y lo más hondo, JSON. Lo interno de Mapo (lo que empieza con
+  `_`) no sale. Si una propiedad choca con un nombre que el formato ya usa
+  (`geometria`, `geom`, `fid`...), se le agrega `_dato`.
+- La geometría simplificada con que se dibuja: sirve para análisis por zona,
+  no para medir bordes finos (para eso, el marco geoestadístico de INEGI).
+- Las fuentes de cada acetato con su versión (`Cita.armar/2`, campo `corta`),
+  siempre dentro del archivo, más la atribución de OpenStreetMap.
+- **"Tus datos" no:** el plano solo tiene su ubicación y el equipo ya tiene el
+  archivo completo en su página.
+
+Gratis por zona (decisión de Remi, 2026-11-29): lo que llega ya respeta los
+topes de cada vista (5,000 km² donde los hay). Todo el país o muchas zonas de
+un jalón queda para la parte de paga (API y descargas masivas).
+
+## Formatos
+
+| Formato | Archivo | Qué trae |
+|---|---|---|
+| CSV, TSV | zip | Una tabla por acetato (UTF-8 con BOM para Excel), geometría en WKT, `LEEME.txt` |
+| XLSX | `.xlsx` | Una hoja por acetato y la hoja `fuentes`; geometrías de más de 32,767 caracteres no caben en una celda y lo dicen |
+| GeoJSON | zip | Uno por acetato, EPSG:4326 |
+| GeoPackage | `.gpkg` | Una capa por acetato y la tabla `fuentes`, en un archivo |
+| Shapefile | zip | Uno por acetato y tipo de geometría (el formato no los mezcla), `.prj` y `.cpg`; si un nombre de campo pasa de 10 caracteres, `<tabla>_campos.csv` da la equivalencia |
+| GeoParquet 1.1 | zip | Uno por acetato, geometría WKB, metadatos `geo` (sin `crs`: es WGS 84) y las fuentes en `mapo_fuentes` |
+| SQL | zip | `CREATE TABLE` con `geometry(Geometry, 4326)`, `INSERT` en EWKB, índice GiST, todo en una transacción |
+
+Validados con GDAL (`ogrinfo`, imagen `ghcr.io/osgeo/gdal:ubuntu-full`) sobre
+una descarga real de Guadalajara: GeoPackage, Shapefile y GeoParquet abren con
+sus conteos y en WGS 84.
+
+## Cómo funciona
+
+1. El navegador arma `{zona, fecha, enlace, tablas: [{nombre, titulo, fuentes, objetos}]}`.
+2. `POST /mapa/descarga?formato=...` (`DescargaController`, con sesión y token
+   CSRF) lee el cuerpo crudo con tope de 50 MB y lo pasa sin tocar a
+   `mapo_core`, `POST /exportar` (`exportar.py`).
+3. `mapo_core` valida (hasta 30 tablas y 200,000 objetos, GeoJSON legible) y
+   escribe el formato. Sin pandas ni GDAL: shapely, openpyxl, pyshp, pyarrow y
+   sqlite3 (el GeoPackage sigue la especificación de la OGC a mano).
+
+## Cuidados
+
+- **Fórmulas en hojas de cálculo:** en CSV, TSV y XLSX, un texto que empieza con
+  `=`, `+`, `-` o `@` (y no es número) lleva un apóstrofo delante, para que
+  Excel no lo ejecute. En SQL las comillas se duplican.
+- Lo que manda el navegador es lo que la persona ya tiene en pantalla: el
+  archivo es suyo y no se guarda nada en el servidor.

@@ -16,6 +16,7 @@ dependencies = [
     "defusedxml>=0.7",
     "pyshp>=3.0",
     "rasterio>=1.4",
+    "pyarrow>=17",
 ]
 
 [project.optional-dependencies]

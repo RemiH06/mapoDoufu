@@ -289,12 +289,12 @@ defmodule MapoWeb.MapaLive.Index do
 
         <dd class="rotulo-accion">
           <button type="button" id="abrir-lamina" class="enlace" data-abrir-lamina>
-            Mapa completo
+            Descargar
           </button>
         </dd>
       </dl>
 
-      <.lamina_dialogo />
+      <.descarga_dialogo />
 
       <nav
         id="charola"
@@ -333,10 +333,10 @@ defmodule MapoWeb.MapaLive.Index do
           <em>{if @sesion, do: @sesion.nombre, else: "sin sesión"}</em>
         </button>
 
-        <%!-- En el celular el rótulo no cabe: el mapa completo se abre desde aquí. --%>
+        <%!-- En el celular el rótulo no cabe: la descarga se abre desde aquí. --%>
         <button type="button" class="pestana pestana-lamina" data-abrir-lamina>
-          <span class="pelicula" aria-hidden="true"></span> <b>Mapa completo</b>
-          <em>PNG, PDF o SVG</em>
+          <span class="pelicula" aria-hidden="true"></span> <b>Descargar</b>
+          <em>mapa o datos</em>
         </button>
 
         <button
@@ -359,9 +359,9 @@ defmodule MapoWeb.MapaLive.Index do
     """
   end
 
-  # El mapa completo (docs/producto/mapa-completo.md): todo lo arma el hook
-  # Lamina en el navegador; LiveView no lo toca (phx-update="ignore").
-  defp lamina_dialogo(assigns) do
+  # "Descargar" (docs/producto/mapa-completo.md y descargas.md): todo lo arma
+  # el hook Lamina en el navegador; LiveView no lo toca (phx-update="ignore").
+  defp descarga_dialogo(assigns) do
     assigns =
       assign(assigns,
         titulares: [
@@ -371,50 +371,56 @@ defmodule MapoWeb.MapaLive.Index do
           "Architects Daughter",
           "Caveat",
           "IBM Plex Mono"
+        ],
+        formatos: [
+          {"csv", "CSV", "Tablas para Excel, R o pandas; la geometría en WKT."},
+          {"xlsx", "Excel", "Una hoja por acetato y una de fuentes."},
+          {"gpkg", "GeoPackage", "Un solo archivo con todas las capas, para QGIS o ArcGIS."},
+          {"geojson", "GeoJSON", "Para la web y casi cualquier SIG."},
+          {"shp", "Shapefile", "El formato de siempre de ArcGIS, en un zip."},
+          {"parquet", "GeoParquet", "Para DuckDB, pandas o R con arrow."},
+          {"sql", "SQL", "CREATE TABLE e INSERT para PostGIS."},
+          {"tsv", "TSV", "Como CSV, separado por tabuladores."}
         ]
       )
 
     ~H"""
     <div id="lamina" phx-hook="Lamina" phx-update="ignore">
-      <dialog class="completo" aria-labelledby="lamina-titulo">
-        <div class="completo-caja">
-          <form class="completo-form" method="dialog">
-            <div class="completo-cabeza">
-              <h2 id="lamina-titulo">Mapa completo</h2>
-              <button type="submit" class="enlace">Cerrar</button>
-            </div>
+      <dialog class="completo" aria-labelledby="completo-titulo">
+        <div class="completo-cabeza">
+          <h2 id="completo-titulo">Descargar</h2>
+          <div class="completo-pestanas" role="tablist" aria-label="Qué descargar">
+            <button
+              type="button"
+              role="tab"
+              id="pestana-mapa"
+              aria-controls="panel-mapa"
+              aria-selected="true"
+              data-pestana="mapa"
+            >
+              Mapa
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="pestana-datos"
+              aria-controls="panel-datos"
+              aria-selected="false"
+              tabindex="-1"
+              data-pestana="datos"
+            >
+              Datos
+            </button>
+          </div>
+          <button type="button" class="completo-cerrar" data-cerrar aria-label="Cerrar">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
 
-            <p class="completo-ayuda">
-              Lo que se ve del plano, con su leyenda, escala, norte, ubicación y fuentes. Mueve el plano antes de abrir esto para cambiar el encuadre.
-            </p>
-
-            <label class="completo-campo">
-              <span class="etiqueta">Título</span>
-              <input name="titulo" maxlength="120" class="cinta-control" autocomplete="off" />
-            </label>
-
-            <label class="completo-campo">
-              <span class="etiqueta">Bajada (opcional)</span>
-              <textarea name="bajada" rows="2" maxlength="400" class="cinta-control"></textarea>
-            </label>
-
-            <label class="completo-campo">
-              <span class="etiqueta">Notas de método (opcional)</span>
-              <textarea name="notas" rows="2" maxlength="600" class="cinta-control"></textarea>
-            </label>
-
-            <label class="completo-campo">
-              <span class="etiqueta">Elaboró</span>
-              <input
-                name="autor"
-                maxlength="120"
-                class="cinta-control"
-                placeholder="Tu nombre o el de tu equipo"
-                autocomplete="off"
-              />
-            </label>
-
-            <div class="completo-fila">
+        <div id="panel-mapa" role="tabpanel" aria-labelledby="pestana-mapa" class="completo-caja">
+          <form class="completo-form" data-form-mapa>
+            <fieldset class="completo-grupo">
+              <legend>Hoja</legend>
               <label class="completo-campo">
                 <span class="etiqueta">Tamaño</span>
                 <select name="tamano" class="cinta-control">
@@ -424,58 +430,149 @@ defmodule MapoWeb.MapaLive.Index do
                   <option value="social">1080 x 1350 (redes)</option>
                 </select>
               </label>
-
-              <fieldset class="completo-campo" data-orientacion>
+              <fieldset class="completo-segmentos" data-orientacion>
                 <legend class="etiqueta">Orientación</legend>
                 <label><input type="radio" name="orientacion" value="vertical" checked /> Vertical</label>
                 <label><input type="radio" name="orientacion" value="horizontal" /> Horizontal</label>
               </fieldset>
-            </div>
-
-            <fieldset class="completo-campo">
-              <legend class="etiqueta">Estilo</legend>
-              <label><input type="radio" name="modo" value="tecnico" checked /> Técnico</label>
-              <label><input type="radio" name="modo" value="infografia" /> Infografía</label>
             </fieldset>
 
-            <div class="completo-infografia" data-infografia hidden>
-              <div class="completo-fila">
+            <fieldset class="completo-grupo">
+              <legend>Textos</legend>
+              <label class="completo-campo">
+                <span class="etiqueta">Título</span>
+                <input name="titulo" maxlength="120" class="cinta-control" autocomplete="off" />
+              </label>
+              <label class="completo-campo">
+                <span class="etiqueta">Bajada</span>
+                <textarea
+                  name="bajada"
+                  rows="2"
+                  maxlength="400"
+                  class="cinta-control"
+                  placeholder="Opcional: qué muestra el mapa"
+                ></textarea>
+              </label>
+              <label class="completo-campo">
+                <span class="etiqueta">Elaboró</span>
+                <input
+                  name="autor"
+                  maxlength="120"
+                  class="cinta-control"
+                  placeholder="Tu nombre o el de tu equipo"
+                  autocomplete="off"
+                />
+              </label>
+              <label class="completo-campo">
+                <span class="etiqueta">Notas de método</span>
+                <textarea
+                  name="notas"
+                  rows="2"
+                  maxlength="600"
+                  class="cinta-control"
+                  placeholder="Opcional: se suman a las de cada acetato"
+                ></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset class="completo-grupo">
+              <legend>Estilo</legend>
+              <fieldset class="completo-segmentos">
+                <legend class="sr-only">Estilo de la hoja</legend>
+                <label><input type="radio" name="modo" value="tecnico" checked /> Técnico</label>
+                <label><input type="radio" name="modo" value="infografia" /> Infografía</label>
+              </fieldset>
+              <div class="completo-infografia" data-infografia hidden>
                 <label class="completo-campo">
                   <span class="etiqueta">Letra del título</span>
                   <select name="tipografia" class="cinta-control">
                     <option :for={t <- @titulares} value={t}>{t}</option>
                   </select>
                 </label>
-
                 <label class="completo-campo">
                   <span class="etiqueta">Color del equipo</span>
                   <input type="color" name="color" value="#b3301c" class="completo-color" />
                 </label>
+                <div class="completo-campo completo-ancho">
+                  <label for="lamina-logo" class="etiqueta">Logo (PNG o JPEG, hasta 2 MB)</label>
+                  <input id="lamina-logo" type="file" name="logo" accept="image/png,image/jpeg" />
+                  <button type="button" class="enlace" data-quitar-logo hidden>Quitar el logo</button>
+                  <p class="completo-ayuda">No se sube: se queda en este navegador.</p>
+                </div>
               </div>
+            </fieldset>
+          </form>
 
-              <div class="completo-campo">
-                <label for="lamina-logo" class="etiqueta">Logo (PNG o JPEG, hasta 2 MB)</label>
-                <input id="lamina-logo" type="file" name="logo" accept="image/png,image/jpeg" />
-                <button type="button" class="enlace" data-quitar-logo hidden>Quitar el logo</button>
-                <p class="completo-ayuda">No se sube: se queda en este navegador.</p>
+          <div class="completo-derecha">
+            <div class="completo-area">
+              <p class="completo-ayuda">
+                <b>Área:</b> arrastra y acerca el mapa dentro de la hoja.
+              </p>
+              <div class="completo-area-botones">
+                <button type="button" class="boton chico" data-encuadre="pantalla">
+                  Como en la pantalla
+                </button>
+                <button type="button" class="boton chico" data-encuadre="zona">Toda la zona</button>
               </div>
             </div>
+
+            <figure class="completo-previa">
+              <div class="completo-lienzo">
+                <div class="completo-vivo" data-vivo></div>
+                <div class="completo-hoja" data-hoja role="img" aria-label="Vista previa de la hoja">
+                </div>
+              </div>
+            </figure>
 
             <div class="completo-pie">
               <p class="completo-estado" role="status" aria-live="polite" data-estado></p>
               <div class="completo-botones">
+                <span class="etiqueta">Descargar como</span>
                 <button type="button" class="boton primario" data-formato="png">PNG</button>
                 <button type="button" class="boton" data-formato="pdf">PDF</button>
                 <button type="button" class="boton" data-formato="svg">SVG</button>
               </div>
             </div>
-          </form>
+          </div>
+        </div>
 
-          <figure class="completo-previa">
-            <div class="completo-hoja" data-hoja role="img" aria-label="Vista previa del mapa completo">
+        <div
+          id="panel-datos"
+          role="tabpanel"
+          aria-labelledby="pestana-datos"
+          class="completo-datos"
+          hidden
+        >
+          <section class="completo-grupo">
+            <h3>Acetatos</h3>
+            <p class="completo-ayuda">
+              Lo que está puesto en el plano, en la zona elegida, tal como se dibujó: cada valor con su fuente, sin combinar.
+            </p>
+            <ul class="completo-lista" data-lista-datos></ul>
+            <p class="completo-ayuda" data-sin-datos hidden>
+              No hay acetatos con datos puestos. Pon alguno desde la charola y vuelve aquí.
+            </p>
+          </section>
+
+          <fieldset class="completo-grupo">
+            <legend>Formato</legend>
+            <div class="completo-formatos">
+              <label :for={{{clave, nombre, que}, i} <- Enum.with_index(@formatos)}>
+                <input type="radio" name="formato_datos" value={clave} checked={i == 0} />
+                <span><b>{nombre}</b> {que}</span>
+              </label>
             </div>
-            <figcaption>Vista previa</figcaption>
-          </figure>
+            <p class="completo-ayuda">
+              Coordenadas en grados (WGS 84). Las fuentes de cada tabla van dentro del archivo: en LEEME.txt, en la hoja o en la tabla "fuentes".
+            </p>
+          </fieldset>
+
+          <div class="completo-pie">
+            <p class="completo-estado" role="status" aria-live="polite" data-estado-datos></p>
+            <div class="completo-botones">
+              <button type="button" class="boton primario" data-bajar-datos>Descargar datos</button>
+            </div>
+          </div>
         </div>
       </dialog>
     </div>
@@ -1879,13 +1976,12 @@ defmodule MapoWeb.MapaLive.Index do
     a = socket.assigns
     enlace = Cita.enlace(ruta_mapa(params_url(a)))
 
-    publicas =
-      a
-      |> activas()
-      |> Enum.filter(&(&1 in @citables))
-      |> Enum.flat_map(&citas(a, &1, enlace))
-      |> Enum.reject(&is_nil/1)
-      |> Enum.map(& &1.corta)
+    por_capa =
+      for id <- activas(a), id in @citables, into: %{} do
+        {id, a |> citas(id, enlace) |> Enum.reject(&is_nil/1) |> Enum.map(& &1.corta)}
+      end
+
+    publicas = a |> activas() |> Enum.flat_map(&Map.get(por_capa, &1, []))
 
     propias = for ab <- a.abiertas, do: "Datos del equipo: #{ab.capa.nombre} (#{ab.capa.archivo})."
 
@@ -1896,7 +1992,9 @@ defmodule MapoWeb.MapaLive.Index do
        enlace: enlace,
        equipo: a.sesion && a.sesion.team.name,
        sesion: a.sesion && a.sesion.nombre,
-       fuentes: Enum.uniq(publicas ++ propias)
+       fuentes: Enum.uniq(publicas ++ propias),
+       # La descarga de datos lleva las de cada acetato con su tabla.
+       fuentes_por_capa: por_capa
      }, socket}
   end
 
