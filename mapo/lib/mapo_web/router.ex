@@ -82,8 +82,10 @@ defmodule MapoWeb.Router do
 
     live_session :require_authenticated_user,
       on_mount: [{MapoWeb.UserAuth, :require_authenticated}] do
-      live "/users/settings", UserLive.Settings, :edit
-      live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
+      live "/configuracion", ConfigLive.Index, :index
+      live "/configuracion/:apartado", ConfigLive.Index, :index
+      # La ruta de siempre: es la que llevan los correos de cambio ya mandados.
+      live "/users/settings/confirm-email/:token", ConfigLive.Index, :confirm_email
 
       live "/teams", TeamLive.Index, :index
       live "/teams/new", TeamLive.New, :new
@@ -104,6 +106,7 @@ defmodule MapoWeb.Router do
     end
 
     post "/users/update-password", UserSessionController, :update_password
+    get "/users/settings", PageController, :a_configuracion
   end
 
   scope "/", MapoWeb do

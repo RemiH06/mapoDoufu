@@ -1,0 +1,132 @@
+/* /configuracion (MapoWeb.ConfigLive.Index): barra lateral de apartados y la
+   hoja del apartado. En celular la barra se vuelve una tira arriba. */
+
+@layer components {
+  .config {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+  .config-barra {
+    position: sticky;
+    top: 12px;
+    margin-top: 12px;
+    padding: 14px 0 10px;
+  }
+  .config-barra-titulo {
+    padding: 0 16px 6px;
+    font-family: var(--cond);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+  .config-barra a {
+    display: block;
+    padding: 7px 16px;
+    font-family: var(--cond);
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--text2);
+    border-left: 3px solid transparent;
+  }
+  .config-barra a:hover {
+    color: var(--text);
+  }
+  .config-barra a[aria-current] {
+    color: var(--text);
+    border-left-color: var(--accent);
+    background: var(--bg2);
+  }
+
+  .config-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .config-opciones [aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .config-campo {
+    display: grid;
+    gap: 6px;
+  }
+  .config-campo legend {
+    margin-bottom: 4px;
+    font-family: var(--cond);
+    font-weight: 600;
+    font-size: 17px;
+  }
+  .config-radio {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    cursor: pointer;
+  }
+  .config-radio input {
+    accent-color: var(--accent);
+    flex: none;
+  }
+
+  /* Las muestras de cifras y fechas: con Barlow el punto y la coma casi no se distinguen. */
+  .config-radio .muestra {
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+
+  .config-muestra {
+    display: flex;
+    gap: 6px;
+  }
+  .config-muestra span {
+    width: 44px;
+    height: 10px;
+    background: var(--v);
+  }
+
+  .config-pregunta {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+  }
+  .config-pregunta summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .config-pregunta p {
+    margin-top: 6px;
+    color: var(--text2);
+  }
+
+  @media (max-width: 760px) {
+    .config {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .config-barra {
+      position: static;
+      padding: 6px 4px;
+    }
+    .config-barra-titulo {
+      display: none;
+    }
+    .config-barra ul {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .config-barra a {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-left: 0;
+      border-bottom: 3px solid transparent;
+    }
+    .config-barra a[aria-current] {
+      border-bottom-color: var(--accent);
+    }
+  }
+}

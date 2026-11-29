@@ -10,6 +10,9 @@ defmodule Mapo.Accounts.User do
     field :authenticated_at, :utc_datetime, virtual: true
     # Clave de la zona común: mun:14039, zm:14.1.01... (docs/producto/zona.md).
     field :zona_operacion, :string
+    embeds_one :preferencias, Mapo.Accounts.Preferencias,
+      on_replace: :update,
+      defaults_to_struct: true
 
     timestamps(type: :utc_datetime)
   end
@@ -25,6 +28,13 @@ defmodule Mapo.Accounts.User do
     |> validate_format(:zona_operacion, ~r/^(ent|mun|zm|cp|col|pol|cir):[0-9.,;_\-]+$/,
       message: "no es una zona"
     )
+  end
+
+  @doc "Accesibilidad, cifras y fechas (Mapo.Accounts.Preferencias)."
+  def preferencias_changeset(user, attrs) do
+    user
+    |> cast(%{preferencias: attrs}, [])
+    |> cast_embed(:preferencias)
   end
 
   @doc """

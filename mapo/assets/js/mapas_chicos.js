@@ -40,7 +40,7 @@ export const MapasChicos = {
     this.tamano = new ResizeObserver(() => this._pedir())
     this.tamano.observe(this.el)
     this.tema = new MutationObserver(() => this._pedir())
-    this.tema.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]})
+    this.tema.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme", "data-contraste", "data-daltonismo"]})
   },
 
   destroyed() {

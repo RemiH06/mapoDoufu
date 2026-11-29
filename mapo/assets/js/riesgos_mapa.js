@@ -1,3 +1,4 @@
+import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, escapar, fuente, quitar, bordes, circulo, ficha, margenHoja} from "./plano"
 import {conZona} from "./zona_plano"
 import {cargarPeligros, pintarPeligro, textoPeligro, iconoHtml, tintaDe, coloresDe, esPuntos} from "./peligros"
@@ -30,7 +31,7 @@ class ControlCapas {
     const colores = coloresDe([...visibles])
     this.el.innerHTML = `<summary>En el plano</summary>` + capas.map(({clave, titulo, datos}) =>
       `<label><input type="checkbox" value="${escapar(clave)}" ${visibles.has(clave) ? "checked" : ""}>
-        ${iconoHtml(clave, tintaDe(clave))} <span>${escapar(titulo)}${esPuntos(clave) ? ` (${(datos.total ?? datos.features.length).toLocaleString("es-MX")})` : ""}</span></label>`).join("") +
+        ${iconoHtml(clave, tintaDe(clave))} <span>${escapar(titulo)}${esPuntos(clave) ? ` (${(datos.total ?? datos.features.length).toLocaleString(localeCifras())})` : ""}</span></label>`).join("") +
       (colores.length ? `<ul class="control-colores">${colores.map(([v, t, hueco]) =>
         `<li><span class="muestra${hueco ? " hueca" : ""}" style="--color:var(${v})"></span>${t}</li>`).join("")}</ul>` : "")
   }

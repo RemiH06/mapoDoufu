@@ -1,3 +1,4 @@
+import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, oscuro, escapar, fuente, quitar, indexar, bordes, recuadroDePuntos, relleno, ficha} from "./plano"
 import {Marcas} from "./marcas"
 import {ESTADOS_BBOX} from "./estados_bbox"
@@ -14,7 +15,7 @@ const valorFicha = (columna, valor) =>
 // Precio de oferta por AGEB (docs/producto/precio-estimado.md): la mediana de los
 // anuncios tal cual, o el rango con la cobertura medida en su municipio. Nunca un
 // número solo donde lo que hay es un rango.
-const pesos = v => `$${Math.round(v).toLocaleString("es-MX")}`
+const pesos = v => `$${Math.round(v).toLocaleString(localeCifras())}`
 const valorPrecio = ({fuente, valor, rango_bajo, rango_alto, anio_tabla, cobertura, n_base, metodo}) => {
   if (fuente === "anuncios")
     return `Precio pedido: ${pesos(valor)} por vivienda (julio de ${anio_tabla})<br>Mediana de unos ${n_base} ${n_base === 1 ? "anuncio" : "anuncios"} de venta (IIEG)`
@@ -84,7 +85,7 @@ const porClase = (valores, otro = 0, prop = "k") => ["match", ["get", prop], ...
 
 const cifraFicha = v => v === null || v === undefined
   ? "sin dato"
-  : v.toLocaleString("es-MX", {maximumFractionDigits: Math.abs(v) < 10 ? 2 : 1})
+  : v.toLocaleString(localeCifras(), {maximumFractionDigits: Math.abs(v) < 10 ? 2 : 1})
 
 export const MapaTecnico = {
   mounted() {
@@ -587,7 +588,7 @@ export const MapaTecnico = {
       }
       const cifra = valor === null || valor === undefined
         ? `sin dato${nota ? ` (${escapar(nota)})` : ""}`
-        : `${valor.toLocaleString("es-MX", {maximumFractionDigits: 1})} ${escapar(unidad)}${cv != null ? ` · CV ${cv.toLocaleString("es-MX", {maximumFractionDigits: 1})}` : ""}`
+        : `${valor.toLocaleString(localeCifras(), {maximumFractionDigits: 1})} ${escapar(unidad)}${cv != null ? ` · CV ${cv.toLocaleString(localeCifras(), {maximumFractionDigits: 1})}` : ""}`
       ficha(this.map, this.ml, lugar, `<strong>${escapar(nomgeo)}</strong><br>${escapar(etiqueta)}: ${cifra}`)
       this.pushEvent("ficha_vivienda", {cvegeo: `${props.cve_ent ?? ""}${cve_mun}`})
     }
@@ -691,9 +692,9 @@ export const MapaTecnico = {
     const paso = origen === "osm"
       ? "De OpenStreetMap: sin horarios"
       : cada
-        ? `Pasa cada ${cada.toLocaleString("es-MX")} min de 7 a 9 de un día hábil${est ? " (frecuencia del feed, no horario exacto)" : ""}`
+        ? `Pasa cada ${cada.toLocaleString(localeCifras())} min de 7 a 9 de un día hábil${est ? " (frecuencia del feed, no horario exacto)" : ""}`
         : "Sin pasadas útiles de 7 a 9 de un día hábil"
-    const dia = vd ? `<br>${vd.toLocaleString("es-MX")} viajes en el día` : ""
+    const dia = vd ? `<br>${vd.toLocaleString(localeCifras())} viajes en el día` : ""
     return `<strong>${nombre}</strong><br>${quien}<br>${paso}${dia}`
   },
 

@@ -49,6 +49,7 @@ defmodule MapoWeb.UserSessionController do
 
       user = Accounts.get_user_by_email_and_password(email, password) ->
         conn
+        |> volver_a(user_params)
         |> put_flash(:info, info)
         |> UserAuth.log_in_user(user, user_params)
 
@@ -61,6 +62,15 @@ defmodule MapoWeb.UserSessionController do
     end
   end
 
+  # Quien vuelve a entrar desde la configuración (modo sudo) regresa al apartado
+  # del que venía. Solo apartados conocidos: nada de rutas arbitrarias.
+  @apartados ~w(cuenta seguridad apariencia formato avisos uso datos ayuda)
+
+  defp volver_a(conn, %{"volver" => apartado}) when apartado in @apartados,
+    do: put_session(conn, :user_return_to, "/configuracion/" <> apartado)
+
+  defp volver_a(conn, _params), do: conn
+
   def update_password(conn, %{"user" => user_params} = params) do
     user = conn.assigns.current_scope.user
     true = Accounts.sudo_mode?(user)
@@ -70,7 +80,7 @@ defmodule MapoWeb.UserSessionController do
     UserAuth.disconnect_sessions(expired_tokens)
 
     conn
-    |> put_session(:user_return_to, ~p"/users/settings")
+    |> put_session(:user_return_to, ~p"/configuracion/seguridad")
     |> create(params, "¡Contraseña actualizada con éxito!")
   end
 

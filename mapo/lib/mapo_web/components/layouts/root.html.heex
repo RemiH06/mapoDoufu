@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-piel={assigns[:piel_raiz] || "urbanismo"}>
+<html
+  lang="es"
+  data-piel={assigns[:piel_raiz] || "urbanismo"}
+  {MapoWeb.Preferencias.atributos(assigns[:current_scope])}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,16 +30,34 @@
         };
         const raiz = document.documentElement;
         const sistema = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        const rotular = () => document.querySelectorAll("[data-modo]").forEach(b => {
-          b.textContent = (MODOS[raiz.dataset.piel] || MODOS.urbanismo)[raiz.dataset.theme === "dark" ? 0 : 1];
-        });
+        const rotular = () => {
+          document.querySelectorAll("[data-modo]").forEach(b => {
+            b.textContent = (MODOS[raiz.dataset.piel] || MODOS.urbanismo)[raiz.dataset.theme === "dark" ? 0 : 1];
+          });
+          // Las opciones de tema de /configuracion/apariencia: cuál está puesta aquí.
+          const puesto = localStorage.getItem("phx:theme") || "sistema";
+          document.querySelectorAll("[data-tema-opcion]").forEach(b => {
+            b.setAttribute("aria-pressed", String(b.dataset.temaOpcion === puesto));
+          });
+        };
+        const poner = tema => {
+          raiz.dataset.theme = tema;
+          window.dispatchEvent(new CustomEvent("mapo:tema", {detail: {tema}}));
+        };
         raiz.dataset.theme = localStorage.getItem("phx:theme") || sistema();
 
         window.addEventListener("mapo:modo", () => {
           const nuevo = raiz.dataset.theme === "dark" ? "light" : "dark";
           localStorage.setItem("phx:theme", nuevo);
-          raiz.dataset.theme = nuevo;
-          window.dispatchEvent(new CustomEvent("mapo:tema", {detail: {tema: nuevo}}));
+          poner(nuevo);
+        });
+        // "sistema" olvida la elección y vuelve a seguir al sistema operativo.
+        window.addEventListener("mapo:tema-fijar", e => {
+          const tema = e.detail && e.detail.tema;
+          if (tema === "light" || tema === "dark") localStorage.setItem("phx:theme", tema);
+          else localStorage.removeItem("phx:theme");
+          poner(localStorage.getItem("phx:theme") || sistema());
+          rotular();
         });
         window.addEventListener("storage", e => {
           if (e.key === "phx:theme") raiz.dataset.theme = e.newValue || sistema();

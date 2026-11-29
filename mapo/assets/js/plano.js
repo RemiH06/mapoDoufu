@@ -1,3 +1,4 @@
+import {menosMovimiento} from "./preferencias"
 // El plano de todas las vistas: MapLibre GL sobre el mapa base vectorial de
 // Protomaps recortado a México (docs/fuentes/plano.md), servido por Mapo
 // mismo: ni mosaicos ni letras de terceros. Aquí vive lo que antes repetía
@@ -104,6 +105,12 @@ export async function crearPlano(el, {escala = "bottom-right", alTema, margen = 
   })
   map.touchZoomRotate.disableRotation()
   map.keyboard.disableRotation()
+  // Menos movimiento (sistema o cuenta): fitBounds, panBy y zoomTo pasan por
+  // easeTo o flyTo, así que basta con que esos dos salten sin animar.
+  for (const metodo of ["easeTo", "flyTo"]) {
+    const original = map[metodo].bind(map)
+    map[metodo] = (opciones, datos) => original(menosMovimiento() ? {...opciones, animate: false} : opciones, datos)
+  }
   map.addControl(new ml.NavigationControl({showCompass: false}), "top-right")
   if (escala) map.addControl(new ml.ScaleControl({unit: "metric"}), escala)
 
@@ -117,7 +124,8 @@ export async function crearPlano(el, {escala = "bottom-right", alTema, margen = 
     map.setStyle(estilo(recursos))
     if (alTema) map.once("idle", () => alTema())
   })
-  observador.observe(raiz, {attributes: true, attributeFilter: ["data-theme"]})
+  // El contraste y el modo para daltonismo también cambian las tintas.
+  observador.observe(raiz, {attributes: true, attributeFilter: ["data-theme", "data-contraste", "data-daltonismo"]})
   map.on("remove", () => observador.disconnect())
 
   if (!map.loaded()) await new Promise(r => map.once("load", r))
@@ -232,7 +240,7 @@ export function alcanzar(map, popup) {
   // Si la ficha no cabe en el hueco, que se vea su principio.
   const dx = caja.left < hueco.izq ? caja.left - hueco.izq : caja.right > hueco.der ? Math.min(caja.right - hueco.der, caja.left - hueco.izq) : 0
   const dy = caja.top < hueco.arriba ? caja.top - hueco.arriba : caja.bottom > hueco.abajo ? Math.min(caja.bottom - hueco.abajo, caja.top - hueco.arriba) : 0
-  if (dx || dy) map.panBy([dx, dy], {duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250})
+  if (dx || dy) map.panBy([dx, dy], {duration: menosMovimiento() ? 0 : 250})
 }
 
 // Un solo clic por plano: si cae sobre una capa con ficha, gana la de más

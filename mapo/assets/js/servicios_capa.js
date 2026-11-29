@@ -1,3 +1,4 @@
+import {localeCifras} from "./preferencias"
 import {css, escapar, ficha, fuente} from "./plano"
 
 // Los minutos a un servicio por AGEB y localidad, y sus destinos: el plano de
@@ -9,7 +10,7 @@ import {css, escapar, ficha, fuente} from "./plano"
 const CORTES = [0.5, 1, 2]
 export const TINTA = [0.06, 0.2, 0.5, 0.78]
 
-const cifra = n => (n ?? 0).toLocaleString("es-MX")
+const cifra = n => (n ?? 0).toLocaleString(localeCifras())
 
 export function claseMinutos(minutos, umbral) {
   if (minutos === null || minutos === undefined) return -1
@@ -17,7 +18,7 @@ export function claseMinutos(minutos, umbral) {
 }
 
 export function rangosMinutos(umbral) {
-  const mitad = (umbral / 2).toLocaleString("es-MX")
+  const mitad = (umbral / 2).toLocaleString(localeCifras())
   return [`${mitad} min o menos`, `${mitad} a ${umbral} min`, `${umbral} a ${umbral * 2} min`, `más de ${umbral * 2} min`]
 }
 

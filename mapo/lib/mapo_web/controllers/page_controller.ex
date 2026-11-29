@@ -13,6 +13,11 @@ defmodule MapoWeb.PageController do
     )
   end
 
+  # La configuración de antes de la 29j: los enlaces viejos llegan a la nueva.
+  def a_configuracion(conn, _params) do
+    redirect(conn, to: ~p"/configuracion/cuenta")
+  end
+
   def a_mapa(conn, _params) do
     redirect(conn, to: ~p"/mapa")
   end

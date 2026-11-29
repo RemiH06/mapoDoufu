@@ -129,7 +129,7 @@ defmodule MapoWeb.Layouts do
 
             <div class="cuenta-opciones pegado">
               <span class="mano cuenta-correo">{@current_scope.user.email}</span>
-              <.link navigate={~p"/users/settings"}>Configuración</.link>
+              <.link navigate={~p"/configuracion/cuenta"}>Configuración</.link>
               <.link href={~p"/users/log-out"} method="delete">Salir</.link>
             </div>
           </details>

@@ -16,6 +16,14 @@ defmodule Mapo.Accounts do
     user |> User.zona_changeset(%{zona_operacion: clave}) |> Repo.update()
   end
 
+  @doc """
+  Cambia las preferencias de la cuenta (Mapo.Accounts.Preferencias): solo las
+  que vienen en `attrs`, las demás se quedan como estaban.
+  """
+  def update_preferencias(%Scope{user: %User{} = user}, attrs) do
+    user |> User.preferencias_changeset(attrs) |> Repo.update()
+  end
+
   ## Database getters
 
   @doc """

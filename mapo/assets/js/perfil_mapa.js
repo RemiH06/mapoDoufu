@@ -1,3 +1,4 @@
+import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, escapar, ficha, fuente, quitar, bordes} from "./plano"
 import {conZona} from "./zona_plano"
 
@@ -10,7 +11,7 @@ const CORTES = {ageb: [2500, 5000, 10000, 20000], municipio: [10, 40, 100, 500]}
 const TINTA = [0.08, 0.24, 0.42, 0.62, 0.85]
 const MARGEN = 28
 
-const cifra = n => n.toLocaleString("es-MX")
+const cifra = n => n.toLocaleString(localeCifras())
 
 class Leyenda {
   onAdd() {

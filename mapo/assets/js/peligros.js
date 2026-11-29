@@ -1,3 +1,4 @@
+import {localeCifras} from "./preferencias"
 import {css, escapar, fuente, oscuro} from "./plano"
 
 // Los peligros en el plano (/riesgos y el acetato "Riesgos" de /mapa): cada uno
@@ -125,7 +126,7 @@ export function puntoChico(c, clave, p, x, y, r) {
   } else c.fill()
 }
 
-const cifra = n => Math.round(n || 0).toLocaleString("es-MX")
+const cifra = n => Math.round(n || 0).toLocaleString(localeCifras())
 
 export function textoPeligro(clave, p) {
   const filas = []
@@ -144,7 +145,7 @@ export function textoPeligro(clave, p) {
   } else if (clave === "acuifero") {
     filas.push(`<b>Acuífero ${escapar(p.nombre)}</b>`,
       p.disponibilidad > 0 ? "Con agua disponible" : "Sin agua disponible",
-      `${Number(p.disponibilidad).toLocaleString("es-MX", {maximumFractionDigits: 1})} hm³ al año`)
+      `${Number(p.disponibilidad).toLocaleString(localeCifras(), {maximumFractionDigits: 1})} hm³ al año`)
   } else if (clave === "sequia") {
     filas.push(`<b>${escapar(p.nombre)}</b>`, `${escapar(p.texto)}${p.categoria === "sin" ? "" : ` (${escapar(p.categoria)})`}`,
       `Corte del ${escapar(p.fecha)}`)

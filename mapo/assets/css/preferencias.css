@@ -1,0 +1,67 @@
+/* Preferencias de la cuenta (MapoWeb.Preferencias, docs/producto/configuracion.md):
+   llegan como data-* en <html>. Va al final y sin capa para ganarle a las pieles. */
+
+/* Menos movimiento: lo mismo que hace el sistema operativo cuando lo pide
+   (las reglas de prefers-reduced-motion), pero por cuenta. El JS lo lee con
+   menosMovimiento() (assets/js/preferencias.js). */
+:root[data-movimiento="reducido"] *,
+:root[data-movimiento="reducido"] *::before,
+:root[data-movimiento="reducido"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Alto contraste: el texto secundario y las líneas toman el color del texto
+   (7:1 o más en todas las pieles) y el foco se engruesa. */
+:root[data-contraste="alto"],
+:root[data-contraste="alto"] [data-piel] {
+  --text2: var(--text);
+  --line: var(--text);
+}
+:root[data-contraste="alto"] :focus-visible {
+  outline-width: 3px;
+}
+
+/* Daltonismo: los colores de categoría (rutas de /logistica, peligros y
+   semáforo de /riesgos, películas de cada enfoque) salen de Okabe-Ito, que se
+   distinguen con protanopia, deuteranopia y tritanopia. En claro van
+   oscurecidos y en oscuro aclarados: 3:1 o más contra el fondo de las siete
+   pieles en los dos modos. Las escalas por clases ya eran aptas (escalas.md). */
+:root[data-daltonismo] {
+  --f-movilidad: #C45500;
+  --f-urbanismo: #0072B2;
+  --f-demografia: #A8507F;
+  --f-comercio: #00805D;
+  --f-seguridad: #333333;
+  --f-consumo: #9A6500;
+  --f-laboral: #2F7FB0;
+  --p-descargas: #0072B2;
+  --p-retc: #A8507F;
+  --p-fuego: #C45500;
+  --p-agua-sin: #9A6500;
+  --p-agua-con: #2F7FB0;
+  --p-anp: #00805D;
+  --r-rojo: #C45500;
+  --r-amarillo: #9A6500;
+  --r-verde: #00805D;
+}
+:root[data-daltonismo][data-theme="dark"] {
+  --f-movilidad: #FF9A5C;
+  --f-urbanismo: #5AB0F0;
+  --f-demografia: #F0A6D0;
+  --f-comercio: #3FCFA0;
+  --f-seguridad: #F0E442;
+  --f-consumo: #F2BE45;
+  --f-laboral: #8FD0F5;
+  --p-descargas: #5AB0F0;
+  --p-retc: #F0A6D0;
+  --p-fuego: #FF9A5C;
+  --p-agua-sin: #F2BE45;
+  --p-agua-con: #8FD0F5;
+  --p-anp: #3FCFA0;
+  --r-rojo: #FF9A5C;
+  --r-amarillo: #F2BE45;
+  --r-verde: #3FCFA0;
+}

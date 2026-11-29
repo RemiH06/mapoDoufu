@@ -19,7 +19,7 @@ defmodule MapoWeb.UserLive.Login do
         </header>
 
         <div :if={@current_scope} class="doc-seccion">
-          <p>Para cambiar el correo o la contraseña hay que volver a entrar.</p>
+          <p>Para cambiar lo que da acceso a tu cuenta hay que volver a entrar.</p>
         </div>
 
         <div class="doc-seccion">
@@ -71,6 +71,7 @@ defmodule MapoWeb.UserLive.Login do
               spellcheck="false"
               required
             />
+            <input :if={@volver} type="hidden" name="user[volver]" value={@volver} />
             <.input
               field={@form[:password]}
               type="password"
@@ -96,14 +97,17 @@ defmodule MapoWeb.UserLive.Login do
   end
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(params, _session, socket) do
     email =
       Phoenix.Flash.get(socket.assigns.flash, :email) ||
         get_in(socket.assigns, [:current_scope, Access.key(:user), Access.key(:email)])
 
     form = to_form(%{"email" => email}, as: "user")
 
-    {:ok, assign(socket, form: form, trigger_submit: false)}
+    # A qué apartado de la configuración regresa (lo valida el controlador).
+    volver = if is_binary(params["volver"]), do: String.slice(params["volver"], 0, 20)
+
+    {:ok, assign(socket, form: form, trigger_submit: false, volver: volver)}
   end
 
   @impl true

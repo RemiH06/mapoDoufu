@@ -1,3 +1,4 @@
+import {menosMovimiento} from "./preferencias"
 import {createTimeline, svg, utils} from "../vendor/anime/anime.esm.min.js"
 
 // Portada: la mesa se arma. Sobre el plano de Guadalajara entran, uno tras
@@ -90,7 +91,7 @@ export function iniciarPortada(portada) {
 
   window.addEventListener("pagehide", () => { raiz.dataset.piel = "urbanismo" }, {once: true})
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (menosMovimiento()) {
     rotular("marca")
     vestir()
     return

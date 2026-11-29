@@ -1,3 +1,4 @@
+import {localeCifras} from "./preferencias"
 // La geometría a mano de las marcas (marcas.js): cómo se traza cada forma, dónde
 // va su nota y cuánto mide. Todo en grados, calculado en metros, así el trazo
 // no se rehace al acercar el plano.
@@ -116,7 +117,7 @@ export function extremos(a) {
   return [0, 1, 2, 3].map(i => orilla(a, i * Math.PI / 2))
 }
 
-const numero = (v, decimales) => v.toLocaleString("es-MX", {maximumFractionDigits: decimales})
+const numero = (v, decimales) => v.toLocaleString(localeCifras(), {maximumFractionDigits: decimales})
 
 function enMetros(m) {
   return m < 1000 ? `${numero(m, 0)} m` : `${numero(m / 1000, 1)} km`
