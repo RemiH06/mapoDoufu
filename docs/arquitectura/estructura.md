@@ -25,7 +25,7 @@
     │   ├── db.py            conexión psycopg v3 a la misma Postgres, sin ORM
     │   ├── *_downloader.py  una por fuente (geo, censo, denue, enigh, enoe)
     │   ├── sesnsp_ingesta.py  carga manual de SESNSP
-    │   ├── vrp.py  isocronas.py  voronoi.py  coloreado_mapa.py  enigh_resumen.py
+    │   ├── vrp.py  logistica.py  casetas.py  combustible.py  isocronas.py  voronoi.py  coloreado_mapa.py  enigh_resumen.py
     │   └── osrm_client.py
     ├── tests/
     └── data/                archivos descargados a mano (gitignorado)

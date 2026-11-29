@@ -22,6 +22,7 @@
 - [transporte.md](producto/transporte.md): acetato "Transporte público" en `/mapa` (rutas del GTFS con cada cuánto pasan en hora pico, o de OSM sin horarios) y las paradas como servicio en `/accesibilidad`.
 - [perfil.md](producto/perfil.md): `/perfil` de cualquier zona: qué nivel tiene cada dato, cómo se estima una colonia (medido contra manzanas) y cómo se buscan zonas parecidas sin puntaje.
 - [zona.md](producto/zona.md): la zona común de todas las vistas (estado, municipios, metrópoli, colonia, CP, dibujo o círculo), su clave en la URL, la zona guardada en la cuenta y cómo calcula cada vista con ella.
+- [logistica.md](producto/logistica.md): `/logistica`, rutas con flota mixta, varios depósitos, horario y vehículos permitidos por parada, combustible y casetas por ruta, y la zona de reparto (cuántos vehículos hacen falta, con tres sorteos).
 - [marcas.md](producto/marcas.md): marcas del equipo en la sesión y en `/mapa`: las cinco formas y sus topes, la nota larga y el lápiz por persona.
 - [datos-propios.md](producto/datos-propios.md): archivos del equipo (tabla, vectorial, ráster) como acetato, su cruce con fuentes públicas, la distancia entre capas y el valor de un ráster: formatos, límites, ubicación, procedencia, permisos y qué se guarda.
 
@@ -59,6 +60,8 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [rezago-social.md](fuentes/rezago-social.md): Grado de Rezago Social por AGEB urbana 2020 de CONEVAL, validado contra su comunicado.
 - [cngmd.md](fuentes/cngmd.md): Censo Nacional de Gobiernos Municipales 2025, por ahora los instrumentos de planeación territorial de cada municipio.
 - [zonas.md](fuentes/zonas.md): Metrópolis de México 2020, las colonias de CONAPO y los polígonos de CP de SEPOMEX; por qué el CP de CONAPO no sirve, medido contra DENUE.
+- [casetas.md](fuentes/casetas.md): tarifas vigentes de CAPUFE (del PDF oficial) y casetas de OSM, cómo se emparejan y cuándo una ruta cruza una.
+- [combustible.md](fuentes/combustible.md): precio del litro por estado de lo que reportan las estaciones a la CRE, validado contra Profeco.
 - [especies.md](fuentes/especies.md): plantas vasculares registradas en GBIF alrededor de una zona, con su estatus en México (Enciclovida) y el cruce con GRIIS, para elegir árboles nativos.
 - [imagenes.md](fuentes/imagenes.md): compuestos de Sentinel-2 y Landsat y WorldCover por zona, desde el STAC de Planetary Computer.
 
@@ -122,6 +125,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Zonas metropolitanas y avalúos del SHF, noviembre 2026](historial/2026-11-shf-zonas.md)
 - [Riesgos y servicios legibles, noviembre 2026](historial/2026-11-cotejo.md)
 - [Perfil de cualquier zona y zonas que se parecen, noviembre 2026](historial/2026-11-perfil-zona.md)
+- [Logística: flota mixta, depósitos, casetas y zonas de reparto, noviembre 2026](historial/2026-11-logistica.md)
 
 ## Gaiarda
 

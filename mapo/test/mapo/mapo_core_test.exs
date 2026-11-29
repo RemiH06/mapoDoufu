@@ -110,30 +110,18 @@ defmodule Mapo.MapoCoreTest do
              MapoCore.isocrona_calcular(19.4, -99.1, 10)
   end
 
-  test "vrp_calcular/4 manda un POST con paradas y capacidades" do
+  test "vrp_calcular/1 y vrp_zona/1 mandan la solicitud tal cual por POST" do
     Req.Test.stub(Mapo.MapoCore, fn conn ->
       assert conn.method == "POST"
-      assert conn.request_path == "/vrp/calcular"
-
       {:ok, body, conn} = Plug.Conn.read_body(conn)
-
-      assert Jason.decode!(body) == %{
-               "paradas" => [%{"lat" => 19.4, "lon" => -99.1, "demanda" => 0}],
-               "capacidades_vehiculos" => [100],
-               "deposito" => 0,
-               "velocidad_kmh" => 40.0
-             }
-
-      Req.Test.json(conn, %{
-        "rutas" => [],
-        "distancia_total_km" => 0.0,
-        "metodo" => "carretera_real"
-      })
+      assert %{"vehiculos" => [%{"capacidad" => 100}]} = Jason.decode!(body)
+      Req.Test.json(conn, %{"ruta" => conn.request_path})
     end)
 
-    paradas = [%{lat: 19.4, lon: -99.1, demanda: 0}]
+    solicitud = %{paradas: [%{lat: 19.4, lon: -99.1, demanda: 0}], vehiculos: [%{capacidad: 100}]}
 
-    assert {:ok, %{"metodo" => "carretera_real"}} = MapoCore.vrp_calcular(paradas, [100])
+    assert {:ok, %{"ruta" => "/vrp/calcular"}} = MapoCore.vrp_calcular(solicitud)
+    assert {:ok, %{"ruta" => "/vrp/zona"}} = MapoCore.vrp_zona(solicitud)
   end
 
   test "regresa {:error, _} si mapo_core responde un status distinto de 200" do

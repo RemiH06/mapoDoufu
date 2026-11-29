@@ -345,6 +345,36 @@ async def _rezago_social(args) -> None:
     print(json.dumps(resumen, ensure_ascii=False))
 
 
+async def _casetas(args) -> None:
+    import json
+    from pathlib import Path
+
+    from mapo_core import casetas
+
+    await inicializar_esquema()
+    try:
+        resumen = await casetas.cargar(await get_pool(), Path(args.tarifas), Path(args.claves), Path(args.osm),
+                                       args.fecha_osm)
+    except (casetas.ArchivoInvalido, OSError, ValueError) as exc:
+        raise SystemExit(f"No se cargó nada: {exc}") from None
+    print(json.dumps(resumen, ensure_ascii=False))
+
+
+async def _combustible(args) -> None:
+    import json
+    from datetime import date
+
+    from mapo_core import combustible
+
+    await inicializar_esquema()
+    try:
+        estaciones, precios = await combustible.bajar()
+        resumen = await combustible.cargar(await get_pool(), estaciones, precios, date.today())
+    except (combustible.ArchivoInvalido, OSError) as exc:
+        raise SystemExit(f"No se cargó nada: {exc}") from None
+    print(json.dumps(resumen, ensure_ascii=False))
+
+
 async def _metropolis(args) -> None:
     import json
 
@@ -679,6 +709,16 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_grs = subparsers.add_parser("rezago_social", help="Grado de Rezago Social por AGEB urbana 2020 (CONEVAL)")
     p_grs.add_argument("archivo", help="GRS_AGEB_urbana_2020.xlsx")
     p_grs.set_defaults(fn=_rezago_social)
+
+    p_cas = subparsers.add_parser("casetas", help="Tarifas de CAPUFE y casetas de OSM (reemplaza todo)")
+    p_cas.add_argument("tarifas", help="JSON de scripts/casetas/tarifas_pdf.py (tarifas vigentes de CAPUFE)")
+    p_cas.add_argument("claves", help="TSV de datos.capufe.gob.mx, solo por las claves de plaza")
+    p_cas.add_argument("osm", help="JSON de scripts/casetas/extraer.py")
+    p_cas.add_argument("--fecha-osm", required=True, help="AAAA-MM-DD del pbf de OSM")
+    p_cas.set_defaults(fn=_casetas)
+
+    p_comb = subparsers.add_parser("combustible", help="Precios de gasolina y diésel por estado, de la CRE (hoy)")
+    p_comb.set_defaults(fn=_combustible)
 
     p_metro = subparsers.add_parser(
         "metropolis", help="Metrópolis de México 2020 con sus municipios, del CSV del paquete (reemplaza todo)"

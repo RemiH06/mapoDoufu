@@ -337,6 +337,21 @@ $C run --rm mapo_core python -m mapo_core.cli cobertura
 
 Sin ella todo sigue funcionando: la lectura cae a `ST_Simplify`.
 
+## Logística (sesión 29i)
+
+Las dos fuentes de costos, una vez (y cuando cambien las tarifas o el mes):
+
+```bash
+# en Aerilate o Pixilate, con uv: tarifas del PDF de CAPUFE y casetas del pbf
+uv run scripts/casetas/tarifas_pdf.py Tarifas-vigentes-2026.pdf tarifas_capufe.json
+uv run scripts/casetas/extraer.py mexico-AAMMDD.osm.pbf casetas_osm.json
+# copiar los dos JSON y el TSV de claves al contenedor y cargar
+docker compose -p mapo-prod exec mapo_core python -m mapo_core.cli casetas   /tmp/tarifas_capufe.json /tmp/tarifas_capufe_2026-08-03.tsv /tmp/casetas_osm.json --fecha-osm AAAA-MM-DD
+docker compose -p mapo-prod exec mapo_core python -m mapo_core.cli combustible
+```
+
+Sin ellas, `/logistica` calcula las rutas pero sin costo de casetas ni de combustible.
+
 ## Operación
 
 ```bash

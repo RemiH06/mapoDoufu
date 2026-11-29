@@ -24,6 +24,7 @@ a haversine.
 
 from __future__ import annotations
 
+import math
 import os
 
 import httpx
@@ -31,6 +32,9 @@ import httpx
 OSRM_URL_ENV_VAR = "MAPO_OSRM_URL"
 OSRM_BASE_URL_DEMO = "https://router.project-osrm.org"
 TIMEOUT_SEGUNDOS = 15.0
+# `--max-table-size` de osrm-routed: 100 puntos, o sea 10,000 celdas por llamada.
+MAX_CELDAS = 10_000
+HUECO_KM = 1.0
 
 
 def _url_por_defecto() -> str:
@@ -59,10 +63,15 @@ class OSRMClient:
     async def aclose(self) -> None:
         await self._client.aclose()
 
-    async def matriz_carretera(self, coords: list[tuple[float, float]]) -> dict | None:
+    async def matriz_carretera(
+        self, coords: list[tuple[float, float]], excluir_cuotas: bool = False
+    ) -> dict | None:
         """Matriz real de distancias (km) y duraciones (min) por
-        carretera entre TODOS los pares de puntos, en una sola llamada
-        al servicio `table` de OSRM (no N^2 llamadas sueltas).
+        carretera entre TODOS los pares de puntos, con el servicio `table`
+        de OSRM (no N^2 llamadas sueltas). `osrm-routed` rechaza mas de
+        `MAX_CELDAS` por llamada: con mas puntos se pide por bloques de filas.
+        Con `excluir_cuotas`, sin vias de cuota (`exclude=toll`, la clase que
+        el perfil `car.lua` le da a `toll=yes` de OSM).
 
         `None` si el servicio no responde, o si algun tramo no es
         alcanzable por carretera (una matriz incompleta rompe las
@@ -71,23 +80,27 @@ class OSRMClient:
         if len(coords) < 2:
             return {"distancias_km": [[0.0]], "duraciones_min": [[0.0]]}
 
-        try:
-            respuesta = await self._client.get(
-                f"/table/v1/driving/{_coords_url(coords)}",
-                params={"annotations": "distance,duration"},
-            )
-            respuesta.raise_for_status()
-            datos = respuesta.json()
-        except (httpx.HTTPError, ValueError):
-            return None
+        n = len(coords)
+        filas_por_llamada = max(1, MAX_CELDAS // n)
+        distancias_m: list = []
+        duraciones_s: list = []
+        for desde in range(0, n, filas_por_llamada):
+            params = {"annotations": "distance,duration"}
+            if n > filas_por_llamada:
+                params["sources"] = ";".join(map(str, range(desde, min(n, desde + filas_por_llamada))))
+            if excluir_cuotas:
+                params["exclude"] = "toll"
+            try:
+                respuesta = await self._client.get(f"/table/v1/driving/{_coords_url(coords)}", params=params)
+                respuesta.raise_for_status()
+                datos = respuesta.json()
+            except (httpx.HTTPError, ValueError):
+                return None
+            if datos.get("code") != "Ok" or datos.get("distances") is None or datos.get("durations") is None:
+                return None
+            distancias_m += datos["distances"]
+            duraciones_s += datos["durations"]
 
-        if datos.get("code") != "Ok":
-            return None
-
-        distancias_m = datos.get("distances")
-        duraciones_s = datos.get("durations")
-        if distancias_m is None or duraciones_s is None:
-            return None
         if any(d is None for fila in distancias_m for d in fila):
             return None
         if any(d is None for fila in duraciones_s for d in fila):
@@ -184,19 +197,29 @@ class OSRMClient:
             for i, fila in enumerate(datos["durations"])
         ]
 
-    async def geometria_ruta(self, coords_en_orden: list[tuple[float, float]]) -> dict | None:
-        """GeoJSON LineString de la ruta real por carretera, siguiendo
-        el orden de visita ya decidido (no solo tramos rectos entre
-        paradas). `None` si el servicio no responde o no hay una ruta
-        continua entre todos los puntos en ese orden.
+    async def ruta(
+        self, coords_en_orden: list[tuple[float, float]], excluir_cuotas: bool = False
+    ) -> dict | None:
+        """La ruta real por carretera siguiendo el orden de visita ya
+        decidido: `geometria` (GeoJSON LineString), `km`, `minutos`, `km_cuota`
+        y `cuota` (MultiLineString de los tramos de cuota, para cruzarlo con las
+        casetas). `None` si el servicio no responde o no hay una ruta continua
+        entre todos los puntos en ese orden.
+
+        OSRM no sabe de precios, pero cada interseccion dice las clases del
+        camino que sale de ella (`toll` en las vias `toll=yes` de OSM): un
+        tramo entre dos intersecciones es de cuota si la de donde sale lo es.
+        El demo publico no da clases: ahi `km_cuota` sale `None`, no cero.
         """
         if len(coords_en_orden) < 2:
             return None
 
+        params = {"overview": "full", "geometries": "geojson", "steps": "true"}
+        if excluir_cuotas:
+            params["exclude"] = "toll"
         try:
             respuesta = await self._client.get(
-                f"/route/v1/driving/{_coords_url(coords_en_orden)}",
-                params={"overview": "full", "geometries": "geojson"},
+                f"/route/v1/driving/{_coords_url(coords_en_orden)}", params=params
             )
             respuesta.raise_for_status()
             datos = respuesta.json()
@@ -205,4 +228,63 @@ class OSRMClient:
 
         if datos.get("code") != "Ok" or not datos.get("routes"):
             return None
-        return datos["routes"][0]["geometry"]
+        r = datos["routes"][0]
+        km_cuota, cuota, hay_clases = _tramos_de_cuota(r.get("legs") or [])
+        return {
+            "geometria": r["geometry"],
+            "km": round(r["distance"] / 1000, 3),
+            "minutos": round(r["duration"] / 60, 2),
+            "km_cuota": round(km_cuota, 3) if hay_clases else None,
+            "cuota": {"type": "MultiLineString", "coordinates": cuota},
+        }
+
+
+def _km(a: list[float], b: list[float]) -> float:
+    (lon1, lat1), (lon2, lat2) = a, b
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 2 * 6371.0 * math.asin(math.sqrt(h))
+
+
+def _tramos_de_cuota(legs: list[dict]) -> tuple[float, list[list[list[float]]], bool]:
+    """(km de cuota, tramos de cuota como lineas, si OSRM dio clases). Cada paso
+    trae su geometria y sus intersecciones, que son vertices de esa geometria.
+
+    Dos tramos de cuota separados por menos de `HUECO_KM` sin cuota son uno solo (con
+    el hueco dentro): OSM suele cortar el `toll=yes` en la plaza misma, y partida en
+    dos, una caseta contaria dos veces. Los km de cuota no cuentan el hueco."""
+    km = 0.0
+    tramos: list[list[list[float]]] = []
+    hueco: list[list[float]] = []  # lo recorrido sin cuota desde el ultimo tramo
+    hueco_km = 0.0
+    hay_clases = False
+    for leg in legs:
+        for paso in leg.get("steps") or []:
+            g = (paso.get("geometry") or {}).get("coordinates") or []
+            cortes = []
+            j = 0
+            for it in paso.get("intersections") or []:
+                if "classes" in it:
+                    hay_clases = True
+                lon, lat = it["location"]
+                while j < len(g) - 1 and (abs(g[j][0] - lon) > 1e-6 or abs(g[j][1] - lat) > 1e-6):
+                    j += 1
+                cortes.append((j, "toll" in it.get("classes", ())))
+            cortes.append((len(g) - 1, False))
+            for (a, es_cuota), (b, _) in zip(cortes, cortes[1:]):
+                if b <= a:
+                    continue
+                linea = g[a : b + 1]
+                largo = sum(_km(p, q) for p, q in zip(linea, linea[1:]))
+                if not es_cuota:
+                    if tramos:
+                        hueco.extend(linea if not hueco else linea[1:])
+                        hueco_km += largo
+                    continue
+                km += largo
+                if tramos and hueco_km < HUECO_KM:
+                    tramos[-1].extend(hueco[1:] + linea[1:] if hueco else linea[1:])
+                else:
+                    tramos.append(list(linea))
+                hueco, hueco_km = [], 0.0
+    return km, tramos, hay_clases

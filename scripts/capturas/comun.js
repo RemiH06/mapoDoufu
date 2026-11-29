@@ -75,7 +75,7 @@ async function descubrir(p) {
 const ARGS_GPU = process.platform === "win32" ? ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] : [];
 
 async function iniciar() {
-  const browser = await chromium.launch({ args: ARGS_GPU });
+  const browser = await chromium.launch({ args: ARGS_GPU, executablePath: process.env.CHROMIUM || undefined });
   const { ctx, p } = await entrar(browser);
   const ids = await descubrir(p);
   const estado = await ctx.storageState();
@@ -85,7 +85,7 @@ async function iniciar() {
 
 // Solo entra: sin visitar las páginas del equipo, que con dev lento son minutos.
 async function iniciarSinIds() {
-  const browser = await chromium.launch({ args: ARGS_GPU });
+  const browser = await chromium.launch({ args: ARGS_GPU, executablePath: process.env.CHROMIUM || undefined });
   const { ctx } = await entrar(browser);
   const estado = await ctx.storageState();
   await ctx.close();

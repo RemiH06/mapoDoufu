@@ -87,3 +87,19 @@ En producción es el servicio `osrm_pie` de `docker-compose.prod.yml`, con perfi
 `calculo`: no corre siempre, solo mientras `cli accesibilidad` calcula
 (`../despliegue.md`). `osrm-routed` no mira el perfil de la URL (`/table/v1/foot/` y
 `/driving/` dan lo mismo): manda el de los datos.
+
+## Cuotas (sesión 29i)
+
+El perfil `car.lua` de la imagen marca las vías `toll=yes` de OSM con la clase `toll`.
+Con eso:
+
+- `exclude=toll` en `route` y `table` da la ruta y la matriz sin cuotas.
+- Cada intersección de `route` con `steps=true` trae las clases del camino que sale de
+  ella; `OSRMClient.ruta` mide los km de cuota tramo a tramo entre intersecciones (la
+  clase cambia dentro de un mismo paso, así que medir por paso daba 0).
+
+El demo público no da clases y rechaza `exclude` ("Exclude flag combination is not
+supported"): ahí los km de cuota salen `null`. Probado el 2026-11-26.
+
+`osrm-routed` acepta hasta 10,000 celdas por `table` (`--max-table-size` de 100 puntos):
+`matriz_carretera` pide por bloques de filas con `sources` cuando hay más puntos.

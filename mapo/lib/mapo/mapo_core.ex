@@ -219,23 +219,22 @@ defmodule Mapo.MapoCore do
   end
 
   @doc """
-  Resuelve el ruteo de vehículos (VRP) con capacidad y ventanas de
-  tiempo opcionales, vía OR-Tools. `paradas` es una lista de mapas con
-  `lat`/`lon`/`demanda` (y opcionalmente `ventana_inicio_min`/
-  `ventana_fin_min`); `capacidades_vehiculos` es una lista con la
-  capacidad de cada vehículo disponible. Intenta distancia real por
-  carretera (OSRM) primero; el resultado siempre dice en `metodo` si
-  se usó eso o una aproximación en línea recta, y cada ruta trae
-  `geometria` (GeoJSON real) cuando sí hubo carretera real.
+  Rutas de reparto (sesión 29i, docs/producto/logistica.md). `solicitud` es el
+  cuerpo de `POST /vrp/calcular`: `paradas` (lat, lon, demanda, servicio, ventana
+  y `tipos` que pueden llegar), `vehiculos` (capacidad, depósito, tipo, clase de
+  caseta, combustible y rendimiento), `jornada_min` y `evitar_cuotas`. Cada ruta
+  trae su geometría, km de cuota, casetas y combustible; lo que no cabe sale en
+  `omitidas` con su motivo. Con muchas rutas largas pide varias a OSRM: por eso
+  el tiempo de espera.
   """
-  def vrp_calcular(paradas, capacidades_vehiculos, deposito \\ 0, velocidad_kmh \\ 40.0) do
-    post("/vrp/calcular", %{
-      paradas: paradas,
-      capacidades_vehiculos: capacidades_vehiculos,
-      deposito: deposito,
-      velocidad_kmh: velocidad_kmh
-    })
-  end
+  def vrp_calcular(solicitud), do: post("/vrp/calcular", solicitud, receive_timeout: 90_000)
+
+  @doc """
+  Zona de reparto: cuántos vehículos hacen falta para N entregas al día en una
+  zona y lo que cuesta, con tres sorteos de entregas (`POST /vrp/zona`). Tarda
+  de 10 a 40 s.
+  """
+  def vrp_zona(solicitud), do: post("/vrp/zona", solicitud, receive_timeout: 150_000)
 
   @doc """
   Lo que llena las plantillas del modo buscador: intenciones, sectores con
