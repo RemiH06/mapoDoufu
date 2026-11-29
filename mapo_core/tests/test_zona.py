@@ -165,6 +165,31 @@ async def test_codigos_postales_de_sepomex_y_su_prueba_con_denue(conn, pool_de_u
         await z.cargar_codigos_postales(pool_de_una_conexion, otro)
 
 
+@pytest.mark.parametrize("escrito, quiere", [
+    ("zmg", ["zona metropolitana de guadalajara"]),
+    ("z.m.g.", ["zona metropolitana de guadalajara"]),
+    ("cdmx", ["ciudad de mexico"]),
+    ("zm de monterrey", ["zona metropolitana de monterrey"]),
+    ("area metropolitana de gdl", ["zona metropolitana de guadalajara"]),
+    ("zm de la ciudad de mexico", ["zona metropolitana de la ciudad de mexico"]),
+    ("ZM CDMX", ["zona metropolitana de la ciudad de mexico"]),
+    ("zmvm", ["zona metropolitana de la ciudad de mexico"]),
+    ("zona metropolitana de leon", []),  # ya es como se llama
+    ("guadalajara", []),
+])
+def test_sinonimos(escrito, quiere):
+    assert z.sinonimos(z.normalizar(escrito)) == quiere
+
+
+@pytest.mark.asyncio
+async def test_buscar_por_abreviatura(conn):
+    await _base(conn)
+    zmg = (await z.buscar(conn, "ZMG"))["resultados"]
+    assert zmg and zmg[0]["tipo"] == "metropoli" and "Guadalajara" in zmg[0]["nombre"]
+    # Lo escrito tal cual también se busca, después.
+    assert (await z.buscar(conn, "jal"))["resultados"][0]["clave"] == "ent:14"
+
+
 @pytest.mark.asyncio
 async def test_endpoints(conn, pool_de_una_conexion):
     await _base(conn)

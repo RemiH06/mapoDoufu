@@ -23,6 +23,19 @@ estado y municipio.
   (censo, área por negocio, transporte, municipios, vivienda): si no, el plano seguiría con
   la zona de antes y el enlace ya diría la nueva.
 
+## Abreviaturas
+
+El buscador entiende cómo escribe la gente lo que el INEGI nombra completo
+(`SINONIMOS` en `mapo_core/src/mapo_core/zona.py`): ZMG y AMG (Zona
+metropolitana de Guadalajara), CDMX y DF (Ciudad de México), ZMVM, ZMM, GDL,
+MTY, Edomex y la abreviatura de cada estado (Jal, NL, Qro, SLP...). También
+"ZM de ..." o "área metropolitana de ...", con abreviatura o sin ella ("ZM
+CDMX", "área metropolitana de GDL"). Los puntos no cuentan ("Z.M.G.").
+
+Lo de la abreviatura sale primero y luego lo escrito tal cual: "col" da Colima
+y también Colotlán. Para agregar una, una línea en `SINONIMOS` (ya normalizada:
+minúsculas, sin acentos ni puntos) y su caso en `test_sinonimos`.
+
 ## La clave de zona
 
 La zona viaja como texto corto en la URL, en la cuenta (`users.zona_operacion`) y de Mapo

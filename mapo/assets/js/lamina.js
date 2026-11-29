@@ -302,9 +302,22 @@ async function fotografiar(map, ancho, alto, razon, encuadre) {
       clon.once("load", () => clon.once("idle", () => { clearTimeout(reloj); listo() }))
       clon.on("error", e => console.warn("lamina:", e.error?.message))
     })
+    // Se copia dentro del cuadro en que se pinta: después, algunos navegadores ya
+    // limpiaron el búfer de WebGL aunque se pida conservarlo.
     const lienzo = clon.getCanvas()
     const copia = Object.assign(document.createElement("canvas"), {width: lienzo.width, height: lienzo.height})
-    copia.getContext("2d").drawImage(lienzo, 0, 0)
+    const ctx = copia.getContext("2d", {willReadFrequently: true})
+    await new Promise(listo => {
+      clon.once("render", () => {
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg") || "#fff"
+        ctx.fillRect(0, 0, copia.width, copia.height)
+        ctx.drawImage(lienzo, 0, 0)
+        listo()
+      })
+      clon.triggerRepaint()
+    })
+    if (lienzoVacio(ctx, copia.width, copia.height))
+      throw new Error("el navegador no dejó leer la imagen del plano. Pasa con la protección contra huellas digitales (Firefox o LibreWolf con resistFingerprinting, Brave): permite leer el lienzo en este sitio o usa otro navegador.")
     // La escala se mide abajo, donde va la barra; inclinado no hay una sola.
     const y = alto - 30
     const metros = inclinado ? null : distancia(clon.unproject([20, y]).toArray(), clon.unproject([120, y]).toArray()) / 100
@@ -318,6 +331,16 @@ async function fotografiar(map, ancho, alto, razon, encuadre) {
     clon.remove()
     el.remove()
   }
+}
+
+// Un plano de verdad nunca es de un solo color: tiene calles, letras y límites.
+// Todo igual (negro, blanco o ruido uniforme) es un lienzo que no se pudo leer.
+function lienzoVacio(ctx, w, h) {
+  const d = ctx.getImageData(0, 0, w, h).data
+  const paso = Math.max(4, Math.floor(d.length / 4 / 4000)) * 4
+  const distintos = new Set()
+  for (let i = 0; i < d.length && distintos.size < 8; i += paso) distintos.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2])
+  return distintos.size < 8
 }
 
 let tamanoMaximo = null

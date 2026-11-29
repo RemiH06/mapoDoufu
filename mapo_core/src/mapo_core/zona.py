@@ -389,6 +389,46 @@ def _km(metros: float) -> str:
     return f"{metros:,.0f} m" if metros < 1000 else f"{metros / 1000:g} km"
 
 
+# Cómo escribe la gente lo que el INEGI nombra completo (ya normalizado: minúsculas,
+# sin acentos ni puntos). Cada una lleva a lo que se busca en su lugar.
+SINONIMOS = {
+    "zmg": "zona metropolitana de guadalajara", "amg": "zona metropolitana de guadalajara",
+    "gdl": "guadalajara", "pv": "puerto vallarta",
+    "cdmx": "ciudad de mexico", "df": "ciudad de mexico",
+    "zmvm": "zona metropolitana de la ciudad de mexico", "zmcm": "zona metropolitana de la ciudad de mexico",
+    "zmm": "zona metropolitana de monterrey", "mty": "monterrey",
+    "edomex": "mexico", "edo mex": "mexico", "estado de mexico": "mexico",
+    "qro": "queretaro", "slp": "san luis potosi", "nl": "nuevo leon",
+    "bc": "baja california", "bcs": "baja california sur", "ags": "aguascalientes",
+    "gto": "guanajuato", "jal": "jalisco", "mich": "michoacan", "pue": "puebla",
+    "ver": "veracruz", "yuc": "yucatan", "qroo": "quintana roo", "q roo": "quintana roo",
+    "tamps": "tamaulipas", "chih": "chihuahua", "coah": "coahuila", "son": "sonora",
+    "sin": "sinaloa", "dgo": "durango", "zac": "zacatecas", "hgo": "hidalgo",
+    "mor": "morelos", "oax": "oaxaca", "chis": "chiapas", "gro": "guerrero",
+    "tab": "tabasco", "camp": "campeche", "tlax": "tlaxcala", "col": "colima",
+    "nay": "nayarit", "cun": "cancun",
+}
+# Lo que antecede al nombre de una metrópoli: "ZM de Monterrey", "área metropolitana de León".
+_PREFIJOS_METROPOLI = re.compile(r"^(?:zm|z\s*m|area metropolitana|zona metropolitana)(?:\s+de)?\s+")
+# La de la capital es "de la Ciudad de México" (INEGI la llamaba del Valle de México).
+_CAPITAL = {"cdmx": "la ciudad de mexico", "df": "la ciudad de mexico", "ciudad de mexico": "la ciudad de mexico",
+            "valle de mexico": "la ciudad de mexico"}
+
+
+def sinonimos(q: str) -> list[str]:
+    """Las búsquedas que una abreviatura o un "ZM de ..." quieren decir."""
+    limpio = re.sub(r"\s+", " ", q.replace(".", "")).strip()  # "Z.M.G." es zmg
+    salida = []
+    if limpio in SINONIMOS:
+        salida.append(SINONIMOS[limpio])
+    m = _PREFIJOS_METROPOLI.match(limpio)
+    if m and limpio[m.end():]:
+        resto = limpio[m.end():]
+        resto = _CAPITAL.get(resto) or SINONIMOS.get(resto, resto)
+        salida.append(resto if resto.startswith("zona metropolitana") else f"zona metropolitana de {resto}")
+    return [s for s in salida if s != q]
+
+
 async def buscar(conn, texto: str, limite: int = 10) -> dict:
     """Sugerencias para el autocompletado: estados, metrópolis y municipios cargados,
     luego colonias. Cinco dígitos es un código postal. `aviso` dice por qué no hay
@@ -408,6 +448,17 @@ async def buscar(conn, texto: str, limite: int = 10) -> dict:
         return {"resultados": [], "aviso": None if f["hay"] else SIN_CP}
 
     q = normalizar(texto)[:80]
+    # Primero lo que dice la abreviatura (ZMG, CDMX...), luego lo escrito tal cual:
+    # "col" es Colima y también el principio de Colotlán.
+    for consulta in [*sinonimos(q), q]:
+        for r in await _buscar_texto(cur, consulta, limite):
+            if r["clave"] not in {x["clave"] for x in salida}:
+                salida.append(r)
+    return {"resultados": salida[:limite], "aviso": None}
+
+
+async def _buscar_texto(cur, q: str, limite: int) -> list[dict]:
+    salida: list[dict] = []
     p = {"q": f"%{q}%", "pre": f"{q}%", "lim": limite}
     await cur.execute(
         f"""SELECT cve_ent, nombre FROM entidades WHERE {_norm_sql('nombre')} LIKE %(q)s
@@ -434,7 +485,7 @@ async def buscar(conn, texto: str, limite: int = 10) -> dict:
         salida += [{"clave": f"col:{f['cve_col']}", "tipo": "colonia", "nombre": f["nombre"],
                     "detalle": f"{_clasif(f['clasif'])} · {f['nom_mun']}, {f['estado']}"}
                    for f in await cur.fetchall()]
-    return {"resultados": salida[:limite], "aviso": None}
+    return salida
 
 
 # Carga -------------------------------------------------------------------------

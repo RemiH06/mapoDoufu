@@ -52,3 +52,13 @@ sale de Mapo y la CSP quedó en `font-src 'self'`.
   `portada.css`. Las del diálogo son `completo-*`.
 - En carta, el nombre "Fuentes" quedaba solo en una columna y sus líneas en la
   otra: el nombre de cada sección va pegado a su primer renglón.
+- **Remi bajó un mapa con el plano negro** (el resto bien). No se reprodujo en
+  Edge con GPU ni en Chromium por software, claro u oscuro. La causa más
+  probable es un navegador que no deja leer el lienzo de WebGL (protección
+  contra huellas): ahora se detecta y se dice (`lienzoVacio`), y la copia se
+  hace dentro del evento `render`.
+
+## Después
+
+- **Abreviaturas en el buscador de zonas** (pedidas por Remi el mismo día): ZMG,
+  CDMX, "ZM de ..." y las de cada estado (`../producto/zona.md`, "Abreviaturas").

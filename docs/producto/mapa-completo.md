@@ -86,6 +86,13 @@ deja incrustarlas en el SVG exportado.
 
 ## Límites
 
+- **Navegadores que no dejan leer el lienzo.** Firefox o LibreWolf con
+  `resistFingerprinting`, Brave y algunas extensiones contra huellas digitales
+  regresan el plano vacío al leerlo; antes salía un rectángulo negro (vacío en
+  JPEG es negro). Ahora el plano se copia en el mismo cuadro en que se pinta, se
+  pone sobre el color del papel y, si sale de un solo color, la descarga se
+  detiene y lo dice.
+
 - El plano exportado no incluye fichas abiertas ni el resalte al pasar el cursor.
 - Con muchos acetatos la letra se encoge hasta que el plano tiene al menos 42 %
   del alto (55 % en horizontal); en horizontal, lo que no cabe en la leyenda se
