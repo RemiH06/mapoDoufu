@@ -72,7 +72,12 @@ async function descubrir(p) {
 // El plano es WebGL (MapLibre). Con el WebGL por software de Chromium sin
 // cabeza, un papel fijo encima del lienzo deja una copia volteada en la
 // captura; en Windows se usa la GPU de verdad (ANGLE sobre D3D11).
-const ARGS_GPU = process.platform === "win32" ? ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] : [];
+// En Linux (el contenedor de Playwright de scripts/pruebas) no hay GPU: WebGL
+// por software, pedido explícito. Sin estas banderas Chromium cae solo a
+// SwiftShader por Vulkan y en celular deja el plano sin pintar salvo las orillas.
+const ARGS_GPU = process.platform === "win32"
+  ? ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"]
+  : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 
 async function iniciar() {
   const browser = await chromium.launch({ args: ARGS_GPU, executablePath: process.env.CHROMIUM || undefined });

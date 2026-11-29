@@ -86,6 +86,19 @@ export const LogisticaMap = {
       if (b.dataset.accion === "demanda") this.pushEvent("demanda", {campo: id, d: Number(b.dataset.d)})
       else this.pushEvent(b.dataset.accion, {id})
     })
+    // Escape cierra la ficha abierta (tiene campos con foco y en celular
+    // acostado tapa medio plano); el foco vuelve al plano.
+    this.alEscape = e => {
+      if (e.key !== "Escape") return
+      for (const m of this.marcadores.values()) {
+        const popup = m.getPopup()
+        if (popup?.isOpen()) {
+          popup.remove()
+          this.el.focus({preventScroll: true})
+        }
+      }
+    }
+    document.addEventListener("keydown", this.alEscape)
     // Horario y tipos: al cambiar, sin cerrar la ficha.
     this.el.addEventListener("change", e => {
       const t = e.target
@@ -256,6 +269,7 @@ export const LogisticaMap = {
     this.cerrado = true
     document.removeEventListener("mouseover", this.alPasar)
     document.removeEventListener("mouseout", this.alPasar)
+    document.removeEventListener("keydown", this.alEscape)
     raiz.dataset.piel = "urbanismo"
     this.map?.remove()
   },

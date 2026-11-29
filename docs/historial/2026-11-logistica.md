@@ -67,3 +67,13 @@ tarifa, con la ruta libre para comparar.
   `logistica29i@mapo.test`), contra el OSRM de producción por un túnel temporal:
   escritorio en claro y oscuro, y celular. Acostado no terminó (tiempo agotado con el
   disco de Aerilate lleno).
+
+### Celular acostado (2026-11-29)
+
+Ya en el entorno de pruebas de Pixilate, la captura acostado (844×390) mostró que la hoja
+quedaba debajo de la cabecera y, con la flota abierta, "Calcular rutas" se iba fuera sin
+poder llegar a él: la hoja no se desplazaba y la flota y la lista se repartían menos de
+300 px. Ahora la hoja de logística (`.hoja.logistica`, para no mover Riesgos ni Servicios,
+que comparten `.hoja`) empieza debajo de la cabecera, se desplaza entera y el pie con el
+botón queda pegado abajo. Escape cierra la ficha de la parada. Revisado en celular y
+acostado, claro y oscuro, en los dos modos.

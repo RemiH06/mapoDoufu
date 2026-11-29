@@ -86,7 +86,7 @@ defmodule MapoWeb.LogisticaLive.Index do
 
       <section
         id="hoja"
-        class={["hoja pegado", @plegada && "plegada"]}
+        class={["hoja logistica pegado", @plegada && "plegada"]}
         data-piel="movilidad"
         aria-labelledby="t-hoja"
       >

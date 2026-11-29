@@ -589,6 +589,28 @@
       max-height: none;
       border-bottom: 1.5px solid var(--text);
     }
+    /* La de logística, debajo de la cabecera (como la de riesgos ancha).
+       Quedan menos de 300 px de alto: en vez de repartirlos entre flota y
+       lista, se desplaza la hoja entera y el pie con "Calcular" se queda
+       pegado abajo, siempre a la vista. */
+    .hoja.logistica {
+      top: 92px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .hoja.logistica .lista {
+      flex: none;
+      overflow: visible;
+    }
+    .hoja.logistica .pie {
+      position: sticky;
+      bottom: 0;
+      margin-top: auto;
+      background: var(--bg);
+    }
+    .hoja.logistica .hoja-cab .tipo {
+      display: none;
+    }
     .plegar {
       display: none;
     }

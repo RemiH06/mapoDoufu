@@ -28,6 +28,8 @@ con su propia base y sin tocar nada de `mapo-prod`
   quita usuarios, equipos y todo lo que cuelga de ellos. Las cuentas de
   producción nunca llegan a pruebas. `mapo_test` la crean `mix test` y
   `conftest.py` como en dev.
+- **Tablas nuevas de producción:** lo que se cargó en producción después del último
+  respaldo se trae con `scripts/pruebas/tablas.sh fuente_x ...` (solo tablas de fuentes).
 - **OSRM:** el de producción, por un reenvío (`osrm`, socat) que es el único
   contenedor en las dos redes; los de pruebas no entran a la red de
   producción. Así hay cuotas, casetas y matrices grandes sin cargar otro
@@ -66,7 +68,9 @@ Playwright de la misma versión que `package.json` (trae Chromium; no hace
 falta Node en WSL), en la red del contenedor de `mapo` y por
 `http://127.0.0.1:4000`: la cookie de sesión es `secure` y Chromium solo la
 acepta por http en localhost (con `http://mapo:4000` el inicio de sesión
-regresa al formulario). Las
+regresa al formulario). No hay GPU: Chromium usa WebGL por software y `comun.js` se
+lo pide explícito (`--use-angle=swiftshader`); sin eso, en celular el plano sale sin
+pintar salvo las orillas. Las
 capturas quedan en `~/srv/mapo-pruebas/scripts/capturas/salida/`; para
 verlas en la laptop, desde `scripts/capturas/salida`:
 `ssh pixilate "wsl -d Debian -- tar c -C ~/srv/mapo-pruebas/scripts/capturas/salida <corrida>" | tar x`.
