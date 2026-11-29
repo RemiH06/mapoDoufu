@@ -49,3 +49,28 @@ Remi; borrar con 30 días de gracia; sin API (no hay llaves). Todo en
 Capturas: `scripts/capturas/config29j.js` (`apartados`, `preferencias`, `segundo`, que
 activa y desactiva el segundo factor con un TOTP calculado en Node, `baja` y `equipos`).
 Desplegada el 2026-11-29 (`deploy-20261129c`), con respaldo antes de las tres migraciones.
+
+## Passkeys (2026-11-29)
+
+Decisiones de Remi: otra forma de entrar, no tercer factor; la contraseña se queda;
+ligadas a `mapo.remlam.dev` y no a todo `remlam.dev`. Detalle en
+[../producto/configuracion.md](../producto/configuracion.md), "Passkeys".
+
+- [x] Agregar, renombrar y quitar en Seguridad (hasta 10, modo sudo para agregar y
+      quitar, aviso por correo).
+- [x] Entrar sin escribir el correo: botón y sugerencia en el campo de correo. No pide el
+      segundo paso; en el segundo paso también sirve una passkey.
+- [x] Contador de firmas que tiene que subir; reto de un solo uso en la cookie de sesión.
+
+### Lo que salió en el camino
+
+- El autenticador virtual de Chromium acepta solo la sugerencia del campo de correo: la
+  página de entrar se iba sola antes del clic. El script la apaga con `?sin_sugerencia`
+  para probar el botón y después prueba la sugerencia aparte.
+- `sincronizar.sh` manda el `mix.lock` de la laptop: después de agregar una dependencia
+  hay que correr `deps.get` en Pixilate y traer el `mix.lock` de regreso.
+- Las capturas entran por `127.0.0.1`, y WebAuthn no acepta una IP como dominio:
+  `capturas.sh` ahora respeta `MAPO_URL` para usar `localhost`.
+
+Pruebas: `test/support/autenticador_falso.ex` (llave P-256 real) y
+`scripts/capturas/passkeys.js` (las seis vistas; con `segundo`, el segundo paso).

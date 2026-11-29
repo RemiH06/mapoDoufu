@@ -33,6 +33,7 @@ import {RiesgosMapa} from "./riesgos_mapa"
 import {AccesibilidadMapa} from "./accesibilidad_mapa"
 import {MapasChicos} from "./mapas_chicos"
 import {PerfilMapa} from "./perfil_mapa"
+import {Passkey, PasskeyNueva} from "./passkey"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -48,6 +49,8 @@ const liveSocket = new LiveSocket("/live", Socket, {
     AccesibilidadMapa,
     MapasChicos,
     PerfilMapa,
+    Passkey,
+    PasskeyNueva,
   },
 })
 

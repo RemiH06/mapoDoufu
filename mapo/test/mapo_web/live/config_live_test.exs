@@ -343,6 +343,76 @@ defmodule MapoWeb.ConfigLiveTest do
     end
   end
 
+  describe "passkeys" do
+    setup %{conn: conn} do
+      user = user_fixture()
+      %{conn: log_in_user(conn, user), user: user}
+    end
+
+    test "agregar una pasa por el dispositivo, queda en la lista y se puede renombrar y quitar",
+         %{conn: conn, user: user} do
+      {:ok, lv, html} = live(conn, ~p"/configuracion/seguridad")
+      assert html =~ "Agregar passkey"
+
+      lv |> element("#passkeys") |> render_hook("passkey_empezar", %{})
+      assert_reply lv, %{opciones: opciones}
+      assert opciones.rp.id == "localhost"
+
+      {_a, params} = Mapo.AutenticadorFalso.crear(Mapo.AutenticadorFalso.nuevo(), opciones)
+      html = lv |> element("#passkeys") |> render_hook("passkey_crear", params)
+
+      assert html =~ "Passkey agregada"
+      assert html =~ "Agregó una passkey"
+      [pk] = Mapo.Accounts.Passkeys.list(user)
+      # Recién agregada abre el nombre para cambiarlo
+      assert has_element?(lv, "#passkey-nombre-#{pk.id}")
+
+      html =
+        lv
+        |> form("#passkey-nombre-#{pk.id}", %{"passkey" => %{"nombre" => "Teléfono"}})
+        |> render_submit()
+
+      assert html =~ "Teléfono"
+      assert html =~ "sin usar"
+
+      html = lv |> element("#passkey-#{pk.id} button", "Quitar") |> render_click()
+      assert html =~ "Passkey quitada"
+      assert html =~ "Quitó una passkey (Teléfono)"
+      assert Mapo.Accounts.Passkeys.list(user) == []
+    end
+
+    test "si el navegador falla o se cancela, lo dice", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/configuracion/seguridad")
+
+      assert lv
+             |> element("#passkeys")
+             |> render_hook("passkey_fallo", %{"motivo" => "NotAllowedError"}) =~
+               "Se canceló o pasó el tiempo"
+    end
+
+    test "una respuesta sin reto no agrega nada", %{conn: conn, user: user} do
+      {:ok, lv, _html} = live(conn, ~p"/configuracion/seguridad")
+
+      assert lv |> element("#passkeys") |> render_hook("passkey_crear", %{}) =~
+               "No se pudo agregar"
+
+      assert Mapo.Accounts.Passkeys.list(user) == []
+    end
+
+    test "sin modo sudo no se agrega", %{user: user} do
+      hace_rato = DateTime.add(DateTime.utc_now(:second), -11, :minute)
+      conn = log_in_user(build_conn(), user, token_authenticated_at: hace_rato)
+
+      {:ok, lv, html} = live(conn, ~p"/configuracion/seguridad")
+      assert html =~ "Para agregar o quitar una hay que confirmar que eres tú"
+      refute has_element?(lv, "button", "Agregar passkey")
+
+      lv |> element("#passkeys") |> render_hook("passkey_empezar", %{})
+      assert_reply lv, reply
+      assert reply == %{}
+    end
+  end
+
   describe "avisos, uso, datos y reportes" do
     setup %{conn: conn} do
       user = user_fixture()

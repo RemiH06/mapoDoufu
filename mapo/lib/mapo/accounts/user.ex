@@ -15,6 +15,8 @@ defmodule Mapo.Accounts.User do
     field :totp_ultimo, :integer
     # Cuándo se borra la cuenta (29j): 30 días después de pedirlo; nil si no.
     field :eliminar_en, :utc_datetime
+    field :passkey_handle, :binary
+    has_many :passkeys, Mapo.Accounts.Passkey
     field :codigos_recuperacion, {:array, :binary}, default: [], redact: true
 
     embeds_one :preferencias, Mapo.Accounts.Preferencias,

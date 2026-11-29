@@ -9,7 +9,7 @@ defmodule MapoWeb.ConfigLive.Seguridad do
 
   import MapoWeb.Cifras, only: [fecha: 1, fecha_hora: 1]
 
-  alias Mapo.Accounts.Seguridad
+  alias Mapo.Accounts.{Passkeys, Seguridad}
   alias MapoWeb.Agente
 
   attr :user, :map, required: true
@@ -118,6 +118,97 @@ defmodule MapoWeb.ConfigLive.Seguridad do
   # que no sea su correo, ya escapado en la dirección.
   defp qr(user, secreto), do: user |> Seguridad.uri(secreto) |> Seguridad.qr_svg()
 
+  attr :user, :map, required: true
+  attr :sudo?, :boolean, required: true
+  attr :passkeys, :list, required: true
+  attr :editando, :any, required: true
+
+  def passkeys(assigns) do
+    assigns =
+      assign(assigns,
+        max: Passkeys.max(),
+        rp_id: Passkeys.rp_id(),
+        totp?: Seguridad.totp_activo?(assigns.user)
+      )
+
+    ~H"""
+    <div class="doc-seccion" id="passkeys" phx-hook="PasskeyNueva">
+      <h2>Passkeys</h2>
+      <p>
+        Entra con la huella, la cara o el PIN de tu dispositivo, sin escribir el correo ni la
+        contraseña. Tu dispositivo guarda la llave secreta; Mapo solo guarda una llave pública
+        que sirve para comprobar firmas, no para hacerlas. Sirven en <b>{@rp_id}</b>; la
+        contraseña y el enlace al correo siguen sirviendo.
+      </p>
+      <p :if={@totp? and @passkeys != []} class="secundario">
+        Al entrar con passkey no se pide el código de la app: la passkey ya comprueba tu
+        dispositivo y a ti.
+      </p>
+
+      <ul :if={@passkeys != []} class="lista-doc" id="lista-passkeys">
+        <li :for={pk <- @passkeys} id={"passkey-#{pk.id}"} class="lista-fila">
+          <%= if @editando == pk.id do %>
+            <.form
+              for={%{"nombre" => pk.nombre}}
+              as={:passkey}
+              id={"passkey-nombre-#{pk.id}"}
+              phx-submit="passkey_renombrar"
+              class="agregar"
+            >
+              <input type="hidden" name="passkey[id]" value={pk.id} />
+              <.input
+                name="passkey[nombre]"
+                value={pk.nombre}
+                label="Nombre"
+                maxlength="60"
+                required
+              />
+              <.button variant="primary">Guardar</.button>
+            </.form>
+          <% else %>
+            <span>
+              {pk.nombre}
+              <span class="secundario">
+                · agregada el {fecha(pk.inserted_at)} · {if pk.usada_en,
+                  do: "usada el #{fecha_hora(pk.usada_en)}",
+                  else: "sin usar"}
+              </span>
+            </span>
+            <span class="lista-fin">
+              <.button phx-click="passkey_editar" phx-value-id={pk.id} class="boton chico-doc">
+                Renombrar
+              </.button>
+              <.button
+                :if={@sudo?}
+                phx-click="passkey_quitar"
+                phx-value-id={pk.id}
+                data-confirm={"¿Quitar la passkey #{pk.nombre}? Desde ese dispositivo ya no se podrá entrar con ella."}
+                class="boton chico-doc borrar"
+              >
+                Quitar
+              </.button>
+            </span>
+          <% end %>
+        </li>
+      </ul>
+
+      <p :if={!@sudo?} class="nota">
+        Para agregar o quitar una hay que confirmar que eres tú.
+        <.link href={~p"/users/log-in?#{[volver: "seguridad"]}"}>Volver a entrar</.link>
+      </p>
+      <div :if={@sudo? and length(@passkeys) < @max} class="doc-botones">
+        <.button type="button" variant="primary" data-passkey-agregar>Agregar passkey</.button>
+      </div>
+      <p :if={length(@passkeys) >= @max} class="secundario">
+        Ya tienes {@max}, el máximo. Quita una para agregar otra.
+      </p>
+      <p data-passkey-sin-soporte class="nota" hidden>
+        Este navegador no maneja passkeys.
+      </p>
+    </div>
+    """
+  end
+
   attr :sesiones, :list, required: true
   attr :token_actual, :any, required: true
 
@@ -192,12 +283,18 @@ defmodule MapoWeb.ConfigLive.Seguridad do
 
   @doc "Qué pasó, en una línea."
   def texto(%{tipo: "entrada", detalle: d}) do
-    con = if d["con"] == "enlace", do: "con enlace al correo", else: "con contraseña"
+    con =
+      case d["con"] do
+        "enlace" -> "con enlace al correo"
+        "passkey" -> "con passkey (#{d["passkey"]})"
+        _ -> "con contraseña"
+      end
 
     segundo =
       case d["segundo"] do
         "totp" -> " y código de la app"
         "recuperacion" -> " y código de recuperación"
+        "passkey" -> " y passkey (#{d["passkey"]})"
         _ -> ""
       end
 
@@ -219,6 +316,8 @@ defmodule MapoWeb.ConfigLive.Seguridad do
   def texto(%{tipo: "totp_desactivado"}), do: "Desactivó el segundo factor"
   def texto(%{tipo: "codigos_nuevos"}), do: "Generó códigos de recuperación nuevos"
   def texto(%{tipo: "sesion_cerrada"}), do: "Cerró otra sesión"
+  def texto(%{tipo: "passkey_agregada", detalle: d}), do: "Agregó una passkey (#{d["nombre"]})"
+  def texto(%{tipo: "passkey_quitada", detalle: d}), do: "Quitó una passkey (#{d["nombre"]})"
   def texto(%{tipo: "baja_programada"}), do: "Pidió borrar la cuenta"
   def texto(%{tipo: "baja_cancelada"}), do: "Canceló el borrado de la cuenta"
   def texto(%{tipo: t}), do: t

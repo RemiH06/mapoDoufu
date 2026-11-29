@@ -62,6 +62,11 @@ defmodule Mapo.Accounts.Exportar do
         "preferencias" => Map.from_struct(user.preferencias),
         "segundo_factor_activo" => is_binary(user.totp_secreto),
         "segundo_factor_desde" => user.totp_desde,
+        "passkeys" =>
+          Enum.map(
+            Mapo.Accounts.Passkeys.list(user),
+            &%{"nombre" => &1.nombre, "agregada" => &1.inserted_at, "usada" => &1.usada_en}
+          ),
         "se_borra_el" => user.eliminar_en
       },
       "equipos" =>

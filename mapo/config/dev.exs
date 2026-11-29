@@ -78,3 +78,10 @@ config :phoenix_live_view,
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
+
+# Passkeys (WebAuthn): en desarrollo el dominio es localhost. Se entra por 1864
+# (laptop), 1866 (Mapo de pruebas por túnel) o 4000 (las capturas, dentro del
+# contenedor). Con 127.0.0.1 no sirven: WebAuthn no acepta una IP como dominio.
+config :mapo, :passkeys,
+  rp_id: "localhost",
+  origen: ["http://localhost:1864", "http://localhost:1866", "http://localhost:4000"]

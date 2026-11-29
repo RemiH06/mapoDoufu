@@ -125,6 +125,8 @@ defmodule MapoWeb.Router do
     post "/users/log-in", UserSessionController, :create
     get "/users/segundo-paso", UserSessionController, :segundo_paso
     post "/users/segundo-paso", UserSessionController, :verificar
+    get "/users/passkey/reto", UserSessionController, :reto_passkey
+    post "/users/passkey", UserSessionController, :entrar_passkey
     delete "/users/log-out", UserSessionController, :delete
   end
 end

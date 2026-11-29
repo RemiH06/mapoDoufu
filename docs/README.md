@@ -25,7 +25,7 @@
 - [logistica.md](producto/logistica.md): `/logistica`, rutas con flota mixta, varios depósitos, horario y vehículos permitidos por parada, combustible y casetas por ruta, y la zona de reparto (cuántos vehículos hacen falta, con tres sorteos).
 - [marcas.md](producto/marcas.md): marcas del equipo en la sesión y en `/mapa`: las cinco formas y sus topes, la nota larga y el lápiz por persona.
 - [datos-propios.md](producto/datos-propios.md): archivos del equipo (tabla, vectorial, ráster) como acetato, su cruce con fuentes públicas, la distancia entre capas y el valor de un ráster: formatos, límites, ubicación, procedencia, permisos y qué se guarda.
-- [configuracion.md](producto/configuracion.md): `/configuracion` con barra lateral, modo sudo por apartado y las preferencias de la cuenta (tema, menos movimiento, alto contraste, daltonismo, cifras y fechas): qué guarda cada una y dónde se aplica.
+- [configuracion.md](producto/configuracion.md): `/configuracion` con barra lateral, modo sudo por apartado, seguridad (segundo factor, passkeys, sesiones, registro) y las preferencias de la cuenta (tema, menos movimiento, alto contraste, daltonismo, cifras y fechas): qué guarda cada una y dónde se aplica.
 
 ## Arquitectura
 

@@ -56,7 +56,8 @@ del `.env`.
 ## Acceso
 
 El nombre principal es `PHX_HOST`: con él se arman los enlaces de los
-correos. LiveView solo acepta el WebSocket si el origen es ese nombre o
+correos y a él quedan ligadas las passkeys (cambiarlo deja inservibles
+las que existan; por los nombres extra no sirven). LiveView solo acepta el WebSocket si el origen es ese nombre o
 uno de `PHX_ORIGENES_EXTRA` (opcional, con esquema y puerto, separados
 por coma); por cualquier otro, la página carga pero se queda en "sin
 conexión" (`/live/websocket` responde 403). Así la tailnet sirve de

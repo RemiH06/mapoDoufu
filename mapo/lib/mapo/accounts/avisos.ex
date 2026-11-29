@@ -3,7 +3,7 @@ defmodule Mapo.Accounts.Avisos do
   Avisos por correo de la cuenta (sesión 29j, docs/producto/configuracion.md).
 
   - **De seguridad, siempre:** cambio de contraseña, segundo factor activado o
-    desactivado, códigos de recuperación nuevos, borrado de la cuenta pedido o
+    desactivado, códigos de recuperación nuevos, passkey agregada o quitada, borrado de la cuenta pedido o
     cancelado, y cambio de correo (al correo de antes).
   - **Entrada desde un navegador nuevo** (`aviso_entrada`, sí por omisión): el
     navegador no aparece en ninguna entrada de los últimos 90 días del registro.
@@ -36,6 +36,10 @@ defmodule Mapo.Accounts.Avisos do
     "codigos_nuevos" =>
       {"Códigos de recuperación nuevos",
        "Se generaron códigos de recuperación nuevos para tu cuenta de Mapo; los anteriores ya no sirven."},
+    "passkey_agregada" =>
+      {"Se agregó una passkey",
+       "Se agregó una passkey a tu cuenta de Mapo: con ella se entra desde ese dispositivo sin contraseña."},
+    "passkey_quitada" => {"Se quitó una passkey", "Se quitó una passkey de tu cuenta de Mapo."},
     "baja_cancelada" =>
       {"Tu cuenta ya no se borrará",
        "Se canceló el borrado de tu cuenta de Mapo. Todo sigue como estaba."}

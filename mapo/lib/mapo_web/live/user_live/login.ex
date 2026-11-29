@@ -2,6 +2,7 @@ defmodule MapoWeb.UserLive.Login do
   use MapoWeb, :live_view
 
   alias Mapo.Accounts
+  alias Mapo.Accounts.Passkeys
   alias Mapo.Limite
 
   # Cada enlace saca de circulación al anterior y, con correo real, llena un buzón ajeno.
@@ -22,6 +23,28 @@ defmodule MapoWeb.UserLive.Login do
           <p>Para cambiar lo que da acceso a tu cuenta hay que volver a entrar.</p>
         </div>
 
+        <div
+          id="entrar-passkey"
+          class="doc-seccion"
+          phx-hook="Passkey"
+          phx-update="ignore"
+          data-rp={Passkeys.rp_id()}
+          data-sugerir="si"
+          hidden
+        >
+          <h2>Con una passkey</h2>
+          <p class="secundario">
+            Con la huella, la cara o el PIN de tu dispositivo, sin escribir el correo.
+          </p>
+          <MapoWeb.UserSessionHTML.passkey_form volver={@volver} />
+          <div class="doc-botones">
+            <.button type="button" variant="primary" data-passkey-boton>
+              Entrar con passkey
+            </.button>
+          </div>
+          <p data-passkey-error class="nota" role="alert" hidden></p>
+        </div>
+
         <div class="doc-seccion">
           <h2>Con un enlace al correo</h2>
 
@@ -38,7 +61,7 @@ defmodule MapoWeb.UserLive.Login do
               field={f[:email]}
               type="email"
               label="Correo electrónico"
-              autocomplete="username"
+              autocomplete="username webauthn"
               spellcheck="false"
               required
               phx-mounted={JS.focus()}
@@ -67,7 +90,7 @@ defmodule MapoWeb.UserLive.Login do
               field={f[:email]}
               type="email"
               label="Correo electrónico"
-              autocomplete="username"
+              autocomplete="username webauthn"
               spellcheck="false"
               required
             />

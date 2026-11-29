@@ -9,7 +9,8 @@ defmodule Mapo.Accounts.Evento do
 
   @tipos ~w(entrada entrada_fallida segundo_paso_fallido salida contrasena correo
             totp_activado totp_desactivado codigos_nuevos codigo_usado sesion_cerrada
-            sesiones_cerradas baja_programada baja_cancelada)
+            sesiones_cerradas baja_programada baja_cancelada passkey_agregada
+            passkey_quitada)
 
   def tipos, do: @tipos
 

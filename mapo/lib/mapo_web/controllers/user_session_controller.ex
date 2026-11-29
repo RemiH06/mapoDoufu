@@ -2,7 +2,7 @@ defmodule MapoWeb.UserSessionController do
   use MapoWeb, :controller
 
   alias Mapo.Accounts
-  alias Mapo.Accounts.Seguridad
+  alias Mapo.Accounts.{Passkeys, Seguridad}
   alias Mapo.Limite
   alias MapoWeb.UserAuth
 
@@ -14,6 +14,10 @@ defmodule MapoWeb.UserSessionController do
   @max_segundo 5
   @ventana_segundo 15 * 60
   @vigencia_segundo 5 * 60
+
+  # Firmas con passkey que no pasan, por IP.
+  @max_passkey 20
+  @ventana_passkey 15 * 60
 
   # Quien vuelve a entrar desde la configuración (modo sudo) regresa al apartado
   # del que venía. Solo apartados conocidos: nada de rutas arbitrarias.
@@ -100,8 +104,13 @@ defmodule MapoWeb.UserSessionController do
   defp volver_a(conn, _params), do: conn
 
   def segundo_paso(conn, _params) do
-    if pendiente(conn) do
-      render(conn, :segundo_paso, page_title: "Segundo paso")
+    if paso = pendiente(conn) do
+      user = Accounts.get_user(paso["id"])
+
+      render(conn, :segundo_paso,
+        page_title: "Segundo paso",
+        passkeys?: user != nil and Passkeys.tiene?(user)
+      )
     else
       expirado(conn)
     end
@@ -180,6 +189,74 @@ defmodule MapoWeb.UserSessionController do
     |> put_flash(:error, "Pasaron más de 5 minutos: vuelve a entrar.")
     |> redirect(to: ~p"/users/log-in")
   end
+
+  ## Passkeys
+
+  @doc """
+  El reto para `navigator.credentials.get`, en JSON. Queda en la sesión (cookie
+  firmada) hasta que se manda la firma. Con `para=segundo` y un segundo paso
+  pendiente, solo valen las passkeys de esa cuenta.
+  """
+  def reto_passkey(conn, params) do
+    user =
+      with "segundo" <- params["para"],
+           %{"id" => id} <- pendiente(conn),
+           do: Accounts.get_user(id),
+           else: (_ -> nil)
+
+    {reto, publicas} = Passkeys.reto_entrada(user)
+
+    conn
+    |> put_session(:reto_passkey, reto)
+    |> json(publicas)
+  end
+
+  def entrar_passkey(conn, %{"passkey" => params}) when is_map(params) do
+    reto = get_session(conn, :reto_passkey)
+    conn = delete_session(conn, :reto_passkey)
+    paso = pendiente(conn)
+    segundo? = is_map(reto) and is_integer(reto["user_id"])
+    meta = UserAuth.meta(conn)
+
+    with true <-
+           Limite.permitir?({:passkey, meta[:ip]}, @max_passkey, @ventana_passkey) || :limite,
+         true <- not segundo? or (paso && paso["id"] == reto["user_id"]) || :vencido,
+         {:ok, user, pk} <- Passkeys.verificar_entrada(reto, params) do
+      detalle =
+        if segundo?,
+          do: %{"con" => paso["con"], "segundo" => "passkey", "passkey" => pk.nombre},
+          else: %{"con" => "passkey", "passkey" => pk.nombre}
+
+      Seguridad.registrar(user, "entrada", meta, detalle)
+      recordar = if segundo?, do: paso["recordar"], else: true
+
+      conn
+      |> delete_session(:segundo_paso)
+      |> volver_a(params)
+      |> put_flash(:info, "De vuelta en la mesa.")
+      |> UserAuth.log_in_user(user, if(recordar, do: %{"remember_me" => "true"}, else: %{}))
+    else
+      error ->
+        conn
+        |> put_flash(:error, error_passkey(error))
+        |> redirect(
+          to: if(segundo? and paso, do: ~p"/users/segundo-paso", else: ~p"/users/log-in")
+        )
+    end
+  end
+
+  def entrar_passkey(conn, _params), do: redirect(conn, to: ~p"/users/log-in")
+
+  defp error_passkey(:limite), do: "Demasiados intentos. Espera 15 minutos."
+
+  defp error_passkey({:error, :desconocida}),
+    do:
+      "Esa passkey no es de ninguna cuenta de Mapo. Entra con contraseña o enlace y agrégala en Configuración, Seguridad."
+
+  defp error_passkey({:error, :contador}),
+    do: "Esa passkey parece copiada: no se aceptó. Entra de otra forma y revisa tus passkeys."
+
+  defp error_passkey(_), do: "No se pudo comprobar la passkey. Vuelve a intentarlo."
 
   def update_password(conn, %{"user" => user_params}) do
     user = conn.assigns.current_scope.user

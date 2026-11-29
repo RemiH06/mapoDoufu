@@ -62,7 +62,7 @@ El plano y los mapas chicos vuelven a pintar sus tintas cuando cambian
 ### Segundo factor (TOTP)
 
 `Mapo.Accounts.Seguridad`, con `nimble_totp` (RFC 6238: SHA-1, 6 cifras, 30 s) y
-`eqrcode` para el QR. Las passkeys quedan para otra sesión.
+`eqrcode` para el QR. Las passkeys van aparte (abajo).
 
 - **Activar** (modo sudo): se genera un secreto que no se guarda hasta que la persona
   escribe un código de su app; así se sabe que la app lo tiene bien. Se muestra el QR
@@ -86,7 +86,50 @@ Con segundo factor, la contraseña o el enlace mágico no abren la sesión: deja
 cookie firmada de sesión `segundo_paso` (cuenta, hora, "recordarme", con qué entró) y
 llevan a `/users/segundo-paso`. Dura 5 minutos; hay 5 intentos por cuenta cada 15 minutos
 (`Mapo.Limite`). Un código equivocado queda en el registro de la cuenta. Al cambiar la
-contraseña desde la configuración no se vuelve a pedir: ya estaba en modo sudo.
+contraseña desde la configuración no se vuelve a pedir: ya estaba en modo sudo. Una
+passkey de la cuenta sirve en lugar del código (abajo).
+
+### Passkeys
+
+`Mapo.Accounts.Passkeys`, con `wax_` (verifica CBOR, COSE, firma, origen y dominio) y
+`assets/js/passkey.js` (pasa el reto al navegador y la respuesta al servidor). Son otra
+forma de entrar, no un tercer factor; la contraseña y el enlace siguen sirviendo
+(decisión de Remi, 2026-11-29).
+
+- **Qué se guarda** (tabla `passkeys`): el identificador de la credencial, la llave
+  pública (COSE, en `term_to_binary`), el contador de firmas, los transportes, un nombre
+  y cuándo se usó. La llave privada nunca sale del dispositivo; con la pública solo se
+  comprueban firmas, así que no va cifrada: quien lea la base no puede entrar con ella.
+- **Dominio:** quedan ligadas a `PHX_HOST` (`mapo.remlam.dev`, no todo `remlam.dev`).
+  Cambiar el nombre deja inservibles las que existan. Por la tailnet no se ofrecen. En
+  desarrollo el dominio es `localhost`: con `127.0.0.1` no sirven (WebAuthn no acepta una
+  IP).
+- **Agregar** (modo sudo, en Seguridad): la LiveView genera el reto y lo guarda en su
+  proceso; el navegador crea la llave (detectable, con verificación de la persona) y la
+  LiveView revisa la atestación (`none`: no se pide marca de fabricante). Toma el nombre
+  del navegador ("Chrome en Windows") y abre el campo para cambiarlo. Hasta 10 por
+  cuenta; `users.passkey_handle` (16 bytes al azar) es el identificador de la cuenta ante
+  el dispositivo: no lleva el id ni el correo.
+- **Entrar:** `GET /users/passkey/reto` deja el reto en la cookie firmada de sesión (5
+  minutos) y lo da en JSON; `POST /users/passkey` manda la firma y lo borra, así que una
+  firma no sirve dos veces. No hace falta escribir el correo: el navegador ofrece las
+  passkeys de Mapo que tenga, con el botón o como sugerencia en el campo de correo
+  (`autocomplete="username webauthn"`). Se pide verificar a la persona (huella, cara o
+  PIN), así que no se pide el segundo paso. Entra recordando la sesión 14 días. 20
+  intentos fallidos por IP cada 15 minutos.
+- **En el segundo paso:** quien entró con contraseña o enlace y tiene app de
+  autenticación puede usar una passkey en vez del código; el reto solo acepta las de esa
+  cuenta.
+- **Contador:** si el autenticador lo lleva, tiene que subir en cada firma (se revisa y se
+  guarda en la misma actualización); si no sube, se rechaza (llave copiada o firma
+  repetida). Las passkeys que se sincronizan entre dispositivos lo dejan en 0.
+- **Quitar** (modo sudo) y **renombrar** (sin sudo). Agregar o quitar avisa por correo y
+  queda en el registro de actividad.
+
+Pruebas: `test/support/autenticador_falso.ex` es un autenticador con llave P-256 real,
+así que las pruebas pasan por la verificación completa de `wax_`. En navegador,
+`scripts/capturas/passkeys.js` usa el autenticador virtual de Chromium (CDP) con
+`MAPO_URL=http://localhost:4000`.
 
 ### Sesiones abiertas
 
@@ -104,8 +147,8 @@ de la conexión. Solo se muestra: nada se decide con ella.
 
 `eventos_cuenta`: entradas (con qué y si con segundo factor), contraseña equivocada para
 ese correo, código equivocado en el segundo paso, salidas, cambios de contraseña y de
-correo, segundo factor activado o desactivado, códigos nuevos o usados y sesiones
-cerradas, con IP y navegador. Se ven los últimos 50; `Mapo.Limpieza` borra cada hora lo
+correo, segundo factor activado o desactivado, códigos nuevos o usados, passkeys
+agregadas o quitadas y sesiones cerradas, con IP y navegador. Se ven los últimos 50; `Mapo.Limpieza` borra cada hora lo
 de más de 90 días. A quien intenta entrar no se le dice si el correo existe; lo ve la
 persona dueña de la cuenta.
 
@@ -116,7 +159,7 @@ proceso para que un correo lento no detenga una entrada; lo que se consulta en l
 va antes, en el proceso que llama.
 
 - **Siempre:** contraseña cambiada, segundo factor activado o desactivado, códigos de
-  recuperación nuevos, borrado pedido (con la fecha) o cancelado, y cambio de correo
+  recuperación nuevos, passkey agregada o quitada, borrado pedido (con la fecha) o cancelado, y cambio de correo
   (al correo de antes: si alguien más lo cambió, la persona dueña se entera).
 - **Entrada desde un navegador nuevo** (sí por omisión): el `User-Agent` no aparece en
   ninguna entrada de los últimos 90 días. La primera entrada que registra la cuenta no
@@ -128,7 +171,8 @@ va antes, en el proceso que llama.
 
 - **Descargar** (`/configuracion/exportar`, `Mapo.Accounts.Exportar`): un JSON con la
   cuenta y sus preferencias, equipos y rol, sus marcas con geometría GeoJSON, sus notas
-  de perfil, las capas que subió (sin renglones), sus sesiones abiertas, el registro de
+  de perfil, las capas que subió (sin renglones), sus passkeys (nombre y fechas), sus
+  sesiones abiertas, el registro de
   actividad y sus reportes. Nunca la contraseña, el secreto del segundo factor ni los
   códigos, ni como hash.
 - **Borrar** (`Mapo.Accounts.Baja`, modo sudo y escribir el correo): deja `eliminar_en`

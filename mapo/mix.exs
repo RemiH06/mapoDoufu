@@ -44,6 +44,7 @@ defmodule Mapo.MixProject do
       # Segundo factor (29j): códigos TOTP y su QR.
       {:nimble_totp, "~> 1.0"},
       {:eqrcode, "~> 0.2"},
+      {:wax_, "~> 0.7"},
       {:phoenix, "~> 1.8.9"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},

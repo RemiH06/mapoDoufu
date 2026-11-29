@@ -99,6 +99,13 @@ if config_env() == :prod do
 
   config :mapo, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
+  # Passkeys ligadas a PHX_HOST (decisión de Remi: mapo.remlam.dev, no todo
+  # remlam.dev). Cambiar el nombre deja inservibles las que ya existen. Por la
+  # tailnet (PHX_ORIGENES_EXTRA) no sirven: se entra con contraseña o enlace.
+  config :mapo, :passkeys,
+    rp_id: host,
+    origen: if(port == 443, do: "https://#{host}", else: "https://#{host}:#{port}")
+
   config :mapo, MapoWeb.Endpoint,
     url: [host: host, port: port, scheme: "https"],
     check_origin: ["https://#{host}:#{port}" | origenes_extra],

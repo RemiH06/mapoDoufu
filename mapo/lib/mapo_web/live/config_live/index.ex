@@ -16,11 +16,12 @@ defmodule MapoWeb.ConfigLive.Index do
   alias Mapo.Accounts
   alias Mapo.MapoCore
   alias Mapo.Accounts.Seguridad, as: Seg
-  alias Mapo.Accounts.{Baja, Exportar}
+  alias Mapo.Accounts.{Baja, Exportar, Passkeys}
   alias Mapo.Reportes
   alias MapoWeb.ConfigLive.Ayuda
   alias MapoWeb.ConfigLive.Cuenta
   alias MapoWeb.ConfigLive.Seguridad
+  alias MapoWeb.Agente
   alias MapoWeb.UserAuth
   alias MapoWeb.Preferencias
   alias MapoWeb.ZonaSelector
@@ -176,6 +177,12 @@ defmodule MapoWeb.ConfigLive.Index do
       sudo?={@sudo?}
       totp_nuevo={@totp_nuevo}
       codigos={@codigos}
+    />
+    <Seguridad.passkeys
+      user={@current_scope.user}
+      sudo?={@sudo?}
+      passkeys={@passkeys}
+      editando={@passkey_editando}
     />
     <Seguridad.sesiones sesiones={@sesiones} token_actual={@token_actual} />
     <Seguridad.registro eventos={@eventos} />
@@ -408,6 +415,9 @@ defmodule MapoWeb.ConfigLive.Index do
        token_actual: session["user_token"],
        totp_nuevo: nil,
        codigos: nil,
+       passkeys: [],
+       passkey_reto: nil,
+       passkey_editando: nil,
        sesiones: [],
        eventos: [],
        resumen: nil,
@@ -460,7 +470,12 @@ defmodule MapoWeb.ConfigLive.Index do
 
   defp cargar_seguridad(socket) do
     scope = socket.assigns.current_scope
-    assign(socket, sesiones: Seg.list_sesiones(scope), eventos: Seg.list_eventos(scope))
+
+    assign(socket,
+      passkeys: Passkeys.list(scope),
+      sesiones: Seg.list_sesiones(scope),
+      eventos: Seg.list_eventos(scope)
+    )
   end
 
   @impl true
@@ -563,6 +578,78 @@ defmodule MapoWeb.ConfigLive.Index do
 
   def handle_event("ocultar_codigos", _params, socket),
     do: {:noreply, assign(socket, codigos: nil)}
+
+  # Passkeys: el JS pide el reto (con respuesta), crea la llave en el dispositivo
+  # y manda lo que regresó. El reto se queda aquí, en el proceso.
+  def handle_event("passkey_empezar", _params, socket) do
+    if sudo(socket) do
+      {reto, user, opciones} = Passkeys.reto_registro(socket.assigns.current_scope)
+
+      {:reply, %{opciones: opciones}, socket |> con_usuario(user) |> assign(passkey_reto: reto)}
+    else
+      {:reply, %{}, sin_sudo(socket)}
+    end
+  end
+
+  def handle_event("passkey_crear", params, socket) do
+    user = socket.assigns.current_scope.user
+    nombre = Agente.resumir(socket.assigns.meta[:agente])
+
+    with true <- sudo(socket),
+         %Wax.Challenge{} = reto <- socket.assigns.passkey_reto,
+         {:ok, pk} <- Passkeys.registrar(user, reto, params, nombre) do
+      Seg.registrar(user, "passkey_agregada", socket.assigns.meta, %{"nombre" => pk.nombre})
+
+      {:noreply,
+       socket
+       |> assign(passkey_reto: nil, passkey_editando: pk.id)
+       |> cargar_seguridad()
+       |> put_flash(:info, "Passkey agregada. Ponle un nombre que la distinga.")}
+    else
+      false ->
+        {:noreply, sin_sudo(socket)}
+
+      error ->
+        {:noreply, socket |> assign(passkey_reto: nil) |> put_flash(:error, error_passkey(error))}
+    end
+  end
+
+  def handle_event("passkey_fallo", %{"motivo" => motivo}, socket) do
+    {:noreply,
+     socket
+     |> assign(passkey_reto: nil)
+     |> put_flash(:error, error_passkey({:navegador, motivo}))}
+  end
+
+  def handle_event("passkey_editar", %{"id" => id}, socket) do
+    case Integer.parse(to_string(id)) do
+      {n, ""} -> {:noreply, assign(socket, passkey_editando: n)}
+      _ -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("passkey_renombrar", %{"passkey" => %{"id" => id, "nombre" => nombre}}, socket) do
+    case Passkeys.renombrar(socket.assigns.current_scope, id, nombre) do
+      {:error, %Ecto.Changeset{}} ->
+        {:noreply, put_flash(socket, :error, "El nombre va de 1 a 60 caracteres.")}
+
+      _ ->
+        {:noreply, socket |> assign(passkey_editando: nil) |> cargar_seguridad()}
+    end
+  end
+
+  def handle_event("passkey_quitar", %{"id" => id}, socket) do
+    scope = socket.assigns.current_scope
+
+    with true <- sudo(socket),
+         {:ok, pk} <- Passkeys.quitar(scope, id) do
+      Seg.registrar(scope.user, "passkey_quitada", socket.assigns.meta, %{"nombre" => pk.nombre})
+      {:noreply, socket |> cargar_seguridad() |> put_flash(:info, "Passkey quitada.")}
+    else
+      false -> {:noreply, sin_sudo(socket)}
+      _ -> {:noreply, cargar_seguridad(socket)}
+    end
+  end
 
   def handle_event("cerrar_sesion", %{"id" => id}, socket) do
     scope = socket.assigns.current_scope
@@ -704,6 +791,20 @@ defmodule MapoWeb.ConfigLive.Index do
       changeset -> {:noreply, assign(socket, password_form: to_form(changeset, action: :insert))}
     end
   end
+
+  defp error_passkey({:error, :limite}),
+    do: "Ya tienes #{Passkeys.max()} passkeys, el máximo. Quita una para agregar otra."
+
+  defp error_passkey({:error, :repetida}), do: "Esa passkey ya estaba agregada."
+  defp error_passkey({:navegador, "NotAllowedError"}), do: "Se canceló o pasó el tiempo."
+
+  defp error_passkey({:navegador, "InvalidStateError"}),
+    do: "Este dispositivo ya tiene una passkey de tu cuenta."
+
+  defp error_passkey({:navegador, "SecurityError"}),
+    do: "Las passkeys solo sirven en #{Passkeys.rp_id()}."
+
+  defp error_passkey(_), do: "No se pudo agregar la passkey. Vuelve a intentarlo."
 
   # El modo sudo se vence con la página abierta: se revisa otra vez al guardar.
   defp sudo(socket), do: Accounts.sudo_mode?(socket.assigns.current_scope.user, @sudo_minutos)
