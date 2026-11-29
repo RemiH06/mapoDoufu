@@ -1,7 +1,7 @@
 // Sesión 29j: /configuracion con su barra lateral, cada apartado, y las
 // preferencias de accesibilidad puestas (daltonismo y alto contraste en /riesgos).
 //
-//   node config29j.js <corrida> [apartados|preferencias|equipos]
+//   node config29j.js <corrida> [apartados|preferencias|segundo|baja|equipos]
 const path = require("path");
 const crypto = require("crypto");
 
@@ -21,7 +21,7 @@ const { BASE, conectado, quieto, iniciarSinIds, porCadaVista, carpeta } = requir
 
 const corrida = process.argv[2] || "29j";
 const que = process.argv[3] || "apartados";
-const APARTADOS = ["cuenta", "seguridad", "apariencia", "formato", "ayuda", ...(process.env.EXTRA || "").split(",").filter(Boolean)];
+const APARTADOS = (process.env.MODO_APARTADOS || "cuenta,seguridad,apariencia,formato,avisos,uso,datos,ayuda").split(",");
 
 async function preferencias(p, valores) {
   await p.goto(BASE + "/configuracion/apariencia");
@@ -104,6 +104,26 @@ async function preferencias(p, valores) {
       await p.locator("#totp_desactivar button").click();
       await p.waitForSelector("text=Segundo factor desactivado");
       await p.screenshot({ path: nombre("seguridad-desactivado"), fullPage: true });
+    }
+
+    if (que === "baja" && modo === "light") {
+      // Pedir el borrado (se ve la tira en /configuracion y en /mapa) y cancelarlo.
+      await p.goto(`${BASE}/configuracion/datos`);
+      await conectado(p);
+      await p.fill("#baja_form input", process.env.MAPO_CORREO);
+      await p.locator("#baja_form button").click();
+      // En Datos la tira no se ve (ahí está el aviso completo).
+      await p.getByRole("button", { name: "No borrar mi cuenta" }).waitFor();
+      await quieto(p, 800);
+      await p.screenshot({ path: nombre("baja-pedida"), fullPage: true });
+      await p.goto(`${BASE}/mapa`);
+      await conectado(p);
+      await quieto(p, 6000);
+      await p.screenshot({ path: nombre("baja-mapa") });
+      await p.goto(`${BASE}/configuracion/datos`);
+      await conectado(p);
+      await p.getByRole("button", { name: "No borrar mi cuenta" }).click();
+      await p.waitForSelector("#baja_form");
     }
 
     if (que === "equipos") {

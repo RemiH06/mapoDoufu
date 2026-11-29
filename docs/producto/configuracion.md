@@ -22,9 +22,15 @@ se vuelve a revisar, porque el plazo se vence con la página abierta.
   sesiones), segundo factor, sesiones abiertas y registro de actividad (abajo).
 - **Apariencia:** tema y accesibilidad (abajo).
 - **Cifras y fechas:** separadores y forma de las fechas (abajo).
+- **Avisos:** los correos opcionales (abajo).
+- **Cuota y uso:** lo que lleva gastado cada equipo en datos propios contra su cuota
+  (500 MB por equipo, 50 MB por archivo, `Mapo.Capas`), cuántas marcas, notas y capas
+  son suyas, y que las consultas pesadas tienen un tope por hora.
+- **Datos y cuenta:** descargar los datos, los reportes que mandó y borrar la cuenta (abajo).
 - **Ayuda y fuentes:** preguntas frecuentes, la fecha de carga de cada fuente citable
   (la misma de su cita, `/fuentes/carga` de `mapo_core`, las 13 a la vez y solo al
-  abrir el apartado) con enlace a su documento, y la licencia del código y de los datos.
+  abrir el apartado) con enlace a su documento, el formulario para reportar un dato y la
+  licencia del código y de los datos.
 
 ## Preferencias
 
@@ -102,3 +108,43 @@ correo, segundo factor activado o desactivado, códigos nuevos o usados y sesion
 cerradas, con IP y navegador. Se ven los últimos 50; `Mapo.Limpieza` borra cada hora lo
 de más de 90 días. A quien intenta entrar no se le dice si el correo existe; lo ve la
 persona dueña de la cuenta.
+
+## Avisos por correo
+
+`Mapo.Accounts.Avisos`, disparados desde el registro de actividad. El envío va en otro
+proceso para que un correo lento no detenga una entrada; lo que se consulta en la base
+va antes, en el proceso que llama.
+
+- **Siempre:** contraseña cambiada, segundo factor activado o desactivado, códigos de
+  recuperación nuevos, borrado pedido (con la fecha) o cancelado, y cambio de correo
+  (al correo de antes: si alguien más lo cambió, la persona dueña se entera).
+- **Entrada desde un navegador nuevo** (sí por omisión): el `User-Agent` no aparece en
+  ninguna entrada de los últimos 90 días. La primera entrada que registra la cuenta no
+  avisa (no hay con qué comparar), así que desplegar esto no manda correos a todas.
+- **Sesión nueva en uno de tus equipos** (no por omisión): a cada miembro que lo pidió,
+  menos a quien la abrió.
+
+## Datos y cuenta
+
+- **Descargar** (`/configuracion/exportar`, `Mapo.Accounts.Exportar`): un JSON con la
+  cuenta y sus preferencias, equipos y rol, sus marcas con geometría GeoJSON, sus notas
+  de perfil, las capas que subió (sin renglones), sus sesiones abiertas, el registro de
+  actividad y sus reportes. Nunca la contraseña, el secreto del segundo factor ni los
+  códigos, ni como hash.
+- **Borrar** (`Mapo.Accounts.Baja`, modo sudo y escribir el correo): deja `eliminar_en`
+  a 30 días. Mientras tanto la cuenta funciona y cada página lleva una tira abajo con la
+  fecha y "Cancelar" (en "Datos y cuenta" no, ahí está el aviso completo). Antes de
+  pedirlo se ve qué pasará con cada equipo. `Mapo.Limpieza` borra las vencidas cada hora:
+  la cuenta y lo que cuelga de ella (sesiones, registro, marcas, notas, membresías, por
+  cascada); las capas que subió se quedan con su equipo; un equipo donde era la única
+  persona se borra completo; uno donde era la única titular pasa a la persona admin más
+  antigua o, si no hay, al miembro más antiguo (todavía no hay forma de cambiar roles en
+  la interfaz, así que no se le pide nombrar a alguien antes).
+
+## Reportar un dato
+
+En "Ayuda y fuentes" (`Mapo.Reportes`, tabla `reportes_datos`): fuente (las 13 citables o
+"Otra o no sé"), zona y qué dice Mapo contra qué debería decir. Se guarda con estado
+`nuevo` y, si la instalación tiene contacto (`MAPO_CONTACTO`), le llega un correo. Diez
+al día por cuenta. Si la cuenta se borra, el reporte se queda sin autor. Todavía no hay
+pantalla para administrarlos: se ven en la base.

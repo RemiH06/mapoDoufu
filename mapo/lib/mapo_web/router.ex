@@ -79,6 +79,7 @@ defmodule MapoWeb.Router do
 
     get "/capas/:id/raster.png", CapaController, :raster
     get "/capas/:id/cruce.csv", CapaController, :csv
+    get "/configuracion/exportar", ExportarController, :show
 
     live_session :require_authenticated_user,
       on_mount: [{MapoWeb.UserAuth, :require_authenticated}] do

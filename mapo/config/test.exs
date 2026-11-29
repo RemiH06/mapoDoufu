@@ -25,6 +25,8 @@ config :mapo, MapoWeb.Endpoint,
 
 # La limpieza de cada hora no corre sola: las pruebas llaman a Mapo.Limpieza.limpiar/1.
 config :mapo, Mapo.Limpieza, activa: false
+# Los avisos por correo se mandan en el mismo proceso (Mapo.Accounts.Avisos).
+config :mapo, :avisos_en_linea, true
 
 # In test we don't send emails
 config :mapo, Mapo.Mailer, adapter: Swoosh.Adapters.Test

@@ -142,6 +142,11 @@ defmodule MapoWeb.ConfigLiveTest do
 
       assert path == ~p"/configuracion/cuenta"
       assert flash["info"] == "Correo cambiado con éxito."
+
+      assert_received {:email,
+                       %{subject: "Cambió el correo de tu cuenta de Mapo", to: [{"", antes}]}}
+
+      assert antes == user.email
       refute Accounts.get_user_by_email(user.email)
       assert Accounts.get_user_by_email(email)
 
@@ -335,6 +340,98 @@ defmodule MapoWeb.ConfigLiveTest do
       assert html =~ "Para activarlo hay que confirmar que eres tú"
       refute has_element?(lv, "button", "Activar segundo factor")
       assert render_click(lv, "totp_empezar", %{}) =~ "vuelve a entrar"
+    end
+  end
+
+  describe "avisos, uso, datos y reportes" do
+    setup %{conn: conn} do
+      user = user_fixture()
+      %{conn: log_in_user(conn, user), user: user}
+    end
+
+    test "los avisos opcionales se prenden y se apagan", %{conn: conn, user: user} do
+      {:ok, lv, html} = live(conn, ~p"/configuracion/avisos")
+      assert html =~ "Esos no se apagan"
+
+      lv
+      |> form("#pref_avisos", %{
+        "preferencias" => %{"aviso_entrada" => "false", "aviso_sesiones" => "true"}
+      })
+      |> render_change()
+
+      p = Accounts.get_user!(user.id).preferencias
+      refute p.aviso_entrada
+      assert p.aviso_sesiones
+    end
+
+    test "cuota y uso", %{conn: conn, user: user} do
+      Mapo.TeamsFixtures.team_fixture(Scope.for_user(user), %{name: "Equipo de uso"})
+      {:ok, _lv, html} = live(conn, ~p"/configuracion/uso")
+      assert html =~ "Equipo de uso"
+      assert html =~ "0.0 MB de 500.0 MB"
+      assert html =~ "Marcas que pusiste"
+    end
+
+    test "descargar mis datos", %{conn: conn, user: user} do
+      conn = get(conn, ~p"/configuracion/exportar")
+      assert [disp] = get_resp_header(conn, "content-disposition")
+      assert disp =~ "mapo-mi-cuenta-"
+      assert Jason.decode!(conn.resp_body)["cuenta"]["correo"] == user.email
+    end
+
+    test "borrar la cuenta pide el correo, avisa arriba y se cancela", %{conn: conn, user: user} do
+      {:ok, lv, _html} = live(conn, ~p"/configuracion/datos")
+
+      assert lv
+             |> form("#baja_form", %{"baja" => %{"correo" => "otro@example.com"}})
+             |> render_submit() =~
+               "no coincide"
+
+      refute Accounts.get_user!(user.id).eliminar_en
+
+      html =
+        lv
+        |> form("#baja_form", %{"baja" => %{"correo" => String.upcase(user.email)}})
+        |> render_submit()
+
+      assert html =~ "Tu cuenta se borrará el"
+      assert html =~ "aviso-baja"
+      assert Accounts.get_user!(user.id).eliminar_en
+
+      html = lv |> element("button", "No borrar mi cuenta") |> render_click()
+      refute html =~ "aviso-baja"
+      refute Accounts.get_user!(user.id).eliminar_en
+
+      assert Enum.map(Seguridad.list_eventos(Scope.for_user(user)), & &1.tipo) == [
+               "baja_cancelada",
+               "baja_programada"
+             ]
+    end
+
+    test "reportar un dato", %{conn: conn, user: user} do
+      Req.Test.stub(Mapo.MapoCore, &Req.Test.json(&1, %{"cargada" => "2026-11-03"}))
+      {:ok, lv, _html} = live(conn, ~p"/configuracion/ayuda")
+
+      assert lv
+             |> form("#reporte_form", %{
+               "reporte" => %{"fuente" => "DENUE, negocios (INEGI)", "descripcion" => "corto"}
+             })
+             |> render_submit() =~
+               "de 10 a 4,000 caracteres"
+
+      lv
+      |> form("#reporte_form", %{
+        "reporte" => %{
+          "fuente" => "DENUE, negocios (INEGI)",
+          "zona" => "14039",
+          "descripcion" => "La farmacia de la esquina cerró en 2023."
+        }
+      })
+      |> render_submit()
+
+      assert [%{zona: "14039"}] = Mapo.Reportes.list_del_usuario(Scope.for_user(user))
+      {:ok, _lv, html} = live(conn, ~p"/configuracion/datos")
+      assert html =~ "Mis reportes de datos"
     end
   end
 end

@@ -139,6 +139,11 @@ defmodule MapoWeb.Layouts do
       </div>
     </header>
 
+    <p :if={@current_scope && @current_scope.user.eliminar_en} class="aviso-baja" role="status">
+      Tu cuenta se borrará el {MapoWeb.Cifras.fecha(@current_scope.user.eliminar_en)}.
+      <.link navigate={~p"/configuracion/datos"}>Cancelar</.link>
+    </p>
+
     <main class={[
       if(@full_width?, do: "fixed inset-0 flex flex-col", else: "px-4 sm:px-6 lg:px-8 pt-4 pb-16")
     ]}>

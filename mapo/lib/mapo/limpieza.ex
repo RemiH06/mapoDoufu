@@ -31,7 +31,11 @@ defmodule Mapo.Limpieza do
 
   @doc "Una vuelta. Regresa cuánto borró de cada cosa."
   def limpiar(ahora \\ DateTime.utc_now()) do
-    resultado = %{eventos: Mapo.Accounts.Seguridad.purgar_eventos(ahora)}
+    resultado = %{
+      eventos: Mapo.Accounts.Seguridad.purgar_eventos(ahora),
+      cuentas: Mapo.Accounts.Baja.borrar_vencidas(ahora)
+    }
+
     Logger.info("limpieza: #{inspect(resultado)}")
     resultado
   rescue

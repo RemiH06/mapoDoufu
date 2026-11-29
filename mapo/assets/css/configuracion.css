@@ -172,3 +172,52 @@
     color: var(--accent);
   }
 }
+
+@layer components {
+  .config-uso .lista-fin {
+    gap: 10px;
+  }
+  .config-barra-uso {
+    display: inline-block;
+    width: 90px;
+    height: 8px;
+    border: 1px solid var(--line);
+  }
+  .config-barra-uso span {
+    display: block;
+    height: 100%;
+    background: var(--film);
+  }
+
+  /* Cuenta con borrado pedido (Mapo.Accounts.Baja): una tira abajo en cada página,
+     fija para que también se vea encima de las vistas con plano a pantalla completa. */
+  .aviso-baja {
+    position: fixed;
+    z-index: 40;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 6px 16px;
+    border: 1.5px solid var(--accent);
+    background: var(--bg);
+    color: var(--text);
+    text-align: center;
+  }
+  .aviso-baja a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+@layer components {
+  /* Donde ya está el aviso completo, la tira sobra; en las demás páginas, el
+     final no queda debajo de ella. */
+  body:has(#borrar-cuenta) .aviso-baja {
+    display: none;
+  }
+  body:has(.aviso-baja) main:not(.fixed) {
+    padding-bottom: 96px;
+  }
+}

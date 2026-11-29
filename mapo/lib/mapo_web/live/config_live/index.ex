@@ -16,7 +16,10 @@ defmodule MapoWeb.ConfigLive.Index do
   alias Mapo.Accounts
   alias Mapo.MapoCore
   alias Mapo.Accounts.Seguridad, as: Seg
+  alias Mapo.Accounts.{Baja, Exportar}
+  alias Mapo.Reportes
   alias MapoWeb.ConfigLive.Ayuda
+  alias MapoWeb.ConfigLive.Cuenta
   alias MapoWeb.ConfigLive.Seguridad
   alias MapoWeb.UserAuth
   alias MapoWeb.Preferencias
@@ -27,6 +30,9 @@ defmodule MapoWeb.ConfigLive.Index do
     {"seguridad", "Seguridad"},
     {"apariencia", "Apariencia"},
     {"formato", "Cifras y fechas"},
+    {"avisos", "Avisos"},
+    {"uso", "Cuota y uso"},
+    {"datos", "Datos y cuenta"},
     {"ayuda", "Ayuda y fuentes"}
   ]
   @claves Enum.map(@apartados, &elem(&1, 0))
@@ -301,9 +307,33 @@ defmodule MapoWeb.ConfigLive.Index do
     """
   end
 
+  defp apartado(%{apartado: "avisos"} = assigns) do
+    ~H"""
+    <Cuenta.avisos form={@pref_form} />
+    """
+  end
+
+  defp apartado(%{apartado: "uso"} = assigns) do
+    ~H"""
+    <Cuenta.uso resumen={@resumen} />
+    """
+  end
+
+  defp apartado(%{apartado: "datos"} = assigns) do
+    ~H"""
+    <Cuenta.datos
+      user={@current_scope.user}
+      sudo?={@sudo?}
+      que_pasa={@que_pasa}
+      reportes={@reportes}
+    />
+    """
+  end
+
   defp apartado(%{apartado: "ayuda"} = assigns) do
     ~H"""
     <Ayuda.preguntas />
+    <Cuenta.reportar form={@reporte_form} fuentes={Ayuda.nombres_fuentes()} />
     <Ayuda.cortes cortes={@cortes} />
     <Ayuda.licencia />
     """
@@ -344,10 +374,12 @@ defmodule MapoWeb.ConfigLive.Index do
 
   @impl true
   def mount(%{"token" => token}, _session, socket) do
+    antes = socket.assigns.current_scope.user.email
+
     socket =
       case Accounts.update_user_email(socket.assigns.current_scope.user, token) do
         {:ok, user} ->
-          Seg.registrar(user, "correo", UserAuth.meta(socket))
+          Seg.registrar(user, "correo", UserAuth.meta(socket), %{"antes" => antes})
           put_flash(socket, :info, "Correo cambiado con éxito.")
 
         {:error, _} ->
@@ -377,7 +409,11 @@ defmodule MapoWeb.ConfigLive.Index do
        totp_nuevo: nil,
        codigos: nil,
        sesiones: [],
-       eventos: []
+       eventos: [],
+       resumen: nil,
+       que_pasa: nil,
+       reportes: [],
+       reporte_form: to_form(Reportes.change(), as: "reporte")
      )
      |> assign_pref_form()}
   end
@@ -411,6 +447,15 @@ defmodule MapoWeb.ConfigLive.Index do
   end
 
   defp cargar(socket, "seguridad"), do: cargar_seguridad(socket)
+
+  defp cargar(socket, "uso"),
+    do: assign(socket, resumen: Exportar.resumen(socket.assigns.current_scope))
+
+  defp cargar(socket, "datos") do
+    scope = socket.assigns.current_scope
+    assign(socket, que_pasa: Baja.que_pasa(scope), reportes: Reportes.list_del_usuario(scope))
+  end
+
   defp cargar(socket, _apartado), do: socket
 
   defp cargar_seguridad(socket) do
@@ -553,6 +598,58 @@ defmodule MapoWeb.ConfigLive.Index do
     end
   end
 
+  def handle_event("reportar", %{"reporte" => params}, socket) do
+    case Reportes.crear(socket.assigns.current_scope, params) do
+      {:ok, _reporte} ->
+        {:noreply,
+         socket
+         |> assign(reporte_form: to_form(Reportes.change(), as: "reporte"))
+         |> put_flash(:info, "Gracias: el reporte quedó guardado. Lo ves en Datos y cuenta.")}
+
+      {:error, :limite} ->
+        {:noreply,
+         put_flash(socket, :error, "Ya van diez reportes hoy. Mañana se pueden mandar más.")}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, reporte_form: to_form(changeset, as: "reporte"))}
+    end
+  end
+
+  def handle_event("baja_programar", %{"baja" => %{"correo" => correo}}, socket) do
+    scope = socket.assigns.current_scope
+
+    cond do
+      not sudo(socket) ->
+        {:noreply, sin_sudo(socket)}
+
+      String.downcase(String.trim(correo)) != String.downcase(scope.user.email) ->
+        {:noreply, put_flash(socket, :error, "El correo no coincide con el de tu cuenta.")}
+
+      true ->
+        {:ok, user} = Baja.programar(scope)
+        Seg.registrar(user, "baja_programada", socket.assigns.meta)
+
+        {:noreply,
+         socket
+         |> con_usuario(user)
+         |> put_flash(
+           :info,
+           "Tu cuenta se borrará en #{Baja.dias()} días. Puedes cancelarlo aquí mismo."
+         )}
+    end
+  end
+
+  def handle_event("baja_cancelar", _params, socket) do
+    {:ok, user} = Baja.cancelar(socket.assigns.current_scope)
+    Seg.registrar(user, "baja_cancelada", socket.assigns.meta)
+
+    {:noreply,
+     socket
+     |> con_usuario(user)
+     |> cargar("datos")
+     |> put_flash(:info, "Listo: tu cuenta ya no se borrará.")}
+  end
+
   def handle_event("validate_email", %{"user" => user_params}, socket) do
     email_form =
       socket.assigns.current_scope.user
@@ -638,7 +735,9 @@ defmodule MapoWeb.ConfigLive.Index do
           "contraste" => p.contraste,
           "daltonismo" => to_string(p.daltonismo),
           "cifras" => p.cifras,
-          "fechas" => p.fechas
+          "fechas" => p.fechas,
+          "aviso_entrada" => to_string(p.aviso_entrada),
+          "aviso_sesiones" => to_string(p.aviso_sesiones)
         },
         as: "preferencias"
       )

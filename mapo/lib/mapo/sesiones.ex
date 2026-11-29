@@ -66,9 +66,14 @@ defmodule Mapo.Sesiones do
   def create_sesion(%Scope{} = scope, team_id, attrs) do
     true = Teams.role_in_team(scope, team_id) != nil
 
-    %Sesion{}
-    |> Sesion.changeset(Map.put(attrs, "team_id", team_id))
-    |> Repo.insert()
+    with {:ok, sesion} <-
+           %Sesion{}
+           |> Sesion.changeset(Map.put(attrs, "team_id", team_id))
+           |> Repo.insert() do
+      team = Repo.get!(Mapo.Teams.Team, team_id)
+      Mapo.Accounts.Avisos.sesion_nueva(sesion, team.name, scope.user)
+      {:ok, sesion}
+    end
   end
 
   @doc "Anotaciones de una sesion, mas antigua primero, con quien las creo y su lapiz."

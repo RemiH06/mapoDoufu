@@ -30,6 +30,9 @@ defmodule MapoWeb.ConfigLive.Ayuda do
     {"cngmd", "Censo Nacional de Gobiernos Municipales 2025 (INEGI)", "fuentes/cngmd.md"}
   ]
 
+  @doc "Los nombres de las fuentes, para el formulario de reporte."
+  def nombres_fuentes, do: Enum.map(@fuentes, &elem(&1, 1))
+
   @doc """
   `[{nombre, enlace al documento, fecha o nil}]`, con `carga` = la función que
   pregunta la fecha de una tabla (MapoCore.carga/1). Las 13 a la vez.
@@ -98,9 +101,8 @@ defmodule MapoWeb.ConfigLive.Ayuda do
         <summary>Encontré un dato que no cuadra, ¿qué hago?</summary>
         <p>
           Revisa primero el documento de la fuente (abajo): varios errores conocidos de las
-          fuentes ya están ahí, con lo que hace Mapo con ellos. Si no está, escríbelo al
-          contacto del <.link href={~p"/privacidad"}>aviso de privacidad</.link>
-          con la zona y la cifra.
+          fuentes ya están ahí, con lo que hace Mapo con ellos. Si no está, repórtalo con el
+          formulario de aquí abajo, con la zona y la cifra.
         </p>
       </details>
     </div>

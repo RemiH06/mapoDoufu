@@ -136,7 +136,7 @@ defmodule Mapo.SeguridadTest do
                Seguridad.list_eventos(Scope.for_user(user)) |> Enum.filter(&(&1.id == e.id))
 
       assert id == e.id
-      assert Mapo.Limpieza.limpiar() == %{eventos: 1}
+      assert %{eventos: 1} = Mapo.Limpieza.limpiar()
       assert [%{tipo: "salida"}] = Seguridad.list_eventos(Scope.for_user(user))
     end
   end

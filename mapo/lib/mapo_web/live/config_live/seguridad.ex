@@ -219,5 +219,7 @@ defmodule MapoWeb.ConfigLive.Seguridad do
   def texto(%{tipo: "totp_desactivado"}), do: "Desactivó el segundo factor"
   def texto(%{tipo: "codigos_nuevos"}), do: "Generó códigos de recuperación nuevos"
   def texto(%{tipo: "sesion_cerrada"}), do: "Cerró otra sesión"
+  def texto(%{tipo: "baja_programada"}), do: "Pidió borrar la cuenta"
+  def texto(%{tipo: "baja_cancelada"}), do: "Canceló el borrado de la cuenta"
   def texto(%{tipo: t}), do: t
 end

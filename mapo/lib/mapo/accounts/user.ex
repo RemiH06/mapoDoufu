@@ -13,6 +13,8 @@ defmodule Mapo.Accounts.User do
     field :totp_secreto, :string, redact: true
     field :totp_desde, :utc_datetime
     field :totp_ultimo, :integer
+    # Cuándo se borra la cuenta (29j): 30 días después de pedirlo; nil si no.
+    field :eliminar_en, :utc_datetime
     field :codigos_recuperacion, {:array, :binary}, default: [], redact: true
 
     embeds_one :preferencias, Mapo.Accounts.Preferencias,
