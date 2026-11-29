@@ -1,0 +1,222 @@
+clave,rutas,vehiculos,estado,en_gtfs
+C01,C01,25,Asignación vigente,1
+C02,C02,22,Asignación vigente,1
+C03,C03,27,Asignación vigente,1
+C04,C04,14,Asignación vigente,1
+C05,"C05, C05-1",40,Asignación vigente,0
+C06,C06,14,Asignación vigente,1
+C07,C07,37,Asignación vigente,1
+C08,C08,12,Asignación vigente,1
+C09,C09,20,Asignación vigente,1
+C10,C10,10,Asignación vigente,1
+C100,C100,44,Asignación vigente,1
+C101,C101,21,Asignación vigente,1
+C102,C102,53,Asignación vigente,1
+C103,C103,42,Asignación vigente,1
+C104,C104,40,Asignación vigente,1
+C105,C105,25,Asignación vigente,1
+C106,C106,9,Asignación vigente,1
+C107,C107,20,Asignación vigente,1
+C108,C108,32,Asignación vigente,1
+C109,C109,20,Asignación vigente,1
+C11,C11,8,Asignación vigente,0
+C110,"C110 La Venta, C110 Nuevo México, C110 Tren Ligero",73,Asignación vigente,1
+C111,"C111, C111-2, C111-V3",97,Asignación vigente,1
+C113,C113,21,Asignación vigente,1
+C114,C114 V2,15,Asignación vigente,1
+C115,C115,37,Asignación vigente,1
+C116,C116,14,Asignación vigente,1
+C117,C117,18,Asignación vigente,0
+C118,C118,28,Asignación vigente,1
+C119,C119,23,Asignación vigente,1
+C12,C12,21,Asignación vigente,1
+C120,C120,48,Asignación vigente,1
+C121A,C121A,40,Asignación vigente,1
+C123,C123V1,27,Asignación vigente,1
+C124,C124,40,Asignación vigente,1
+C125,C125-V2,53,Asignación vigente,1
+C126,C126,15,Asignación vigente,1
+C127,C127 Abedules,14,Transmisión de derechos,1
+C127A,C127A haciendas de santa fe,15,Transmisión de derechos,0
+C128,C128,14,Transmisión de derechos,1
+C128A,"C128A V1, C128A V2",24,Asignación vigente | Transmisión de derechos,1
+C129,C129,21,Asignación vigente,1
+C13,C13,30,Asignación vigente,1
+C130,C130,53,Asignación vigente,1
+C131,C131 Tlajomulco - Santa Cruz,3,Asignación vigente,1
+C132,C132,5,Asignación vigente,1
+C133,C133,24,Asignación vigente,1
+C135,C135,23,Asignación vigente,1
+C136,C136,20,Asignación vigente,1
+C137,"C137 Panteón, C137 Tetlán",25,Asignación vigente,0
+C14,C14,27,Asignación vigente,1
+C15,C15,36,Asignación vigente,1
+C16,C16,5,Asignación vigente,1
+C17,C17,36,Asignación vigente,1
+C18,C18,17,Asignación vigente,1
+C19,C19,32,Asignación vigente,1
+C20,"C20 Alamo, C20 Vía Corta",48,Asignación vigente,1
+C21,C21,11,Asignación vigente,1
+C22,C22,12,Transmisión de derechos,1
+C23,C23,13,Asignación vigente,1
+C24,C24,25,Asignación vigente,0
+C27,C27,32,Asignación vigente,1
+C28,C28,24,Asignación vigente,1
+C29,C29,47,Asignación vigente,1
+C30,C30,24,Asignación vigente,1
+C31,C31,30,Asignación vigente,1
+C32,C32,33,Asignación vigente,1
+C33,C33,34,Asignación vigente,1
+C34,C34,34,Asignación vigente,1
+C35,C35,15,Asignación vigente,1
+C36,C36,36,Asignación vigente,1
+C37,C37,44,Asignación vigente,1
+C38,"C38 V1, C38 V2",20,Asignación vigente,1
+C39,"C39 V1, C39 V2",24,Asignación vigente,1
+C40,C40,23,Asignación vigente,1
+C41,"C41 V1, C41 V2",22,Asignación vigente,1
+C42,C42,25,Asignación vigente,1
+C43,"C43 Belenes, C43 Haciendas del Valle, C43 Valdepeñas",42,Asignación vigente,1
+C44,C44,14,Asignación vigente,1
+C45,"C45 V1, C45 V2",14,Asignación vigente,1
+C46,C46,34,Asignación vigente,1
+C47,"C47 V1, C47 V2",36,Asignación vigente,1
+C48,C48,10,Asignación vigente,1
+C49,"C49 V1, C49 V2, C49 V3",28,Asignación vigente,1
+C50,"C50-V1, C50-V2",18,Asignación vigente,1
+C51,"C51 V1, C51 V2",19,Asignación vigente,1
+C52,C52,15,Asignación vigente,1
+C54,C54,28,Revocada y convocada,1
+C58,"C58 CUTonalá, C58 Jauja, C58 Pajaritos",19,Asignación vigente,1
+C59,C59,14,Transmisión de derechos,0
+C60,C60,14,Asignación vigente,1
+C61,C61,14,Asignación vigente,1
+C62,C62 Carril,11,Asignación vigente,1
+C63,C63,12,Asignación vigente,1
+C64,C64,22,Asignación vigente,1
+C65,C65,20,Asignación vigente,1
+C66,C66 vía 2,33,Asignación vigente,1
+C67,"C67 V1 (Roja), C67 V2 (Verde)",37,Asignación vigente,1
+C69,C69,20,Asignación vigente,1
+C70,C70,21,Asignación vigente,1
+C71,C71,18,Asignación vigente,1
+C72,C72,20,Asignación vigente,1
+C73,C73,27,Asignación vigente,1
+C74,C74 Lomas de la Primavera,41,Asignación vigente,1
+C75,C75,22,Asignación vigente,1
+C76,C76 Vía 2,15,Asignación vigente,1
+C77,C77,16,Asignación vigente,1
+C78,C78,25,Asignación vigente,1
+C79,C79,29,Asignación vigente,1
+C80,"C80 V1, C80 V2, C80 V3",42,Asignación vigente,1
+C81,C81,24,Asignación vigente,1
+C82,C82,24,Asignación vigente,1
+C83,C83,10,Asignación vigente,1
+C84,C84,25,Asignación vigente,1
+C85,C85,13,Asignación vigente,1
+C86,C86,18,Asignación vigente,1
+C87,C87,16,Asignación vigente,1
+C88,C88,7,Asignación vigente,1
+C89,C89,0,Asignación vigente,1
+C90,C90,2,Asignación vigente,1
+C91,C91,5,Asignación vigente,0
+C92,C92,0,Asignación vigente,1
+C93,C93,2,Asignación vigente,1
+C94,C94,0,Asignación vigente,1
+C95,C95,0,Asignación vigente,1
+C96,C96,38,Asignación vigente,1
+C97,"C97 V1, C97 V2",49,Asignación vigente | Transmisión de derechos,1
+C99,"C99, C99",65,Asignación vigente,1
+MC-A03,AMC03,6,Asignación vigente,1
+MC-A05,AMC05,2,Asignación vigente,1
+MC-A06,AMC06,3,Asignación vigente,1
+MC-A07,AMC07,2,Asignación vigente,1
+MC-A09,AMC09,2,Asignación vigente,1
+MC-A13,AMC13,4,Asignación vigente,1
+MC-A15,AMC15,3,Asignación vigente,1
+MC-A16,AMC16,5,Asignación vigente,1
+MC-A17,AMC17,18,Asignación vigente,1
+MC-A18,AMC18,9,Asignación vigente,1
+MC-A19,AMC19,8,Asignación vigente,1
+MC-A20,AMC20,9,Asignación vigente,1
+MC-A21,AMC21,8,Asignación vigente,1
+MP-A01,"MP-A01 (A), MP-A01 (B)",36,Asignación vigente,1
+MP-A02,"MP-A02 (A), MP-A02 (B)",38,Asignación vigente,1
+MP-A03,"MP-A03 (A), MP-A03 (B)",18,Asignación vigente,1
+MP-A04,"MP-A04 (A), MP-A04 (B)",42,Asignación vigente,1
+MP-A05,"MP-A05-1 (A), MP-A05-1 (B), MP-A05-2 (A), MP-A05-2 (B)",72,Asignación vigente,1
+MP-A06,"MP-A06 (A), MP-A06 (B)",32,Asignación vigente,1
+MP-A07,"MP-A07 (A), MP-A07 (B)",24,Asignación vigente,1
+MP-A08,"MP-A08 (A), MP-A08 (B)",6,Asignación vigente,0
+MP-C01,"MP-C01 (A), MP-C01 (B)",40,Asignación vigente,1
+MP-C02,"MP-C02 (A), MP-C02 (B)",54,Asignación vigente,1
+MP-C03,"MP-C03 (A), MP-C03 (B)",64,Asignación vigente,1
+MP-T01,"MP-T01 (A), MP-T01 (B)",72,Asignación vigente,1
+MP-T02,"MP-T02 (A), MP-T02 (B)",40,Asignación vigente,1
+MP-T03,"MP-T03 (A), MP-T03 (B)",36,Asignación vigente,1
+T01,T01,30,Asignación vigente,1
+T02,T02,28,Asignación vigente,1
+T03,"T03, T03-CDG",43,Asignación vigente,1
+T04A-C01,T04A-C01,18,Asignación vigente,1
+T04B,"T04B-01, T04B-02, T04B-03, T04B-04",68,Asignación vigente,1
+T06,"T06, T06-01, T06-02, T06-03",72,Asignación vigente,1
+T06-C01,T06-C01,18,Asignación vigente,0
+T06-C02,T06-C02,40,Asignación vigente,0
+T07,T07,44,Asignación vigente,1
+T07-C01,T07-C01,37,Asignación vigente,1
+T07-C02,T07-C02,24,Asignación vigente,1
+T07-C03,T07-C03,4,Asignación vigente,1
+T07-C04,T07-C04,36,Asignación vigente,1
+T08,T08,50,Asignación vigente,1
+T09,T09,52,Asignación vigente,1
+T10,T10,15,Asignación vigente,1
+T10-C01,T10-C01,8,Asignación vigente,1
+T10-C02,T10-C02,11,Asignación vigente,1
+T10-C03,T10-C03,11,Asignación vigente,1
+T11A,T11A,67,Asignación vigente,1
+T11B,T11B,36,Asignación vigente,1
+T13-C01,"T13-C01 Juanacatlán - Clinica 14 IMSS, T13-C01 Parques del Triunfo - Clínica 14 IMSS",52,Asignación vigente,1
+T13-C02,T13-C02 Faro Central de autobuses,6,Asignación vigente,1
+T13A,"T13A-4 Arvento, T13A-5 Agaves, T13A-6 Aeropuerto - Ant. Central, T13A-6 Aeropuerto - Centro Metopolitano, T13A-7 Salto - Centro Metropolitano, T13A-7 Salto - Tren Ligero, T13A Alamo, T13A Azucena",110,Asignación vigente,1
+T13A-C01,"T13A-C01 Central de Autobuses, T13A-C01 San José del Quince",29,Asignación vigente,1
+T13A-C02,"T13A-C02 Cima Serena, T13A-C02 Parques de la Victoria, T13A-C02 Purisima, T13A-C02 Villa Fontana",72,Asignación vigente,1
+T13A-C03,"T13A-C03 Rancho Alegres, T13A-C03 Silos",28,Asignación vigente,1
+T13A-C05,T13A-C05,12,Asignación vigente,1
+T13B,"T13B-1 Jardines, T13B-1 Villas, T13B-3 Juanacatlán - Centro Metropolitano, T13B Azucena, T13B Lilas",86,Asignación vigente,1
+T13B-C01,T13B-C01 Cima Serena,26,Asignación vigente,1
+T13B-C02,T13B-C02,28,Asignación vigente,1
+T13C,T13C Centro Médico,42,Asignación vigente,1
+T13C-C02,"T13C-C02 Villas Andalucía, T13C-C02 Faro - Clínica 14",30,Asignación vigente,1
+T13D,T13D Cajititlán - Arvento - Tren Ligero,12,Asignación vigente,0
+T14A,T14A,30,Asignación vigente,0
+T14A-C01,T14A-C01,30,Asignación vigente,0
+T14A-C02,T14A-C02,14,Asignación vigente,1
+T14A-C03,T14A-C03,14,Asignación vigente,1
+T14A-C04,T14A-C04,42,Asignación vigente,1
+T14A-C05,T14A-C05,36,Asignación vigente,0
+T14B,T14B,20,Asignación vigente,1
+T14B-C01,T14B-C01,40,Asignación vigente,1
+T14B-C02,"T14B-C02, T14B-C02-1 Norte",53,Asignación vigente,1
+T14B-C03,"T14B-C03-1, T14B-C03-2",33,Asignación vigente,1
+T15,T15,46,Asignación vigente,1
+T15-C01,T15-C01,22,Asignación vigente,1
+T15-C02,T15-C02,22,Asignación vigente,1
+T15-C03,T15-C03,5,Asignación vigente,1
+T15-C04,T15-C04,22,Asignación vigente,0
+T15-C05,T15-C05,10,Asignación vigente,1
+T15-C06,T15-C06,10,Asignación vigente,1
+T16A-C01,T16A-C01,20,Asignación vigente,0
+T16B-C01,T16B-C01,40,Asignación vigente,1
+T16B-C02,T16B-C02,10,Asignación vigente,0
+T16B-C03,T16B-C03,22,Asignación vigente,1
+T16B-C04,T16B-C04,22,Asignación vigente,1
+T16B-C05,T16B-C05,21,Asignación vigente,1
+T16B-C06,T16B-C06,8,Asignación vigente,1
+T16B-C07,"T16B-C07 Ceibas, T16B-C07 Vistas",17,Asignación vigente,1
+T16B-C08,"T16B-C08 Mesitas, T16B-C08 Piedrera",15,Asignación vigente,1
+T17,"T17, T17-1",52,Asignación vigente,1
+T17-C01,T17-C01,22,Asignación vigente,1
+T18A,T18A,55,Asignación vigente,1
+T18B,T18B,55,Asignación vigente,1
+T21,"T21, T21-C01",30,Asignación vigente,1
+TMC,TMC-Mi Macro Calzada,1,Asignación vigente,1

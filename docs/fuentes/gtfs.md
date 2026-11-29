@@ -122,9 +122,56 @@ metro, 25 de trolebús, 16 de tren, 16 de ferri, 8 de tren ligero, 5 de cable y 
 monorriel; 8,429 paradas. Las paradas son los nodos con rol `stop` o `platform` que traen
 alguna etiqueta. Autlán de Navarro, por ejemplo, no tiene ninguna ruta en OSM.
 
+## Auditoría de la ZMG contra el padrón de SETRAN (2026-11-29)
+
+¿Le faltan rutas al GTFS de SETRAN en la ZMG? Se cruzó contra la lista oficial y contra OSM
+con `scripts/transporte/auditoria_zmg.py` (uv, `pypdf`), que deja `padron_zmg.csv`,
+`auditoria.csv`, `solo_gtfs.csv` y `solo_osm.csv`.
+
+- **Lista oficial:** "Padrón de Empresas Concesionarias de Transporte Público en sus
+  modalidades de Colectivo y Masivo (actualizadas a septiembre 2025)", PDF de 3 páginas en
+  https://setran.jalisco.gob.mx/transporte-publico/padron-de-transporte-publico (el sitio
+  arma la página con JavaScript; el PDF sale de su API, `/api/rest/v1/pages/2756/`). Una
+  fila por ruta: código, modo, concesionaria, inicio y años de la concesión, vehículos y
+  estado. 310 filas; 293 de la ZMG (las demás son de Lagos, Tepatitlán, Vallarta y Ciudad
+  Guzmán), 5,890 vehículos. No trae municipio ni trazo.
+- **Cómo se empareja:** los códigos no se escriben igual (`T04B-01` y `T04B-1`, `AMC03` y
+  `MC-A03`, "Troncal 15 / Complementaria 1/2-3" en la descripción del GTFS). Todo se lleva
+  a una clave base (`C111`, `T04B`, `MC-A03`, `T15-C01`) y la variante (V1, Vía 2, nombre de
+  colonia) queda aparte: 221 claves en el padrón. Una ruta del GTFS que agrupa varias
+  ("Complementaria 81-82") cubre todas. Lo que solo se empareja por nombre o por troncal
+  (22 rutas: el padrón agrupa complementarias en su troncal, según su nota 1; la troncal 18
+  es A y B en uno y 1 y 2 en el otro) está en `A_MANO`, con su razón.
+- **Resultado:** 203 de 221 claves tienen ruta en el GTFS (199 por código). **Faltan 18**,
+  con 374 vehículos (6.3 %): C05 (y C05-1), C11, C117, C127A, C137 (Panteón y Tetlán), C24,
+  C59, C91, MP-A08, T06-C01, T06-C02, T13D, T14A, T14A-C01, T14A-C05, T15-C04, T16A-C01 y
+  T16B-C02. Dos están en "transmisión de derechos" (C127A y C59).
+- **Al revés:** 48 de las 334 rutas del GTFS de la ZMG no tienen clave en el padrón. 21 no
+  son concesiones (Mi Tren, las rutas de SiTren de SITEUR, la Línea 5 de Mi Macro Aeropuerto
+  de 2026 y dos de Zapopan) y no se emparejan por código: la T01 de la Línea 5 no es la T01
+  de camión. Las otras 27 operan todo el periodo del feed y el padrón no las lista: la
+  familia `LM` (8), C25, C26, C53, C112, C121-B, C122, C134, C98 (eléctrica), T22 (2),
+  T13C-C01 Central de Autobuses, tres alimentadoras de Mi Macro Calzada (A08, A10, A14),
+  cuatro de Mi Macro Periférico (A09 a A13) y su troncal 04. El padrón es de septiembre de 2025 y el feed de mayo a
+  diciembre de 2026: parte puede ser lo nuevo.
+- **OSM no llena huecos:** 264 relaciones de transporte en la caja de la ZMG; 236 solo
+  traen paradas, sin vías, con `source=https://datos.jalisco.gob.mx` y etiquetas `gtfs:*`:
+  se importaron de un GTFS viejo del gobierno. No son evidencia aparte y no tienen trazo
+  (por eso el cargador de OSM no las guarda). De las 18 que faltan, solo C11 está en OSM, y
+  sin trazo.
+- **rutasgdl.com** no se usó: sin datos abiertos ni licencia.
+
+En `/mapa`, la cinta del acetato dice las que faltan cuando la zona toca un municipio de la
+ZMG (`../producto/transporte.md`). La tabla va en `mapo_core`
+(`transporte_padron_zmg.csv`, `PADRON_ZMG` en `transporte.py`): **al refrescar el feed
+`jal-setran` o al salir un padrón nuevo, volver a correr el script y copiar su
+`padron_zmg.csv`.**
+
 ## Pendiente
 
 - Monterrey, Puebla, León, Tijuana, Juárez: sin GTFS abierto.
+- ZMG: las 18 rutas del padrón sin GTFS solo se pueden pedir a SETRAN (por transparencia,
+  a la Coordinación General Estratégica de Gestión del Territorio).
 - Refrescar: el de Jalisco vence el 2026-12-31; Querétaro y Aguascalientes ya vencieron
   (su URL original puede traer uno nuevo).
 - Paradas de OSM en la accesibilidad (hoy solo GTFS: OSM no dice si la ruta opera).

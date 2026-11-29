@@ -1205,6 +1205,17 @@ defmodule MapoWeb.MapaLive.Index do
         <span :if={!f["frecuencia_util"] and f["feed"] != "osm"}>
           Trae la misma frecuencia en casi todas sus rutas (de relleno): no se usa.
         </span>
+        <span :if={f["padron"] && f["padron"]["faltan"] != []}>
+          En la ZMG, el
+          <a href={f["padron"]["pagina"]} target="_blank" rel="noopener" class="enlace">padrón de rutas de {f[
+            "padron"
+          ]["productor"]}</a>
+          ({f["padron"]["corte"]}) tiene {cifra(length(f["padron"]["faltan"]))} de {cifra(
+            f["padron"]["claves"]
+          )} rutas que este GTFS no trae ({cifra(f["padron"]["vehiculos_faltan"])} de {cifra(
+            f["padron"]["vehiculos"]
+          )} vehículos): {Enum.map_join(f["padron"]["faltan"], ", ", & &1["clave"])}. No salen en el plano porque no se sabe por dónde pasan.
+        </span>
       </li>
     </ul>
     """

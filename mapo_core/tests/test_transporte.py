@@ -240,9 +240,26 @@ async def test_carga_y_consulta_de_un_municipio(conn, pool_de_una_conexion, tmp_
     assert datos["rutas"]["features"][-1]["properties"]["modo"] == "metro"
     assert datos["feeds"][0]["licencia"] is None and datos["feeds"][0]["fecha_ref"] == "2026-11-25"
     assert datos["resumen"]["por_clase"] == {"mas": 2, "10": 1}
+    # Guadalajara es de la ZMG: el feed de SETRAN dice qué rutas del padrón no trae.
+    padron = datos["feeds"][0]["padron"]
+    assert padron["corte"] == "septiembre de 2025" and padron["en_gtfs"] + len(padron["faltan"]) == padron["claves"]
     # Autlán: ni GTFS ni OSM, pero se dice de dónde se buscó.
     vacio = sin.json()
     assert (vacio["origen"], vacio["resumen"]["rutas"], [f["feed"] for f in vacio["feeds"]]) == ("osm", 0, ["osm"])
+    assert vacio["feeds"][0]["padron"] is None
+
+
+def test_padron_zmg_cuadra(tmp_path):
+    archivo = tmp_path / "p.csv"
+    archivo.write_text("clave,rutas,vehiculos,estado,en_gtfs\nC01,C01,25,Asignación vigente,1\n"
+                       'C05,"C05, C05-1",40,Asignación vigente,0\n', encoding="utf-8")
+    p = tr.padron_zmg(archivo)
+    assert (p["claves"], p["en_gtfs"], p["vehiculos"], p["vehiculos_faltan"]) == (2, 1, 65, 40)
+    assert p["faltan"] == [{"clave": "C05", "rutas": "C05, C05-1", "vehiculos": 40, "estado": "Asignación vigente"}]
+    # La que va en el paquete: la auditoría del 2026-11-29 (221 claves, 18 sin GTFS).
+    real = tr.padron_zmg()
+    assert (real["claves"], len(real["faltan"])) == (221, 18)
+    assert tr.municipios_metropoli("14.1.01")[0] == "14039"
 
 
 def test_color_de_ruta_solo_si_es_hexadecimal():

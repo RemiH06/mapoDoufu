@@ -60,6 +60,38 @@ LICENCIAS = {
 
 HUB = "https://hdtp.codeandomexico.org"
 
+# El padrón oficial de rutas concesionadas de la ZMG contra el GTFS de SETRAN (29k,
+# scripts/transporte/auditoria_zmg.py). Con él, el acetato dice qué rutas del padrón
+# no trae el feed. Al refrescar `jal-setran`, volver a correr el script y copiar su
+# padron_zmg.csv aquí.
+PADRON_ZMG = {
+    "feed": "jal-setran",
+    "metropoli": "14.1.01",
+    "titulo": "Padrón de Empresas Concesionarias de Transporte Público, colectivo y masivo",
+    "productor": "SETRAN Jalisco",
+    "corte": "septiembre de 2025",
+    "url": "https://d33pa0ahsb9wzi.cloudfront.net/setran/documents/Transporte_P%C3%BAblico..pdf",
+    "pagina": "https://setran.jalisco.gob.mx/transporte-publico/padron-de-transporte-publico",
+}
+PADRON_ZMG_CSV = Path(__file__).with_name("transporte_padron_zmg.csv")
+
+
+def padron_zmg(ruta: Path = PADRON_ZMG_CSV) -> dict:
+    """Cuántas claves del padrón hay, cuántas trae el GTFS y las que no, con sus vehículos."""
+    with open(ruta, encoding="utf-8", newline="") as fh:
+        filas = list(csv.DictReader(fh))
+    faltan = [{"clave": f["clave"], "rutas": f["rutas"], "vehiculos": int(f["vehiculos"]), "estado": f["estado"]}
+              for f in filas if f["en_gtfs"] == "0"]
+    return {**{k: v for k, v in PADRON_ZMG.items() if k != "metropoli"},
+            "claves": len(filas), "en_gtfs": len(filas) - len(faltan),
+            "vehiculos": sum(int(f["vehiculos"]) for f in filas),
+            "vehiculos_faltan": sum(f["vehiculos"] for f in faltan), "faltan": faltan}
+
+
+def municipios_metropoli(clave: str) -> list[str]:
+    with open(zona_comun.METROPOLIS_CSV, encoding="utf-8", newline="") as fh:
+        return [f["cvegeo"] for f in csv.DictReader(fh) if f["clave_metropoli"] == clave]
+
 
 @dataclass(frozen=True)
 class Feed:
@@ -706,6 +738,15 @@ async def zona(pool: AsyncConnectionPool, z: dict) -> dict | None:
                       vigencia_fin < current_date AS vencido
                FROM transporte_feeds WHERE feed = ANY(%(feeds)s) ORDER BY feed""", {"feeds": feeds_usados})
         feeds = await cur.fetchall()
+        # Las rutas que faltan no tienen trazo: se dicen si la zona toca la ZMG, no si pasan por ella.
+        con_padron = False
+        if PADRON_ZMG["feed"] in feeds_usados:
+            await cur.execute(
+                f"""WITH {cte}
+                   SELECT EXISTS (SELECT 1 FROM municipios m WHERE m.cvegeo = ANY(%(zmg)s)
+                                  AND m.geom && (SELECT geom FROM z) AND {zona_comun.dentro('m.geom')}) AS toca""",
+                {**params, "zmg": municipios_metropoli(PADRON_ZMG["metropoli"])})
+            con_padron = (await cur.fetchone())["toca"]
 
     features = []
     por_clase: Counter = Counter()
@@ -730,6 +771,7 @@ async def zona(pool: AsyncConnectionPool, z: dict) -> dict | None:
         for p in paradas]}
     for f in feeds:
         f["licencia_url"] = LICENCIAS.get(f["licencia"]) if f["licencia"] else None
+        f["padron"] = padron_zmg() if con_padron and f["feed"] == PADRON_ZMG["feed"] else None
     return {
         "zona": {"clave": resuelta["clave"], "nombre": resuelta["nombre"]},
         "origen": OSM if de_osm else "gtfs",

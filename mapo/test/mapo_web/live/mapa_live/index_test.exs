@@ -629,7 +629,16 @@ defmodule MapoWeb.MapaLive.IndexTest do
         "fecha_ref" => "2026-11-25",
         "vencido" => false,
         "frecuencia_util" => true,
-        "cargado" => "2026-11-22"
+        "cargado" => "2026-11-22",
+        "padron" => %{
+          "productor" => "SETRAN Jalisco",
+          "corte" => "septiembre de 2025",
+          "pagina" => "https://setran.test/padron",
+          "claves" => 221,
+          "vehiculos" => 5890,
+          "vehiculos_faltan" => 48,
+          "faltan" => [%{"clave" => "C05"}, %{"clave" => "C11"}]
+        }
       }
 
       lv =
@@ -650,6 +659,8 @@ defmodule MapoWeb.MapaLive.IndexTest do
       assert html =~ "3 rutas pasan por Guadalajara; 2 pasan cada 15 minutos o menos"
       assert html =~ "Sin licencia declarada"
       assert html =~ "frecuencias del 2026-11-25"
+      # El padrón de SETRAN: las rutas que el GTFS no trae, por clave.
+      assert html =~ "tiene 2 de 221 rutas que este GTFS no trae (48 de 5,890 vehículos): C05, C11."
       assert_patch(lv) =~ "transporte=1"
 
       render_click(lv, "quitar_transporte", %{})

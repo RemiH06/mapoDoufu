@@ -63,3 +63,34 @@ día con las mismas cifras que en dev (14,003 paradas y 11,848 frecuentes en Jal
 Comprobado contra el endpoint de producción en Cuauhtémoc (170 rutas, 136 cada 15 minutos o
 menos), Toluca (515, frecuencia de relleno), Monterrey (20 de OSM), Mérida (163) y
 Guadalajara (251).
+
+## Sesión 29k: auditoría de la ZMG (2026-11-29)
+
+Remi usaba rutasgdl.com porque el transporte de la ZMG en Mapo parecía incompleto (pedido
+del 2026-11-22: auditar contra la lista oficial, sin lista suya). Cifras y método en
+`../fuentes/gtfs.md`, "Auditoría de la ZMG contra el padrón de SETRAN".
+
+- [x] **Lista oficial encontrada:** el padrón de rutas concesionadas de SETRAN (PDF,
+      septiembre de 2025), una fila por ruta con vehículos y estado.
+- [x] **`scripts/transporte/auditoria_zmg.py`:** padrón contra GTFS contra OSM, con
+      claves normalizadas y 22 equivalencias a mano con su razón.
+- [x] **Resultado:** 203 de 221 claves del padrón están en el GTFS; faltan 18 (374
+      vehículos, 6.3 %). OSM no ayuda: 236 de sus 264 relaciones de la ZMG son solo
+      paradas importadas de un GTFS viejo del gobierno.
+- [x] **En `/mapa`:** la cinta del acetato dice las 18 cuando la zona toca la ZMG
+      (`transporte_padron_zmg.csv` y `PADRON_ZMG` en `mapo_core`).
+
+### Lo que salió en el camino
+
+- El sitio de SETRAN no tiene nada en el HTML (Angular); sus páginas salen de una API de
+  Wagtail en `/api/rest/v1/pages/`, y de ahí el PDF.
+- Primera versión del cruce: la troncal T01 de Mi Macro Aeropuerto caía en la T01 de
+  camión del padrón. Lo que no es concesión ya no se empareja por código.
+- El "251 rutas" de la cinta es del municipio de Guadalajara; la ZMG entera en el GTFS son
+  334 (sin Lagos, Tepatitlán ni Vallarta).
+
+### Pruebas
+
+`pytest` 571 y `mix precommit` 561 en `mapo-pruebas`; capturas de
+`scripts/capturas/transporte.js` en los tres tamaños y los dos modos (corrida
+`transporte29k`): la línea sale en Guadalajara y no en Vallarta ni en Autlán.

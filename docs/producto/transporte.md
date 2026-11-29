@@ -34,6 +34,12 @@ por qué). `cve_ent` y `cve_mun` siguen sirviendo, como un municipio:
 - La cinta dice cuántas rutas pasan y cuántas cada 15 minutos o menos, y por cada feed su
   productor, su licencia ("Sin licencia declarada" si no la trae), el día con que se
   contaron las frecuencias, si venció y si su frecuencia es de relleno.
+- **Rutas del padrón que el GTFS no trae** (29k): si la zona toca un municipio de la ZMG,
+  la línea del feed de SETRAN agrega "En la ZMG, el padrón de rutas de SETRAN Jalisco
+  (septiembre de 2025) tiene 18 de 221 rutas que este GTFS no trae (374 de 5,890
+  vehículos): C05, C11... No salen en el plano porque no se sabe por dónde pasan.", con
+  enlace a la página del padrón. Es de toda la ZMG, no de la zona: sin trazo no se sabe si
+  pasan por ella. Auditoría y cómo refrescarla en `../fuentes/gtfs.md`.
 - Enlace permanente: `transporte=1` (con `zona`). "Cómo citar" cita a cada
   productor con la página del feed (`Cita.gtfs/2`), o a OSM con la fecha del extracto.
 
