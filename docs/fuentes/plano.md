@@ -34,7 +34,8 @@ datos que Mapo analice: es el fondo sobre el que se pintan los acetatos.
 | pmtiles 4.5.0, @protomaps/basemaps 5.7.2 | BSD-3 (el diseño de los estilos, CC0) | Aviso en `assets/vendor/maplibre/LICENCIAS.md` |
 | fflate 0.8.3 (lo usa pmtiles) | MIT | Aviso en el mismo `LICENCIAS.md` |
 
-El mapa exportado (sesión 29l) también tiene que llevar la atribución de OSM.
+El mapa exportado (sesión 29l, `../producto/mapa-completo.md`) la lleva
+siempre en su pie.
 
 ## Cómo se carga
 

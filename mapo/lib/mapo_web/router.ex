@@ -20,11 +20,10 @@ defmodule MapoWeb.Router do
   defp cabeceras_seguras(conn, _opts) do
     nonce = 18 |> :crypto.strong_rand_bytes() |> Base.encode64()
 
-    # El CSS de bunny.net manda por los archivos a jsdelivr (fontsource).
+    # Las tipografías también son de Mapo (`priv/static/fonts`).
     csp =
       "default-src 'self'; script-src 'self' 'nonce-#{nonce}'; " <>
-        "style-src 'self' 'unsafe-inline' https://fonts.bunny.net; " <>
-        "font-src 'self' https://fonts.bunny.net https://cdn.jsdelivr.net; " <>
+        "style-src 'self' 'unsafe-inline'; font-src 'self'; " <>
         "img-src 'self' data: blob:; worker-src 'self'; " <>
         "connect-src 'self'; object-src 'none'; base-uri 'self'; " <>
         "form-action 'self'; frame-ancestors 'self'"

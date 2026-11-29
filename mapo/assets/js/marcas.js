@@ -73,6 +73,8 @@ export class Marcas {
     this.nueva = null
     // La ficha en edicion: si llega un cambio de otra persona no se pierde.
     this.borrador = null
+    // El mapa completo (lamina.js) las dibuja en su lamina.
+    map._marcasMapo = this
     this.alTecla = e => { if (e.key === "Escape") this.cancelar() }
     this.alMover = e => this._seguir(e.lngLat)
     this.alBajar = e => this._bajar(e)
@@ -348,6 +350,17 @@ export class Marcas {
     // En este orden: `addTo` quita el oyente de Enter y espacio que pone `setPopup`.
     marca.addTo(this.map).setPopup(ficha)
     this.capas.set(a.id, marca)
+  }
+
+  // Lo que el mapa completo necesita de cada marca: los trazos ya son capas
+  // del plano; el punto y la nota son DOM y se dibujan aparte.
+  paraLamina() {
+    return [...this.capas.entries()].map(([id, marca]) => {
+      const a = this.datos.get(id) || {}
+      const {lng, lat} = marca.getLngLat()
+      const color = getComputedStyle(marca.getElement()).getPropertyValue("--lapiz").trim()
+      return {lugar: [lng, lat], texto: a.texto || "", punto: a.forma === "punto", color}
+    })
   }
 
   _borrarCapa(id) {

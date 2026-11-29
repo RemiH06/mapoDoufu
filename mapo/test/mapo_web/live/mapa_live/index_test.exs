@@ -288,7 +288,7 @@ defmodule MapoWeb.MapaLive.IndexTest do
     |> form("#coropleta_capa_form", coropleta_capa: %{"indicador" => "pobtot"})
     |> render_submit()
 
-    lv |> element("button", "Quitar") |> render_click()
+    lv |> element("[phx-click='quitar_coropleta']") |> render_click()
 
     assert_push_event(lv, "capa_coropleta", %{activa: false})
   end
@@ -1813,6 +1813,39 @@ defmodule MapoWeb.MapaLive.IndexTest do
       # Otra vista ya no es lo que se citaba: la cita se cierra.
       lv |> element("[phx-click='quitar_coropleta']") |> render_click()
       refute has_element?(lv, "#cita-coropleta")
+    end
+
+    test "el mapa completo recibe el lugar, cada fuente con su versión y el equipo", %{
+      conn: conn,
+      scope: scope
+    } do
+      team = Mapo.TeamsFixtures.team_fixture(scope, %{name: "Planeación"})
+      sesion = Mapo.SesionesFixtures.sesion_fixture(scope, team, %{"nombre" => "Recorrido"})
+      stub_con_carga(fn conn -> Req.Test.json(conn, coleccion_con_una_feature()) end)
+
+      {:ok, lv, _html} =
+        live(conn, ~p"/mapa?ent=14&censo=pobtot&municipios=1&sesion=#{sesion.id}")
+
+      render_hook(lv, "lamina", %{})
+
+      assert_reply(lv, %{
+        lugar: "Jalisco",
+        equipo: "Planeación",
+        sesion: "Recorrido",
+        enlace: enlace,
+        fuentes: fuentes,
+        fecha: fecha
+      })
+
+      assert fecha =~ ~r/^\d{1,2} de [a-z]+ de \d{4}$/
+      # El enlace es la vista; la sesión del equipo no va en él.
+      assert enlace =~ "/mapa?zona=ent:14"
+      refute enlace =~ "sesion"
+
+      assert "INEGI (2021). Censo de Población y Vivienda 2020: principales resultados por AGEB y manzana urbana. Datos de 2020. Tabla cargada en Mapo el 2026-11-17." in
+               fuentes
+
+      assert Enum.any?(fuentes, &(&1 =~ "Marco Geoestadístico"))
     end
 
     test "la sesión del equipo va en la barra pero no en el enlace de la cita", %{

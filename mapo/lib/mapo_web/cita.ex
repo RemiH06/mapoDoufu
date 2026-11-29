@@ -207,7 +207,7 @@ defmodule MapoWeb.Cita do
     * `:enlace`: enlace permanente a la vista.
     * `:hoy`: fecha de consulta (por omisión, `hoy/0`).
 
-  Regresa `%{clave, titulo, apa, bibtex}`; `nil` si la fuente no está en el
+  Regresa `%{clave, titulo, corta, apa, bibtex}`; `nil` si la fuente no está en el
   catálogo.
   """
   def armar(fuente, opts \\ [])
@@ -298,18 +298,33 @@ defmodule MapoWeb.Cita do
       |> Enum.reject(&(&1 in [nil, false]))
       |> Enum.map_join(",\n", fn {k, v} -> "  #{k} = {#{v}}" end)
 
+    # Para el pie de un mapa completo (sesión 29l): quién, qué, de cuándo y
+    # qué versión, sin la fecha de consulta ni el enlace (van una sola vez).
+    corta =
+      [
+        "#{ref.autor} (#{anio}). #{ref.titulo}.",
+        opts[:datos] && "Datos de #{opts[:datos]}.",
+        opts[:version] && "#{mayuscula(opts[:version])}."
+      ]
+      |> Enum.reject(&(&1 in [nil, false]))
+      |> Enum.join(" ")
+
     %{
       clave: clave,
       titulo: ref.titulo,
+      corta: corta,
       apa: apa,
       bibtex: "@misc{#{clave},\n#{campos}\n}"
     }
   end
 
+  defp mayuscula(<<c::utf8, resto::binary>>), do: String.upcase(<<c::utf8>>) <> resto
+
   defp consulta(hoy, nil), do: "Consultado el #{fecha_larga(hoy)}."
   defp consulta(hoy, enlace), do: "Consultado el #{fecha_larga(hoy)} en #{enlace}"
 
-  defp fecha_larga(%Date{day: d, month: m, year: a}),
+  @doc "Fecha como se escribe: \"29 de noviembre de 2026\"."
+  def fecha_larga(%Date{day: d, month: m, year: a}),
     do: "#{d} de #{Enum.at(@meses, m - 1)} de #{a}"
 
   # Lo que LaTeX lee como orden. El texto viene de este catálogo y de los

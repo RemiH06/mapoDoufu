@@ -1,0 +1,94 @@
+# Mapa completo (exportar `/mapa`)
+
+Sesión 29l. Desde `/mapa`, "Mapa completo" (en el rótulo; en el celular, al
+final de la charola) arma una lámina con lo que se ve del plano y la descarga
+en PNG, PDF o SVG. Todo se compone en el navegador (`assets/js/lamina.js`);
+el servidor solo da lo que el plano no sabe (evento `lamina`).
+
+## Qué lleva
+
+| Pieza | De dónde sale |
+|---|---|
+| Título | El lugar de la zona; se puede cambiar (hasta 120 caracteres) |
+| Fecha | La del día en el centro de México (`Cita.hoy/0`) |
+| Bajada y notas de método | Lo que escriba la persona, más el método de las cintas (`.cinta-metodo`) |
+| Plano | Otro plano de MapLibre fuera de pantalla con el estilo y los datos del de la persona, a la resolución de salida |
+| Marcas | Las de la sesión elegida: los trazos ya van en el plano; puntos y notas se dibujan encima con su lápiz |
+| Leyenda | Leída de las cintas de los acetatos puestos, en el orden de la pila (ver abajo) |
+| Escala gráfica | Medida en el plano exportado, abajo, donde va la barra; con el plano inclinado (altura) no hay una sola escala y se dice |
+| Norte | Arriba siempre: el plano de Mapo no gira |
+| Ubicación | Contorno de México (los huecos de `plano/frontera.geojson`) con el recuadro de la lámina, o un círculo si es muy chico |
+| Fuentes | Una línea por fuente puesta con su fecha de datos y versión (`Cita.armar/2`, campo `corta`), más los archivos del equipo y la sesión de marcas |
+| Créditos | Quién elaboró, el enlace permanente y "Mapa base: Protomaps, con datos © colaboradores de OpenStreetMap (ODbL 1.0)", siempre: la ODbL lo pide |
+
+"Elaboró" toma por omisión el equipo de la sesión de marcas. Nada personal
+(correo, nombre de la cuenta) va en la lámina sin que la persona lo escriba.
+
+## Tamaños y salida
+
+| Tamaño | Lámina | PNG y PDF |
+|---|---|---|
+| Carta, A4 | vertical u horizontal | 300 ppp |
+| Tabloide | vertical u horizontal | ~290 ppp: el lienzo no pasa de 16 millones de pixeles (tope de Safari en iPhone) |
+| 1080 x 1350 | vertical | 1080 x 1350 pixeles |
+
+- **SVG:** texto y leyenda en vectores, el plano como imagen JPEG adentro y
+  las tipografías incrustadas (woff2 en base64). Se abre igual en un navegador
+  o en Inkscape.
+- **PNG:** el mismo SVG pintado en un lienzo. El navegador termina de cargar
+  las tipografías del SVG después de `decode()`: se repinta hasta que el
+  encabezado deja de cambiar (si no, sale sin texto).
+- **PDF:** una página del tamaño del papel con el PNG en JPEG (calidad 0.92)
+  adentro, escrito a mano (`pdfDe`, sin librería). El texto es imagen a 300
+  ppp: para editar, el SVG.
+- El plano exportado cubre lo que se ve (sin lo que tapan la hoja y la cinta)
+  y lo que cabe alrededor en la proporción del marco. Para otro encuadre, se
+  mueve el plano antes de abrir el diálogo.
+
+## Leyenda leída de las cintas
+
+Cada cinta ya muestra su leyenda con los colores calculados para el tema:
+`lamina.js` la lee del DOM en vez de repetir la lógica de cada acetato.
+
+- `.escala` de `MapoWeb.Leyenda`: clases (una fila por clase con su rango),
+  círculos, 3x3 y confianza, con título y notas.
+- `.cinta-clases`: líneas de transporte, colores de peligros y minutos de
+  servicios.
+- `.alcances` (isócronas, con su número) y `.capa-abierta` (archivos del equipo).
+- `[data-lamina-nota]`: el resumen de Voronoi, coloreado, transporte, servicios
+  y la suma de los alcances (en un párrafo `hidden` hecho para esto).
+- Lo de formularios, fichas y `details` no entra.
+
+Los colores calculados pueden venir como `color(srgb ...)` u `oklch()`: se pasan
+a `rgb()` con alfa aparte para que Inkscape y los visores de PDF los entiendan.
+Si un acetato nuevo trae una leyenda con otra forma, hay que darle una de estas
+clases o `data-lamina-nota`.
+
+## Infografía
+
+Además de lo técnico: franja y subtítulo del color del equipo, título más
+grande en una de las seis tipografías de Mapo y el logo arriba a la derecha.
+
+- **Logo:** PNG o JPEG, reconocido por sus primeros bytes, hasta 2 MB. **No se
+  sube:** se lee en el navegador y se guarda en `localStorage` por equipo. SVG
+  no se acepta: puede traer scripts y referencias externas; decidir cómo
+  sanearlo es de la sesión 30.
+- Color y tipografía se recuerdan en `localStorage` (`mapo:lamina`), igual que
+  tamaño, orientación y estilo. Título, bajada y notas no.
+
+## Tipografías
+
+Desde esta sesión Mapo sirve sus tipografías (`priv/static/fonts`, `assets/css/fuentes.css`):
+Barlow, Barlow Condensed, IBM Plex Mono, Caveat, Architects Daughter (SIL OFL
+1.1) y Special Elite (Apache 2.0), solo latin y latin-ext, 492 KB. La CSP ya no
+nombra a `fonts.bunny.net` ni a `cdn.jsdelivr.net` (`font-src 'self'`). La OFL
+deja incrustarlas en el SVG exportado.
+
+## Límites
+
+- El plano exportado no incluye fichas abiertas ni el resalte al pasar el cursor.
+- Con muchos acetatos la letra se encoge hasta que el plano tiene al menos 42 %
+  del alto (55 % en horizontal); en horizontal, lo que no cabe en la leyenda se
+  dice en la lámina.
+- En dev y pruebas el enlace de los créditos dice `localhost`; en producción,
+  `mapo.remlam.dev`.

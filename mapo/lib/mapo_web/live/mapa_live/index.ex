@@ -284,7 +284,17 @@ defmodule MapoWeb.MapaLive.Index do
         <dt>Fuentes</dt>
 
         <dd>{fuentes(assigns)}</dd>
+
+        <dt class="sr-only">Exportar</dt>
+
+        <dd class="rotulo-accion">
+          <button type="button" id="abrir-lamina" class="enlace" data-abrir-lamina>
+            Mapa completo
+          </button>
+        </dd>
       </dl>
+
+      <.lamina_dialogo />
 
       <nav
         id="charola"
@@ -323,6 +333,12 @@ defmodule MapoWeb.MapaLive.Index do
           <em>{if @sesion, do: @sesion.nombre, else: "sin sesión"}</em>
         </button>
 
+        <%!-- En el celular el rótulo no cabe: el mapa completo se abre desde aquí. --%>
+        <button type="button" class="pestana pestana-lamina" data-abrir-lamina>
+          <span class="pelicula" aria-hidden="true"></span> <b>Mapa completo</b>
+          <em>PNG, PDF o SVG</em>
+        </button>
+
         <button
           :for={id <- @orden}
           id={"pestana-#{id}"}
@@ -340,6 +356,129 @@ defmodule MapoWeb.MapaLive.Index do
         </button>
       </nav>
     </Layouts.app>
+    """
+  end
+
+  # El mapa completo (docs/producto/mapa-completo.md): todo lo arma el hook
+  # Lamina en el navegador; LiveView no lo toca (phx-update="ignore").
+  defp lamina_dialogo(assigns) do
+    assigns =
+      assign(assigns,
+        titulares: [
+          "Barlow Condensed",
+          "Barlow",
+          "Special Elite",
+          "Architects Daughter",
+          "Caveat",
+          "IBM Plex Mono"
+        ]
+      )
+
+    ~H"""
+    <div id="lamina" phx-hook="Lamina" phx-update="ignore">
+      <dialog class="completo" aria-labelledby="lamina-titulo">
+        <div class="completo-caja">
+          <form class="completo-form" method="dialog">
+            <div class="completo-cabeza">
+              <h2 id="lamina-titulo">Mapa completo</h2>
+              <button type="submit" class="enlace">Cerrar</button>
+            </div>
+
+            <p class="completo-ayuda">
+              Lo que se ve del plano, con su leyenda, escala, norte, ubicación y fuentes. Mueve el plano antes de abrir esto para cambiar el encuadre.
+            </p>
+
+            <label class="completo-campo">
+              <span class="etiqueta">Título</span>
+              <input name="titulo" maxlength="120" class="cinta-control" autocomplete="off" />
+            </label>
+
+            <label class="completo-campo">
+              <span class="etiqueta">Bajada (opcional)</span>
+              <textarea name="bajada" rows="2" maxlength="400" class="cinta-control"></textarea>
+            </label>
+
+            <label class="completo-campo">
+              <span class="etiqueta">Notas de método (opcional)</span>
+              <textarea name="notas" rows="2" maxlength="600" class="cinta-control"></textarea>
+            </label>
+
+            <label class="completo-campo">
+              <span class="etiqueta">Elaboró</span>
+              <input
+                name="autor"
+                maxlength="120"
+                class="cinta-control"
+                placeholder="Tu nombre o el de tu equipo"
+                autocomplete="off"
+              />
+            </label>
+
+            <div class="completo-fila">
+              <label class="completo-campo">
+                <span class="etiqueta">Tamaño</span>
+                <select name="tamano" class="cinta-control">
+                  <option value="carta">Carta</option>
+                  <option value="a4">A4</option>
+                  <option value="tabloide">Tabloide</option>
+                  <option value="social">1080 x 1350 (redes)</option>
+                </select>
+              </label>
+
+              <fieldset class="completo-campo" data-orientacion>
+                <legend class="etiqueta">Orientación</legend>
+                <label><input type="radio" name="orientacion" value="vertical" checked /> Vertical</label>
+                <label><input type="radio" name="orientacion" value="horizontal" /> Horizontal</label>
+              </fieldset>
+            </div>
+
+            <fieldset class="completo-campo">
+              <legend class="etiqueta">Estilo</legend>
+              <label><input type="radio" name="modo" value="tecnico" checked /> Técnico</label>
+              <label><input type="radio" name="modo" value="infografia" /> Infografía</label>
+            </fieldset>
+
+            <div class="completo-infografia" data-infografia hidden>
+              <div class="completo-fila">
+                <label class="completo-campo">
+                  <span class="etiqueta">Letra del título</span>
+                  <select name="tipografia" class="cinta-control">
+                    <option :for={t <- @titulares} value={t}>{t}</option>
+                  </select>
+                </label>
+
+                <label class="completo-campo">
+                  <span class="etiqueta">Color del equipo</span>
+                  <input type="color" name="color" value="#b3301c" class="completo-color" />
+                </label>
+              </div>
+
+              <div class="completo-campo">
+                <label for="lamina-logo" class="etiqueta">Logo (PNG o JPEG, hasta 2 MB)</label>
+                <input id="lamina-logo" type="file" name="logo" accept="image/png,image/jpeg" />
+                <button type="button" class="enlace" data-quitar-logo hidden>Quitar el logo</button>
+                <p class="completo-ayuda">No se sube: se queda en este navegador.</p>
+              </div>
+            </div>
+
+            <div class="completo-pie">
+              <p class="completo-estado" role="status" aria-live="polite" data-estado></p>
+              <div class="completo-botones">
+                <button type="button" class="boton primario" data-formato="png">PNG</button>
+                <button type="button" class="boton" data-formato="pdf">PDF</button>
+                <button type="button" class="boton" data-formato="svg">SVG</button>
+              </div>
+            </div>
+          </form>
+
+          <figure class="completo-previa">
+            <div class="completo-hoja" data-hoja role="img" aria-label="Vista previa del mapa completo">
+            </div>
+            <figcaption>Vista previa</figcaption>
+          </figure>
+        </div>
+      </dialog>
+    </div>
     """
   end
 
@@ -1153,11 +1292,11 @@ defmodule MapoWeb.MapaLive.Index do
           Ningún GTFS ni OpenStreetMap tiene rutas que pasen por {@meta["zona"]["nombre"]}.
         </p>
       <% @meta["origen"] == "osm" -> %>
-        <p class="cinta-texto">
+        <p class="cinta-texto" data-lamina-nota>
           {cifra(@meta["resumen"]["rutas"])} rutas de OpenStreetMap: ninguna ciudad cercana publica GTFS, así que no hay horarios ni frecuencias, solo el trazo que alguien mapeó.
         </p>
       <% true -> %>
-        <p class="cinta-texto">
+        <p class="cinta-texto" data-lamina-nota>
           {cifra(@meta["resumen"]["rutas"])} rutas pasan por {@meta["zona"]["nombre"]}; {frecuentes(
             @meta
           )} pasan cada {@meta["frecuente_min"]} minutos o menos {@meta["pico"]}.
@@ -1372,7 +1511,7 @@ defmodule MapoWeb.MapaLive.Index do
       Minutos por calle de cada AGEB y localidad al más cercano. Hasta 5,000 km²; hoy solo está calculado Jalisco.
     </p>
 
-    <p :if={@servicio} class="cinta-texto">
+    <p :if={@servicio} class="cinta-texto" data-lamina-nota>
       {cifra(Cotejo.resumen(@servicio, @meta["umbral"]).fuera)} {@servicio["grupo_etiqueta"]} a más de {@meta[
         "umbral"
       ]} minutos {frase_modo(@meta["modo"])}.
@@ -1453,7 +1592,7 @@ defmodule MapoWeb.MapaLive.Index do
       </div>
     </.form>
 
-    <p class="cinta-texto">
+    <p class="cinta-texto" data-lamina-nota={@activa? and @resumen != nil}>
       {@resumen ||
         "Cada celda es la parte de la zona más cerca de ese negocio que de otro. Celda grande, poca oferta. Los de fuera a 5 km o menos también compiten."}
     </p>
@@ -1476,7 +1615,7 @@ defmodule MapoWeb.MapaLive.Index do
       </div>
     </div>
 
-    <p class="cinta-texto">
+    <p class="cinta-texto" data-lamina-nota={@activa?}>
       Los municipios de los estados que toca la zona, sin dos vecinos del mismo tono.
     </p>
     """
@@ -1558,6 +1697,11 @@ defmodule MapoWeb.MapaLive.Index do
       </li>
     </ol>
 
+    <%!-- Solo para el mapa completo (lamina.js): la suma en una frase. --%>
+    <p :if={@poblacion && @poblacion["en_todas"]} hidden data-lamina-nota>
+      En todos: {personas(@poblacion["en_todas"])}. En alguno: {personas(@poblacion["en_alguna"])}.
+    </p>
+
     <dl :if={@poblacion && @poblacion["en_todas"]} class="alcances-suma">
       <div>
         <dt>En todos</dt>
@@ -1572,7 +1716,7 @@ defmodule MapoWeb.MapaLive.Index do
       </div>
     </dl>
 
-    <p :if={@poblacion && @poblacion["en_todas"]} class="cinta-texto">
+    <p :if={@poblacion && @poblacion["en_todas"]} class="cinta-texto" data-lamina-nota>
       {if @poblacion["interseccion"],
         do: "El contorno grueso es la parte que comparten todos.",
         else: "No hay una parte que compartan todos."}
@@ -1726,6 +1870,34 @@ defmodule MapoWeb.MapaLive.Index do
       {:noreply,
        assign(socket, citando: capa, citas: citas(a, capa, enlace), cita_enlace: enlace)}
     end
+  end
+
+  # Lo que el mapa completo (assets/js/lamina.js) no puede leer del plano ni de
+  # las cintas: el lugar, cada fuente puesta con su versión, el enlace
+  # permanente y el equipo de la sesión de marcas (docs/producto/mapa-completo.md).
+  def handle_event("lamina", _params, socket) do
+    a = socket.assigns
+    enlace = Cita.enlace(ruta_mapa(params_url(a)))
+
+    publicas =
+      a
+      |> activas()
+      |> Enum.filter(&(&1 in @citables))
+      |> Enum.flat_map(&citas(a, &1, enlace))
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(& &1.corta)
+
+    propias = for ab <- a.abiertas, do: "Datos del equipo: #{ab.capa.nombre} (#{ab.capa.archivo})."
+
+    {:reply,
+     %{
+       lugar: lugar(a),
+       fecha: Cita.fecha_larga(Cita.hoy()),
+       enlace: enlace,
+       equipo: a.sesion && a.sesion.team.name,
+       sesion: a.sesion && a.sesion.nombre,
+       fuentes: Enum.uniq(publicas ++ propias)
+     }, socket}
   end
 
   def handle_event(evento, params, socket) when Marcas.evento_de_marca(evento) do

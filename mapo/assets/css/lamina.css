@@ -1,0 +1,197 @@
+/* Mapa completo (docs/producto/mapa-completo.md). Clases `completo-*`: `.lamina`
+   ya es de la portada. el diálogo con las opciones
+   a la izquierda y la vista previa de la lámina a la derecha. */
+
+@layer components {
+  .rotulo .rotulo-accion {
+    grid-column: 1 / -1;
+    padding: 4px 12px 6px;
+    font-family: var(--cond);
+    font-size: 15px;
+  }
+  .rotulo-accion .enlace {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .pestana-lamina {
+    display: none;
+  }
+
+  .completo {
+    width: min(1180px, calc(100vw - 32px));
+    max-width: none;
+    height: min(860px, calc(100dvh - 32px));
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 1.5px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .completo::backdrop {
+    background: color-mix(in srgb, var(--text) 45%, transparent);
+  }
+  .completo-caja {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) 1fr;
+    /* Sin tope, el renglón crece con las opciones y nada se desplaza. */
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+  }
+  .completo-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+  }
+  .completo-cabeza {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .completo-cabeza h2 {
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: 22px;
+  }
+  .completo-cabeza .enlace,
+  .completo-campo .enlace {
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .completo-ayuda {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .completo-campo {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .completo-campo .cinta-control {
+    width: 100%;
+  }
+  fieldset.completo-campo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    border: 0;
+    padding: 0;
+  }
+  fieldset.completo-campo legend {
+    width: 100%;
+    margin-bottom: 2px;
+  }
+  fieldset.completo-campo label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+  }
+  fieldset.completo-campo:disabled {
+    opacity: 0.5;
+  }
+  .completo-fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .completo-infografia {
+    display: grid;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .completo-infografia[hidden] {
+    display: none;
+  }
+  .completo-color {
+    width: 100%;
+    height: 36px;
+    border: 1px solid var(--line);
+    background: transparent;
+  }
+  /* Los botones siempre a la vista, aunque las opciones no quepan. */
+  .completo-pie {
+    position: sticky;
+    bottom: -16px;
+    margin: auto -18px -16px;
+    padding: 8px 18px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .completo-botones {
+    display: flex;
+    gap: 8px;
+  }
+  .completo-botones .boton {
+    flex: 1;
+  }
+  .completo-estado {
+    min-height: 1.3em;
+    font-size: 13px;
+  }
+  .completo-previa {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    place-items: center;
+    gap: 6px;
+    min-height: 0;
+    padding: 18px;
+    background: var(--bg2);
+  }
+  /* La hoja llena el hueco y el SVG se acomoda dentro sin deformarse
+     (preserveAspectRatio por omisión): vertical u horizontal, cabe. */
+  .completo-hoja {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .completo-hoja svg {
+    filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--text) 25%, transparent));
+  }
+  .completo-hoja[aria-busy="true"] {
+    opacity: 0.55;
+  }
+  .completo-hoja svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .completo-previa figcaption {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  /* Donde mapa.css esconde el rótulo. */
+  @media (max-width: 900px) {
+    .pestana-lamina {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .completo {
+      width: 100vw;
+      height: 100dvh;
+      border: 0;
+    }
+    .completo-caja {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 46dvh;
+      overflow-y: auto;
+    }
+    .completo-form {
+      border-right: 0;
+      overflow: visible;
+    }
+    .completo-previa {
+      order: -1;
+    }
+  }
+}

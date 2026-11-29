@@ -6,7 +6,7 @@
    logistica.css) sin importar la especificidad, y como primera capa perdía
    contra el reset. El orden se declara antes de cualquier import. */
 @layer theme, base, plano, components, utilities;
-@import url("https://fonts.bunny.net/css?family=barlow:400,500,600|barlow-condensed:500,600,700|architects-daughter:400|caveat:500|special-elite:400|ibm-plex-mono:400,500&display=swap");
+@import "./fuentes.css";
 @import "../vendor/maplibre/maplibre-gl.css" layer(plano);
 @import "tailwindcss" source(none);
 @import "phoenix-colocated/mapo/colocated.css";
@@ -26,6 +26,7 @@
 @import "./portada.css";
 @import "./configuracion.css";
 @import "./preferencias.css";
+@import "./lamina.css";
 @source "../css";
 @source "../js";
 @source "../../lib/mapo_web";

@@ -34,6 +34,7 @@ import {AccesibilidadMapa} from "./accesibilidad_mapa"
 import {MapasChicos} from "./mapas_chicos"
 import {PerfilMapa} from "./perfil_mapa"
 import {Passkey, PasskeyNueva} from "./passkey"
+import {Lamina} from "./lamina"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -43,6 +44,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     ...colocatedHooks,
     CollabMap,
     MapaTecnico,
+    Lamina,
     Charola,
     LogisticaMap,
     RiesgosMapa,
