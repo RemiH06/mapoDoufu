@@ -1,7 +1,9 @@
 # Mapa completo e infografía (noviembre 2026, sesión 29l)
 
 Exportar `/mapa` como lámina en PNG, PDF o SVG. Producto en
-`../producto/mapa-completo.md`.
+`../producto/mapa-completo.md`. Producción en `4938ef3` el 2026-11-29
+(`deploy-20261129f`; revertir: `deploy-20261129e`; sin migración): la tipografía
+sale de Mapo y la CSP quedó en `font-src 'self'`.
 
 ## Qué se hizo
 
