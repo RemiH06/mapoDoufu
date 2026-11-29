@@ -44,6 +44,28 @@ defmodule Mapo.Sesiones do
   end
 
   @doc """
+  Las sesiones de los equipos del scope con cuántas marcas tienen y su última
+  actividad (la marca más nueva, o cuando se abrió), de la más activa a la menos.
+  Para `/teams` (29j).
+  """
+  def list_sesiones_con_marcas(%Scope{} = scope) do
+    Repo.all(
+      from s in Sesion,
+        join: m in Membership,
+        on: m.team_id == s.team_id and m.user_id == ^scope.user.id,
+        left_join: a in Anotacion,
+        on: a.sesion_id == s.id,
+        group_by: s.id,
+        order_by: [desc: coalesce(max(a.updated_at), s.inserted_at), desc: s.id],
+        select: %{
+          sesion: s,
+          marcas: count(a.id),
+          ultima: coalesce(max(a.updated_at), s.inserted_at)
+        }
+    )
+  end
+
+  @doc """
   Trae una sesion. Requiere que el scope sea miembro del equipo dueno.
 
   Una sola consulta (join contra la membresia), a proposito: si se

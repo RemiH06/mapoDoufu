@@ -129,6 +129,16 @@ async function preferencias(p, valores) {
     if (que === "equipos") {
       await p.goto(`${BASE}/teams`);
       await conectado(p);
+      // Con una sesión, para ver el desplegable con algo adentro.
+      if (await p.getByText("Sin sesiones todavía.").count()) {
+        await p.getByRole("link", { name: "Abre una" }).first().click();
+        await conectado(p);
+        await p.fill("#sesion_form input", "Recorrido de prueba");
+        await p.locator("#sesion_form button").click();
+        await p.waitForURL(/sesiones/);
+        await p.goto(`${BASE}/teams`);
+        await conectado(p);
+      }
       for (const d of await p.locator("details.equipo-desplegable").all()) await d.evaluate((e) => (e.open = true));
       await quieto(p, 1500);
       await p.screenshot({ path: nombre("equipos"), fullPage: true });

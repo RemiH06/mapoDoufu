@@ -221,3 +221,53 @@
     padding-bottom: 96px;
   }
 }
+
+/* /teams (MapoWeb.TeamLive.Index): cada equipo se despliega con sus mapas y datos. */
+@layer components {
+  .equipo-desplegable {
+    border-bottom: 1px solid var(--line);
+  }
+  .equipo-desplegable summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 10px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .equipo-desplegable summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Con display: flex el marcador de <details> desaparece: se pone a mano. */
+  .equipo-desplegable summary::before {
+    content: "▸";
+    width: 1em;
+    color: var(--accent);
+  }
+  .equipo-desplegable[open] summary::before {
+    content: "▾";
+  }
+  .equipo-nombre {
+    font-family: var(--cond);
+    font-weight: 600;
+    font-size: 19px;
+  }
+  .equipo-contenido {
+    display: grid;
+    gap: 8px;
+    padding: 0 0 14px 18px;
+  }
+  .equipo-contenido h2 {
+    margin-top: 6px;
+    font-family: var(--cond);
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .equipo-pie {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 4px;
+  }
+}

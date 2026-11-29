@@ -141,6 +141,14 @@ va antes, en el proceso que llama.
   antigua o, si no hay, al miembro más antiguo (todavía no hay forma de cambiar roles en
   la interfaz, así que no se le pide nombrar a alguien antes).
 
+## Equipos
+
+`/teams` (`MapoWeb.TeamLive.Index`): cada equipo es un desplegable con tu rol, cuántas
+personas tiene y cuántos mapas; adentro, sus sesiones (mapas compartidos) de la más
+activa a la menos, con cuántas marcas tiene cada una y la fecha de su última actividad,
+y sus datos propios con enlace directo a `/mapa?capa=`. Si solo hay un equipo, va
+abierto. Miembros e invitaciones siguen en `/teams/:id`.
+
 ## Reportar un dato
 
 En "Ayuda y fuentes" (`Mapo.Reportes`, tabla `reportes_datos`): fuente (las 13 citables o

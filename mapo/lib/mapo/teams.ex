@@ -69,6 +69,23 @@ defmodule Mapo.Teams do
   end
 
   @doc """
+  Los equipos del scope con su rol y cuántas personas tiene cada uno, por nombre.
+  Para `/teams` (29j).
+  """
+  def list_teams_con_rol(%Scope{} = scope) do
+    Repo.all(
+      from t in Team,
+        join: m in Membership,
+        on: m.team_id == t.id and m.user_id == ^scope.user.id,
+        join: todos in Membership,
+        on: todos.team_id == t.id,
+        group_by: [t.id, m.role],
+        order_by: [t.name, t.id],
+        select: %{team: t, rol: m.role, miembros: count(todos.id)}
+    )
+  end
+
+  @doc """
   Gets a single team the scoped user belongs to.
 
   Raises `Ecto.NoResultsError` if the Team does not exist, or the user is

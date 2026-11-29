@@ -127,6 +127,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Riesgos y servicios legibles, noviembre 2026](historial/2026-11-cotejo.md)
 - [Perfil de cualquier zona y zonas que se parecen, noviembre 2026](historial/2026-11-perfil-zona.md)
 - [Logística: flota mixta, depósitos, casetas y zonas de reparto, noviembre 2026](historial/2026-11-logistica.md)
+- [Configuración, seguridad de la cuenta y equipos, noviembre 2026](historial/2026-11-configuracion.md)
 
 ## Gaiarda
 

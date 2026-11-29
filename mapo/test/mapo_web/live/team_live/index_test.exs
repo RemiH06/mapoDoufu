@@ -17,6 +17,41 @@ defmodule MapoWeb.TeamLive.IndexTest do
     refute html =~ other_team.name
   end
 
+  test "cada equipo se despliega con sus mapas y marcas; solo uno va abierto", %{
+    conn: conn,
+    scope: scope
+  } do
+    team = team_fixture(scope, %{name: "Ruta"})
+    sesion = Mapo.SesionesFixtures.sesion_fixture(scope, team, %{"nombre" => "Recorrido norte"})
+
+    {:ok, _} =
+      Mapo.Sesiones.create_anotacion(scope, sesion, %{
+        "texto" => "a",
+        "lat" => 20.6,
+        "lon" => -103.3
+      })
+
+    {:ok, _} =
+      Mapo.Sesiones.create_anotacion(scope, sesion, %{
+        "texto" => "b",
+        "lat" => 20.7,
+        "lon" => -103.3
+      })
+
+    {:ok, lv, html} = live(conn, ~p"/teams")
+
+    assert html =~ "Titular · 1 persona · 1 mapa"
+    assert html =~ "Recorrido norte"
+    assert html =~ "2 marcas"
+    assert has_element?(lv, "#equipo-#{team.id}[open]")
+    assert has_element?(lv, ~s(a[href="/sesiones/#{sesion.id}"]))
+    assert html =~ "Ninguno todavía."
+
+    otro = team_fixture(scope, %{name: "Otro"})
+    {:ok, lv, _html} = live(conn, ~p"/teams")
+    refute has_element?(lv, "#equipo-#{otro.id}[open]")
+  end
+
   test "shows an empty state with no teams", %{conn: conn} do
     {:ok, _lv, html} = live(conn, ~p"/teams")
 
