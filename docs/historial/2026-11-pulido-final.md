@@ -101,6 +101,15 @@ migración), `deploy-20261130b` (antes del cruce y la escala de "Tus datos") o
   cita) se volvía altura completa, y `align-self: center` dejaba la raya de la cita del
   ancho del enlace.
 
+## Hallazgos sin arreglo
+
+- **`Failed to fetch` de MapLibre en las capturas** (`errores29.js`): en la primera carga, con
+  la caché vacía, `/perfil` y `/accesibilidad` encuadran apenas llegan los datos y los
+  pedazos del mapa base que ya no hacen falta se cancelan (`net::ERR_ABORTED` en
+  `mexico.pmtiles`); a veces MapLibre lo imprime como error. No se vuelven a pedir porque el
+  encuadre nuevo no los usa, y el plano queda completo. No se silencia: un manejador que
+  ignore `Failed to fetch` escondería también una falla de red de verdad.
+
 ## Validación
 
 - `mix precommit` con 578 pruebas y `pytest` verdes en cada tramo; 590 al cerrar los
