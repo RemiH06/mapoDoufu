@@ -2,7 +2,8 @@
 
 Lo que hacía que Mapo se sintiera hecho con plantilla, y los arrastres de diseño que
 dejaron las sesiones 16 a 29m. Sigue abierta: lo pendiente está en `steps.md`.
-Tramos 1 a 5 y el menú de rubros desplegados el 2026-11-30 (`913224b`; revertir:
+Tramos 1 a 5, el menú de rubros, el cruce y la escala de "Tus datos" desplegados el
+2026-11-30 (`9cdd73e`; revertir: `deploy-20261130b` para antes de los dos últimos, o
 `deploy-20261130` y el respaldo `mapo_prod-20261130-0346.dump`, por la migración
 `fotos_perfil`).
 
@@ -37,6 +38,15 @@ Tramos 1 a 5 y el menú de rubros desplegados el 2026-11-30 (`913224b`; revertir
   `../producto/configuracion.md` y `../producto/marcas.md`.
 - **Menú de rubros en el giro de `/mapa`** (`913224b`): el del buscador pasa a
   `MapoWeb.MenuRubros` y lo usan el Área por negocio y la meta de sucursal.
+- **Cruce sin columna vacía** (`71999e6`): `.equipo` con un solo papel va en una columna
+  (arrastre de la 16; vale también para distancia y ráster).
+- **Escala propia en "Tus datos"** (`9cdd73e`): una capa propia pintada por columna lleva el
+  mismo control de paleta, método y clases que el censo; se repinta sin pedir datos y se
+  queda al cambiar de columna o de fechas (arrastre de la 29e).
+- **Arrastres que ya estaban resueltos sin tachar:** las fichas se recorren para quedar
+  visibles (`alcanzar`, 29a) y los nombres del mapa base van encima de los datos.
+- **`steps.md` limpio:** solo presente y pendientes; la versión con todas las sesiones
+  quedó en `private/` (fuera del repo).
 
 ## Bugs reales
 
