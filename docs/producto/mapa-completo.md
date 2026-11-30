@@ -102,7 +102,7 @@ grande en una de las seis tipografías de Mapo y el logo arriba a la derecha.
 - **Logo:** PNG o JPEG, reconocido por sus primeros bytes, hasta 2 MB. **No se
   sube:** se lee en el navegador y se guarda en `localStorage` por equipo. SVG
   no se acepta: puede traer scripts y referencias externas; decidir cómo
-  sanearlo es de la sesión 30.
+  sanearlo es de la sesión 30b (seguridad).
 - Color y tipografía se recuerdan en `localStorage` (`mapo:lamina`), igual que
   tamaño, orientación y estilo. Título, bajada y notas no.
 

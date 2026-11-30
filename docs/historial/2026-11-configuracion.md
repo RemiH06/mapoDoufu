@@ -44,7 +44,7 @@ Remi; borrar con 30 días de gracia; sin API (no hay llaves). Todo en
 - En celular la tira de borrado tapaba el botón para cancelarlo: no se muestra en "Datos
   y cuenta" y las páginas dejan espacio abajo.
 - `mix deps.get` avisa de vulnerabilidades en dependencias que ya estaban (phoenix,
-  phoenix_live_view, plug, db_connection, idna); quedó anotado en `steps.md` para la 30.
+  phoenix_live_view, plug, db_connection, idna); quedó anotado en `steps.md` para la 30b (seguridad).
 
 Capturas: `scripts/capturas/config29j.js` (`apartados`, `preferencias`, `segundo`, que
 activa y desactiva el segundo factor con un TOTP calculado en Node, `baja` y `equipos`).
