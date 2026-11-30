@@ -401,3 +401,16 @@
     }
   }
 }
+
+/* "Descargar" en la cabecera de las hojas de /riesgos, /accesibilidad y
+   /logistica: junto al título, sin partir la cifra de la zona. */
+@layer components {
+  .hoja-cab [data-abrir-lamina] {
+    flex: none;
+    align-self: center;
+    margin-left: auto;
+  }
+  .hoja-cab .tipo {
+    white-space: nowrap;
+  }
+}

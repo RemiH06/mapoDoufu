@@ -456,4 +456,19 @@ defmodule MapoWeb.LogisticaLive.IndexTest do
       assert_push_event(lv, "entregas", %{puntos: [[_, _, 0], [_, _, 0], [_, _, -1]]})
     end
   end
+
+  test "descargar sale con rutas calculadas, con nombre, km y minutos para la leyenda", %{
+    conn: conn
+  } do
+    lv = con_paradas(conn, [@cdmx, @puebla, @toluca])
+    refute has_element?(lv, "#abrir-lamina")
+    stub_vrp([ruta(0, [0, 2, 1, 0], 250.5)])
+    calcular(lv)
+
+    assert has_element?(lv, "#abrir-lamina")
+    assert_push_event(lv, "rutas", %{rutas: [%{nombre: "A, " <> _, km: 250.5}]})
+    render_hook(lv, "lamina", %{})
+    assert_reply(lv, %{lugar: "Hoja de ruta", fuentes: [osm]})
+    assert osm =~ "OpenStreetMap"
+  end
 end

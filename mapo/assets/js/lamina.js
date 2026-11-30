@@ -134,6 +134,20 @@ function color(c) {
   return {rgb: `rgb(${r},${g},${b})`, alfa: a / 255}
 }
 
+// Una muestra de leyenda de un color CSS (variables incluidas), para los planos
+// que arman su propia leyenda (`laminaMapo.leyenda`).
+export function muestraColor(css, forma = "caja", extra = {}) {
+  return {forma, ...color(css), ...extra}
+}
+
+// Cualquier GeoJSON como colección, para bajarlo como tabla.
+export function coleccion(g) {
+  if (!g) return {type: "FeatureCollection", features: []}
+  if (g.type === "FeatureCollection") return g
+  if (g.type === "Feature") return {type: "FeatureCollection", features: [g]}
+  return {type: "FeatureCollection", features: [{type: "Feature", properties: {}, geometry: g}]}
+}
+
 function alfaDe(v) {
   if (v == null) return 1
   return v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v)
@@ -145,7 +159,9 @@ const varCSS = (el, nombre) => getComputedStyle(el).getPropertyValue(nombre).tri
 
 const limpio = t => (t || "").replace(/\s+/g, " ").trim()
 
-// Lo que hay en la pila, de arriba abajo, cada acetato con su leyenda.
+// Lo que hay en la pila, de arriba abajo, cada acetato con su leyenda. Los
+// planos sin cintas (/riesgos, /accesibilidad, /logistica) dan la suya con
+// `el.laminaMapo.leyenda()` en el mismo formato: {bloques, notas}.
 function leerLeyendas() {
   const bloques = [], notas = []
   for (const pestana of document.querySelectorAll("#charola .pestana[data-capa][aria-pressed=true]")) {
@@ -325,7 +341,8 @@ async function fotografiar(map, ancho, alto, razon, vista) {
     // La escala se mide abajo, donde va la barra; inclinado no hay una sola.
     const y = alto - 30
     const metros = inclinado ? null : distancia(clon.unproject([20, y]).toArray(), clon.unproject([120, y]).toArray()) / 100
-    const marcas = (map._marcasMapo?.paraLamina() || []).map(m => {
+    const propias = map.getContainer().laminaMapo?.marcas?.() || []
+    const marcas = [...(map._marcasMapo?.paraLamina() || []), ...propias].map(m => {
       const p = clon.project(m.lugar)
       return {...m, x: p.x, y: p.y}
     }).filter(m => m.x >= 0 && m.y >= 0 && m.x <= ancho && m.y <= alto)
@@ -512,11 +529,17 @@ function paleta(opciones) {
 // Arma la lámina: primero lo de texto (que decide cuánto queda para el
 // plano), luego pide la foto del plano a ese tamaño y la pone en su marco.
 // `foto(ancho, alto)` regresa la foto; con la misma medida, la de antes.
-export async function componer(opciones, servidor, foto, frontera) {
+export async function componer(opciones, servidor, foto, frontera, leyenda = leerLeyendas()) {
   const pag = pagina(opciones)
   const {ancho: W, alto: H, margen: M} = pag
   const c = paleta(opciones)
-  const {bloques, notas} = leerLeyendas()
+  const {bloques} = leyenda
+  const notas = [...leyenda.notas, ...(servidor.notas || [])]
+  // Con `capas` (los planos sin cintas), solo las fuentes de lo que se ve.
+  if (leyenda.capas) {
+    const fuentes = leyenda.capas.flatMap(id => servidor.fuentes_por_capa?.[id] || [])
+    servidor = {...servidor, fuentes: [...new Set([...fuentes, ...(servidor.fuentes_comunes || [])])]}
+  }
   const infografia = opciones.modo === "infografia"
   const horizontal = W > H * 1.05
 
@@ -641,7 +664,9 @@ function planear({W, H, M, k, horizontal, infografia, opciones, servidor, bloque
     }
     cols.at(-1).push(it); acumulado += altoItem(it)
   }
-  const altoPie = Math.max(...cols.map(col => col.reduce((s, it) => s + altoItem(it), 0)))
+  // Una columna que sigue la sección de la anterior empieza más abajo: ese hueco también cuenta.
+  const desfase = col => col[0] && !col[0].titulo ? L.seccion.tam * 1.5 : 0
+  const altoPie = Math.max(...cols.map(col => desfase(col) + col.reduce((s, it) => s + altoItem(it), 0)))
   const rCreditos = partir(creditos, L.pie, ancho)
   const altoCreditos = altoTexto(rCreditos, L.pie)
   let yPie = H - M - altoCreditos
@@ -651,7 +676,7 @@ function planear({W, H, M, k, horizontal, infografia, opciones, servidor, bloque
   yPie -= 6 + altoPie
   cols.forEach((col, i) => {
     // Una columna que sigue la sección de la anterior empieza a la altura del texto, no del nombre.
-    let yy = yPie + (col[0] && !col[0].titulo ? L.seccion.tam * 1.5 : 0)
+    let yy = yPie + desfase(col)
     const x = M + i * (anchoCol + 16)
     for (const it of col) {
       if (it.titulo) svg += textoSVG([it.titulo], x, yy, L.seccion, c.tinta)
@@ -1008,9 +1033,12 @@ function bajar(blob, nombre) {
 
 const sinDeclaracion = svg => svg.replace(/^<\?xml[^>]*>\s*/, "")
 
-// El diálogo "Descargar" de /mapa (MapoWeb.MapaLive.Index, `descarga_dialogo`):
-// pestaña Mapa (la lámina en PNG, PDF o SVG) y pestaña Datos (las tablas de los
-// acetatos). Se abre con cualquier botón [data-abrir-lamina].
+// El diálogo "Descargar" (MapoWeb.Descarga): pestaña Mapa (la lámina en PNG,
+// PDF o SVG) y pestaña Datos (las tablas de los acetatos). Se abre con
+// cualquier botón [data-abrir-lamina]. `data-plano` dice de qué plano sale; si
+// ese plano trae `laminaMapo` ({leyenda, tablas, marcas, zona}), de ahí salen
+// la leyenda, los datos, las marcas encima y "Toda la zona"; si no, de las
+// cintas y la charola de /mapa.
 export const Lamina = {
   mounted() {
     this.dialogo = this.el.querySelector("dialog")
@@ -1060,7 +1088,8 @@ export const Lamina = {
       boton.addEventListener("click", () => this.descargar(boton.dataset.formato))
     this.el.querySelector("[data-encuadre=pantalla]").addEventListener("click", () => this.encuadrar(recuadroVisible(this.plano())))
     this.el.querySelector("[data-encuadre=zona]").addEventListener("click", () => {
-      const zona = this.plano()?.getSource("zsel-f")?.serialize()?.data
+      const propia = this.contenedor()?.laminaMapo?.zona
+      const zona = propia ? propia() : this.plano()?.getSource("zsel-f")?.serialize()?.data
       const caja = zona && bordes(zona)
       if (caja) this.encuadrar(caja, 12)
       else this.avisar("No hay una zona elegida: el área es lo que se ve en la pantalla.")
@@ -1114,8 +1143,16 @@ export const Lamina = {
     this.estado.textContent = texto
   },
 
+  contenedor() {
+    return document.getElementById(this.el.dataset.plano || "mapa-tecnico")
+  },
+
   plano() {
-    return document.getElementById("mapa-tecnico")?.planoMapo
+    return this.contenedor()?.planoMapo
+  },
+
+  leyenda() {
+    return this.contenedor()?.laminaMapo?.leyenda?.() || leerLeyendas()
   },
 
   pestana(cual) {
@@ -1169,12 +1206,12 @@ export const Lamina = {
       // La primera vez no hay plano vivo: la composición dice dónde va el marco
       // y la escala sale en la segunda vuelta.
       const foto = this.vivo ? fotoPrevia(this.vivo) : async () => ({url: null, metros: null, marcas: [], recuadro: this.vista.bounds})
-      const lamina = await componer(opciones, this.servidor, foto, frontera)
+      const lamina = await componer(opciones, this.servidor, foto, frontera, this.leyenda())
       if (yo !== this.generacion) return
       this.hoja.innerHTML = sinDeclaracion(await svgCompleto(lamina, {incrustar: false}))
       await this.acomodarVivo()
       if (primera && this.vivo && yo === this.generacion) {
-        const otra = await componer(opciones, this.servidor, fotoPrevia(this.vivo), frontera)
+        const otra = await componer(opciones, this.servidor, fotoPrevia(this.vivo), frontera, this.leyenda())
         if (yo === this.generacion) this.hoja.innerHTML = sinDeclaracion(await svgCompleto(otra, {incrustar: false}))
       }
     } catch (error) {
@@ -1228,7 +1265,7 @@ export const Lamina = {
         const f = await fotografiar(map, ancho, alto, pag.factor, vista)
         return {...f, url: formato === "png" ? f.lienzo.toDataURL("image/png") : f.lienzo.toDataURL("image/jpeg", 0.9)}
       }
-      const lamina = await componer(opciones, this.servidor, foto, frontera)
+      const lamina = await componer(opciones, this.servidor, foto, frontera, this.leyenda())
       let blob
       if (formato === "svg") blob = new Blob([await svgCompleto(lamina)], {type: "image/svg+xml"})
       else {
@@ -1246,7 +1283,10 @@ export const Lamina = {
   },
 
   listarDatos() {
-    this.tablas = tablasPuestas(this.servidor)
+    const propias = this.contenedor()?.laminaMapo?.tablas
+    this.tablas = propias
+      ? propias().filter(t => t.fc?.features?.length).map(t => ({...t, fuentes: this.servidor?.fuentes_por_capa?.[t.id] || [], objetos: t.fc.features.length}))
+      : tablasPuestas(this.servidor)
     const lista = this.el.querySelector("[data-lista-datos]")
     lista.replaceChildren()
     const publicas = this.tablas.filter(t => !t.propia)

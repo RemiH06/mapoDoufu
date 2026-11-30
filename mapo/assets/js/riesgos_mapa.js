@@ -1,7 +1,8 @@
 import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, escapar, fuente, quitar, bordes, circulo, ficha, margenHoja} from "./plano"
 import {conZona} from "./zona_plano"
-import {cargarPeligros, pintarPeligro, textoPeligro, iconoHtml, tintaDe, coloresDe, esPuntos} from "./peligros"
+import {cargarPeligros, pintarPeligro, textoPeligro, iconoHtml, tintaDe, tintaVar, coloresDe, esPuntos} from "./peligros"
+import {muestraColor, coleccion} from "./lamina"
 
 // Plano de /riesgos. El LiveView decide la zona y manda lo que hay que dibujar:
 // "previa" (el círculo antes de consultar), "zona" (el contorno y una capa por
@@ -61,6 +62,17 @@ export const RiesgosMapa = {
     const cuando = alListo(this, this.listo)
     this.zonaComun = conZona(this, cuando)
 
+    // Para "Descargar" (lamina.js): la leyenda es lo prendido en el plano; los
+    // datos, la zona y todos los peligros consultados, aunque estén apagados.
+    this.el.laminaMapo = {
+      leyenda: () => this._leyenda(),
+      tablas: () => !this.zona ? [] : [
+        {id: "zona", nombre: "zona", titulo: "Zona consultada", fc: coleccion(this.zona)},
+        ...this.capas.map(({clave, titulo, datos}) => ({id: clave, nombre: clave, titulo, fc: datos})),
+      ],
+      zona: () => this.zona,
+    }
+
     this.handleEvent("previa", cuando(({lat, lon, radio_m}) => {
       this.previa = circulo([lon, lat], radio_m)
       this._pintarPrevia()
@@ -76,6 +88,23 @@ export const RiesgosMapa = {
   // sequía, ANP) taparían todo.
   _elegir(clave) {
     this.visibles = new Set(this.capas.map(c => c.clave).filter(c => clave ? c === clave : esPuntos(c)))
+  },
+
+  // Un bloque "En el plano" con la zona y los peligros de un solo color; los de
+  // varios (semáforo, sequía) llevan bloque propio.
+  _leyenda() {
+    const sueltos = this.zona ? [{muestra: muestraColor(css("--text"), "contorno", {ancho: 2.5}), texto: "Zona consultada"}] : []
+    const propios = []
+    const capas = this.capas.filter(c => this.visibles.has(c.clave))
+    for (const {clave, titulo, datos} of capas) {
+      const cuantos = esPuntos(clave) ? ` (${(datos.total ?? datos.features.length).toLocaleString(localeCifras())})` : ""
+      const colores = coloresDe([clave])
+      if (colores.length > 1) propios.push({titulo: titulo + cuantos, partes: [{tipo: "filas", filas: colores.map(([v, texto, hueco]) =>
+        ({muestra: muestraColor(css(v), hueco ? "contorno" : "caja", {ancho: 2}), texto}))}]})
+      else sueltos.push({muestra: muestraColor(css(colores[0]?.[0] || tintaVar(clave))), texto: titulo + cuantos})
+    }
+    const bloques = sueltos.length ? [{titulo: "En el plano", partes: [{tipo: "filas", filas: sueltos}]}, ...propios] : propios
+    return {bloques, notas: [], capas: capas.map(c => c.clave)}
   },
 
   _visibilidad() {

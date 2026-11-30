@@ -69,6 +69,9 @@ defmodule MapoWeb.AccesibilidadLive.Index do
               else: "Servicios de la zona"}
           </h1>
 
+          <button :if={@resultado} type="button" id="abrir-lamina" class="chico" data-abrir-lamina>
+            Descargar
+          </button>
           <button
             type="button"
             class="chico plegar"
@@ -234,6 +237,13 @@ defmodule MapoWeb.AccesibilidadLive.Index do
           </div>
         </div>
       </section>
+
+      <MapoWeb.Descarga.dialogo
+        plano="accesibilidad-map"
+        titulo_datos="Capas"
+        ayuda_datos="La zona, sus AGEB y localidades con los minutos a cada servicio calculado, y los destinos de todos: cada valor con su fuente, sin combinar."
+        vacio="Consulta una zona primero."
+      />
     </Layouts.app>
     """
   end
@@ -602,6 +612,51 @@ defmodule MapoWeb.AccesibilidadLive.Index do
     else
       {:noreply, socket}
     end
+  end
+
+  # Lo que "Descargar" (assets/js/lamina.js) no sabe del plano: el lugar, las
+  # fuentes de cada servicio con su versión y el método del que está pintado.
+  def handle_event("lamina", _params, %{assigns: %{resultado: nil}} = socket),
+    do: {:reply, %{lugar: "Servicios de la zona", fecha: Cita.fecha_larga(Cita.hoy())}, socket}
+
+  def handle_event("lamina", _params, socket) do
+    a = socket.assigns
+    r = a.resultado
+    enlace = Cita.enlace(ruta(a))
+
+    por_servicio =
+      for s <- r["servicios"], s["calculado"], into: %{} do
+        cortas =
+          r
+          |> Cotejo.citas_servicio(
+            s["clave"],
+            a.umbral,
+            Cita.enlace(ruta(%{a | servicio: s["clave"]}))
+          )
+          |> Enum.reject(&is_nil/1)
+          |> Enum.map(& &1.corta)
+
+        {s["clave"], cortas}
+      end
+
+    todas = por_servicio |> Map.values() |> List.flatten() |> Enum.uniq()
+    pintado = Enum.find(r["servicios"], &(&1["clave"] == a.servicio))
+
+    {:reply,
+     %{
+       lugar: "Servicios de #{r["zona"]["nombre"]}",
+       fecha: Cita.fecha_larga(Cita.hoy()),
+       enlace: enlace,
+       fuentes: todas,
+       fuentes_por_capa: Map.merge(por_servicio, %{"lugares" => todas, "destinos" => todas}),
+       notas:
+         if(pintado,
+           do: [
+             "#{pintado["titulo"]}: red #{pintado["red"]}. #{pintado["metodo"]} Calculado el #{pintado["fecha"]}."
+           ],
+           else: []
+         )
+     }, socket}
   end
 
   def handle_event("citar", %{"clave" => clave}, socket) when is_binary(clave) do

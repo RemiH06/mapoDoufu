@@ -1,4 +1,4 @@
-# Descarga de datos (`/mapa`, pestaña Datos)
+# Descarga de datos (pestaña Datos de "Descargar")
 
 Desde el 2026-11-29. En "Descargar" (rótulo de `/mapa`; en el celular, al final
 de la charola), la pestaña **Datos** baja lo que está puesto en el plano: una
@@ -20,6 +20,19 @@ es la lámina (`mapa-completo.md`).
   siempre dentro del archivo, más la atribución de OpenStreetMap.
 - **"Tus datos" no:** el plano solo tiene su ubicación y el equipo ya tiene el
   archivo completo en su página.
+
+### En /riesgos, /accesibilidad y /logistica
+
+Lo de la zona completo, aunque no esté prendido en el plano (decisión de Remi,
+2026-11-30). Sale de `laminaMapo.tablas()` del plano de cada vista:
+
+- **`/riesgos`:** la zona consultada y una tabla por peligro consultado.
+- **`/accesibilidad`:** la zona; sus AGEB y localidades con `tipo`, `clave`,
+  `poblacion` y `minutos_<servicio>` de cada servicio calculado; y los destinos
+  de todos los servicios (`servicio`, `nombre`).
+- **`/logistica`:** paradas (etiqueta, demanda, horario, ruta, si no entró),
+  rutas (vehículo, km, minutos, si es línea recta o ya no corresponde) y, en la
+  zona de reparto, las entregas sorteadas, el depósito y la zona.
 
 Gratis por zona (decisión de Remi, 2026-11-29): lo que llega ya respeta los
 topes de cada vista (5,000 km² donde los hay). Todo el país o muchas zonas de

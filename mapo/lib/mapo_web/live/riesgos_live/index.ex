@@ -66,6 +66,9 @@ defmodule MapoWeb.RiesgosLive.Index do
             {if @resultado, do: "Riesgos de #{lugar(@resultado)}", else: "Riesgos de la zona"}
           </h1>
 
+          <button :if={@resultado} type="button" id="abrir-lamina" class="chico" data-abrir-lamina>
+            Descargar
+          </button>
           <button
             type="button"
             class="chico plegar"
@@ -255,6 +258,13 @@ defmodule MapoWeb.RiesgosLive.Index do
           </div>
         </div>
       </section>
+
+      <MapoWeb.Descarga.dialogo
+        plano="riesgos-map"
+        titulo_datos="Capas"
+        ayuda_datos="La zona y cada peligro consultado, aunque esté apagado en el plano, tal como se dibujó: cada uno con su fuente, sin combinar."
+        vacio="Consulta una zona primero."
+      />
     </Layouts.app>
     """
   end
@@ -757,6 +767,42 @@ defmodule MapoWeb.RiesgosLive.Index do
 
   def handle_event("consultar", %{"riesgos" => params}, socket) do
     {:noreply, consultar(socket, params)}
+  end
+
+  # Lo que "Descargar" (assets/js/lamina.js) no sabe del plano: el lugar, las
+  # fuentes de cada peligro con su versión y las notas de método.
+  def handle_event("lamina", _params, %{assigns: %{resultado: nil}} = socket),
+    do: {:reply, %{lugar: "Riesgos de la zona", fecha: Cita.fecha_larga(Cita.hoy())}, socket}
+
+  def handle_event("lamina", _params, socket) do
+    a = socket.assigns
+    r = a.resultado
+    enlace = Cita.enlace(ruta_riesgos(a))
+
+    por_capa =
+      for b <- r["bloques"], Cotejo.fuente_peligro(b["clave"]), into: %{} do
+        {b["clave"],
+         r |> citas(b["clave"], enlace) |> Enum.reject(&is_nil/1) |> Enum.map(& &1.corta)}
+      end
+
+    abierto = bloque(r, a.peligro)
+
+    {:reply,
+     %{
+       lugar: "Riesgos de #{lugar(r)}",
+       fecha: Cita.fecha_larga(Cita.hoy()),
+       enlace: enlace,
+       fuentes: por_capa |> Map.values() |> List.flatten() |> Enum.uniq(),
+       fuentes_por_capa: por_capa,
+       notas:
+         Enum.reject(
+           [
+             "Cada peligro por separado, sin índice. Cercanía no dice causa.",
+             abierto && "#{abierto["titulo"]}: #{abierto["metodo"]}"
+           ],
+           &(&1 in [nil, false])
+         )
+     }, socket}
   end
 
   def handle_event("citar", %{"clave" => clave}, socket) when is_binary(clave) do

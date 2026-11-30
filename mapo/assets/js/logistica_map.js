@@ -1,5 +1,7 @@
+import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, escapar, fuente, quitar, recuadroDePuntos, relleno, margenHoja} from "./plano"
 import {conZona} from "./zona_plano"
+import {muestraColor, coleccion} from "./lamina"
 
 // Plano de /logistica. El estado (paradas, flota, rutas, zona) vive en el
 // LiveView; aquí solo se dibuja y se avisa: un clic pone una parada (o el
@@ -14,6 +16,7 @@ import {conZona} from "./zona_plano"
 const TINTAS = ["--f-movilidad", "--f-urbanismo", "--f-demografia", "--f-comercio", "--f-seguridad"]
 
 const raiz = document.documentElement
+const cifra = (n, d = 0) => Number(n).toLocaleString(localeCifras(), {maximumFractionDigits: d})
 
 function pin(p) {
   const tipo = p.deposito ? "deposito" : p.omitida ? "omitida" : p.ruta === null ? "pendiente" : ""
@@ -76,6 +79,15 @@ export const LogisticaMap = {
     })
     const cuando = alListo(this, this.listo)
     this.zonaComun = conZona(this, cuando)
+
+    // Para "Descargar" (lamina.js): las paradas son marcadores HTML que la foto
+    // del plano no copia; van encima como marcas, con la tinta de su ruta.
+    this.el.laminaMapo = {
+      leyenda: () => this._leyenda(),
+      tablas: () => this._tablas(),
+      marcas: () => this._marcasLamina(),
+      zona: () => this.entregas.zona || this._puntos(),
+    }
 
     // Botones de las fichas (viven dentro del mapa, en el popup).
     this.el.addEventListener("click", e => {
@@ -240,6 +252,64 @@ export const LogisticaMap = {
       this.deposito.remove()
       this.deposito = null
     }
+  },
+
+  _tinta(k) {
+    return k === null || k === undefined || k < 0 ? null : css(TINTAS[k % TINTAS.length])
+  },
+
+  _leyenda() {
+    const filas = this.rutas.map((r, k) => ({
+      muestra: muestraColor(this._tinta(k), "linea", {ancho: 3, guiones: !r.geometria || !this.vigente}),
+      texto: [r.nombre || `Ruta ${k + 1}`, r.km != null && `${cifra(r.km, 1)} km`, r.minutos != null && `${cifra(r.minutos)} min`].filter(Boolean).join(", "),
+    }))
+    const deposito = {muestra: muestraColor(css("--text")), texto: "Depósito"}
+    const extra = []
+    if (this.entregas.zona) {
+      extra.push({muestra: muestraColor(css("--text"), "linea", {ancho: 2, guiones: true}), texto: "Zona de reparto"}, deposito)
+      if (this.entregas.puntos.some(([, , k]) => k < 0)) extra.push({muestra: muestraColor(css("--accent"), "contorno", {ancho: 2}), texto: "Entrega que no entró"})
+    } else {
+      if (this.paradas.some(p => p.deposito)) extra.push(deposito)
+      if (this.paradas.some(p => p.omitida)) extra.push({muestra: muestraColor(css("--accent"), "contorno", {ancho: 2}), texto: "Parada que no entró"})
+      if (this.paradas.some(p => !p.deposito && p.ruta === null && !p.omitida)) extra.push({muestra: muestraColor(css("--accent"), "contorno", {ancho: 1}), texto: "Parada sin ruta"})
+    }
+    return {bloques: [{titulo: "Rutas", partes: [{tipo: "filas", filas: [...filas, ...extra]}]}], notas: [], capas: ["rutas"]}
+  },
+
+  _tablas() {
+    const nombreRuta = k => k === null || k === undefined || k < 0 ? "" : this.rutas[k]?.nombre || `Ruta ${k + 1}`
+    const punto = ([lon, lat], properties) => ({type: "Feature", properties, geometry: {type: "Point", coordinates: [lon, lat]}})
+    const tablas = []
+    if (this.paradas.length) tablas.push({id: "paradas", nombre: "paradas", titulo: "Paradas", fc: {type: "FeatureCollection",
+      features: this.paradas.map(p => punto([p.lon, p.lat], {
+        etiqueta: String(p.etiqueta), nombre: p.nombre, deposito: p.deposito, demanda: p.deposito ? null : p.demanda,
+        recibe_de: p.ventana?.ini || "", recibe_hasta: p.ventana?.fin || "",
+        ruta: nombreRuta(p.ruta), no_entro: !!p.omitida,
+      }))}})
+    if (this.entregas.puntos.length) tablas.push({id: "entregas", nombre: "entregas", titulo: "Entregas sorteadas", fc: {type: "FeatureCollection",
+      features: this.entregas.puntos.map(([lon, lat, k], i) => punto([lon, lat], {entrega: i + 1, ruta: nombreRuta(k), no_entro: k < 0}))}})
+    if (this.entregas.deposito) tablas.push({id: "deposito", nombre: "deposito", titulo: "Depósito", fc: {type: "FeatureCollection",
+      features: [punto(this.entregas.deposito, {nombre: "Depósito"})]}})
+    if (this.rutas.length) tablas.push({id: "rutas", nombre: "rutas", titulo: "Rutas", fc: {type: "FeatureCollection",
+      features: this.rutas.map((r, k) => ({type: "Feature",
+        properties: {vehiculo: nombreRuta(k), km: r.km ?? null, minutos: r.minutos ?? null, linea_recta: !r.geometria, vigente: this.vigente},
+        geometry: r.geometria || {type: "LineString", coordinates: r.puntos.map(([lat, lon]) => [lon, lat])}}))}})
+    if (this.entregas.zona) tablas.push({id: "zona", nombre: "zona", titulo: "Zona de reparto", fc: coleccion(this.entregas.zona)})
+    return tablas
+  },
+
+  _marcasLamina() {
+    const marcas = this.paradas.map(p => ({
+      lugar: [p.lon, p.lat], texto: String(p.etiqueta), punto: true,
+      color: p.deposito ? css("--text") : this._tinta(p.ruta) || css("--accent"),
+    }))
+    if (this.entregas.deposito) marcas.push({lugar: this.entregas.deposito, texto: "D", punto: true, color: css("--text")})
+    return marcas
+  },
+
+  _puntos() {
+    const coords = [...this.paradas.map(p => [p.lon, p.lat]), ...this.entregas.puntos.map(([lon, lat]) => [lon, lat])]
+    return coords.length ? {type: "MultiPoint", coordinates: coords} : null
   },
 
   _resaltar(id, si) {

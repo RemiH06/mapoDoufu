@@ -161,6 +161,7 @@ export const iconoHtml = (clave, color = "currentColor") =>
     (ICONOS[clave] || []).map(d => `<path d="${d}"/>`).join("")}</svg>`
 
 export const tintaDe = clave => `var(${TINTAS[clave] || "--text2"})`
+export const tintaVar = clave => TINTAS[clave] || "--text2"
 
 // Qué dice cada color de los peligros a la vista, sin repetir: [variable, texto, hueco].
 export function coloresDe(claves) {

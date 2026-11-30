@@ -1,4 +1,4 @@
-# Mapa completo (exportar `/mapa`)
+# Mapa completo (exportar `/mapa`, `/riesgos`, `/accesibilidad` y `/logistica`)
 
 Sesión 29l. Desde `/mapa`, "Descargar" (en el rótulo; en el celular, al final
 de la charola) abre un diálogo con dos pestañas: **Mapa**, que arma una lámina
@@ -74,6 +74,25 @@ Los colores calculados pueden venir como `color(srgb ...)` u `oklch()`: se pasan
 a `rgb()` con alfa aparte para que Inkscape y los visores de PDF los entiendan.
 Si un acetato nuevo trae una leyenda con otra forma, hay que darle una de estas
 clases o `data-lamina-nota`.
+
+## En /riesgos, /accesibilidad y /logistica
+
+Desde la sesión 29, el mismo diálogo (`MapoWeb.Descarga`, con `data-plano` del
+plano de cada vista) se abre con "Descargar" en la cabecera de la hoja, cuando
+ya hay resultado (zona consultada o rutas calculadas). Esas vistas no tienen
+cintas: su plano expone `laminaMapo` (`leyenda`, `tablas`, `marcas`, `zona`) y
+`lamina.js` lo usa en vez de leer cintas y charola (decisión de Remi,
+2026-11-30: la leyenda es lo que se ve en el plano).
+
+| Vista | Leyenda | Notas de método | Marcas encima |
+|---|---|---|---|
+| `/riesgos` | "En el plano": la zona y los peligros prendidos de un color, con su conteo; los de varios (semáforo del agua, sequía) con bloque propio | "Cada peligro por separado, sin índice. Cercanía no dice causa." y el método del peligro abierto | |
+| `/accesibilidad` | Los minutos al servicio pintado (cuatro clases, sin dato, sus destinos) y la zona | Red, método y fecha del servicio pintado | |
+| `/logistica` | Una línea por ruta con su tinta, vehículo, km y minutos; depósito, paradas que no entraron o sin ruta, entregas que no entraron, la zona de reparto | Línea recta o rutas viejas, en paradas; el método del sorteo y el precio del litro, en la zona | Las paradas (marcadores HTML que la foto del plano no copia) con su número y la tinta de su ruta |
+
+Las fuentes de la lámina son solo las de lo que se ve (`capas` de la leyenda
+contra `fuentes_por_capa` del evento `lamina`). "Toda la zona" encuadra la zona
+consultada (en logística, la de reparto o todas las paradas).
 
 ## Infografía
 

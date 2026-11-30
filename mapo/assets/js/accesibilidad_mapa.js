@@ -2,6 +2,7 @@ import {crearPlano, alListo, clics, css, escapar, fuente, quitar, bordes, margen
 import {conZona} from "./zona_plano"
 import {cargarPeligros, iconoHtml} from "./peligros"
 import {pintarServicio, rangosMinutos, TINTA} from "./servicios_capa"
+import {muestraColor, coleccion} from "./lamina"
 
 // Plano de /accesibilidad. El LiveView manda "zona" (el contorno, sus límites
 // municipales, sus AGEB y localidades con los minutos a cada servicio, y los
@@ -34,6 +35,28 @@ export const AccesibilidadMapa = {
     })
     const cuando = alListo(this, this.listo)
     this.zonaComun = conZona(this, cuando)
+
+    // Para "Descargar" (lamina.js): la leyenda es el servicio pintado; los
+    // datos, la zona, sus lugares con los minutos a todos y todos los destinos.
+    this.el.laminaMapo = {
+      leyenda: () => this._leyenda(),
+      tablas: () => !this.plano ? [] : [
+        {id: "zona", nombre: "zona", titulo: "Zona consultada", fc: coleccion(this.zona)},
+        {id: "lugares", nombre: "minutos", titulo: "AGEB y localidades: minutos a cada servicio", fc: {
+          type: "FeatureCollection",
+          features: this.plano.features.map(({geometry, properties: q}) => ({type: "Feature", geometry, properties: {
+            tipo: q.t === "ageb" ? "AGEB" : "localidad", clave: q.c, poblacion: q.p,
+            ...Object.fromEntries(Object.entries(q.m || {}).map(([k, v]) => [`minutos_${k}`, v])),
+          }})),
+        }},
+        {id: "destinos", nombre: "destinos", titulo: "Destinos de cada servicio", fc: {
+          type: "FeatureCollection",
+          features: this.destinos.features.map(({geometry, properties: q}) => ({type: "Feature", geometry,
+            properties: {servicio: this.titulos?.[q.s] || q.s, nombre: q.n || ""}})),
+        }},
+      ],
+      zona: () => this.zona,
+    }
 
     this.handleEvent("zona", cuando(datos => this._dibujar(datos)))
     this.handleEvent("estilo", cuando(({servicio, umbral}) => {
@@ -70,6 +93,20 @@ export const AccesibilidadMapa = {
     this.leyenda.el.innerHTML = `<p>${iconoHtml(this.servicio)}
       Minutos a: ${escapar(titulo)}</p><ul>${filas.join("")}</ul>`
     this.leyenda.el.hidden = !this.servicio
+  },
+
+  _leyenda() {
+    if (!this.servicio) return {bloques: [], notas: [], capas: []}
+    const tinta = css("--f-movilidad")
+    const titulo = this.titulos?.[this.servicio] || ""
+    const filas = rangosMinutos(this.umbral).map((texto, i) => ({muestra: muestraColor(tinta, "caja", {alfa: TINTA[i]}), texto}))
+    filas.push({muestra: {forma: "rayas"}, texto: "Sin dato"}, {muestra: muestraColor(css("--text")), texto: titulo})
+    const zona = {muestra: muestraColor(css("--text"), "contorno", {ancho: 2.5}), texto: "Zona consultada"}
+    return {
+      bloques: [{titulo: `Minutos a: ${titulo}`, partes: [{tipo: "filas", filas: [...filas, zona]}]}],
+      notas: [],
+      capas: [this.servicio],
+    }
   },
 
   destroyed() {

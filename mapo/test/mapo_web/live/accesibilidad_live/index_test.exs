@@ -319,4 +319,20 @@ defmodule MapoWeb.AccesibilidadLive.IndexTest do
     {:ok, lv, _} = live(conn, ~p"/accesibilidad")
     assert consultar(lv) =~ "No se pudo consultar la zona"
   end
+
+  test "descargar: fuentes por servicio y el método del pintado", %{conn: conn} do
+    stub(&responde/1)
+    {:ok, lv, _} = live(conn, ~p"/accesibilidad")
+    refute has_element?(lv, "#abrir-lamina")
+    consultar(lv)
+
+    assert has_element?(lv, "#lamina[data-plano='accesibilidad-map']")
+    render_hook(lv, "lamina", %{})
+
+    assert_reply(lv, %{lugar: "Servicios de Mezquitic", fuentes_por_capa: por_capa, notas: [nota]})
+
+    assert Enum.any?(por_capa["centro_salud"], &(&1 =~ "CLUES"))
+    assert por_capa["lugares"] == por_capa["destinos"]
+    assert nota =~ "Calculado el"
+  end
 end

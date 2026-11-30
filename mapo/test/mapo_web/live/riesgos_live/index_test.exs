@@ -567,4 +567,26 @@ defmodule MapoWeb.RiesgosLive.IndexTest do
       assert has_element?(lv, "#cita-poblacion")
     end
   end
+
+  test "descargar: el botón sale con resultado y el servidor da lugar, fuentes y método", %{
+    conn: conn
+  } do
+    stub(&autlan/1)
+    {:ok, lv, _} = live(conn, "/riesgos?zona=mun:14015&cerca=500")
+    render_async(lv)
+
+    assert has_element?(lv, "#abrir-lamina[data-abrir-lamina]")
+    assert has_element?(lv, "#lamina[data-plano='riesgos-map']")
+
+    render_hook(lv, "lamina", %{})
+
+    assert_reply(lv, %{
+      lugar: "Riesgos de Autlán de Navarro",
+      fuentes_por_capa: por_capa,
+      notas: notas
+    })
+
+    assert [_ | _] = por_capa["agua_superficial"]
+    assert hd(notas) =~ "Cercanía no dice causa"
+  end
 end

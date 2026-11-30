@@ -4,6 +4,7 @@ defmodule MapoWeb.LogisticaLive.Index do
   import MapoWeb.Cifras
 
   alias Mapo.MapoCore
+  alias MapoWeb.Cita
   alias MapoWeb.ZonaSelector
 
   # El plano ocupa la mesa y encima queda una sola hoja de ruta
@@ -94,6 +95,15 @@ defmodule MapoWeb.LogisticaLive.Index do
           <h1 id="t-hoja">{if @modo == "zona", do: "Zona de reparto", else: "Hoja de ruta"}</h1>
 
           <button
+            :if={if @modo == "zona", do: @zres, else: @calculo}
+            type="button"
+            id="abrir-lamina"
+            class="chico"
+            data-abrir-lamina
+          >
+            Descargar
+          </button>
+          <button
             type="button"
             class="chico plegar"
             phx-click="plegar"
@@ -124,6 +134,13 @@ defmodule MapoWeb.LogisticaLive.Index do
           <.hoja_zona {assigns} />
         <% end %>
       </section>
+
+      <MapoWeb.Descarga.dialogo
+        plano="logistica-map"
+        titulo_datos="Capas"
+        ayuda_datos="Las paradas o entregas y las rutas calculadas, tal como se ven en el plano."
+        vacio="Calcula las rutas primero."
+      />
     </Layouts.app>
     """
   end
@@ -861,6 +878,38 @@ defmodule MapoWeb.LogisticaLive.Index do
     {:noreply, assign(socket, flota_abierta: !socket.assigns.flota_abierta)}
   end
 
+  # Lo que "Descargar" (assets/js/lamina.js) no sabe del plano: el lugar, la red
+  # con que se rutea y el método del cálculo.
+  def handle_event("lamina", _params, socket) do
+    a = socket.assigns
+    osm = Cita.armar("osm", que: "red de calles para las rutas").corta
+
+    {lugar, notas} =
+      if a.modo == "zona" do
+        nombre = a.zona && a.zona["nombre"]
+        notas = if a.zres, do: [a.zres.metodo_texto, a.zres.precio], else: []
+        {if(nombre, do: "Zona de reparto: #{nombre}", else: "Zona de reparto"), notas}
+      else
+        c = a.calculo
+
+        notas = [
+          c && c.metodo != "carretera_real" && "Rutas en línea recta: tómalas como aproximadas.",
+          c && !a.vigente && "Las rutas ya no corresponden a las paradas: falta recalcular."
+        ]
+
+        {"Hoja de ruta", notas}
+      end
+
+    {:reply,
+     %{
+       lugar: lugar,
+       fecha: Cita.fecha_larga(Cita.hoy()),
+       fuentes: [osm],
+       fuentes_por_capa: %{"rutas" => [osm]},
+       notas: Enum.filter(notas, &is_binary/1)
+     }, socket}
+  end
+
   def handle_event("plegar", _params, socket) do
     {:noreply, assign(socket, plegada: !socket.assigns.plegada)}
   end
@@ -1162,9 +1211,15 @@ defmodule MapoWeb.LogisticaLive.Index do
         }
       end)
 
+    # Con nombre, km y minutos para la leyenda y los datos de "Descargar".
     rutas =
       if calculo,
-        do: Enum.map(calculo.rutas, &Map.take(&1, [:geometria, :puntos])),
+        do:
+          Enum.map(calculo.rutas, fn r ->
+            r
+            |> Map.take([:geometria, :puntos, :km, :minutos])
+            |> Map.put(:nombre, "#{r.letra}, #{nombre_tipo(r.tipo)}")
+          end),
         else: []
 
     socket
@@ -1399,8 +1454,11 @@ defmodule MapoWeb.LogisticaLive.Index do
             |> Enum.map(fn {[lon, lat], i} -> [lon, lat, Map.get(ks, i, -1)] end)
 
           rutas =
-            for r <- s["rutas"] || [] do
+            for {r, k} <- Enum.with_index(s["rutas"] || []) do
               %{
+                nombre: "Vehículo #{k + 1}",
+                km: r["distancia_km"],
+                minutos: r["minutos"],
                 geometria: r["geometria"],
                 puntos:
                   Enum.map(r["orden_paradas"], fn
