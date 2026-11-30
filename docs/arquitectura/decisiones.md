@@ -86,9 +86,12 @@ Segunda versión. La primera (panel lateral de tarjetas con switches,
 Overpass, papel gris) se descartó: el concepto solo vivía en el texto,
 la pantalla era un dashboard genérico.
 
-- **El mapa es la mesa entera.** Nada de panel lateral: membrete,
-  rótulo y la cinta de la capa elegida son papeles pegados encima con
-  cinta adhesiva.
+- **El mapa es la mesa entera.** Membrete y rótulo son papeles encima del
+  plano. La cinta de la capa elegida, desde la sesión 29, es una columna de
+  papel a la izquierda y el plano se recorre a su lado: como tira encima del
+  plano tapaba justo lo que explicaba. En celular es una hoja que sube desde
+  abajo con tres alturas (asomada, mitad, completa), con asa para arrastrarla
+  o tocarla (`assets/js/hoja.js`).
 - **Charola de acetatos:** las capas asoman como pestañas por el borde
   inferior. Tocar una la desliza sobre el plano (barrido con
   `clip-path`); su cinta muestra fuente, control, escala y orden en una

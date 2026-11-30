@@ -10,15 +10,6 @@
     font-size: 13px;
     cursor: pointer;
   }
-  .cinta > .cinta-citar {
-    align-self: center;
-  }
-  /* Abierta, la cita toma su renglón como la ficha de vivienda. */
-  .cinta > .cinta-citar:has(.cita) {
-    flex-basis: 100%;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
   .bloque .cinta-citar {
     margin-top: 4px;
   }

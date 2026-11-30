@@ -107,7 +107,7 @@ defmodule MapoWeb.MapaLive.Index do
         phx-update="ignore"
         data-mesa="neutra"
         data-peligros={Cotejo.plano_json()}
-        class="plano-gl flex-1 min-h-0 w-full"
+        class="plano-gl flex-1 min-h-0"
       >
       </div>
 
@@ -117,6 +117,8 @@ defmodule MapoWeb.MapaLive.Index do
         hidden={@elegida != "marcas"}
         aria-label="Tus marcas"
       >
+        <button type="button" class="asa" data-asa aria-label="Cambiar el alto de la cinta">
+        </button>
         <div class="cinta-titulo">
           <h2>Tus marcas</h2>
 
@@ -171,6 +173,8 @@ defmodule MapoWeb.MapaLive.Index do
         hidden={@elegida != id}
         aria-label={@capas[id].nombre}
       >
+        <button type="button" class="asa" data-asa aria-label="Cambiar el alto de la cinta">
+        </button>
         <div class="cinta-titulo">
           <h2>{@capas[id].nombre}</h2>
 

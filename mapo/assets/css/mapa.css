@@ -348,29 +348,67 @@
     color: var(--text2);
   }
 
-  /* Cinta de la capa elegida: controles cortos en una tira */
+  /* Cinta de la capa elegida (sesión 29): un papel vertical con su propio
+     scroll. En escritorio es una columna a la izquierda, bajo el membrete, y el
+     plano se recorre a su lado: ya no se enciman (antes era una tira ancha
+     encima del plano). En celular es una hoja que sube desde abajo, con tres
+     alturas (`data-hoja` en <html>, hoja.js). */
   .cinta {
+    --cinta-ancho: 400px;
     position: fixed;
     z-index: 1000;
     left: 20px;
-    bottom: 84px;
+    top: 108px;
+    bottom: 64px;
+    width: var(--cinta-ancho);
     display: flex;
-    align-items: stretch;
-    flex-wrap: wrap;
-    max-width: min(900px, calc(100% - 320px));
-    /* Con la ficha de vivienda abierta crecía hasta tapar el membrete. */
-    max-height: calc(100dvh - 210px);
+    flex-direction: column;
+    flex-wrap: nowrap;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .cinta[hidden] {
     display: none;
   }
   .cinta > * {
+    flex: none;
     padding: 8px 14px;
-    border-left: 1px solid var(--line);
+    border-top: 1px solid var(--line);
   }
-  .cinta > :first-child {
-    border-left: 0;
+  .cinta > :first-child,
+  .cinta > .asa + * {
+    border-top: 0;
+  }
+  .cinta-titulo {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 10px;
+    flex-wrap: wrap;
+  }
+  .cinta-campos {
+    flex-wrap: wrap;
+  }
+  .cinta .cinta-texto,
+  .cinta .cinta-metodo,
+  .cinta .cinta-fuentes,
+  .cinta .meta-resultado {
+    max-width: none;
+  }
+  /* La cinta ya se desplaza: la ficha no lleva un scroll adentro. */
+  .cinta > .cinta-ficha {
+    border-top: 1px solid var(--line);
+  }
+  /* El plano empieza donde acaba la columna. */
+  @media (min-width: 901px) {
+    /* Solo margen: el plano se estira en la columna flex de la página (sin
+       `w-full`, que como utilidad le ganaba a esta regla). */
+    #mapa-tecnico:has(~ .cinta:not([hidden])) {
+      margin-left: 440px;
+    }
+  }
+  /* El asa de la hoja solo existe en celular. */
+  .asa {
+    display: none;
   }
   .cinta-titulo h2 {
     font-family: var(--cond);
@@ -433,15 +471,8 @@
   .cinta-metodo p + p {
     margin-top: 4px;
   }
-  /* Ficha de un municipio en la cinta de vivienda: renglón propio, una
-     columna por fuente, cada una con su nivel. */
-  .cinta > .cinta-ficha {
-    flex-basis: 100%;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    max-height: 32dvh;
-    overflow-y: auto;
-  }
+  /* Ficha de un municipio en la cinta de vivienda: una columna por fuente,
+     cada una con su nivel. La cinta ya se desplaza: sin scroll adentro. */
   .cinta-ficha-titulo {
     display: flex;
     align-items: baseline;
@@ -838,7 +869,6 @@
   .meta-resultado {
     display: grid;
     gap: 8px;
-    max-width: 56ch;
   }
   .meta-suma {
     font-size: 14px;
@@ -952,41 +982,49 @@
   @media (max-width: 900px) {
     /* La cinta se vuelve un papel vertical con su propio scroll: como tira
        de lado escondía la segunda y tercera capa sin avisar. */
+    /* Hoja que sube desde abajo: asomada (título y asa), mitad o completa.
+       El plano sigue entero detrás; se encuadra arriba de ella. */
     .cinta {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      max-width: none;
       left: 12px;
       right: 12px;
+      top: auto;
       bottom: 60px;
-      max-height: 44dvh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      width: auto;
+      height: var(--hoja-alto, 44dvh);
+      max-height: calc(100dvh - var(--alto-cabecera, 104px) - 72px);
+      transition: height 0.2s ease;
     }
-    .cinta > * {
-      flex: none;
-      border-left: 0;
-      border-top: 1px solid var(--line);
+    :root[data-hoja="asomada"] .cinta {
+      --hoja-alto: 92px;
+      overflow: hidden;
     }
-    .cinta > :first-child {
-      border-top: 0;
+    :root[data-hoja="completa"] .cinta {
+      --hoja-alto: calc(100dvh - var(--alto-cabecera, 104px) - 72px);
     }
-    .cinta-titulo {
-      display: flex;
-      align-items: baseline;
-      gap: 4px 10px;
-      flex-wrap: wrap;
+    .cinta.arrastrando {
+      transition: none;
     }
-    .cinta-campos {
-      flex-wrap: wrap;
+    .asa {
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      width: 100%;
+      min-height: 28px;
+      padding: 10px 0 8px;
+      border: 0;
+      background: var(--bg);
+      cursor: grab;
+      touch-action: none;
     }
-    .cinta-texto {
-      max-width: none;
-    }
-    /* La cinta ya se desplaza: la ficha no lleva un scroll adentro. */
-    .cinta > .cinta-ficha {
-      max-height: none;
-      overflow: visible;
+    .asa::before {
+      content: "";
+      display: block;
+      width: 44px;
+      height: 4px;
+      margin: 0 auto;
+      border-radius: 2px;
+      background: var(--line);
     }
     .capas-abiertas {
       flex-direction: column;
@@ -1061,10 +1099,18 @@
   }
   /* Celular acostado: la cinta va a la izquierda y deja el resto de plano */
   @media (max-height: 500px) and (max-width: 900px) {
-    .cinta {
+    /* Acostado no hay alto para una hoja: columna a la izquierda, sin asa. */
+    .cinta,
+    :root[data-hoja] .cinta {
       right: auto;
       width: min(440px, 58vw);
-      max-height: calc(100dvh - 190px);
+      height: auto;
+      /* El membrete acostado ocupa dos renglones: arriba de 160 px queda tapada. */
+      max-height: calc(100dvh - 212px);
+      overflow-y: auto;
+    }
+    .asa {
+      display: none;
     }
     .charola {
       align-items: flex-start;

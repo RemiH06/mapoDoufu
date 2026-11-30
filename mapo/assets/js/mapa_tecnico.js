@@ -5,6 +5,7 @@ import {ESTADOS_BBOX} from "./estados_bbox"
 import {conZona} from "./zona_plano"
 import {cargarPeligros, pintarPeligro, textoPeligro, esPuntos} from "./peligros"
 import {pintarServicio} from "./servicios_capa"
+import {prepararHoja} from "./hoja"
 
 // La url viene del archivo de alguien: solo se vuelve liga si es http(s).
 const valorFicha = (columna, valor) =>
@@ -89,6 +90,7 @@ const cifraFicha = v => v === null || v === undefined
 export const MapaTecnico = {
   mounted() {
     if (this.el.dataset.mesa) raiz.dataset.piel = this.el.dataset.mesa
+    prepararHoja()
     cargarPeligros(this.el)
     this.colorRutas = "frecuencia"
     this.datos = Object.fromEntries(Object.keys(ENFOQUE).map(id => [id, null]))
@@ -112,6 +114,21 @@ export const MapaTecnico = {
         })
         this.marcas = new Marcas(map, ml, {push: (e, p) => this.pushEvent(e, p), clic: this.clic})
         this.marcas.activar(false)
+        // En escritorio el plano se encoge junto a la cinta abierta (mapa.css):
+        // MapLibre solo sigue el tamaño de la ventana, no el de su caja.
+        // Al abrir o cerrar la cinta: si se acaba de encuadrar algo, se vuelve a
+        // encuadrar con el tamaño nuevo (los datos suelen llegar antes que la
+        // cinta); si no, lo que se ve se queda en su lugar de la pantalla.
+        let antes = this.el.getBoundingClientRect()
+        this.tamano = new ResizeObserver(() => {
+          const ahora = this.el.getBoundingClientRect()
+          map.resize()
+          const e = this.ultimoEncuadre
+          if (e && performance.now() - e.t < 2000) map.fitBounds(e.recuadro, {padding: this._margen(e.recuadro), animate: false})
+          else map.panBy([(ahora.left + ahora.width / 2) - (antes.left + antes.width / 2), 0], {animate: false})
+          antes = ahora
+        })
+        this.tamano.observe(this.el)
       })
     const cuando = alListo(this, this.listo)
     // La zona del membrete (selector común): su contorno se queda como guía.
@@ -223,8 +240,14 @@ export const MapaTecnico = {
     this.datos[id] = datos.activa ? datos : null
     if (id === "transporte" && datos.color) this.colorRutas = datos.color
     this._dibujar(id)
+    // La cinta pudo abrirse en este mismo cambio y encoger el plano: el
+    // encuadre se calcula con el tamaño de ahora, no con el de antes.
+    this.map.resize()
     const recuadro = this.datos[id] && this._recuadro(id, this.datos[id])
-    if (recuadro) this.map.fitBounds(recuadro, {padding: this._margen(recuadro)})
+    if (recuadro) {
+      this.map.fitBounds(recuadro, {padding: this._margen(recuadro)})
+      this.ultimoEncuadre = {recuadro, t: performance.now()}
+    }
     // El encuadre cancela la inclinación de la altura: va al terminar.
     if (id === "coropleta" && recuadro) this.map.once("moveend", () => this._inclinar())
   },
@@ -288,14 +311,18 @@ export const MapaTecnico = {
   // Con una cinta ancha y alta (leyendas, escala) hay dos huecos, arriba y a su
   // derecha: se usa en el que los datos (`recuadro`) salen más grandes.
   _margenMesa(recuadro) {
-    const W = window.innerWidth, H = window.innerHeight
-    const cabecera = caja(".membrete"), cinta = caja(".cinta:not([hidden])")
-    const charola = caja(".charola")
-    const tope = (cabecera ? cabecera.bottom : 0) + 20
-    const piso = charola ? charola.top : H
+    // Todo se mide desde la caja del plano: en escritorio empieza a la derecha
+    // de la cinta, así que la cinta ya no le quita espacio.
+    const plano = this.el.getBoundingClientRect()
+    const W = plano.width, H = plano.height
+    const desde = r => r && {left: r.left - plano.left, right: r.right - plano.left, top: r.top - plano.top, bottom: r.bottom - plano.top, width: r.width}
+    const cabecera = desde(caja(".membrete")), cinta = desde(caja(".cinta:not([hidden])"))
+    const charola = desde(caja(".charola"))
+    const tope = Math.max(20, (cabecera ? cabecera.bottom : 0) + 20)
+    const piso = charola ? Math.min(H, charola.top) : H
     let izq = 20, abajo = H - piso + 20
-    if (cinta && cinta.width < W * 0.6) izq = cinta.right + 20
-    else if (cinta) {
+    if (cinta && cinta.right > 0 && cinta.width < W * 0.6) izq = cinta.right + 20
+    else if (cinta && cinta.right > 0) {
       const huecos = []
       if (cinta.top - tope >= 140) huecos.push({izq, abajo: H - cinta.top + 20})
       if (W - cinta.right - 80 >= 200) huecos.push({izq: cinta.right + 20, abajo})
@@ -829,6 +856,7 @@ export const MapaTecnico = {
 
   destroyed() {
     this.cerrado = true
+    this.tamano?.disconnect()
     raiz.dataset.piel = "urbanismo"
     this.marcas?.destruir()
     this.map?.remove()
