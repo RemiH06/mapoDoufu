@@ -158,6 +158,12 @@ export const MapaTecnico = {
       this.propias = [...this.propias.filter(c => c.id !== capa.id), capa]
       this._recibirPropias()
     }))
+    // Otra escala de una capa propia: misma geometría, otros cortes y colores.
+    this.handleEvent("escala_propia", cuando(({id, escala}) => {
+      this.propias = this.propias.map(c => c.id === id ? {...c, escala} : c)
+      this.datos.propios = this.propias.length ? {activa: true, capas: this.propias} : null
+      this._dibujar("propios")
+    }))
     this.handleEvent("capa_propios_fuera", cuando(({id}) => {
       this.propias = this.propias.filter(c => c.id !== id)
       this._recibirPropias()

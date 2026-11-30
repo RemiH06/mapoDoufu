@@ -1355,6 +1355,14 @@ defmodule MapoWeb.MapaLive.Index do
         </.form>
         <.escala_raster :if={a.capa.tipo == "raster"} escala={a.escala} />
         <Leyenda.clases :if={a.capa.tipo != "raster"} escala={a.escala} />
+        <.form_escala
+          :if={a.capa.tipo != "raster" and a.escala}
+          id={"propia_escala_#{a.capa.id}"}
+          evento={"escala_propia:#{a.capa.id}"}
+          tinta={a.tono}
+          opciones={a.opciones}
+          tres?={false}
+        />
         <p class="cinta-texto">
           <span :if={a.fecha}>{cifra(a.visibles)} en el rango, de</span> {resumen_capa(a.capa)}
           <span :if={a.capa.repetidas > 0}>
@@ -2119,6 +2127,27 @@ defmodule MapoWeb.MapaLive.Index do
     {:noreply, sincronizar_url(socket)}
   end
 
+  # La escala de una capa propia pintada por columna (29): se rehace con los
+  # valores que ya están y solo se repinta esa capa.
+  def handle_event("escala_propia:" <> id, %{"escala" => params}, socket) do
+    case abierta(socket, id) do
+      %{valores: [_ | _] = valores} = a ->
+        opciones = Escala.opciones(params)
+        escala = Escala.construir(valores, opciones)
+        nueva = %{a | opciones: opciones, escala: escala}
+
+        {:noreply,
+         socket
+         |> update(:abiertas, fn abiertas ->
+           Enum.map(abiertas, &if(&1 == a, do: nueva, else: &1))
+         end)
+         |> push_event("escala_propia", %{id: a.capa.id, escala: Escala.para_plano(escala)})}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
   def handle_event("escala_vivienda", %{"escala" => params}, socket) do
     opciones = Escala.opciones(params)
     socket = assign(socket, vivienda_opciones: opciones)
@@ -2653,7 +2682,10 @@ defmodule MapoWeb.MapaLive.Index do
   defp mostrar_capa(socket, capa, columna, tono, fecha \\ nil) do
     columna = if Capas.pintable?(capa, columna), do: columna
 
-    case datos_de_capa(capa, columna, fecha) do
+    # La escala que eligió la persona se queda al cambiar de columna o de fechas.
+    opciones = (abierta(socket, capa.id) || %{})[:opciones] || Escala.por_omision()
+
+    case datos_de_capa(capa, columna, fecha, opciones) do
       {:ok, datos, escala} ->
         visibles = if fecha, do: length(datos[:puntos] || datos[:geojson]["features"])
 
@@ -2661,6 +2693,8 @@ defmodule MapoWeb.MapaLive.Index do
           capa: capa,
           columna: columna,
           escala: escala,
+          opciones: opciones,
+          valores: valores_capa(datos),
           tono: tono,
           fecha: fecha,
           visibles: visibles
@@ -2703,29 +2737,34 @@ defmodule MapoWeb.MapaLive.Index do
     end
   end
 
-  defp datos_de_capa(%{tipo: "puntos"} = capa, _columna, fecha),
+  defp valores_capa(%{geojson: %{"features" => fs}}),
+    do: Enum.map(fs, & &1["properties"]["valor_choropleth"])
+
+  defp valores_capa(_datos), do: nil
+
+  defp datos_de_capa(%{tipo: "puntos"} = capa, _columna, fecha, _o),
     do: {:ok, %{puntos: Capas.puntos(capa, fecha)}, nil}
 
-  defp datos_de_capa(%{tipo: "raster"} = capa, _columna, _fecha) do
+  defp datos_de_capa(%{tipo: "raster"} = capa, _columna, _fecha, _o) do
     lugar = Capas.lugar_raster(capa)
     url = ~p"/capas/#{capa.id}/raster.png"
     {:ok, %{raster: Map.put(lugar, :url, url)}, %{limites: lugar.limites, nulos: nil}}
   end
 
-  defp datos_de_capa(%{tipo: "vector"} = capa, columna, fecha) do
+  defp datos_de_capa(%{tipo: "vector"} = capa, columna, fecha, o) do
     geojson = Capas.geojson(capa, columna, fecha)
-    con_escala(geojson, columna)
+    con_escala(geojson, columna, o)
   end
 
-  defp datos_de_capa(capa, columna, _fecha) do
+  defp datos_de_capa(capa, columna, _fecha, o) do
     with {:ok, geojson} <- MapoCore.geo_por_clave(capa.tipo, Capas.claves(capa)) do
       geojson = if columna, do: con_valores(geojson, Capas.valores(capa, columna)), else: geojson
-      con_escala(geojson, columna)
+      con_escala(geojson, columna, o)
     end
   end
 
-  defp con_escala(geojson, columna) do
-    escala = columna && Escala.de_geojson(geojson)
+  defp con_escala(geojson, columna, o) do
+    escala = columna && Escala.de_geojson(geojson, o)
     {:ok, %{geojson: geojson, escala: Escala.para_plano(escala)}, escala}
   end
 

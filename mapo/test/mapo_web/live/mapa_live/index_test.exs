@@ -1244,6 +1244,35 @@ defmodule MapoWeb.MapaLive.IndexTest do
       assert valores == [10, nil]
     end
 
+    test "la escala de una capa propia se cambia y se queda al cambiar de columna", %{
+      conn: conn,
+      scope: scope
+    } do
+      capa = capa_fixture(scope, "municipio", [zona("14039", 10), zona("14120", 30)])
+
+      stub_estados_y_municipio(fn conn ->
+        Req.Test.json(conn, %{"features" => [feature("14039"), feature("14120")]})
+      end)
+
+      {:ok, lv, _html} = live(conn, ~p"/mapa?#{[capa: capa.id]}")
+      render_change(lv, "pintar_capa", %{"capa" => capa.id, "columna" => "ventas"})
+      assert has_element?(lv, "#propia_escala_#{capa.id}_form")
+
+      lv
+      |> form("#propia_escala_#{capa.id}_form")
+      |> render_change(%{
+        "escala" => %{"paleta" => "viridis", "metodo" => "iguales", "clases" => "3"}
+      })
+
+      id = capa.id
+      assert_push_event(lv, "escala_propia", %{id: ^id, escala: %{cortes: cortes}})
+      assert length(cortes) == 2
+
+      # Volver a pintar trae otra vez la capa, con la escala elegida.
+      render_change(lv, "pintar_capa", %{"capa" => capa.id, "columna" => "ventas"})
+      assert_push_event(lv, "capa_propios", %{escala: %{cortes: [_, _]}})
+    end
+
     test "con zonas repetidas no se pinta, y se dice por qué", %{conn: conn, scope: scope} do
       capa =
         capa_fixture(scope, "municipio", [zona("14039", 1), zona("14039", 2)], %{repetidas: 1})
