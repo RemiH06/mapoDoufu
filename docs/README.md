@@ -133,7 +133,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Configuración, seguridad de la cuenta y equipos, noviembre 2026](historial/2026-11-configuracion.md)
 - [Mapa completo e infografía, noviembre 2026](historial/2026-11-mapa-completo.md)
 - [Metas guiadas, noviembre 2026](historial/2026-11-metas.md)
-- [Pulido final de diseño: IBM Plex, cinta en columna, foto de perfil, noviembre 2026](historial/2026-11-pulido-final.md)
+- [Pulido final de diseño: IBM Plex, cinta en columna, foto de perfil, descargas en las tres vistas, buscador con zona, noviembre 2026](historial/2026-11-pulido-final.md)
 
 ## Gaiarda
 

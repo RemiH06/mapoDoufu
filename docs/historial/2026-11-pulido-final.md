@@ -1,7 +1,7 @@
 # Pulido final de diseño (noviembre 2026, sesión 29)
 
 Lo que hacía que Mapo se sintiera hecho con plantilla, y los arrastres de diseño que
-dejaron las sesiones 16 a 29m. Sigue abierta: lo pendiente está en `steps.md`.
+dejaron las sesiones 16 a 29m. Cerrada el 2026-11-30.
 Tramos 1 a 5, el menú de rubros, el cruce y la escala de "Tus datos" desplegados el
 2026-11-30 (`9cdd73e`); el mapa completo fuera de `/mapa`, el buscador con la zona y los
 arrastres, el mismo día después. Revertir: `deploy-20261130c` (antes de estos tres, sin
@@ -75,8 +75,11 @@ migración), `deploy-20261130b` (antes del cruce y la escala de "Tus datos") o
 
 - **Pasada de capturas** (`diseno29.js`): todas las pantallas en los tres tamaños y los dos
   modos, ahora también equipo, sesión, datos, cruce, cuatro apartados de configuración, y
-  portada y entrada sin sesión (los ids salen de la cuenta). Las propuestas que salieron
-  esperan a Remi (`steps.md`). `capturas.sh` pasa `MAPO_CORE_URL`, para que `subir.js`
+  portada y entrada sin sesión (los ids salen de la cuenta). Salieron seis propuestas (pantallas
+  sin plano más anchas, sin el correo en rojo del membrete, un solo modo oscuro, encuadre de
+  `/sesiones/:id`, membrete más bajo acostado y detalles de perfil y logística); Remi revisó
+  las capturas, le gusta el diseño como está y las descartó: eran muchas y se parecían
+  entre sí. `capturas.sh` pasa `MAPO_CORE_URL`, para que `subir.js`
   corra en Pixilate (`http://mapo_core:8010`).
 
 ## Bugs reales
