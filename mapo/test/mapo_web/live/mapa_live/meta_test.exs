@@ -166,6 +166,25 @@ defmodule MapoWeb.MapaLive.MetaTest do
     Req.Test.stub(Mapo.MapoCore, fn conn ->
       responder_zona(conn) ||
         case conn.request_path do
+          "/buscador/catalogo" ->
+            Req.Test.json(conn, %{
+              "intenciones" => [],
+              "sectores" => [
+                %{
+                  "sector" => "salud",
+                  "nombre" => "Salud",
+                  "buscar" => "salud",
+                  "rubros" => [
+                    %{
+                      "rubro" => "farmacia",
+                      "nombre" => "Farmacia",
+                      "buscar" => "farmacia botica"
+                    }
+                  ]
+                }
+              ]
+            })
+
           "/metas/evaluar" ->
             {:ok, cuerpo, conn} = Plug.Conn.read_body(conn)
             pedido = Jason.decode!(cuerpo)
@@ -243,5 +262,19 @@ defmodule MapoWeb.MapaLive.MetaTest do
     assert_receive {:meta, %{"criterios" => [_, _, _]}}
     assert_push_event(lv, "capa_meta", %{activos: ~w(densos frecuente)})
     assert has_element?(lv, ".meta-prender[phx-value-id=sin_auto][aria-pressed=false]")
+  end
+
+  test "el giro se elige del menú de rubros, en el área por negocio y en la meta", %{conn: conn} do
+    stub_meta(self())
+    {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&ver=voronoi")
+
+    assert has_element?(lv, "#cinta-voronoi button[popovertarget=menu-rubros-mapa]")
+    lv |> element("#menu-rubros-mapa button[phx-value-que='rubro:farmacia']") |> render_click()
+    assert has_element?(lv, "#voronoi_capa_form input[value=Farmacia]")
+
+    lv |> element("#pestana-meta") |> render_click()
+    lv |> form("#meta_form", meta: %{plantilla: "sucursal"}) |> render_change()
+    lv |> element("#menu-rubros-mapa button[phx-value-que='sector:salud']") |> render_click()
+    assert has_element?(lv, "#meta_form input[name='meta[giro]'][value=Salud]")
   end
 end

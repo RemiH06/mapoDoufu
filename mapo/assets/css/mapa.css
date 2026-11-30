@@ -933,6 +933,16 @@
   .meta-valor {
     width: 10ch;
   }
+  /* "Elegir de la lista": abre el menú de rubros (MapoWeb.MenuRubros). */
+  .elegir-de-lista {
+    align-self: flex-end;
+    min-height: 34px;
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
   .meta-armar summary,
   .meta-metodo summary {
     cursor: pointer;

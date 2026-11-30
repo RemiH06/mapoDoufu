@@ -22,6 +22,7 @@ defmodule MapoWeb.MapaLive.CintaMeta do
   attr :fuera, :list, default: []
   attr :resalte, :string, default: nil
   attr :conteo, :map, default: nil
+  attr :lista?, :boolean, default: false
 
   def cinta(assigns) do
     ~H"""
@@ -135,6 +136,15 @@ defmodule MapoWeb.MapaLive.CintaMeta do
           autocomplete="off"
         />
       </label>
+      <button
+        :if={@plantilla && @plantilla.giro && @lista?}
+        type="button"
+        class="enlace elegir-de-lista"
+        popovertarget="menu-rubros-mapa"
+        aria-haspopup="dialog"
+      >
+        Elegir de la lista
+      </button>
 
       <div :if={@plantilla && @plantilla.punto} class="meta-campo meta-punto">
         <span class="etiqueta">{titulo_punto(@plantilla.punto)}</span>

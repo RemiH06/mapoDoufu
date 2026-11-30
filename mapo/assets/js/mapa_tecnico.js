@@ -125,7 +125,8 @@ export const MapaTecnico = {
           map.resize()
           const e = this.ultimoEncuadre
           if (e && performance.now() - e.t < 2000) map.fitBounds(e.recuadro, {padding: this._margen(e.recuadro), animate: false})
-          else map.panBy([(ahora.left + ahora.width / 2) - (antes.left + antes.width / 2), 0], {animate: false})
+          // Un panBy cortaría una animación en curso (un encuadre a medio camino).
+          else if (!map.isMoving()) map.panBy([(ahora.left + ahora.width / 2) - (antes.left + antes.width / 2), 0], {animate: false})
           antes = ahora
         })
         this.tamano.observe(this.el)

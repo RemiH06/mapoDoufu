@@ -196,6 +196,7 @@ defmodule MapoWeb.MapaLive.Index do
         />
         <.cinta_voronoi
           :if={id == "voronoi"}
+          lista?={@rubros_catalogo != nil}
           form={@voronoi_form}
           activa?={@voronoi_activa?}
           resumen={@voronoi_resumen}
@@ -246,6 +247,7 @@ defmodule MapoWeb.MapaLive.Index do
           fuera={@meta_fuera}
           resalte={@meta_resalte}
           conteo={@meta_conteo}
+          lista?={@rubros_catalogo != nil}
         />
         <div :if={id in @citables and activa?(assigns, id)} class="cinta-citar">
           <button
@@ -315,6 +317,12 @@ defmodule MapoWeb.MapaLive.Index do
       </dl>
 
       <.descarga_dialogo />
+      <MapoWeb.MenuRubros.menu
+        :if={@rubros_catalogo}
+        id="menu-rubros-mapa"
+        catalogo={@rubros_catalogo}
+        evento="elegir_giro"
+      />
 
       <nav
         id="charola"
@@ -1690,6 +1698,8 @@ defmodule MapoWeb.MapaLive.Index do
   attr :activa?, :boolean, required: true
   attr :resumen, :string, default: nil
 
+  attr :lista?, :boolean, default: false
+
   defp cinta_voronoi(assigns) do
     ~H"""
     <.form for={@form} id="voronoi_capa_form" phx-submit="mostrar_voronoi" class="cinta-campos">
@@ -1700,6 +1710,15 @@ defmodule MapoWeb.MapaLive.Index do
         placeholder="florería, policía..."
         class="cinta-control"
       />
+      <button
+        :if={@lista?}
+        type="button"
+        class="enlace elegir-de-lista"
+        popovertarget="menu-rubros-mapa"
+        aria-haspopup="dialog"
+      >
+        Elegir de la lista
+      </button>
       <div class="cinta-botones">
         <.button phx-disable-with="Poniendo..." class="boton primario">
           {if @activa?, do: "Actualizar", else: "Poner"}
@@ -1942,6 +1961,7 @@ defmodule MapoWeb.MapaLive.Index do
        sesiones: sesiones,
        sesion: nil,
        presentes: [],
+       rubros_catalogo: nil,
        herramienta: "punto",
        marcas: %{},
        url_params: [],
@@ -1982,6 +2002,7 @@ defmodule MapoWeb.MapaLive.Index do
      socket
      |> assign(elegida: elegida)
      |> cargar_catalogo_vivienda()
+     |> cargar_rubros()
      |> modo_marcas()
      |> sincronizar_url()}
   end
@@ -2263,6 +2284,22 @@ defmodule MapoWeb.MapaLive.Index do
      |> sincronizar_url()}
   end
 
+  # Un rubro o sector del menú llena el giro de la cinta abierta: el del área
+  # por negocio o el de la meta. mapo_core reconoce el nombre (rubros.py).
+  def handle_event("elegir_giro", %{"que" => que}, socket) do
+    case nombre_rubro(socket.assigns.rubros_catalogo, que) do
+      nil ->
+        {:noreply, socket}
+
+      nombre when socket.assigns.elegida == "meta" ->
+        {:noreply, assign(socket, meta_giro: nombre)}
+
+      nombre ->
+        {:noreply,
+         assign(socket, voronoi_form: to_form(%{"clase_actividad" => nombre}, as: "voronoi_capa"))}
+    end
+  end
+
   def handle_event("color_rutas", %{"color" => color}, socket)
       when color in ~w(frecuencia ruta) do
     {:noreply,
@@ -2537,6 +2574,31 @@ defmodule MapoWeb.MapaLive.Index do
         |> modo_marcas()
     end
   end
+
+  # El catálogo de rubros del buscador, una sola vez, al abrir una cinta con giro.
+  defp cargar_rubros(%{assigns: %{rubros_catalogo: nil, elegida: e}} = socket)
+       when e in ~w(voronoi meta) do
+    case MapoCore.buscador_catalogo() do
+      {:ok, %{"sectores" => _} = catalogo} -> assign(socket, rubros_catalogo: catalogo)
+      _ -> socket
+    end
+  end
+
+  defp cargar_rubros(socket), do: socket
+
+  defp nombre_rubro(nil, _que), do: nil
+
+  defp nombre_rubro(catalogo, "sector:" <> clave) do
+    Enum.find_value(catalogo["sectores"], &(&1["sector"] == clave && &1["nombre"]))
+  end
+
+  defp nombre_rubro(catalogo, "rubro:" <> clave) do
+    catalogo["sectores"]
+    |> Enum.flat_map(& &1["rubros"])
+    |> Enum.find_value(&(&1["rubro"] == clave && &1["nombre"]))
+  end
+
+  defp nombre_rubro(_catalogo, _que), do: nil
 
   defp presentes(socket, sesion),
     do: Presentes.lista(Sesiones.topico_sesion(sesion.id), socket.assigns.current_scope.user.id)
@@ -3613,7 +3675,12 @@ defmodule MapoWeb.MapaLive.Index do
 
   defp ver_de_url(socket, ver) do
     if ver in Map.keys(@capas) and ver != "propios",
-      do: socket |> assign(elegida: ver) |> cargar_catalogo_vivienda() |> modo_marcas(),
+      do:
+        socket
+        |> assign(elegida: ver)
+        |> cargar_catalogo_vivienda()
+        |> cargar_rubros()
+        |> modo_marcas(),
       else: socket
   end
 

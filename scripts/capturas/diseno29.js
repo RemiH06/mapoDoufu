@@ -13,6 +13,7 @@ const PANTALLAS = [
   ["mapa", `/mapa?${ZMG}&transporte=1&ver=transporte`],
   ["mapa-censo", `/mapa?zona=mun:14039&censo=pobtot&como=km2&ver=coropleta`],
   ["mapa-meta", `/mapa?${ZMG}&meta=transporte&meta_val=densos:,frecuente:10,sin_auto:&ver=meta`],
+  ["mapa-giro", `/mapa?zona=mun:14039&ver=voronoi`],
   ["buscador", "/buscador?q=" + encodeURIComponent("dónde poner una papelería en Zapopan")],
   ["perfil", `/perfil?zona=mun:14039`],
   ["riesgos", `/riesgos?zona=mun:14039`],
@@ -39,6 +40,15 @@ const PANTALLAS = [
       if (nombre !== "portada") await conectado(p);
       await quieto(p, nombre.startsWith("mapa") || nombre === "riesgos" || nombre === "accesibilidad" ? 8000 : 2500);
       await p.screenshot({ path: path.join(dir, `${nombre}-${tn}-${modo}.png`) });
+      if (nombre === "mapa-giro") {
+        await p.locator("#cinta-voronoi .elegir-de-lista").click()
+        await p.locator("#menu-rubros-mapa input").fill("farma")
+        await quieto(p, 800)
+        await p.screenshot({ path: path.join(dir, `mapa-giro-menu-${tn}-${modo}.png`) })
+        await p.locator("#menu-rubros-mapa li:not([hidden]) button").first().click()
+        await quieto(p, 800)
+        await p.screenshot({ path: path.join(dir, `mapa-giro-elegido-${tn}-${modo}.png`) })
+      }
       if (nombre === "mapa" && tn === "escritorio") {
         // Mover el cursor ya no resalta nada; el clic en una ruta sí.
         // El centro de la ZMG queda a la derecha de la cinta: se acerca ahí.

@@ -33,7 +33,11 @@ export function conZona(hook, cuando, {margen = margenHoja} = {}) {
     contorno = geojson
     pintarContorno()
     const caja = bordes(geojson)
-    if (caja) hook.map.fitBounds(caja, {padding: margen(caja), maxZoom: 15})
+    if (!caja) return
+    hook.map.fitBounds(caja, {padding: margen(caja), maxZoom: 15})
+    // Si la cinta abre justo después y encoge el plano, se vuelve a encuadrar
+    // (mapa_tecnico.js, ResizeObserver).
+    hook.ultimoEncuadre = {recuadro: caja, t: performance.now()}
   }))
 
   hook.handleEvent("dibujar_zona", cuando(({destino}) => {
