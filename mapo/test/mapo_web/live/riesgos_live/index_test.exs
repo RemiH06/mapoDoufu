@@ -144,6 +144,13 @@ defmodule MapoWeb.RiesgosLive.IndexTest do
     }
   end
 
+  # La URL que quedó al final: assert_patch da el primer patch pendiente.
+  defp ultima_ruta(lv, ultima \\ nil) do
+    ultima_ruta(lv, assert_patch(lv, 50))
+  rescue
+    ArgumentError -> ultima
+  end
+
   defp stub(fun) do
     Req.Test.stub(Mapo.MapoCore, fn conn ->
       responder_zona(conn) ||
@@ -269,6 +276,7 @@ defmodule MapoWeb.RiesgosLive.IndexTest do
       render_async(lv)
       lv |> element("#fijar") |> render_click()
       assert has_element?(lv, "#fijar[disabled]")
+      assert ultima_ruta(lv) =~ "fijas=mun:14015"
       # Fija y consultada: un solo renglón, no dos.
       refute has_element?(lv, "#matriz .cotejo-quitar")
 
@@ -279,6 +287,24 @@ defmodule MapoWeb.RiesgosLive.IndexTest do
 
       lv |> element("#matriz .cotejo-quitar") |> render_click()
       refute has_element?(lv, "#matriz tr .cotejo-zona", "Autlán de Navarro")
+    end
+
+    test "un enlace con fijas las consulta al abrir, en su orden", %{conn: conn} do
+      stub(fn conn ->
+        conn = Plug.Conn.fetch_query_params(conn)
+
+        if conn.query_params["zona"] == "mun:14015",
+          do: Req.Test.json(conn, resultado(%{"tipo" => "municipios", "clave" => "mun:14015"})),
+          else: Req.Test.json(conn, metropoli())
+      end)
+
+      {:ok, lv, _} =
+        live(conn, "/riesgos?zona=zm:14.1.01&cerca=1000&vista=matriz&fijas=mun:14015~nada:1")
+
+      render_async(lv)
+      assert has_element?(lv, "#matriz tr .cotejo-zona", "Autlán de Navarro")
+      # La que no se pudo resolver se dice y no se queda "consultando".
+      refute render(lv) =~ "del enlace..."
     end
 
     test "otra cercanía vuelve a consultar y suelta las fijas", %{conn: conn} do

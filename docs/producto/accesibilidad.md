@@ -104,7 +104,8 @@ Aerilate.
 
 - Lista, matriz y mapas chicos, como en `/riesgos` (`vista-riesgos.md`): la celda dice qué
   parte del grupo vive a más de los minutos elegidos, con los mismos cortes fijos (0, 5, 20 y
-  50 %) y cuánta gente es. Mover los minutos mueve la matriz y las zonas fijas sin consultar.
+  50 %) y cuánta gente es. Mover los minutos mueve la matriz y las zonas fijas sin consultar. Las fijas van en
+  el enlace (`fijas=`, como en `/riesgos`) y se consultan al abrirlo.
 - **Cifra parcial:** si lo calculado es menos de la mitad del grupo, la celda dice "parcial" y
   va rayada. En Mezquitic, "0 % lejos de la primaria" eran 337 de 3,909 niñas y niños, porque
   las localidades no se calculan. Un municipio sin nada calculado dice "sin calc.".

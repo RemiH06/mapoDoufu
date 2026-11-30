@@ -235,6 +235,8 @@ defmodule MapoWeb.MapaLive.Index do
           form={@servicios_form}
           meta={@servicios_meta}
           zona={@zona}
+          escala={@servicios_escala}
+          opciones={opciones_servicios(@servicios_opciones, @servicios_meta)}
         />
         <MapoWeb.MapaLive.CintaMeta.cinta
           :if={id == "meta"}
@@ -1373,8 +1375,11 @@ defmodule MapoWeb.MapaLive.Index do
   attr :form, :any, required: true
   attr :meta, :map, default: nil
   attr :zona, :map, default: nil
+  attr :escala, :map, default: nil
+  attr :opciones, :map, required: true
 
   # Los minutos a un servicio, como en /accesibilidad; los grupos de gente, allá.
+  # Su escala, como la del censo (por omisión, los cortes del umbral).
   defp cinta_servicios(assigns) do
     assigns = assign(assigns, servicio: assigns.meta && servicio_puesto(assigns.meta))
 
@@ -1430,15 +1435,20 @@ defmodule MapoWeb.MapaLive.Index do
       ]} minutos {frase_modo(@meta["modo"])}.
     </p>
 
-    <ul :if={@servicio} class="cinta-clases" aria-label="Minutos">
-      <li :for={{texto, tinta} <- clases_minutos(@meta["umbral"])}>
-        <span
-          class="muestra-peligro"
-          style={"--color: color-mix(in srgb, var(--f-movilidad) #{tinta}%, transparent)"}
-          aria-hidden="true"
-        ></span> {texto}
-      </li>
-    </ul>
+    <div :if={@servicio && @escala} class="cinta-leyendas">
+      <Leyenda.clases
+        escala={@escala}
+        tinta="movilidad"
+        titulo={"Minutos a: #{@servicio["titulo"]}"}
+        unidad="min"
+      />
+      <.form_escala
+        id="servicios_escala"
+        evento="escala_servicios"
+        tinta="movilidad"
+        opciones={@opciones}
+      />
+    </div>
 
     <ul :if={@servicio} class="cinta-fuentes">
       <li>{@servicio["fuente"]}. {@servicio["red"]}. Calculado el {@servicio["fecha"]}.</li>
@@ -1469,16 +1479,6 @@ defmodule MapoWeb.MapaLive.Index do
 
   defp frase_modo("auto"), do: "en auto"
   defp frase_modo(_modo), do: "a pie"
-
-  # Los mismos cortes y tintas de assets/js/servicios_capa.js.
-  defp clases_minutos(u) do
-    [
-      {"#{cifra(u / 2)} min o menos", 6},
-      {"#{cifra(u / 2)} a #{u} min", 20},
-      {"#{u} a #{u * 2} min", 50},
-      {"más de #{u * 2} min", 78}
-    ]
-  end
 
   attr :form, :any, required: true
   attr :activa?, :boolean, required: true
@@ -1706,6 +1706,10 @@ defmodule MapoWeb.MapaLive.Index do
            as: "servicios_capa"
          ),
        servicios_meta: nil,
+       # nil: los cortes de omisión salen del umbral (mitad, umbral y doble).
+       servicios_opciones: nil,
+       servicios_valores: nil,
+       servicios_escala: nil,
        meta_plantilla: nil,
        meta_valores: %{},
        meta_giro: "",
@@ -1988,10 +1992,30 @@ defmodule MapoWeb.MapaLive.Index do
   def handle_event("mostrar_servicios", %{"servicios_capa" => params}, socket),
     do: {:noreply, socket |> poner_servicios(params) |> sincronizar_url()}
 
+  # Otra escala para los minutos: los mismos lugares, otros cortes y colores.
+  def handle_event("escala_servicios", %{"escala" => params}, socket) do
+    a = socket.assigns
+    opciones = Escala.opciones(params)
+    socket = assign(socket, servicios_opciones: opciones)
+
+    socket =
+      if a.servicios_meta && a.servicios_valores do
+        escala = Escala.construir(a.servicios_valores, opciones)
+
+        socket
+        |> assign(servicios_escala: escala)
+        |> push_event("escala_servicios", %{escala: Escala.para_plano(escala)})
+      else
+        socket
+      end
+
+    {:noreply, sincronizar_url(socket)}
+  end
+
   def handle_event("quitar_servicios", _params, socket) do
     {:noreply,
      socket
-     |> assign(servicios_meta: nil)
+     |> assign(servicios_meta: nil, servicios_valores: nil, servicios_escala: nil)
      |> push_event("capa_servicios", %{activa: false})
      |> sincronizar_url()}
   end
@@ -2752,7 +2776,18 @@ defmodule MapoWeb.MapaLive.Index do
           s = Enum.find(servicios, &(&1["clave"] == clave))
 
           if s && s["calculado"] do
+            plano = solo_servicio(r["plano"], clave)
+            valores = Enum.map(plano["features"], & &1["properties"]["m"][clave])
+            meta_nueva = %{"umbral" => umbral}
+
+            escala =
+              Escala.construir(
+                valores,
+                opciones_servicios(socket.assigns.servicios_opciones, meta_nueva)
+              )
+
             socket
+            |> assign(servicios_valores: valores, servicios_escala: escala)
             |> assign(
               servicios_meta:
                 r
@@ -2762,10 +2797,11 @@ defmodule MapoWeb.MapaLive.Index do
             |> push_event("capa_servicios", %{
               activa: true,
               zona: r["zona"]["geojson"],
-              plano: solo_servicio(r["plano"], clave),
+              plano: plano,
               destinos: r["destinos"],
               servicio: clave,
               umbral: umbral,
+              escala: Escala.para_plano(escala),
               titulo: s["titulo"]
             })
             |> actualizar_mesa()
@@ -2782,6 +2818,14 @@ defmodule MapoWeb.MapaLive.Index do
       end
     end
   end
+
+  # La escala de los minutos: la que eligió la persona o, por omisión, la
+  # lectura de /accesibilidad (la mitad, el umbral y el doble, en la tinta).
+  defp opciones_servicios(%{} = opciones, _meta), do: opciones
+  defp opciones_servicios(nil, nil), do: Escala.por_omision()
+
+  defp opciones_servicios(nil, %{"umbral" => u}),
+    do: %{Escala.por_omision() | metodo: "manual", clases: 4, cortes: [u / 2, u * 1.0, u * 2.0]}
 
   # Los minutos de todos los servicios pesan megas: al plano va solo el que se pinta.
   defp solo_servicio(plano, clave) do
@@ -3236,6 +3280,10 @@ defmodule MapoWeb.MapaLive.Index do
       servicio: a.servicios_meta && a.servicios_meta["servicio"],
       modo: a.servicios_meta && a.servicios_meta["modo"],
       umbral: a.servicios_meta && a.servicios_meta["umbral"],
+      # La de omisión del censo no se escribe en la URL, pero aquí no es la de omisión.
+      sesc:
+        a.servicios_meta && a.servicios_opciones &&
+          (Escala.a_url(a.servicios_opciones) || "tinta:cuantiles:5"),
       alcance: alcance_url(a),
       ver: if(a.elegida in Map.keys(@capas) and a.elegida != "propios", do: a.elegida)
     ]
@@ -3437,9 +3485,18 @@ defmodule MapoWeb.MapaLive.Index do
   defp riesgos_de_url(socket, _params), do: socket
 
   defp servicios_de_url(socket, %{"servicio" => clave} = params) when is_binary(clave) do
-    if Enum.any?(Cotejo.servicios("pie"), &(elem(&1, 0) == clave)),
-      do: poner_servicios(socket, Map.take(params, ~w(servicio modo umbral))),
-      else: socket
+    if Enum.any?(Cotejo.servicios("pie"), &(elem(&1, 0) == clave)) do
+      socket
+      |> then(
+        &if(is_binary(params["sesc"]),
+          do: assign(&1, servicios_opciones: Escala.de_url(params["sesc"])),
+          else: &1
+        )
+      )
+      |> poner_servicios(Map.take(params, ~w(servicio modo umbral)))
+    else
+      socket
+    end
   end
 
   defp servicios_de_url(socket, _params), do: socket

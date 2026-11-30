@@ -114,6 +114,19 @@ defmodule MapoWeb.EscalaTest do
     assert b.metodo == "cuantiles"
     assert length(b.a.cortes) == 2
     assert b.nulos == 1
-    assert length(b.colores) == 9
+    assert length(b.colores.claro) == 9
+    assert length(b.colores.oscuro) == 9
+  end
+
+  test "en oscuro el 3x3 va al revés en luz: la celda baja-baja es la más oscura" do
+    b = Escala.bivariado([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], opciones(%{}))
+
+    luz = fn "#" <> h ->
+      h |> Base.decode16!(case: :lower) |> :binary.bin_to_list() |> Enum.sum()
+    end
+
+    [bajo | _] = b.colores.oscuro
+    assert luz.(bajo) == b.colores.oscuro |> Enum.map(luz) |> Enum.min()
+    assert luz.(List.last(b.colores.oscuro)) == b.colores.oscuro |> Enum.map(luz) |> Enum.max()
   end
 end

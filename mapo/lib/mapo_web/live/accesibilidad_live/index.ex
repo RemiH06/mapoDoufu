@@ -28,6 +28,8 @@ defmodule MapoWeb.AccesibilidadLive.Index do
   @vistas ~w(lista matriz mapas)
   # Zonas que se dejan fijas en la matriz para comparar con la siguiente.
   @max_fijas 4
+  # Entre las claves de las fijas en la URL: las de un dibujo ya usan `;` y `,`.
+  @sep_fijas "~"
   @frase_modo %{"pie" => "a pie", "auto" => "en auto"}
 
   @impl true
@@ -171,6 +173,11 @@ defmodule MapoWeb.AccesibilidadLive.Index do
                     else: "Dejarla fija para comparar con otra zona"}
                 </button>
               </div>
+              <p :if={@fijas_pendientes != []} class="secundario" role="status">
+                Consultando {length(@fijas_pendientes)} {if length(@fijas_pendientes) == 1,
+                  do: "zona fija",
+                  else: "zonas fijas"} del enlace...
+              </p>
             <% end %>
 
             <Cotejo.mapas
@@ -457,6 +464,9 @@ defmodule MapoWeb.AccesibilidadLive.Index do
        vista: nil,
        ajustes?: false,
        fijas: [],
+       # Las fijas de un enlace (`fijas=`), en su orden, mientras se consultan.
+       fijas_url: [],
+       fijas_pendientes: [],
        max_fijas: @max_fijas,
        form: formulario(%{}),
        consultada: nil,
@@ -500,9 +510,38 @@ defmodule MapoWeb.AccesibilidadLive.Index do
       )
       |> push_event("zona_elegida", %{geojson: zona["geojson"]})
       |> consultar(form)
+      |> pedir_fijas(params["fijas"], form["modo"])
     else
       _ -> socket
     end
+  end
+
+  # Las zonas fijas de un enlace se consultan al abrirlo, junto con la principal,
+  # y cuentan contra el mismo límite por cuenta. Llegan en el orden del enlace.
+  defp pedir_fijas(socket, texto, modo) when is_binary(texto) do
+    claves = texto |> String.split(@sep_fijas, trim: true) |> Enum.uniq() |> Enum.take(@max_fijas)
+
+    Enum.reduce(claves, assign(socket, fijas_url: claves), fn clave, s ->
+      case limite(s) do
+        :ok ->
+          s
+          |> update(:fijas_pendientes, &(&1 ++ [clave]))
+          |> start_async({:fija, clave}, fn -> MapoCore.accesibilidad_zona(clave, modo) end)
+
+        {:error, _} ->
+          s
+      end
+    end)
+  end
+
+  defp pedir_fijas(socket, _texto, _modo), do: socket
+
+  # Las que ya llegaron y las que siguen en camino, en el orden del enlace (las
+  # fijadas aquí, al final): el enlace no pierde ninguna ni las revuelve.
+  defp claves_fijas(a) do
+    (Enum.map(a.fijas, & &1.clave) ++ a.fijas_pendientes)
+    |> Enum.uniq()
+    |> Enum.sort_by(&(Enum.find_index(a.fijas_url, fn c -> c == &1 end) || length(a.fijas_url)))
   end
 
   defp clave_de_url(%{"zona" => clave}) when is_binary(clave), do: clave
@@ -518,7 +557,11 @@ defmodule MapoWeb.AccesibilidadLive.Index do
     params =
       [zona: a.consultada.zona, modo: a.consultada.modo, umbral: a.umbral] ++
         Enum.filter(
-          [servicio: a.servicio, vista: a.vista != vista_inicial(a.resultado) && a.vista],
+          [
+            servicio: a.servicio,
+            vista: a.vista != vista_inicial(a.resultado) && a.vista,
+            fijas: claves_fijas(a) != [] && Enum.join(claves_fijas(a), @sep_fijas)
+          ],
           fn {_k, v} -> v end
         )
 
@@ -591,14 +634,18 @@ defmodule MapoWeb.AccesibilidadLive.Index do
         servicios: Enum.map(a.resultado["servicios"], &Map.delete(&1, "municipios"))
       }
 
-      {:noreply, assign(socket, fijas: a.fijas ++ [fija], ajustes?: true)}
+      {:noreply, socket |> assign(fijas: a.fijas ++ [fija], ajustes?: true) |> escribir_url()}
     else
       {:noreply, socket}
     end
   end
 
-  def handle_event("soltar", %{"clave" => clave}, socket),
-    do: {:noreply, assign(socket, fijas: Enum.reject(socket.assigns.fijas, &(&1.clave == clave)))}
+  def handle_event("soltar", %{"clave" => clave}, socket) do
+    {:noreply,
+     socket
+     |> assign(fijas: Enum.reject(socket.assigns.fijas, &(&1.clave == clave)))
+     |> escribir_url()}
+  end
 
   def handle_event("ver", %{"clave" => clave}, socket) when is_binary(clave) do
     a = socket.assigns
@@ -746,6 +793,32 @@ defmodule MapoWeb.AccesibilidadLive.Index do
   def handle_async(:accesibilidad, {:ok, {:error, {:status, 422, %{"detail" => d}}}}, socket)
       when is_binary(d),
       do: {:noreply, assign(socket, consultando: false, error: "La zona no sirve: #{d}.")}
+
+  def handle_async({:fija, clave}, {:ok, {:ok, r}}, socket) do
+    a = socket.assigns
+
+    fija = %{
+      clave: clave,
+      nombre: r["zona"]["nombre"],
+      gente: r["zona"]["poblacion"],
+      servicios: Enum.map(r["servicios"], &Map.delete(&1, "municipios"))
+    }
+
+    orden = &Enum.find_index(a.fijas_url, fn c -> c == &1.clave end)
+
+    {:noreply,
+     assign(socket,
+       fijas: Enum.sort_by(Enum.reject(a.fijas, &(&1.clave == clave)) ++ [fija], orden),
+       fijas_pendientes: List.delete(a.fijas_pendientes, clave)
+     )}
+  end
+
+  def handle_async({:fija, clave}, _fallo, socket) do
+    {:noreply,
+     socket
+     |> update(:fijas_pendientes, &List.delete(&1, clave))
+     |> put_flash(:error, "Una de las zonas fijas del enlace no se pudo consultar.")}
+  end
 
   def handle_async(:accesibilidad, _resultado, socket) do
     {:noreply,

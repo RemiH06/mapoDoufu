@@ -80,6 +80,13 @@ defmodule MapoWeb.AccesibilidadLive.IndexTest do
     }
   end
 
+  # La URL que quedó al final: assert_patch da el primer patch pendiente.
+  defp ultima_ruta(lv, ultima \\ nil) do
+    ultima_ruta(lv, assert_patch(lv, 50))
+  rescue
+    ArgumentError -> ultima
+  end
+
   defp stub(fun) do
     Req.Test.stub(Mapo.MapoCore, fn conn ->
       responder_zona(conn) ||
@@ -245,6 +252,34 @@ defmodule MapoWeb.AccesibilidadLive.IndexTest do
       lv |> form("#accesibilidad_form", acc: %{modo: "auto"}) |> render_change()
       render_async(lv)
       refute has_element?(lv, fija)
+    end
+
+    test "las fijas van en el enlace y se consultan al abrirlo", %{conn: conn} do
+      stub(fn conn ->
+        if conn.query_params["zona"] == "mun:14061",
+          do: responde(conn),
+          else:
+            Req.Test.json(
+              conn,
+              put_in(metropoli(), ["zona", "clave"], conn.query_params["zona"])
+              |> put_in(["modo"], conn.query_params["modo"])
+            )
+      end)
+
+      {:ok, lv, _} = live(conn, ~p"/accesibilidad")
+      consultar(lv)
+      lv |> element("#vista-matriz") |> render_click()
+      lv |> element("#fijar") |> render_click()
+      assert ultima_ruta(lv) =~ "fijas=mun:14061"
+
+      {:ok, otra, _} =
+        live(
+          conn,
+          "/accesibilidad?zona=zm:14.1.01&modo=pie&umbral=15&vista=matriz&fijas=mun:14061"
+        )
+
+      render_async(otra)
+      assert has_element?(otra, "#matriz tr[id^=matriz-fija]")
     end
 
     test "abrir en el mapa lleva el servicio, el modo y los minutos", %{conn: conn} do

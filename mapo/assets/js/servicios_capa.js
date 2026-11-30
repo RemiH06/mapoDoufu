@@ -24,32 +24,42 @@ export function rangosMinutos(umbral) {
 
 const opacidadPorClase = ["match", ["get", "k"], 0, TINTA[0], 1, TINTA[1], 2, TINTA[2], 3, TINTA[3], 0]
 
-// Pone las capas con el prefijo `p` y sus fichas con `clic`.
-export function pintarServicio(map, ml, p, {plano, destinos, servicio, umbral, titulo}, clic) {
+// Pone las capas con el prefijo `p` y sus fichas con `clic`. Con `pintura`
+// (la escala de la cinta en /mapa: cortes, color y opacidad por clase, como el
+// censo), las clases salen de sus cortes; sin ella, del umbral.
+export function pintarServicio(map, ml, p, {plano, destinos, servicio, umbral, titulo}, clic, pintura = null) {
   const tinta = css("--f-movilidad"), linea = css("--line")
   const minutosDe = f => f.properties.m?.[servicio]
+  const claseDe = pintura
+    ? m => m === null || m === undefined ? -1 : pintura.cortes.filter(c => m > c).length
+    : m => claseMinutos(m, umbral)
+  const relleno = pintura ? pintura.color : tinta
+  const opacidad = pintura ? pintura.opacidad : opacidadPorClase
   // La clase de cada lugar se calcula aquí: MapLibre no lee objetos anidados.
   fuente(map, `${p}lugares-f`, {
     type: "FeatureCollection",
-    features: plano.features.map((f, i) => ({...f, properties: {i, k: claseMinutos(minutosDe(f), umbral)}})),
+    features: plano.features.map((f, i) => ({...f, properties: {i, k: claseDe(minutosDe(f))}})),
   })
   const poligono = ["==", ["geometry-type"], "Polygon"]
   const punto = ["==", ["geometry-type"], "Point"]
   const sinDato = ["<", ["get", "k"], 0]
   // Sin dato también toma clics (relleno transparente).
   map.addLayer({id: `${p}lugares`, type: "fill", source: `${p}lugares-f`, filter: poligono,
-    paint: {"fill-color": tinta, "fill-opacity": ["case", sinDato, 0, opacidadPorClase]}})
+    paint: {"fill-color": relleno, "fill-opacity": ["case", sinDato, 0, opacidad]}})
+  // Con paleta, el borde es de papel: separa dos vecinas de la misma clase.
   map.addLayer({id: `${p}borde`, type: "line", source: `${p}lugares-f`, filter: ["all", poligono, ["!", sinDato]],
-    paint: {"line-color": tinta, "line-width": 0.5, "line-opacity": 0.6}})
+    paint: pintura?.paleta
+      ? {"line-color": css("--bg"), "line-width": 0.4, "line-opacity": 0.7}
+      : {"line-color": tinta, "line-width": 0.5, "line-opacity": 0.6}})
   map.addLayer({id: `${p}sin-dato`, type: "line", source: `${p}lugares-f`, filter: ["all", poligono, sinDato],
     paint: {"line-color": linea, "line-width": 0.8, "line-dasharray": [3, 3]}})
   map.addLayer({id: `${p}puntos`, type: "circle", source: `${p}lugares-f`, filter: punto,
     paint: {
       // De lejos, más chicos: en una metrópoli tapaban las AGEB.
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2, 11, 5],
-      "circle-color": tinta,
-      "circle-opacity": ["case", sinDato, 0, opacidadPorClase],
-      "circle-stroke-color": ["case", sinDato, linea, tinta],
+      "circle-color": relleno,
+      "circle-opacity": ["case", sinDato, 0, opacidad],
+      "circle-stroke-color": ["case", sinDato, linea, relleno],
       "circle-stroke-width": ["case", sinDato, 1, 1.2],
       "circle-stroke-opacity": 0.9,
     }})

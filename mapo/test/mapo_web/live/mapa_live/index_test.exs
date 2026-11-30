@@ -553,6 +553,25 @@ defmodule MapoWeb.MapaLive.IndexTest do
       assert html =~ "Ese servicio no se calcula a pie en Guadalajara"
     end
 
+    test "los minutos llevan escala propia: por omisión, los cortes del umbral", %{conn: conn} do
+      stub_estados_y_municipio(fn conn -> Req.Test.json(conn, respuesta_servicios()) end)
+
+      {:ok, lv, _html} =
+        live(conn, "/mapa?zona=mun:14039&servicio=centro_salud&modo=pie&umbral=15&ver=servicios")
+
+      assert_push_event(lv, "capa_servicios", %{escala: %{cortes: [7.5, 15.0, 30.0]}})
+      assert has_element?(lv, "#cinta-servicios .escala", "Minutos a: Centro de salud")
+      assert has_element?(lv, "#servicios_escala_form")
+
+      render_change(lv, "escala_servicios", %{
+        "escala" => %{"paleta" => "viridis", "metodo" => "iguales", "clases" => "3"}
+      })
+
+      # Con un solo lugar salen menos clases; lo que importa es que ya es paleta.
+      assert_push_event(lv, "escala_servicios", %{escala: %{claro: [_ | _]}})
+      assert_patch(lv) =~ "sesc=viridis:iguales:3"
+    end
+
     test "en auto se van los servicios que solo van a pie", %{conn: conn} do
       stub_estados_y_municipio(fn _conn -> raise "no debería llamarse" end)
       {:ok, lv, _html} = live(conn, ~p"/mapa")

@@ -33,6 +33,8 @@ defmodule MapoWeb.RiesgosLive.Index do
   @vistas ~w(lista matriz mapas)
   # Zonas que se dejan fijas en la matriz para comparar con la siguiente.
   @max_fijas 4
+  # Entre las claves de las fijas en la URL: las de un dibujo ya usan `;` y `,`.
+  @sep_fijas "~"
 
   @impl true
   def render(assigns) do
@@ -193,6 +195,11 @@ defmodule MapoWeb.RiesgosLive.Index do
                 activa={@peligro}
               />
               <.fijar fijas={@fijas} resultado={@resultado} max={@max_fijas} />
+              <p :if={@fijas_pendientes != []} class="secundario" role="status">
+                Consultando {length(@fijas_pendientes)} {if length(@fijas_pendientes) == 1,
+                  do: "zona fija",
+                  else: "zonas fijas"} del enlace...
+              </p>
             <% end %>
 
             <Cotejo.mapas
@@ -578,6 +585,9 @@ defmodule MapoWeb.RiesgosLive.Index do
        peligro: nil,
        ajustes?: false,
        fijas: [],
+       # Las fijas de un enlace (`fijas=`), en su orden, mientras se consultan.
+       fijas_url: [],
+       fijas_pendientes: [],
        max_fijas: @max_fijas,
        form: formulario(%{}),
        consultada: nil,
@@ -636,6 +646,41 @@ defmodule MapoWeb.RiesgosLive.Index do
       nil ->
         socket
     end
+    |> pedir_fijas(params["fijas"], cerca)
+  end
+
+  # Las zonas fijas de un enlace se consultan al abrirlo, junto con la principal,
+  # y cuentan contra el mismo límite por cuenta. Llegan en el orden del enlace.
+  defp pedir_fijas(socket, texto, cerca) when is_binary(texto) do
+    with {:ok, metros} <- cerca(cerca),
+         claves = texto |> String.split(@sep_fijas, trim: true) |> Enum.uniq(),
+         [_ | _] = claves <- Enum.take(claves, @max_fijas) do
+      Enum.reduce(claves, assign(socket, fijas_url: claves), fn clave, s ->
+        case limite(s) do
+          :ok ->
+            s
+            |> update(:fijas_pendientes, &(&1 ++ [clave]))
+            |> start_async({:fija, clave}, fn ->
+              {ZonaSelector.resolver(clave), MapoCore.riesgos_zona(clave, metros)}
+            end)
+
+          {:error, _} ->
+            s
+        end
+      end)
+    else
+      _ -> socket
+    end
+  end
+
+  defp pedir_fijas(socket, _texto, _cerca), do: socket
+
+  # Las que ya llegaron y las que siguen en camino, en el orden del enlace (las
+  # fijadas aquí, al final): el enlace no pierde ninguna ni las revuelve.
+  defp claves_fijas(a) do
+    (Enum.map(a.fijas, & &1.fija) ++ a.fijas_pendientes)
+    |> Enum.uniq()
+    |> Enum.sort_by(&(Enum.find_index(a.fijas_url, fn c -> c == &1 end) || length(a.fijas_url)))
   end
 
   defp clave_de_url(%{"zona" => "cir:" <> resto}) do
@@ -672,7 +717,11 @@ defmodule MapoWeb.RiesgosLive.Index do
   defp ruta_riesgos(a) do
     extra =
       Enum.filter(
-        [vista: a.vista != vista_inicial(a.resultado) && a.vista, peligro: a.peligro],
+        [
+          vista: a.vista != vista_inicial(a.resultado) && a.vista,
+          peligro: a.peligro,
+          fijas: claves_fijas(a) != [] && Enum.join(claves_fijas(a), @sep_fijas)
+        ],
         fn {_k, v} -> v end
       )
 
@@ -739,14 +788,18 @@ defmodule MapoWeb.RiesgosLive.Index do
           fija: clave
         })
 
-      {:noreply, assign(socket, fijas: a.fijas ++ [fija], ajustes?: true)}
+      {:noreply, socket |> assign(fijas: a.fijas ++ [fija], ajustes?: true) |> escribir_url()}
     else
       {:noreply, socket}
     end
   end
 
-  def handle_event("soltar", %{"clave" => clave}, socket),
-    do: {:noreply, assign(socket, fijas: Enum.reject(socket.assigns.fijas, &(&1.fija == clave)))}
+  def handle_event("soltar", %{"clave" => clave}, socket) do
+    {:noreply,
+     socket
+     |> assign(fijas: Enum.reject(socket.assigns.fijas, &(&1.fija == clave)))
+     |> escribir_url()}
+  end
 
   def handle_event("modo", %{"modo" => modo}, socket) when modo in ~w(zona circulo) do
     {:noreply, socket |> assign(modo: modo, error: nil) |> previa()}
@@ -917,6 +970,33 @@ defmodule MapoWeb.RiesgosLive.Index do
     do:
       {:noreply,
        assign(socket, consultando: false, error: "Esa zona no toca nada cargado en Mapo.")}
+
+  def handle_async({:fija, clave}, {:ok, {{:ok, zona}, {:ok, r}}}, socket) do
+    a = socket.assigns
+    resultado = Map.put(r, "nombre_zona", zona["nombre"])
+
+    fija =
+      Map.merge(fila_zona(resultado), %{
+        id: "fija-#{:erlang.phash2(clave)}",
+        nota: "fija",
+        fija: clave
+      })
+
+    orden = &Enum.find_index(a.fijas_url, fn c -> c == &1.fija end)
+
+    {:noreply,
+     assign(socket,
+       fijas: Enum.sort_by(Enum.reject(a.fijas, &(&1.fija == clave)) ++ [fija], orden),
+       fijas_pendientes: List.delete(a.fijas_pendientes, clave)
+     )}
+  end
+
+  def handle_async({:fija, clave}, _fallo, socket) do
+    {:noreply,
+     socket
+     |> update(:fijas_pendientes, &List.delete(&1, clave))
+     |> put_flash(:error, "Una de las zonas fijas del enlace no se pudo consultar.")}
+  end
 
   def handle_async(:riesgos, _resultado, socket) do
     {:noreply,

@@ -12,7 +12,8 @@ Se lee de tres formas (sesión 29g), con el mismo plano al lado:
   solo en el plano, con sus hechos, su fuente, su método (plegado) y su cita.
 - **Matriz:** la zona completa y cada uno de sus municipios contra los siete peligros. Con
   varios municipios es la vista inicial. "Dejarla fija" conserva el renglón de la zona (hasta
-  cuatro) para compararla con la siguiente; con otra cercanía se sueltan. No van en la URL.
+  cuatro) para compararla con la siguiente; con otra cercanía se sueltan. Desde la 29 van
+en la URL (`fijas=`, ver `citar.md`) y se consultan al abrir el enlace.
 - **Mapas:** un mapa chico por peligro, todos con el mismo recuadro.
 
 "Abrir en el mapa" lleva la zona, la cercanía y el peligro elegido (o los de puntos) al

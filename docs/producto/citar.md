@@ -54,7 +54,10 @@ rutas. `piel` (la piel fijada, hasta la 29d) se ignora: la mesa de `/mapa` es ne
 `zona=cir:lon,lat,radio`. Se escribe al terminar una consulta. Al abrirlo se
 consulta igual que con el botón, con el mismo límite de 60 por hora. `peligro` (el abierto)
 y `vista` (`lista`, `matriz` o `mapas`, solo si no es la que saldría sola) se ignoran si no
-existen; las zonas fijas no van. Una zona
+existen. Las zonas fijas van en `fijas=clave~clave` (hasta cuatro, `~` entre claves
+porque las de un dibujo ya usan `;` y `,`; igual en `/accesibilidad`): al abrir el enlace
+se consultan junto con la principal, en paralelo, cuentan contra el mismo límite y llegan en
+el orden del enlace; mientras, la matriz dice cuántas faltan. Una zona
 que no resuelve, un radio fuera de 0.1 a 25 km o una cercanía que no es de la
 lista dejan la hoja vacía. Los enlaces de antes de la 29b
 (`modo=municipio&ent=&mun=` y `modo=circulo&lat=&lon=&radio=`) siguen abriendo.

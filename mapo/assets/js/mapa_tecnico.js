@@ -139,6 +139,7 @@ export const MapaTecnico = {
     // Otra escala sobre los mismos datos: se repinta sin reencuadrar.
     this.handleEvent("escala_coropleta", cuando(estilo => this._reescalar("coropleta", estilo)))
     this.handleEvent("escala_vivienda", cuando(estilo => this._reescalar("vivienda", estilo)))
+    this.handleEvent("escala_servicios", cuando(estilo => this._reescalar("servicios", estilo)))
     this.handleEvent("capa_voronoi", cuando(datos => this._recibir("voronoi", datos)))
     this.handleEvent("capa_vivienda", cuando(datos => this._recibir("vivienda", datos)))
     this.handleEvent("capa_coloreado", cuando(datos => this._recibir("coloreado", datos)))
@@ -527,7 +528,7 @@ export const MapaTecnico = {
       })
       fuente(map, `${p}f`, datos)
       map.addLayer({id: `${p}relleno`, type: "fill", source: `${p}f`, filter: [">=", ["get", "k"], 0],
-        paint: {"fill-color": porClase(bivariado.colores, color), "fill-opacity": 0.88}})
+        paint: {"fill-color": porClase(oscuro() ? bivariado.colores.oscuro : bivariado.colores.claro, color), "fill-opacity": 0.88}})
       map.addLayer({id: `${p}borde`, type: "line", source: `${p}f`, filter: [">=", ["get", "k"], 0],
         paint: {"line-color": tinta("--bg"), "line-width": 0.4, "line-opacity": 0.7}})
       map.addLayer({id: `${p}sin-dato`, type: "line", source: `${p}f`, filter: ["<", ["get", "k"], 0],
@@ -801,8 +802,8 @@ export const MapaTecnico = {
     this.clic.en(`${p}puntos`, abrir)
   },
 
-  _servicios(datos, _color, p) {
-    pintarServicio(this.map, this.ml, p, datos, this.clic)
+  _servicios(datos, color, p) {
+    pintarServicio(this.map, this.ml, p, datos, this.clic, datos.escala ? this._pintura(datos.escala, color) : null)
   },
 
   _coloreado({geojson}, color, p) {

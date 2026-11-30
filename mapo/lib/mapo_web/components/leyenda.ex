@@ -119,7 +119,8 @@ defmodule MapoWeb.Leyenda do
         <ol class="rejilla" aria-label="Rejilla de 3 por 3">
           <li
             :for={i <- [6, 7, 8, 3, 4, 5, 0, 1, 2]}
-            style={"background: #{Enum.at(@bivariado.colores, i)}"}
+            class="pinta"
+            style={"--c: #{Enum.at(@bivariado.colores.claro, i)}; --c-osc: #{Enum.at(@bivariado.colores.oscuro, i)}"}
             title={"#{@a.nombre}: #{tercio(rem(i, 3))}; #{@b.nombre}: #{tercio(div(i, 3))}"}
           >
           </li>

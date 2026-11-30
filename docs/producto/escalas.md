@@ -74,14 +74,18 @@ El canal lo decide el tipo de cada lectura, no la persona:
   2.5 km, sin dato al ras y punteada).
 - **Dos conteos:** no se leen juntos; la cinta pide pasar uno a tasa.
 
-La paleta del 3x3 es la misma en los dos temas: en oscuro, la celda de las dos tasas
-bajas es la más clara y llama la atención de más (pendiente).
+En oscuro, el 3x3 lleva los mismos tonos con la luminosidad reflejada en OKLab (de 0.40
+a 0.88), como las secuenciales: más es más claro (sesión 29). Antes era la misma paleta y
+la celda de las dos tasas bajas (#e8e8e8) era lo más claro del plano oscuro; ahora va a
+unos 2:1 contra el fondo y las dos altas son lavanda clara. Entre celdas queda la misma
+separación que en claro (ΔE OKLab mínima 0.074 contra 0.076).
 
 El 3x3 usa terciles (o cortes naturales o intervalos iguales, en 3); manual no aplica.
 
 ## Escala de color
 
-En cada capa por clases (censo y vivienda; los datos propios usan la de omisión):
+En cada capa por clases (censo, vivienda, "Tus datos" y, desde la 29, los minutos de
+Servicios):
 
 - **Paleta:** la tinta de la capa (opacidad por clase, la de antes), viridis, cividis,
   amarillo-verde-azul, naranja-rojo, y tres divergentes (naranja-morado,
@@ -93,6 +97,13 @@ En cada capa por clases (censo y vivienda; los datos propios usan la de omisión
   iguales o manual (los cortes escritos, hasta seis).
 - **Clases:** de 3 a 7.
 - **Invertir:** voltea la paleta.
+
+**Servicios** (`/mapa`): por omisión, cortes manuales en la mitad, el umbral y el doble,
+en la tinta de la capa: se ve igual que `/accesibilidad`. Al elegir otra escala va en el
+enlace (`sesc=`, como `esc=` y `vesc=`) y se repinta sin volver a pedir los minutos.
+**Riesgos y Transporte no llevan escala:** Riesgos pinta categorías con significado
+(semáforo del agua, categorías del Monitor de Sequía, una tinta por peligro) y Transporte
+líneas por ruta; clasificar no aplica (decisión de Remi, 2026-11-30).
 
 Los cortes naturales son el óptimo exacto de Jenks en una dimensión (la menor suma de
 cuadrados dentro de cada grupo, como `ckmeans` de Wang y Song, 2011), por

@@ -53,8 +53,14 @@ defmodule MapoWeb.Escala do
   @tinta [0.12, 0.26, 0.42, 0.6, 0.8]
 
   # 3x3 de Joshua Stevens: renglón = clase del segundo indicador (de menos a
-  # más), columna = clase del primero.
-  @bivariado ~w(#e8e8e8 #ace4e4 #5ac8c8 #dfb0d6 #a5add3 #5698b9 #be64ac #8c62aa #3b4994)
+  # más), columna = clase del primero. En oscuro, el mismo tono con la
+  # luminosidad reflejada en OKLab (de 0.40 a 0.88), como las secuenciales: más
+  # es más claro. Antes la celda baja-baja (#e8e8e8) era la más clara del plano
+  # oscuro y llamaba de más; ahora va a unos 2:1 contra el fondo.
+  @bivariado %{
+    claro: ~w(#e8e8e8 #ace4e4 #5ac8c8 #dfb0d6 #a5add3 #5698b9 #be64ac #8c62aa #3b4994),
+    oscuro: ~w(#484848 #295f5f #008586 #81587a #6e7599 #5d9fc1 #d176be #c599e5 #bbd2ff)
+  }
 
   @por_omision %{paleta: "tinta", metodo: "cuantiles", clases: 5, invertir: false, cortes: []}
 
