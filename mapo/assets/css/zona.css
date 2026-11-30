@@ -161,5 +161,29 @@
       min-width: 0;
       width: 100%;
     }
+    /* Un renglón: el membrete mide --alto-cabecera y lo de abajo se acomoda a
+       eso; un nombre largo ("Zona metropolitana de...") lo partía en dos y
+       tapaba la hoja. El nombre completo va en su title. */
+    .ubicacion .zona-elegida {
+      flex-wrap: nowrap;
+      align-items: center;
+      min-width: 0;
+    }
+    .ubicacion .zona-elegida .zona-nombre {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ubicacion .zona-elegida .botones {
+      flex: none;
+      flex-wrap: nowrap;
+    }
+  }
+
+  /* En /buscador los municipios ya van en el hueco de la pregunta. */
+  .ubicacion-buscador .zona-chips {
+    display: none;
   }
 }

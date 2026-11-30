@@ -3,8 +3,8 @@
 Una sola forma de decir "dónde" en todas las vistas (sesión 29b): un estado, uno o
 varios municipios, una metrópoli, una colonia, un código postal o un polígono dibujado
 en el plano. El mismo selector está en la hoja de `/riesgos` y `/accesibilidad` y en el
-membrete de `/mapa`, y en la cabeza de `/perfil` (29h). `/buscador` todavía elige por
-estado y municipio.
+membrete de `/mapa`, y en la cabeza de `/perfil` (29h). En el membrete de `/buscador`
+(29) solo ofrece estado, municipio o metrópoli (ver abajo).
 
 ## Cómo se usa
 
@@ -22,6 +22,25 @@ estado y municipio.
 - En `/mapa`, al cambiar de zona se vuelven a pedir las capas puestas que dependen de ella
   (censo, área por negocio, transporte, municipios, vivienda): si no, el plano seguiría con
   la zona de antes y el enlace ya diría la nueva.
+
+## En /buscador
+
+Todo lo del buscador va por municipio dentro de un estado (cifras de DENUE y censo,
+empleo del IMSS, desocupación de la ENOE, perfil, zonas candidatas), así que su selector
+(`tipos`) solo ofrece estado, municipio o metrópoli (decisión de Remi, 2026-11-30). Lo
+demás se dice: "Aquí van estado, municipio o metrópoli...". Una zona de varios estados
+(la del Valle de México) tampoco entra: el buscador trabaja dentro de uno.
+
+- La zona da el estado de la pregunta y llena el hueco de municipios: la metrópoli con
+  los suyos, un estado lo deja vacío. Si la plantilla ya estaba completa, se resuelve.
+- El hueco manda en sentido contrario: lo que la pregunta nombra ("en Zapopan") o lo que
+  se cambia a mano vuelve a poner la zona.
+- Una pregunta que no nombra municipios toma los de la zona elegida.
+- El enlace sigue siendo `?q=`; con una zona que no es un estado entero lleva además
+  `zona=` (`/buscador?q=...&zona=zm:14.1.01`). Los enlaces viejos con solo `?q=` abren
+  igual.
+- En celular, el membrete con la zona va en un renglón (el nombre largo se corta y va
+  completo en su `title`); los chips de municipios no se repiten en el membrete.
 
 ## Abreviaturas
 

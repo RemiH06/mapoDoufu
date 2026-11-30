@@ -10,6 +10,9 @@ defmodule MapoWeb.ZonaSelector do
   mapo_core y le manda `{:zona_elegida, zona}` a la vista, que la guarda y se
   la regresa en `zona`. `zona` es el mapa de `/zona/resolver` (clave, nombre,
   detalle, geojson, municipios...) o `nil`.
+
+  `tipos` limita lo que se ofrece (`/buscador` solo trabaja por municipio:
+  estado, municipio o metrópoli) y dice por qué falta lo demás; `nil`, todo.
   """
 
   use MapoWeb, :live_component
@@ -52,6 +55,8 @@ defmodule MapoWeb.ZonaSelector do
      |> assign(assigns)
      |> assign_new(:etiqueta, fn -> "Zona" end)
      |> assign_new(:dibujar?, fn -> true end)
+     |> assign_new(:tipos, fn -> nil end)
+     |> assign_new(:placeholder, fn -> "Estado, municipio, metrópoli, colonia o CP" end)
      |> assign_new(:scope, fn -> nil end)
      |> assign_new(:guardada, fn ->
        case assigns[:scope] do
@@ -67,7 +72,7 @@ defmodule MapoWeb.ZonaSelector do
     <div id={@id} class="zona-selector">
       <div :if={@zona && !@editando} class="zona-elegida">
         <p class="zona-tipo">{@etiqueta} · {tipo(@zona)}</p>
-        <p class="zona-nombre">{@zona["nombre"]}</p>
+        <p class="zona-nombre" title={@zona["nombre"]}>{@zona["nombre"]}</p>
         <p :if={@zona["detalle"] not in [nil, ""]} class="secundario">{@zona["detalle"]}</p>
         <p :if={@zona["aviso"]} class="aviso">{@zona["aviso"]}</p>
 
@@ -144,7 +149,7 @@ defmodule MapoWeb.ZonaSelector do
           id={"#{@id}-q"}
           type="search"
           label={if @sumando, do: "Sumar un municipio", else: @etiqueta}
-          placeholder="Estado, municipio, metrópoli, colonia o CP"
+          placeholder={@placeholder}
           autocomplete="off"
           phx-debounce="250"
           aria-describedby={"#{@id}-estado"}
@@ -216,10 +221,8 @@ defmodule MapoWeb.ZonaSelector do
     else
       case MapoCore.zona_buscar(q) do
         {:ok, %{"resultados" => resultados} = r} ->
-          resultados =
-            if socket.assigns.sumando, do: solo_municipios(resultados), else: resultados
-
-          {:noreply, assign(socket, q: q, resultados: resultados, aviso: r["aviso"], error: nil)}
+          {resultados, aviso} = permitidos(resultados, r["aviso"], socket.assigns)
+          {:noreply, assign(socket, q: q, resultados: resultados, aviso: aviso, error: nil)}
 
         {:error, _} ->
           {:noreply,
@@ -421,7 +424,21 @@ defmodule MapoWeb.ZonaSelector do
   defp varios_municipios?(%{"tipo" => "municipios", "municipios" => [_, _ | _]}), do: true
   defp varios_municipios?(_zona), do: false
 
-  defp solo_municipios(resultados), do: Enum.filter(resultados, &(&1["tipo"] == "municipio"))
+  defp permitidos(resultados, aviso, %{sumando: true}),
+    do: {Enum.filter(resultados, &(&1["tipo"] == "municipio")), aviso}
+
+  defp permitidos(resultados, aviso, %{tipos: nil}), do: {resultados, aviso}
+
+  defp permitidos(resultados, aviso, %{tipos: tipos}) do
+    case Enum.split_with(resultados, &(&1["tipo"] in tipos)) do
+      {sirven, []} ->
+        {sirven, aviso}
+
+      {sirven, _otros} ->
+        {sirven,
+         "Aquí van estado, municipio o metrópoli: las cifras son por municipio. Una colonia, un código postal o un dibujo se ven en el Mapa o en el Perfil."}
+    end
+  end
 
   defp estado_lista([], _q), do: ""
   defp estado_lista([_], _q), do: "1 sugerencia"

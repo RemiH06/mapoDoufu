@@ -2,6 +2,7 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
   use MapoWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
+  import Mapo.ZonaFixtures
 
   setup :register_and_log_in_user
 
@@ -186,71 +187,75 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
   # Responde por ruta; `interpretar`, `resolver` y `zonas` cambian por test.
   defp stub(opts \\ []) do
     Req.Test.stub(Mapo.MapoCore, fn conn ->
-      case conn.request_path do
-        "/geo/estados" ->
-          Req.Test.json(conn, %{
-            "features" => [feature(%{"cvegeo" => "14", "nomgeo" => "Jalisco"})]
-          })
-
-        "/geo/municipios" ->
-          Req.Test.json(conn, %{
-            "features" => [
-              feature(%{"cve_mun" => "120", "nomgeo" => "Zapopan"}),
-              feature(%{"cve_mun" => "039", "nomgeo" => "Guadalajara"})
-            ]
-          })
-
-        "/buscador/catalogo" ->
-          Req.Test.json(conn, @catalogo)
-
-        "/buscador/interpretar" ->
-          Req.Test.json(conn, opts[:interpretar] || interpretacion(%{}))
-
-        "/buscador/sugerir" ->
-          {:ok, cuerpo, conn} = Plug.Conn.read_body(conn)
-          if opts[:espia], do: send(opts[:espia], {:sugerir, Jason.decode!(cuerpo)})
-          Req.Test.json(conn, opts[:sugerir] || %{"sugerencias" => []})
-
-        "/buscador/zonas" ->
-          {:ok, cuerpo, conn} = Plug.Conn.read_body(conn)
-          if opts[:espia], do: send(opts[:espia], {:zonas, Jason.decode!(cuerpo)})
-
-          case opts[:zonas] do
-            {:status, status, respuesta} ->
-              conn
-              |> Plug.Conn.put_resp_content_type("application/json")
-              |> Plug.Conn.send_resp(status, Jason.encode!(respuesta))
-
-            respuesta ->
-              Req.Test.json(conn, respuesta || zonas())
-          end
-
-        "/buscador/patron" ->
-          case opts[:patron] do
-            {:status, status, respuesta} ->
-              conn
-              |> Plug.Conn.put_resp_content_type("application/json")
-              |> Plug.Conn.send_resp(status, Jason.encode!(respuesta))
-
-            respuesta ->
-              Req.Test.json(conn, respuesta || patron())
-          end
-
-        "/buscador/resolver" ->
-          {:ok, cuerpo, conn} = Plug.Conn.read_body(conn)
-          if opts[:espia], do: send(opts[:espia], {:resolver, Jason.decode!(cuerpo)})
-
-          case opts[:resolver] do
-            {:status, status, respuesta} ->
-              conn
-              |> Plug.Conn.put_resp_content_type("application/json")
-              |> Plug.Conn.send_resp(status, Jason.encode!(respuesta))
-
-            respuesta ->
-              Req.Test.json(conn, respuesta)
-          end
-      end
+      responder_zona(conn) || por_ruta(conn, opts)
     end)
+  end
+
+  defp por_ruta(conn, opts) do
+    case conn.request_path do
+      "/geo/estados" ->
+        Req.Test.json(conn, %{
+          "features" => [feature(%{"cvegeo" => "14", "nomgeo" => "Jalisco"})]
+        })
+
+      "/geo/municipios" ->
+        Req.Test.json(conn, %{
+          "features" => [
+            feature(%{"cve_mun" => "120", "nomgeo" => "Zapopan"}),
+            feature(%{"cve_mun" => "039", "nomgeo" => "Guadalajara"})
+          ]
+        })
+
+      "/buscador/catalogo" ->
+        Req.Test.json(conn, @catalogo)
+
+      "/buscador/interpretar" ->
+        Req.Test.json(conn, opts[:interpretar] || interpretacion(%{}))
+
+      "/buscador/sugerir" ->
+        {:ok, cuerpo, conn} = Plug.Conn.read_body(conn)
+        if opts[:espia], do: send(opts[:espia], {:sugerir, Jason.decode!(cuerpo)})
+        Req.Test.json(conn, opts[:sugerir] || %{"sugerencias" => []})
+
+      "/buscador/zonas" ->
+        {:ok, cuerpo, conn} = Plug.Conn.read_body(conn)
+        if opts[:espia], do: send(opts[:espia], {:zonas, Jason.decode!(cuerpo)})
+
+        case opts[:zonas] do
+          {:status, status, respuesta} ->
+            conn
+            |> Plug.Conn.put_resp_content_type("application/json")
+            |> Plug.Conn.send_resp(status, Jason.encode!(respuesta))
+
+          respuesta ->
+            Req.Test.json(conn, respuesta || zonas())
+        end
+
+      "/buscador/patron" ->
+        case opts[:patron] do
+          {:status, status, respuesta} ->
+            conn
+            |> Plug.Conn.put_resp_content_type("application/json")
+            |> Plug.Conn.send_resp(status, Jason.encode!(respuesta))
+
+          respuesta ->
+            Req.Test.json(conn, respuesta || patron())
+        end
+
+      "/buscador/resolver" ->
+        {:ok, cuerpo, conn} = Plug.Conn.read_body(conn)
+        if opts[:espia], do: send(opts[:espia], {:resolver, Jason.decode!(cuerpo)})
+
+        case opts[:resolver] do
+          {:status, status, respuesta} ->
+            conn
+            |> Plug.Conn.put_resp_content_type("application/json")
+            |> Plug.Conn.send_resp(status, Jason.encode!(respuesta))
+
+          respuesta ->
+            Req.Test.json(conn, respuesta)
+        end
+    end
   end
 
   defp pregunta(lv, texto) do
@@ -503,7 +508,7 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
     refute has_element?(lv, ".recorte")
   end
 
-  test "cambiar de estado vacía los municipios de la plantilla", %{conn: conn} do
+  test "elegir el estado en la zona vacía los municipios de la plantilla", %{conn: conn} do
     stub(
       interpretar:
         interpretacion(%{"intencion" => "cuantos", "rubro" => "floreria", "municipios" => ["120"]})
@@ -511,10 +516,65 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
 
     {:ok, lv, _html} = live(conn, ~p"/buscador")
     pregunta(lv, "florerías en Zapopan")
+    assert has_element?(lv, "#zona .zona-nombre", "Zapopan")
 
-    lv |> element("#estado_form") |> render_change(%{cve_ent: "14"})
+    elegir_zona(lv, "Jalisco")
 
     refute has_element?(lv, ".recorte button")
+    assert has_element?(lv, "#zona .zona-nombre", "Jalisco")
+  end
+
+  test "un enlace viejo con ?q= abre igual y la zona sigue a la pregunta", %{conn: conn} do
+    stub(
+      interpretar:
+        interpretacion(%{"intencion" => "cuantos", "rubro" => "floreria", "municipios" => ["120"]})
+    )
+
+    {:ok, lv, _html} = live(conn, "/buscador?q=florerías en Zapopan")
+
+    assert has_element?(lv, ".recorte", "Zapopan")
+    assert has_element?(lv, "#zona .zona-nombre", "Zapopan")
+  end
+
+  test "una metrópoli llena el hueco con sus municipios y va en el enlace", %{conn: conn} do
+    stub(interpretar: interpretacion(%{"intencion" => "cuantos", "rubro" => "floreria"}))
+
+    {:ok, lv, _html} = live(conn, ~p"/buscador")
+    pregunta(lv, "florerías")
+    elegir_zona(lv, "zm:14.1.01")
+
+    assert has_element?(lv, ".recorte", "Guadalajara")
+    assert has_element?(lv, ".recorte", "Zapopan")
+
+    # La pregunta otra vez, sin municipios: toma los de la metrópoli.
+    pregunta(lv, "florerías")
+    assert has_element?(lv, ".recorte", "Guadalajara")
+    assert_patch(lv, "/buscador?" <> URI.encode_query(q: "florerías") <> "&zona=zm:14.1.01")
+  end
+
+  test "zona= en el enlace da los municipios a una pregunta que no los nombra", %{conn: conn} do
+    stub(
+      espia: self(),
+      interpretar: interpretacion(%{"intencion" => "cuantos", "rubro" => "floreria"}),
+      resolver: {:status, 422, %{"detail" => %{"mensaje" => "Sin datos."}}}
+    )
+
+    {:ok, lv, _html} = live(conn, "/buscador?q=florerías&zona=mun:14039,14120")
+    render_async(lv)
+
+    assert_received {:resolver, %{"plantilla" => %{"municipios" => muns}}}
+    assert Enum.sort(muns) == ["039", "120"]
+  end
+
+  test "una colonia no se ofrece: el buscador va por municipio", %{conn: conn} do
+    stub()
+    {:ok, lv, _html} = live(conn, ~p"/buscador")
+
+    lv |> element("#zona-cambiar") |> render_click()
+    html = lv |> form("#zona-form", zona_q: %{q: "col:14098_0135"}) |> render_change()
+
+    assert html =~ "Aquí van estado, municipio o metrópoli"
+    refute has_element?(lv, "#zona-lista")
   end
 
   test "cuantos_cerca toma el punto del clic en el plano", %{conn: conn} do

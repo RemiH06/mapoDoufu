@@ -6,6 +6,7 @@ defmodule MapoWeb.BuscadorLive.Index do
   alias Mapo.MapoCore
   alias MapoWeb.Escala
   alias MapoWeb.Leyenda
+  alias MapoWeb.ZonaSelector
 
   # Modo buscador (docs/producto/buscador.md): una pregunta en español común
   # se vuelve una plantilla con huecos, y la plantilla se resuelve con la misma
@@ -67,11 +68,20 @@ defmodule MapoWeb.BuscadorLive.Index do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} seccion="buscador" full_width?={true}>
       <:membrete>
-        <.form for={%{}} as={:lugar} id="estado_form" phx-change="cambiar_estado" class="ubicacion">
-          <select name="cve_ent" class="membrete-select" aria-label="Estado">
-            {Phoenix.HTML.Form.options_for_select(@estados, @cve_ent)}
-          </select>
-        </.form>
+        <%!-- La zona común (docs/producto/zona.md), solo por municipio: las
+        cifras, el IMSS y la ENOE del buscador van por municipio. --%>
+        <div class="ubicacion ubicacion-buscador">
+          <.live_component
+            module={ZonaSelector}
+            id="zona"
+            zona={@zona}
+            scope={@current_scope}
+            etiqueta="Dónde"
+            dibujar?={false}
+            tipos={~w(estado municipio metropoli)}
+            placeholder="Estado, municipio o metrópoli"
+          />
+        </div>
       </:membrete>
 
       <div
@@ -972,6 +982,16 @@ defmodule MapoWeb.BuscadorLive.Index do
         true -> nil
       end
 
+    # Abre con la zona guardada de la cuenta si es de las que sirven aquí; si
+    # no, con el estado por omisión.
+    {zona, cve_ent} =
+      with %{} = guardada <- ZonaSelector.zona_inicial(socket.assigns.current_scope),
+           {:ok, ent, _} <- contexto(guardada) do
+        {guardada, ent}
+      else
+        _ -> {estado_zona(cve_ent), cve_ent}
+      end
+
     # El plano abre encuadrado en el estado elegido, no en México entero.
     socket =
       if connected?(socket) and cve_ent,
@@ -981,8 +1001,8 @@ defmodule MapoWeb.BuscadorLive.Index do
     {:ok,
      assign(socket,
        page_title: "Buscador",
-       estados: estados,
        cve_ent: cve_ent,
+       zona: zona,
        municipios: municipios_de(cve_ent),
        catalogo: catalogo,
        texto: "",
@@ -1005,24 +1025,51 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   @impl true
-  def handle_params(%{"q" => texto}, _uri, socket) when texto != "" do
+  # `?q=` sola es como siempre (los enlaces viejos); `zona=` pone antes el
+  # estado y, si la pregunta no nombra municipios, los de la zona.
+  def handle_params(%{"q" => texto} = params, _uri, socket) when texto != "" do
+    socket =
+      with clave when is_binary(clave) <- params["zona"],
+           {:ok, zona} <- ZonaSelector.resolver(clave),
+           {:ok, ent, _} <- contexto(zona) do
+        poner_contexto(socket, zona, ent)
+      else
+        _ -> socket
+      end
+
     {:noreply, interpretar(socket, String.slice(texto, 0, 300))}
   end
 
   def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
+  # Lo manda el selector de zona. La zona da el estado y llena el hueco de
+  # municipios (un estado lo deja vacío); lo que no es por municipio no entra.
   @impl true
-  def handle_event("cambiar_estado", %{"cve_ent" => cve_ent}, socket) do
-    {:noreply,
-     socket
-     |> assign(cve_ent: cve_ent, municipios: municipios_de(cve_ent))
-     |> cambiar_plantilla(%{socket.assigns.plantilla | "municipios" => []})
-     |> limpiar_resultado()
-     |> push_event("encuadrar_estado", %{cve_ent: cve_ent})}
+  def handle_info({:zona_elegida, zona}, socket) do
+    case contexto(zona) do
+      {:ok, ent, muns} ->
+        {:noreply,
+         socket
+         |> poner_contexto(zona, ent)
+         # Lo que se entendió del texto ya no es lo que dice la plantilla.
+         |> assign(reconocidos: [])
+         |> cambiar_plantilla(%{socket.assigns.plantilla | "municipios" => muns})
+         |> limpiar_resultado()
+         |> resolver_si_completa()}
+
+      {:error, mensaje} ->
+        anterior = socket.assigns.zona
+
+        {:noreply,
+         socket
+         |> put_flash(:error, mensaje)
+         |> push_event("zona_elegida", %{geojson: anterior && anterior["geojson"]})}
+    end
   end
 
   # Sugerencias mientras se escribe. Con la caja vacía se van (y vuelven
   # los ejemplos); una respuesta vieja que llega tarde no las revive.
+  @impl true
   def handle_event("escribir", %{"pregunta" => %{"texto" => texto}}, socket) do
     texto = String.slice(texto, 0, 300)
     socket = assign(socket, escrito: texto)
@@ -1042,7 +1089,7 @@ defmodule MapoWeb.BuscadorLive.Index do
 
     case String.trim(texto) do
       "" -> {:noreply, socket}
-      texto -> {:noreply, push_patch(socket, to: ~p"/buscador?#{[q: texto]}")}
+      texto -> {:noreply, push_patch(socket, to: ruta(texto, socket.assigns.zona))}
     end
   end
 
@@ -1051,12 +1098,15 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   def handle_event("editar", %{"plantilla" => params}, socket) do
-    {:noreply, cambiar_plantilla(socket, editar(socket.assigns.plantilla, params, socket))}
+    {:noreply,
+     socket
+     |> cambiar_plantilla(editar(socket.assigns.plantilla, params, socket))
+     |> sincronizar_zona()}
   end
 
   def handle_event("quitar_municipio", %{"cve" => cve}, socket) do
     plantilla = Map.update!(socket.assigns.plantilla, "municipios", &List.delete(&1, cve))
-    {:noreply, cambiar_plantilla(socket, plantilla)}
+    {:noreply, socket |> cambiar_plantilla(plantilla) |> sincronizar_zona()}
   end
 
   def handle_event("click_mapa", %{"lat" => lat, "lon" => lon}, socket) do
@@ -1331,7 +1381,8 @@ defmodule MapoWeb.BuscadorLive.Index do
           reconocidos: respuesta["reconocidos"],
           avisos: respuesta["avisos"]
         )
-        |> cambiar_plantilla(Map.merge(@vacia, plantilla))
+        |> cambiar_plantilla(con_municipios_de_zona(Map.merge(@vacia, plantilla), socket))
+        |> sincronizar_zona()
         |> limpiar_resultado()
         |> resolver_si_completa()
 
@@ -1573,6 +1624,90 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   defp vacio_para_nil(""), do: nil
   defp vacio_para_nil(valor), do: valor
+
+  # El enlace de una pregunta: la zona va solo si no es un estado entero (con
+  # el estado basta la pregunta, como en los enlaces de antes de la 29).
+  defp ruta(texto, %{"tipo" => t, "clave" => clave}) when t != "estado",
+    do: "/buscador?" <> URI.encode_query(q: texto) <> "&" <> ZonaSelector.query(zona: clave)
+
+  defp ruta(texto, _zona), do: "/buscador?" <> URI.encode_query(q: texto)
+
+  # Qué estado y qué municipios da una zona, o por qué no sirve aquí.
+  defp contexto(%{"tipo" => "estado", "clave" => "ent:" <> ent}), do: {:ok, ent, []}
+
+  defp contexto(%{"tipo" => t, "estados" => [ent], "municipios" => [_ | _] = ms})
+       when t in ~w(municipios metropoli),
+       do: {:ok, ent, Enum.map(ms, & &1["cve_mun"])}
+
+  defp contexto(%{"tipo" => t}) when t in ~w(municipios metropoli),
+    do:
+      {:error,
+       "Esa zona cruza estados y el buscador trabaja dentro de uno: elige los municipios de un solo estado."}
+
+  defp contexto(_zona),
+    do:
+      {:error,
+       "El buscador va por municipio: elige un estado, un municipio o una metrópoli. Una colonia o un dibujo se ven en el Mapa o en el Perfil."}
+
+  defp poner_contexto(socket, zona, ent) do
+    socket = assign(socket, zona: zona)
+
+    if ent == socket.assigns.cve_ent,
+      do: socket,
+      else: assign(socket, cve_ent: ent, municipios: municipios_de(ent))
+  end
+
+  defp estado_zona(nil), do: nil
+
+  defp estado_zona(cve_ent) do
+    case ZonaSelector.resolver("ent:" <> cve_ent) do
+      {:ok, zona} -> zona
+      {:error, _} -> nil
+    end
+  end
+
+  # Una pregunta sin municipios ("¿dónde pongo una florería?") toma los de la
+  # zona elegida; si los nombra, mandan los de la pregunta.
+  defp con_municipios_de_zona(%{"municipios" => []} = plantilla, socket) do
+    case socket.assigns.zona && contexto(socket.assigns.zona) do
+      {:ok, _ent, [_ | _] = muns} -> %{plantilla | "municipios" => muns}
+      _ -> plantilla
+    end
+  end
+
+  defp con_municipios_de_zona(plantilla, _socket), do: plantilla
+
+  # El hueco de municipios cambió a mano o con la pregunta: la zona lo sigue
+  # (sus municipios o, sin ninguno, el estado).
+  defp sincronizar_zona(%{assigns: %{plantilla: plantilla, cve_ent: ent, zona: zona}} = socket)
+       when is_binary(ent) do
+    muns = plantilla["municipios"]
+
+    actuales =
+      case zona && contexto(zona) do
+        {:ok, ^ent, ms} -> Enum.sort(ms)
+        _ -> nil
+      end
+
+    if actuales == Enum.sort(muns) do
+      socket
+    else
+      clave =
+        if muns == [], do: "ent:" <> ent, else: "mun:" <> Enum.map_join(muns, ",", &(ent <> &1))
+
+      case ZonaSelector.resolver(clave) do
+        {:ok, nueva} ->
+          socket
+          |> assign(zona: nueva)
+          |> push_event("zona_elegida", %{geojson: nueva["geojson"]})
+
+        {:error, _} ->
+          socket
+      end
+    end
+  end
+
+  defp sincronizar_zona(socket), do: socket
 
   defp municipios_de(nil), do: []
 

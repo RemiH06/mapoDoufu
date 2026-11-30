@@ -35,7 +35,9 @@ junto a las capas y quien pregunta decide.
 - **Rubro**: uno de `mapo_core/src/mapo_core/rubros/rubros.csv`,
   reconocido por su nombre o sus sinónimos. También se puede preguntar
   por un **sector** completo ("¿cuántos negocios de salud...?").
-- **Municipios**: uno o varios, del catálogo de la base (multiselección).
+- **Municipios**: uno o varios, del catálogo de la base (multiselección). Desde la
+  29 también salen de la zona común del membrete: estado, municipio o metrópoli
+  (`zona.md`, "En /buscador").
 - **Punto**: la ubicación del navegador o un clic en el mapa.
 - **Minutos**: entero positivo; las isócronas no tienen tope propio.
 - **Rango de edad**: solo los grupos que trae el censo por AGEB: 0 a 2,
