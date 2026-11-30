@@ -673,6 +673,11 @@
     max-width: 64rem;
     margin: 0 auto;
   }
+  /* Con un solo papel (el cruce antes de cruzar) no queda una columna vacía. */
+  .equipo:not(:has(> :nth-child(2))) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 42rem;
+  }
   @media (max-width: 900px) {
     .equipo {
       grid-template-columns: minmax(0, 1fr);
