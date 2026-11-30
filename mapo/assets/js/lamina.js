@@ -45,6 +45,8 @@ function pagina({tamano, orientacion}) {
 
 // Las de Mapo (priv/static/fonts), con los pesos que hay de cada una.
 const FAMILIAS = {
+  "IBM Plex Sans": {archivo: "ibm-plex-sans", pesos: [400, 500, 600]},
+  "IBM Plex Sans Condensed": {archivo: "ibm-plex-sans-condensed", pesos: [500, 600, 700]},
   "Barlow": {archivo: "barlow", pesos: [400, 500, 600]},
   "Barlow Condensed": {archivo: "barlow-condensed", pesos: [500, 600, 700]},
   "IBM Plex Mono": {archivo: "ibm-plex-mono", pesos: [400, 500]},
@@ -52,7 +54,7 @@ const FAMILIAS = {
   "Architects Daughter": {archivo: "architects-daughter", pesos: [400]},
   "Caveat": {archivo: "caveat", pesos: [500]},
 }
-export const TITULARES = ["Barlow Condensed", "Barlow", "Special Elite", "Architects Daughter", "Caveat", "IBM Plex Mono"]
+export const TITULARES = ["IBM Plex Sans Condensed", "IBM Plex Sans", "Barlow Condensed", "Barlow", "Special Elite", "Architects Daughter", "Caveat", "IBM Plex Mono"]
 
 const pesoCercano = (familia, peso) =>
   FAMILIAS[familia].pesos.reduce((a, b) => Math.abs(b - peso) < Math.abs(a - peso) ? b : a)
@@ -484,19 +486,19 @@ function bloqueSVG(bloque, ancho, L, c) {
 // Tamaños de letra de la lámina, a escala `k` (se encogen si no cabe).
 function letras(opciones, k) {
   const infografia = opciones.modo === "infografia"
-  const titular = infografia ? opciones.tipografia : "Barlow Condensed"
+  const titular = infografia ? opciones.tipografia : "IBM Plex Sans Condensed"
   return {
     titulo: letra(titular, 700, (infografia ? 34 : 24) * k),
-    bajada: letra("Barlow", 400, (infografia ? 12.5 : 10.5) * k),
-    lugar: letra("Barlow Condensed", 600, 11 * k),
-    seccion: letra("Barlow Condensed", 700, 9.5 * k),
-    bloque: letra("Barlow Condensed", 700, 10 * k),
-    subtitulo: letra("Barlow", 600, 8 * k),
-    fila: letra("Barlow", 400, 8 * k),
-    nota: letra("Barlow", 400, 7 * k),
+    bajada: letra("IBM Plex Sans", 400, (infografia ? 12.5 : 10.5) * k),
+    lugar: letra("IBM Plex Sans Condensed", 600, 11 * k),
+    seccion: letra("IBM Plex Sans Condensed", 700, 9.5 * k),
+    bloque: letra("IBM Plex Sans Condensed", 700, 10 * k),
+    subtitulo: letra("IBM Plex Sans", 600, 8 * k),
+    fila: letra("IBM Plex Sans", 400, 8 * k),
+    nota: letra("IBM Plex Sans", 400, 7 * k),
     cifra: letra("IBM Plex Mono", 400, 6.5 * k),
-    pie: letra("Barlow", 400, 6.8 * k),
-    marca: letra("Barlow", 600, 8 * k),
+    pie: letra("IBM Plex Sans", 400, 6.8 * k),
+    marca: letra("IBM Plex Sans", 600, 8 * k),
   }
 }
 
@@ -554,7 +556,7 @@ export async function componer(opciones, servidor, foto, frontera) {
   const placaH = Math.max(34 * plan.k, barra.alto + 14)
   const px = xp + 8, py = yp + altoPlano - placaH - 8
   svg += `<rect x="${n(px)}" y="${n(py)}" width="${n(placaW)}" height="${n(placaH)}" fill="${c.papel}" fill-opacity="0.88" stroke="${c.linea}" stroke-width="0.5"/>`
-  svg += `<g transform="translate(${n(px + 8)} ${n(py + 5)}) scale(${n(plan.k)})">${norte(letra("Barlow Condensed", 700, 7), c.tinta, c.papel)}</g>`
+  svg += `<g transform="translate(${n(px + 8)} ${n(py + 5)}) scale(${n(plan.k)})">${norte(letra("IBM Plex Sans Condensed", 700, 7), c.tinta, c.papel)}</g>`
   if (barra.ancho) svg += `<g transform="translate(${n(px + 30 * plan.k + 14)} ${n(py + (placaH - barra.alto) / 2 + 2)})">${barra.svg}</g>`
   else if (tomada.metros === null) svg += textoSVG(["Vista inclinada: sin escala"], px + 30 * plan.k + 10, py + placaH / 2 - L.cifra.tam / 2, L.cifra, c.tenue)
 
@@ -724,7 +726,7 @@ function planear({W, H, M, k, horizontal, infografia, opciones, servidor, bloque
 function usadas(L, opciones) {
   const set = new Map()
   for (const t of Object.values(L)) set.set(`${t.familia}|${t.peso}`, t)
-  set.set("Barlow Condensed|700", letra("Barlow Condensed", 700, 7))
+  set.set("IBM Plex Sans Condensed|700", letra("IBM Plex Sans Condensed", 700, 7))
   return [...set.values()]
 }
 

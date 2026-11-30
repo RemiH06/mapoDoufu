@@ -381,6 +381,8 @@ defmodule MapoWeb.MapaLive.Index do
     assigns =
       assign(assigns,
         titulares: [
+          "IBM Plex Sans Condensed",
+          "IBM Plex Sans",
           "Barlow Condensed",
           "Barlow",
           "Special Elite",
@@ -1437,7 +1439,7 @@ defmodule MapoWeb.MapaLive.Index do
         <p class="cinta-texto">
           {if @color == "ruta",
             do: "Cada ruta con el color que le da su GTFS; el grosor dice cada cuánto pasa.",
-            else: "Más gruesa y con más tinta, pasa más seguido."} Pasa el cursor por una para resaltarla.
+            else: "Más gruesa y con más tinta, pasa más seguido."} Toca una para resaltarla.
         </p>
 
         <ul class={["cinta-clases", @color == "ruta" && "sin-tinta"]} aria-label="Cada cuánto pasa">

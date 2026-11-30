@@ -425,10 +425,6 @@
   .menu-rubros::backdrop {
     background: color-mix(in srgb, #000 22%, transparent);
   }
-  .menu-rubros::before,
-  .menu-rubros::after {
-    display: none;
-  }
   .menu-rubros .campo {
     position: sticky;
     z-index: 1;

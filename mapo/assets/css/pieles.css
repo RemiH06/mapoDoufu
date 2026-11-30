@@ -31,7 +31,7 @@
   --line: #6A7C9A;
   --accent: #B3301C;
   --film: #1A3A6B;
-  --mano: "Architects Daughter", cursive;
+  --mano: var(--sans);
 }
 [data-theme="dark"] [data-piel="urbanismo"],
 [data-theme="dark"][data-piel="urbanismo"] {
@@ -42,7 +42,7 @@
   --line: #7E98BE;
   --accent: #FF9E85;
   --film: #BFD8FF;
-  --mano: "Architects Daughter", cursive;
+  --mano: var(--sans);
 }
 
 [data-piel="demografia"] {
@@ -53,7 +53,7 @@
   --line: #8F6E76;
   --accent: #1F4E8C;
   --film: #6B1A2A;
-  --mano: "Architects Daughter", cursive;
+  --mano: var(--sans);
 }
 [data-theme="dark"] [data-piel="demografia"],
 [data-theme="dark"][data-piel="demografia"] {
@@ -64,7 +64,7 @@
   --line: #A88089;
   --accent: #9CC3FF;
   --film: #F2A0B0;
-  --mano: "Architects Daughter", cursive;
+  --mano: var(--sans);
 }
 
 [data-piel="comercio"] {
@@ -75,7 +75,7 @@
   --line: #6F8574;
   --accent: #B3301C;
   --film: #2A6B3A;
-  --mano: "Caveat", cursive;
+  --mano: var(--sans);
 }
 [data-theme="dark"] [data-piel="comercio"],
 [data-theme="dark"][data-piel="comercio"] {
@@ -86,7 +86,7 @@
   --line: #84A48D;
   --accent: #FF9E85;
   --film: #9FE3B0;
-  --mano: "Caveat", cursive;
+  --mano: var(--sans);
 }
 
 [data-piel="consumo"] {
@@ -97,7 +97,7 @@
   --line: #8C7C58;
   --accent: #1F4E8C;
   --film: #8A6414;
-  --mano: "Caveat", cursive;
+  --mano: var(--sans);
 }
 [data-theme="dark"] [data-piel="consumo"],
 [data-theme="dark"][data-piel="consumo"] {
@@ -108,7 +108,7 @@
   --line: #A8976E;
   --accent: #9CC3FF;
   --film: #F0CC7A;
-  --mano: "Caveat", cursive;
+  --mano: var(--sans);
 }
 
 [data-piel="seguridad"] {
@@ -119,7 +119,7 @@
   --line: #85738F;
   --accent: #B3301C;
   --film: #4A1A6B;
-  --mano: "Special Elite", cursive;
+  --mano: var(--sans);
 }
 [data-theme="dark"] [data-piel="seguridad"],
 [data-theme="dark"][data-piel="seguridad"] {
@@ -130,7 +130,7 @@
   --line: #A0937C;
   --accent: #FF9E85;
   --film: #D6B4F2;
-  --mano: "Special Elite", cursive;
+  --mano: var(--sans);
 }
 
 [data-piel="laboral"] {
@@ -141,7 +141,7 @@
   --line: #6C878A;
   --accent: #B3301C;
   --film: #1E5F66;
-  --mano: "Caveat", cursive;
+  --mano: var(--sans);
 }
 [data-theme="dark"] [data-piel="laboral"],
 [data-theme="dark"][data-piel="laboral"] {
@@ -152,7 +152,7 @@
   --line: #80A3A6;
   --accent: #FF9E85;
   --film: #8FD8DE;
-  --mano: "Caveat", cursive;
+  --mano: var(--sans);
 }
 
 [data-piel="movilidad"] {
@@ -163,7 +163,7 @@
   --line: #8A7360;
   --accent: #1F4E8C;
   --film: #C4691A;
-  --mano: "Architects Daughter", cursive;
+  --mano: var(--sans);
 }
 [data-theme="dark"] [data-piel="movilidad"],
 [data-theme="dark"][data-piel="movilidad"] {
@@ -174,5 +174,5 @@
   --line: #A88D74;
   --accent: #9CC3FF;
   --film: #F5C48F;
-  --mano: "Architects Daughter", cursive;
+  --mano: var(--sans);
 }

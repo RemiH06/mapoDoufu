@@ -60,7 +60,7 @@ defmodule MapoWeb.PerfilSimilares do
     ~H"""
     <section
       id="similares"
-      class="similares pegado sin-cinta"
+      class="similares pegado"
       data-piel="urbanismo"
       aria-labelledby="t-sim"
     >

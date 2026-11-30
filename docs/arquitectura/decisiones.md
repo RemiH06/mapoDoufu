@@ -101,10 +101,18 @@ la pantalla era un dashboard genérico.
   tocar la sección despliega las demás, el modo y la cuenta. La fila de
   la vista (estado y municipio) va debajo, a todo lo ancho. "Cuenta" es un
   desplegable con el correo, Configuración y Salir en todos los tamaños.
-- **Impreso contra anotado:** los datos van en Barlow y Barlow
-  Condensed, las cifras en IBM Plex Mono. Lo que decide el equipo va a
-  mano (Architects Daughter) y en lápiz rojo: la capa "Tus marcas", el
-  rótulo, la ubicación. Las marcas nunca se mezclan con lo impreso.
+- **Impreso contra anotado:** una sola familia, IBM Plex (sesión 29):
+  Plex Sans para texto, Plex Sans Condensed para títulos y pestañas, Plex
+  Mono para cifras. Lo que decide el equipo (la capa "Tus marcas", el
+  rótulo, la ubicación) va en la misma familia y en acento. Hasta la 29 iba
+  en Barlow con letras a mano (Architects Daughter, Caveat, Special
+  Elite) que hacían que Mapo se sintiera plantilla; quedan solo como opción
+  de la infografía del mapa completo.
+- **Sin cinta adhesiva ni bandas (sesión 29):** los papeles llevan su borde
+  de tinta y nada más; solo urbanismo (cuadrícula) y demografía (renglones)
+  conservan un fondo muy tenue. Las tiras de cinta en las esquinas y los
+  motivos con bandas (franja de precaución, banda de checador, margen rojo)
+  eran ambiente, no información.
 - **Dos modos:** claro (papel) y oscuro (en urbanismo, una cianotipia
   profunda `#0F2444`, ya no el azul medio de la segunda versión). Hasta
   la sesión 29a el mapa base (mosaicos de OSM) se reimprimía con las
@@ -113,8 +121,8 @@ la pantalla era un dashboard genérico.
   (ver "Plano común" abajo): el color es de los datos.
 - **Pieles por enfoque, como los biomas de tarot.** La mesa (membrete,
   rótulo, charola, impreso contra anotado) es la base; cada enfoque trae
-  su documento, sus tintas de día y de noche, su motivo de papel, su letra
-  a mano y el nombre de sus dos modos. El color de cada piel es también el
+  su documento, sus tintas de día y de noche y el nombre de sus dos modos
+  (el motivo de papel y la letra a mano de la tabla se retiraron en la 29). El color de cada piel es también el
   de sus capas en el mapa.
 
   | Piel | Documento | Motivo del papel | Letra a mano | Película |

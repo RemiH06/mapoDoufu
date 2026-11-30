@@ -286,7 +286,7 @@ defmodule MapoWeb.BuscadorLive.Index do
         }
       </script>
 
-      <p :if={@resolviendo} class="consultando aviso-plano pegado sin-cinta">
+      <p :if={@resolviendo} class="consultando aviso-plano pegado">
         Resolviendo con las fuentes, tarda unos segundos.
       </p>
 
