@@ -18,6 +18,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.Leyenda
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
+  alias MapoWeb.Presentes
 
   # Cada capa es un acetato sobre el plano (docs/arquitectura/decisiones.md,
   # "Concepto visual"). El orden de la lista es el orden de la pila: la
@@ -117,8 +118,7 @@ defmodule MapoWeb.MapaLive.Index do
         hidden={@elegida != "marcas"}
         aria-label="Tus marcas"
       >
-        <button type="button" class="asa" data-asa aria-label="Cambiar el alto de la cinta">
-        </button>
+        <button type="button" class="asa" data-asa aria-label="Cambiar el alto de la cinta"></button>
         <div class="cinta-titulo">
           <h2>Tus marcas</h2>
 
@@ -164,6 +164,7 @@ defmodule MapoWeb.MapaLive.Index do
           </.link>
         </p>
         <Marcas.lapices :if={@sesion} marcas={@marcas} yo={@current_scope.user.email} />
+        <Presentes.presentes :if={@sesion} presentes={@presentes} />
       </section>
 
       <section
@@ -173,8 +174,7 @@ defmodule MapoWeb.MapaLive.Index do
         hidden={@elegida != id}
         aria-label={@capas[id].nombre}
       >
-        <button type="button" class="asa" data-asa aria-label="Cambiar el alto de la cinta">
-        </button>
+        <button type="button" class="asa" data-asa aria-label="Cambiar el alto de la cinta"></button>
         <div class="cinta-titulo">
           <h2>{@capas[id].nombre}</h2>
 
@@ -1941,6 +1941,7 @@ defmodule MapoWeb.MapaLive.Index do
        elegida: nil,
        sesiones: sesiones,
        sesion: nil,
+       presentes: [],
        herramienta: "punto",
        marcas: %{},
        url_params: [],
@@ -2481,10 +2482,14 @@ defmodule MapoWeb.MapaLive.Index do
   def handle_info(mensaje, socket) when Marcas.mensaje_de_marca(mensaje),
     do: {:noreply, Marcas.mensaje(mensaje, socket)}
 
-  # El tópico de la sesión también lleva la presencia de /sesiones/:id; aquí
-  # no se muestra.
-  def handle_info(%Phoenix.Socket.Broadcast{event: "presence_diff"}, socket),
-    do: {:noreply, socket}
+  # El tópico de la sesión lleva también quién la está viendo (aquí o en
+  # /sesiones/:id): sus caras van en la cinta de "Tus marcas".
+  def handle_info(%Phoenix.Socket.Broadcast{event: "presence_diff"}, socket) do
+    case socket.assigns.sesion do
+      nil -> {:noreply, socket}
+      sesion -> {:noreply, assign(socket, presentes: presentes(socket, sesion))}
+    end
+  end
 
   # Cambia la sesión de "Tus marcas": deja el tópico de la anterior, se
   # suscribe a la nueva y le manda al hook sus marcas. Solo se aceptan
@@ -2505,21 +2510,36 @@ defmodule MapoWeb.MapaLive.Index do
         if id, do: put_flash(socket, :error, "Esa sesión no es de tus equipos."), else: socket
 
       true ->
-        if previa && connected?(socket), do: Sesiones.unsubscribe_sesion(previa.id)
-        if nueva && connected?(socket), do: Sesiones.subscribe_sesion(nueva.id)
+        scope = socket.assigns.current_scope
+
+        if previa && connected?(socket) do
+          Sesiones.unsubscribe_sesion(previa.id)
+          Presentes.salir(Sesiones.topico_sesion(previa.id), scope)
+        end
+
+        lapiz = nueva && Teams.lapiz_in_team(scope, nueva.team_id)
+
+        if nueva && connected?(socket) do
+          Sesiones.subscribe_sesion(nueva.id)
+          Presentes.entrar(Sesiones.topico_sesion(nueva.id), scope, lapiz)
+        end
+
         anotaciones = if nueva, do: Sesiones.list_anotaciones(nueva.id), else: []
 
         socket
-        |> assign(sesion: nueva)
+        |> assign(sesion: nueva, presentes: if(nueva, do: presentes(socket, nueva), else: []))
         |> Marcas.poner(anotaciones)
         |> assign(elegida: if(nueva, do: "marcas", else: socket.assigns.elegida))
         |> push_event("marcas", %{
           anotaciones: Enum.map(anotaciones, &Anotacion.a_mapa/1),
-          lapiz: if(nueva, do: Teams.lapiz_in_team(socket.assigns.current_scope, nueva.team_id))
+          lapiz: lapiz
         })
         |> modo_marcas()
     end
   end
+
+  defp presentes(socket, sesion),
+    do: Presentes.lista(Sesiones.topico_sesion(sesion.id), socket.assigns.current_scope.user.id)
 
   # Viene de "Ver en el mapa" en la página de datos del equipo.
   defp abrir_capa_de_la_url(socket, id) when id in [nil, ""], do: socket

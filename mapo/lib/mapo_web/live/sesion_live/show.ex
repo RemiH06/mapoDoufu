@@ -7,6 +7,7 @@ defmodule MapoWeb.SesionLive.Show do
   alias Mapo.Sesiones.Anotacion
   alias Mapo.Teams
   alias MapoWeb.Marcas
+  alias MapoWeb.Presentes
 
   @impl true
   def render(assigns) do
@@ -45,20 +46,7 @@ defmodule MapoWeb.SesionLive.Show do
           Ver las marcas con las capas de datos
         </.link>
 
-        <p class="presentes">
-          <%= if @presentes == [] do %>
-            <span class="secundario">Nadie más está viendo la sesión.</span>
-          <% else %>
-            <span class="secundario">Viendo ahora:</span>
-            <span
-              :for={{correo, lapiz} <- @presentes}
-              class="mano"
-              style={"color: var(--lapiz-#{lapiz})"}
-            >
-              {correo}
-            </span>
-          <% end %>
-        </p>
+        <Presentes.presentes presentes={@presentes} />
       </section>
     </Layouts.app>
     """
@@ -75,11 +63,7 @@ defmodule MapoWeb.SesionLive.Show do
     if connected?(socket) do
       Sesiones.subscribe_sesion(sesion.id)
 
-      {:ok, _ref} =
-        MapoWeb.Presence.track(self(), topico, to_string(scope.user.id), %{
-          email: scope.user.email,
-          lapiz: lapiz
-        })
+      Presentes.entrar(topico, scope, lapiz)
     end
 
     anotaciones = Sesiones.list_anotaciones(sesion.id)
@@ -93,7 +77,7 @@ defmodule MapoWeb.SesionLive.Show do
        topico: topico,
        lapiz: lapiz,
        herramienta: "punto",
-       presentes: presentes_en(topico, scope.user.id),
+       presentes: Presentes.lista(topico, scope.user.id),
        anotaciones_json: Enum.map(anotaciones, &Anotacion.a_mapa/1)
      )}
   end
@@ -110,19 +94,6 @@ defmodule MapoWeb.SesionLive.Show do
 
   def handle_info(%Phoenix.Socket.Broadcast{event: "presence_diff"}, socket) do
     propio_id = socket.assigns.current_scope.user.id
-    {:noreply, assign(socket, presentes: presentes_en(socket.assigns.topico, propio_id))}
-  end
-
-  # Excluye al propio usuario: a nadie le hace falta que le digan que el
-  # mismo esta viendo la sesion, solo interesa quien mas esta ahi.
-  defp presentes_en(topico, propio_user_id) do
-    propio_key = to_string(propio_user_id)
-
-    topico
-    |> MapoWeb.Presence.list()
-    |> Enum.reject(fn {key, _} -> key == propio_key end)
-    |> Enum.map(fn {_user_id, %{metas: [meta | _]}} -> {meta.email, meta.lapiz} end)
-    |> Enum.uniq()
-    |> Enum.sort()
+    {:noreply, assign(socket, presentes: Presentes.lista(socket.assigns.topico, propio_id))}
   end
 end

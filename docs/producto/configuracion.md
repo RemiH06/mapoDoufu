@@ -16,8 +16,8 @@ se vuelve a revisar, porque el plazo se vence con la página abierta.
 
 ## Apartados
 
-- **Cuenta:** correo (con enlace de confirmación al nuevo) y la zona en la que opera,
-  con el mismo selector de las vistas (`docs/producto/zona.md`).
+- **Cuenta:** foto (abajo), correo (con enlace de confirmación al nuevo) y la zona en
+  la que opera, con el mismo selector de las vistas (`docs/producto/zona.md`).
 - **Seguridad:** contraseña (de 12 a 72 caracteres; al guardarla se cierran las demás
   sesiones), segundo factor, sesiones abiertas y registro de actividad (abajo).
 - **Apariencia:** tema y accesibilidad (abajo).
@@ -151,6 +151,23 @@ correo, segundo factor activado o desactivado, códigos nuevos o usados, passkey
 agregadas o quitadas y sesiones cerradas, con IP y navegador. Se ven los últimos 50; `Mapo.Limpieza` borra cada hora lo
 de más de 90 días. A quien intenta entrar no se le dice si el correo existe; lo ve la
 persona dueña de la cuenta.
+
+## Foto de perfil
+
+Sesión 29. Sirve para ver quién está conectado a una sesión del equipo (`marcas.md`).
+
+- **En el navegador** (`assets/js/foto_perfil.js`): la imagen se recorta cuadrada al
+  centro, se reduce a 256 px y se vuelve a codificar en JPEG al 85 %. No sube la foto
+  original ni su EXIF (en un celular trae el lugar donde se tomó). La orientación del
+  EXIF se aplica antes. Un formato que el navegador no abre (HEIC en algunos) se dice.
+- **En el servidor** (`Mapo.Accounts.Foto`): solo JPEG (empieza con `FF D8 FF`) y de 100 KB
+  o menos; no se decodifica. Va en su propia tabla (`fotos_perfil`), no en `users`, y se
+  borra con la cuenta.
+- **Quién la ve:** `/fotos/:id` responde solo a la persona y a quien comparte algún equipo
+  con ella; a los demás, 404 sin decir si hay foto. Se sirve como `image/jpeg` con
+  `nosniff` y caché privada; la URL lleva la versión (`?v=`), así que al cambiarla no se
+  ve la vieja.
+- Sin foto, la cara son las iniciales del correo en el color del lápiz.
 
 ## Avisos por correo
 

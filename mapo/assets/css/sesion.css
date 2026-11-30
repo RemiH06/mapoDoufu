@@ -46,21 +46,6 @@
   .hoja-sesion .pista {
     margin-top: 0;
   }
-  .presentes {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
-    font-size: 15px;
-  }
-  .presentes .secundario {
-    font-family: var(--cond);
-    color: var(--text2);
-  }
-  .presentes .mano {
-    font-size: 16px;
-    overflow-wrap: anywhere;
-  }
 
   /* La marca: un punto rodeado a mano y la nota en lápiz, con halo del papel
      para leerse sobre el plano. */

@@ -35,6 +35,7 @@ import {MapasChicos} from "./mapas_chicos"
 import {PerfilMapa} from "./perfil_mapa"
 import {Passkey, PasskeyNueva} from "./passkey"
 import {Lamina} from "./lamina"
+import {FotoPerfil} from "./foto_perfil"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -53,6 +54,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     PerfilMapa,
     Passkey,
     PasskeyNueva,
+    FotoPerfil,
   },
 })
 

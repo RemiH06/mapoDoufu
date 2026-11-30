@@ -16,7 +16,7 @@ defmodule MapoWeb.ConfigLive.Index do
   alias Mapo.Accounts
   alias Mapo.MapoCore
   alias Mapo.Accounts.Seguridad, as: Seg
-  alias Mapo.Accounts.{Baja, Exportar, Passkeys}
+  alias Mapo.Accounts.{Baja, Exportar, Foto, Passkeys}
   alias Mapo.Reportes
   alias MapoWeb.ConfigLive.Ayuda
   alias MapoWeb.ConfigLive.Cuenta
@@ -72,6 +72,41 @@ defmodule MapoWeb.ConfigLive.Index do
 
   defp apartado(%{apartado: "cuenta"} = assigns) do
     ~H"""
+    <div class="doc-seccion">
+      <h2>Foto</h2>
+      <p class="secundario">
+        Para que tu equipo vea quién está conectado a una sesión. Solo la ve quien comparte
+        equipo contigo. Se recorta cuadrada y se reduce en tu navegador antes de subir, sin
+        los datos de la foto original (como el lugar donde se tomó).
+      </p>
+
+      <div class="foto-perfil">
+        <MapoWeb.Presentes.cara
+          id={@current_scope.user.id}
+          email={@current_scope.user.email}
+          lapiz={1}
+          foto={@foto}
+          tamano="grande"
+        />
+        <div class="foto-acciones">
+          <div id="foto-elegir" phx-hook="FotoPerfil" data-upload="foto">
+            <label class="boton">
+              {if @foto, do: "Cambiar foto", else: "Poner foto"}
+              <input type="file" accept="image/*" class="sr-only" data-foto />
+            </label>
+          </div>
+          <.button :if={@foto} type="button" phx-click="quitar_foto" class="boton">
+            Quitar
+          </.button>
+        </div>
+      </div>
+
+      <form id="foto_form" phx-change="foto_validar" phx-submit="foto_validar">
+        <.live_file_input upload={@uploads.foto} class="sr-only" tabindex="-1" />
+      </form>
+      <p :for={e <- errores_foto(@uploads.foto)} class="aviso">{error_foto(e)}</p>
+    </div>
+
     <div class="doc-seccion">
       <h2>Correo</h2>
 
@@ -423,10 +458,54 @@ defmodule MapoWeb.ConfigLive.Index do
        resumen: nil,
        que_pasa: nil,
        reportes: [],
-       reporte_form: to_form(Reportes.change(), as: "reporte")
+       reporte_form: to_form(Reportes.change(), as: "reporte"),
+       foto: Foto.versiones([user.id])[user.id]
+     )
+     |> allow_upload(:foto,
+       accept: ~w(.jpg .jpeg),
+       max_entries: 1,
+       max_file_size: Foto.max_bytes(),
+       auto_upload: true,
+       progress: &foto_subida/3
      )
      |> assign_pref_form()}
   end
+
+  # La foto la sube el hook FotoPerfil ya recortada y en JPEG; al terminar se
+  # guarda y se avisa en el registro de la cuenta.
+  defp foto_subida(:foto, entrada, socket) do
+    if entrada.done? do
+      user = socket.assigns.current_scope.user
+
+      imagen =
+        consume_uploaded_entry(socket, entrada, fn %{path: ruta} -> {:ok, File.read!(ruta)} end)
+
+      case Foto.guardar(user.id, imagen) do
+        {:ok, _} ->
+          {:noreply,
+           socket
+           |> assign(foto: Foto.versiones([user.id])[user.id])
+           |> put_flash(:info, "Foto guardada.")}
+
+        {:error, motivo} when is_binary(motivo) ->
+          {:noreply, put_flash(socket, :error, motivo)}
+
+        {:error, _} ->
+          {:noreply, put_flash(socket, :error, "No se pudo guardar la foto.")}
+      end
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp errores_foto(subida) do
+    Enum.uniq(upload_errors(subida) ++ Enum.flat_map(subida.entries, &upload_errors(subida, &1)))
+  end
+
+  defp error_foto(:too_large), do: "La foto pesa demasiado aun reducida; prueba con otra."
+  defp error_foto(:not_accepted), do: "La foto tiene que ser una imagen."
+  defp error_foto(:too_many_files), do: "Una sola foto."
+  defp error_foto(_), do: "No se pudo subir la foto."
 
   @impl true
   def handle_params(%{"apartado" => apartado}, _uri, socket) when apartado in @claves do
@@ -492,6 +571,22 @@ defmodule MapoWeb.ConfigLive.Index do
   def handle_info({:email, _correo}, socket), do: {:noreply, socket}
 
   @impl true
+  def handle_event("foto_validar", _params, socket), do: {:noreply, socket}
+
+  def handle_event("foto_ilegible", _params, socket),
+    do:
+      {:noreply,
+       put_flash(
+         socket,
+         :error,
+         "Tu navegador no pudo abrir esa imagen. Prueba con una JPEG o PNG."
+       )}
+
+  def handle_event("quitar_foto", _params, socket) do
+    Foto.quitar(socket.assigns.current_scope.user.id)
+    {:noreply, socket |> assign(foto: nil) |> put_flash(:info, "Foto quitada.")}
+  end
+
   def handle_event("preferencias", %{"preferencias" => params}, socket) do
     case Accounts.update_preferencias(socket.assigns.current_scope, params) do
       {:ok, user} ->

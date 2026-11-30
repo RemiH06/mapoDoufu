@@ -5,6 +5,12 @@ ponen en `/sesiones/:id` o en la capa "Tus marcas" de `/mapa` (`?sesion=ID`): es
 marca en los dos lados y llega en vivo a quien tenga la sesión abierta. Cualquier miembro
 las pone, edita y borra.
 
+**Quién está viendo la sesión** (sesión 29, `MapoWeb.Presentes`): "Viendo ahora" con la
+cara de cada quien (su foto de perfil o sus iniciales, con el borde de su lápiz), en
+`/sesiones/:id` y en la cinta de "Tus marcas" de `/mapa`. Las dos vistas se registran en
+el mismo tópico, así que alguien en `/mapa` sale para quien está en la sesión y al revés.
+Al cambiar de sesión en `/mapa` se sale de la anterior. La propia persona no sale.
+
 ## Formas
 
 | Forma | Cómo se dibuja | Qué se guarda | La ficha dice |
