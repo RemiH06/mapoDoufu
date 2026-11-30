@@ -250,9 +250,14 @@ export function alcanzar(map, popup) {
 export function clics(map, {vacio, activo = () => true, cursor = () => ""} = {}) {
   const manejadores = new Map()
   const vivas = () => [...manejadores.keys()].filter(id => map.getLayer(id))
+  // Primero el punto exacto; si no toca nada, un cuadro de 5 px alrededor: una
+  // ruta de 2 px o un punto chico casi no se atinaban (sesión 29).
+  const holgura = 5
   const encima = punto => {
     const ids = vivas()
-    return activo() && ids.length ? map.queryRenderedFeatures(punto, {layers: ids})[0] : null
+    if (!activo() || !ids.length) return null
+    return map.queryRenderedFeatures(punto, {layers: ids})[0] ??
+      map.queryRenderedFeatures([[punto.x - holgura, punto.y - holgura], [punto.x + holgura, punto.y + holgura]], {layers: ids})[0] ?? null
   }
   map.on("click", e => {
     // Las marcas (DOM) y las fichas tienen sus propios clics; al dibujar una

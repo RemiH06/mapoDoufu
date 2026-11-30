@@ -21,8 +21,9 @@ por qué). `cve_ent` y `cve_mun` siguen sirviendo, como un municipio:
   color de cada ruta; el grosor sigue diciendo la frecuencia y todas llevan halo, porque
   hay colores que se pierden en el fondo. Al poner el acetato se elige solo: el de cada
   ruta con 20 o menos, la tinta única con más (cientos de colores son confeti).
-- **Resalte:** pasar el cursor por una ruta la dibuja encima, más gruesa y con halo de
-  tinta de texto.
+- **Resalte:** tocar una ruta la dibuja encima, más gruesa y con halo de tinta de
+  texto, junto con su ficha; se quita al tocar otra o fuera de las rutas. Hasta la 29
+  seguía al cursor: con cientos encimadas parecía que se prendían rutas al azar.
 - **De OSM** si ningún GTFS lo toca: el trazo, sin horarios, todo punteado, y la cinta
   lo dice. Nunca se mezclan: donde hay GTFS, OSM no sale.
 - **Sin nada:** "Ningún GTFS ni OpenStreetMap tiene rutas que pasen por Autlán de

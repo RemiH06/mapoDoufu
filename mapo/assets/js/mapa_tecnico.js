@@ -65,7 +65,6 @@ const ZOOM_PARADAS = 13
 // Transporte: más seguido, más tinta y más grueso; sin horario, punteado.
 const CLASES_CON_HORARIO = ["10", "15", "30", "mas"]
 const MASIVO = ["metro", "tren", "tren_ligero", "monorriel", "cable", "funicular"]
-const RESALTE = ["lineas", "sin-horario"]
 
 const raiz = document.documentElement
 const tinta = nombre => css(nombre)
@@ -113,8 +112,6 @@ export const MapaTecnico = {
         })
         this.marcas = new Marcas(map, ml, {push: (e, p) => this.pushEvent(e, p), clic: this.clic})
         this.marcas.activar(false)
-        map.on("mousemove", e => this._resaltar(e.point))
-        map.on("mouseout", () => this._resaltar(null))
       })
     const cuando = alListo(this, this.listo)
     // La zona del membrete (selector común): su contorno se queda como guía.
@@ -196,21 +193,14 @@ export const MapaTecnico = {
     }))
   },
 
-  // Una ruta bajo el cursor se resalta: con cientos encimadas en el centro,
-  // es la forma de seguir una sola.
-  _resaltar(punto) {
-    if (this.pendienteResalte) return
-    this.pendienteResalte = requestAnimationFrame(() => {
-      this.pendienteResalte = null
-      const p = "a-transporte:"
-      if (!this.map.getLayer(`${p}resalte`)) return
-      const capas = RESALTE.map(c => `${p}${c}`).filter(id => this.map.getLayer(id))
-      const f = punto && !this._dibujando() ? this.map.queryRenderedFeatures(punto, {layers: capas})[0] : null
-      const i = f ? f.properties._i : -1
-      if (i === this.rutaResaltada) return
-      this.rutaResaltada = i
-      for (const c of ["resalte-halo", "resalte"]) this.map.setFilter(`${p}${c}`, ["==", ["get", "_i"], i])
-    })
+  // La ruta que se toca se resalta (halo de tinta) hasta tocar otra o fuera:
+  // con cientos encimadas en el centro, es la forma de seguir una sola. Antes
+  // seguía al cursor y parecía que se prendían rutas al azar.
+  _resaltar(i) {
+    const p = "a-transporte:"
+    if (!this.map.getLayer(`${p}resalte`)) return
+    this.rutaResaltada = i
+    for (const c of ["resalte-halo", "resalte"]) this.map.setFilter(`${p}${c}`, ["==", ["get", "_i"], i])
   },
 
   _dibujando() {
@@ -219,6 +209,7 @@ export const MapaTecnico = {
 
   _clicVacio(lugar) {
     if (this.modoMarcas) return this.marcas.clic(lugar)
+    if (this.rutaResaltada >= 0) this._resaltar(-1)
     if (this.modoIsocrona) {
       this.origen = lugar
       return this.pushEvent("click_mapa", {lat: lugar.lat, lon: lugar.lng})
@@ -658,7 +649,7 @@ export const MapaTecnico = {
   // Rutas del GTFS (o de OSM, sin horarios). Lo masivo lleva un halo de papel
   // para leerse encima de los camiones. Con el color de cada ruta (el de su
   // GTFS) todas llevan halo, porque hay colores que se pierden en el fondo; el
-  // grosor sigue diciendo cada cuánto pasa. La ruta bajo el cursor se dibuja
+  // grosor sigue diciendo cada cuánto pasa. La ruta tocada se dibuja
   // otra vez encima, con un halo de tinta (`_resaltar`). Las paradas, solo de cerca.
   _transporte({rutas, paradas, clases, origen, modos}, color, p) {
     const map = this.map
@@ -681,7 +672,10 @@ export const MapaTecnico = {
       layout: {"line-join": "round", "line-cap": "round"}, paint: {"line-color": tinta("--text"), "line-width": ["+", ancho, 5]}})
     map.addLayer({id: `${p}resalte`, type: "line", source: `${p}f`, filter: ["==", ["get", "_i"], -1],
       layout: {"line-join": "round", "line-cap": "round"}, paint: {"line-color": tintaRuta, "line-width": ["+", ancho, 1.5]}})
-    const abrirRuta = (f, lugar) => ficha(map, this.ml, lugar, this._fichaRuta(rutas.features[f.properties._i].properties, origen, modos))
+    const abrirRuta = (f, lugar) => {
+      this._resaltar(f.properties._i)
+      ficha(map, this.ml, lugar, this._fichaRuta(rutas.features[f.properties._i].properties, origen, modos))
+    }
     this.clic.en(`${p}lineas`, abrirRuta)
     this.clic.en(`${p}sin-horario`, abrirRuta)
 
