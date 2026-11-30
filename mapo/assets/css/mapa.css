@@ -833,6 +833,122 @@
     outline-offset: 1px;
   }
 
+  /* Meta guiada: cada criterio con su caja para prenderlo, sus cifras y el
+     resalte; el formulario de la plantilla se pliega cuando ya hay resultado. */
+  .meta-resultado {
+    display: grid;
+    gap: 8px;
+    max-width: 56ch;
+  }
+  .meta-suma {
+    font-size: 14px;
+  }
+  .meta-criterios {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+  }
+  .meta-criterios li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+  }
+  .meta-prender {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .meta-caja {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border: 1.5px solid var(--f-seguridad);
+  }
+  .meta-prender[aria-pressed="true"] .meta-caja {
+    background: color-mix(in srgb, var(--f-seguridad) 60%, transparent);
+  }
+  .meta-criterios li.apagado .meta-prender {
+    color: var(--text2);
+  }
+  .meta-cifras,
+  .meta-aviso {
+    grid-column: 1;
+    padding-left: 24px;
+    font-size: 12px;
+    font-style: normal;
+    color: var(--text2);
+  }
+  .meta-resaltar {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--text2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .meta-resaltar[aria-pressed="true"] {
+    color: var(--text);
+  }
+  .muestra-peligro.punteada {
+    border-style: dashed;
+  }
+  .meta-valor {
+    width: 10ch;
+  }
+  .meta-armar summary,
+  .meta-metodo summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    width: fit-content;
+  }
+  .meta-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: flex-end;
+    max-width: 62rem;
+    margin-top: 4px;
+  }
+  .meta-campo {
+    display: grid;
+    max-width: 17rem;
+  }
+  .meta-punto {
+    grid-template-columns: auto auto;
+    gap: 2px 8px;
+    align-items: center;
+  }
+  .meta-punto .etiqueta {
+    grid-column: 1 / -1;
+  }
+  .meta-pregunta {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  /* Ficha de un lugar con la meta: el criterio en un renglón y su respuesta
+     debajo; en dos columnas la respuesta quedaba de un carácter de ancho. */
+  .ficha-datos.ficha-meta {
+    display: block;
+    max-width: 300px;
+    margin-top: 4px;
+  }
+  .ficha-meta dd {
+    margin: 0 0 4px;
+    text-align: left;
+    font-weight: 600;
+  }
+
   @media (max-width: 900px) {
     /* La cinta se vuelve un papel vertical con su propio scroll: como tira
        de lado escondía la segunda y tercera capa sin avisar. */

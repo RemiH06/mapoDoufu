@@ -1,0 +1,157 @@
+"""Metas guiadas (sesión 29m): cada criterio por separado, con sí, no o sin dato."""
+
+import math
+
+import pytest
+from fastapi.testclient import TestClient
+
+from mapo_core import accesibilidad as acc
+from mapo_core import metas
+from mapo_core.db import get_pool
+from mapo_core.server import app, get_osrm_client
+
+from test_accesibilidad import OSRMFalso, _estado
+
+
+def _lugar(clave, d, lat=20.0, lon=-103.0, km2=None, tipo="ageb"):
+    return {"clave": clave, "tipo": tipo, "cve_ent": "14", "cve_mun": "120", "d": d, "lat": lat, "lon": lon,
+            "km2": km2}
+
+
+@pytest.mark.parametrize("criterio", [
+    {"id": "a", "tipo": "puntaje"},
+    {"id": "A", "tipo": "densidad"},
+    {"id": "a", "tipo": "censo", "proporcion": "ingreso"},
+    {"id": "a", "tipo": "censo", "proporcion": "p_18a24", "valor": 120},
+    {"id": "a", "tipo": "censo", "proporcion": "p_18a24", "op": "=="},
+    {"id": "a", "tipo": "servicio", "servicio": "transporte_masivo", "modo": "auto", "valor": 10},
+    {"id": "a", "tipo": "servicio", "servicio": "primaria_publica", "modo": "pie", "valor": 500},
+    {"id": "a", "tipo": "alcance", "modo": "auto", "lat": 40.0, "lon": -103.0, "valor": 10},
+    {"id": "a", "tipo": "alcance", "modo": "bici", "lat": 20.0, "lon": -103.0, "valor": 10},
+    {"id": "a", "tipo": "riesgo", "peligros": ["acuifero"], "cerca_m": 1000},
+    {"id": "a", "tipo": "riesgo", "peligros": ["retc"], "cerca_m": 999},
+    {"id": "a", "tipo": "competencia", "giro": "", "radio_m": 1000, "valor": 2},
+    {"id": "a", "tipo": "competencia", "giro": "café", "radio_m": 300, "valor": 2},
+])
+def test_validar_rechaza_lo_que_no_esta_en_catalogo(criterio):
+    with pytest.raises(metas.ConsultaInvalida):
+        metas.validar([criterio])
+
+
+def test_validar_ids_repetidos_y_tope():
+    d = {"id": "a", "tipo": "densidad"}
+    with pytest.raises(metas.ConsultaInvalida):
+        metas.validar([d, d])
+    with pytest.raises(metas.ConsultaInvalida):
+        metas.validar([])
+    with pytest.raises(metas.ConsultaInvalida):
+        metas.validar([{"id": c, "tipo": "densidad"} for c in "abcdefg"])
+    assert metas.validar([{"id": "a", "tipo": "alcance", "lat": 20.6, "lon": -103.4, "valor": 30,
+                           "punto": "del <b>restaurante</b>"}])[0]["punto"] == "del brestauranteb"
+
+
+def test_censo_reservado_es_sin_dato_y_el_umbral_de_zona_suma_lugares():
+    lugares = [
+        _lugar("1", {"P_18A24": "30", "POBTOT": "100"}),
+        _lugar("2", {"P_18A24": "10", "POBTOT": "300"}),
+        _lugar("3", {"P_18A24": "*", "POBTOT": "50"}),
+        _lugar("4", {"POBTOT": "0"}, tipo="localidad"),
+    ]
+    r = metas.criterio_censo(lugares, {"proporcion": "p_18a24", "op": ">=", "valor": None})
+    # 40 de 400: 10 %, no el promedio de 30 % y 3.3 %.
+    assert r.umbral == 10.0
+    assert r.cumple == [True, False, None, None]
+    assert "10.0 % o más" in r.texto and "zona entera" in r.texto
+    fijo = metas.criterio_censo(lugares, {"proporcion": "p_18a24", "op": "<", "valor": 5})
+    assert fijo.cumple == [False, True, None, None]
+
+
+def test_censo_complemento_y_zona_sin_dato():
+    lugares = [_lugar("1", {"VPH_AUTOM": "20", "TVIVPARHAB": "80"})]
+    r = metas.criterio_censo(lugares, {"proporcion": "sin_auto", "op": ">=", "valor": 70})
+    assert r.valores == [75.0] and r.cumple == [True]
+    vacio = metas.criterio_censo(lugares, {"proporcion": "p_60ymas", "op": ">=", "valor": None})
+    assert vacio.cumple == [None] and vacio.aviso
+
+
+def test_densidad_sin_area_es_sin_dato():
+    lugares = [_lugar("1", {"POBTOT": "1000"}, km2=0.5), _lugar("2", {"POBTOT": "1000"}, km2=2.0),
+               _lugar("3", {"POBTOT": "40"}, tipo="localidad")]
+    r = metas.criterio_densidad(lugares, {"op": ">=", "valor": None})
+    assert r.umbral == 800  # 2,000 personas en 2.5 km²
+    assert r.cumple == [True, False, None]
+
+
+def test_contar_cerca_por_radio():
+    lugares = [{"lat": 20.0, "lon": -103.0}, {"lat": 20.1, "lon": -103.0}]
+    puntos = [{"lat": 20.005, "lon": -103.0}, {"lat": 20.0, "lon": -103.001}]
+    # 0.005° de latitud son unos 553 m; 0.001° de longitud, unos 105 m.
+    assert metas.contar_cerca(lugares, puntos, 500) == [1, 0]
+    assert metas.contar_cerca(lugares, puntos, 1000) == [2, 0]
+    assert metas.contar_cerca(lugares, [], 1000) == [0, 0]
+
+
+class OSRMFijo:
+    def __init__(self, minutos):
+        self.minutos, self.pedidos = minutos, 0
+
+    async def duraciones_matriz(self, origenes, destinos, **_):
+        self.pedidos += len(destinos)
+        return None if self.minutos is None else [[self.minutos for _ in destinos]]
+
+
+@pytest.mark.asyncio
+async def test_alcance_no_pregunta_lo_que_en_linea_recta_ya_es_lejos():
+    lugares = [{"lat": 20.0, "lon": -103.0}, {"lat": 22.0, "lon": -103.0}]
+    osrm = OSRMFijo(8.0)
+    minutos = await metas.minutos_desde(osrm, 20.0, -103.0, lugares, 30)
+    assert osrm.pedidos == 1 and minutos[0] == 8.0 and math.isinf(minutos[1])
+    r = await metas.criterio_alcance(OSRMFijo(8.0), lugares, {"modo": "auto", "lat": 20.0, "lon": -103.0,
+                                                               "valor": 30, "op": ">", "punto": "del local"})
+    # El de lejos no tiene minutos, pero sí queda del lado de "más de 30".
+    assert r.valores == [8.0, None] and r.cumple == [False, True]
+    recta = await metas.criterio_alcance(None, lugares, {"modo": "recta", "lat": 20.0, "lon": -103.0,
+                                                         "valor": 2, "op": "<=", "punto": "del local"})
+    assert recta.cumple == [True, False] and "en línea recta del local" in recta.texto
+    caido = await metas.criterio_alcance(OSRMFijo(None), lugares, {"modo": "auto", "lat": 20.0, "lon": -103.0,
+                                                                   "valor": 30, "op": "<=", "punto": "del local"})
+    assert caido.cumple == [None, None] and "OSRM" in caido.aviso
+
+
+@pytest.mark.asyncio
+async def test_evaluar_una_zona_de_punta_a_punta(conn, pool_de_una_conexion):
+    await _estado(conn)
+    await acc.cargar_estado(pool_de_una_conexion, "14", {"pie": OSRMFalso({(1.0, 5.0): 4.0, (2.0, 5.0): 25.0})},
+                            servicios=["primaria_publica"], avisar=lambda _: None)
+    app.dependency_overrides[get_pool] = lambda: pool_de_una_conexion
+    app.dependency_overrides[get_osrm_client] = lambda: OSRMFijo(12.0)
+    criterios = [
+        {"id": "escuela", "tipo": "servicio", "servicio": "primaria_publica", "modo": "pie", "op": ">", "valor": 15},
+        {"id": "densos", "tipo": "densidad", "op": ">=", "valor": 500},
+        {"id": "cerca", "tipo": "alcance", "modo": "auto", "lat": 20.0, "lon": -103.0, "op": "<=", "valor": 30,
+         "punto": "del local"},
+    ]
+    try:
+        cliente = TestClient(app)
+        r = cliente.post("/metas/evaluar", json={"zona": "mun:14120", "criterios": criterios})
+        malo = cliente.post("/metas/evaluar", json={"zona": "mun:14120", "criterios": [{"id": "x", "tipo": "nada"}]})
+        nada = cliente.post("/metas/evaluar", json={"zona": "mun:14999", "criterios": criterios})
+    finally:
+        app.dependency_overrides.clear()
+    assert malo.status_code == 422
+    assert nada.status_code == 404, nada.text
+    datos = r.json()
+    por_id = {c["id"]: c for c in datos["criterios"]}
+    k = {f["properties"]["c"]: f["properties"]["k"] for f in datos["plano"]["features"]}
+    # Primaria lejos: solo el AGEB a 25 min; la ranchería no se calcula (solo AGEB): sin dato.
+    assert k["141200001"]["escuela"] is False and k["141200002"]["escuela"] is True
+    assert k["141200099"]["escuela"] is None
+    assert por_id["escuela"]["si"] == {"lugares": 1, "personas": 1000, "reservados": 0, "grupo": 0}
+    assert por_id["escuela"]["grupo_etiqueta"] == "personas de 6 a 11 años"
+    assert por_id["escuela"]["sin_dato"]["personas"] == 40
+    # El AGEB de 0.01° mide unos 1.2 km²: 800 personas por km²; la ranchería no tiene área.
+    assert k["141200001"]["densos"] is True and k["141200099"]["densos"] is None
+    # Todo el municipio está a más de 30 min en línea recta a 110 km/h: no se le pregunta a OSRM.
+    assert por_id["cerca"]["no"]["lugares"] == 3 and por_id["cerca"]["aviso"] is None
+    assert datos["total"] == {"lugares": 3, "personas": 2040, "reservados": 0}
+    assert "Primaria pública: más de 15 min a pie" == por_id["escuela"]["texto"]

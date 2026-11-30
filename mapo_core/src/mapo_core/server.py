@@ -22,6 +22,7 @@ from mapo_core import (
     datos_propios,
     localidades,
     logistica,
+    metas,
     perfil,
     riesgos,
     similares,
@@ -1086,4 +1087,29 @@ async def riesgos_zona(
         raise HTTPException(422, str(exc)) from None
     if resultado is None:
         raise HTTPException(404, "municipio no encontrado")
+    return resultado
+
+
+class SolicitudMeta(BaseModel):
+    zona: str = Field(max_length=6_000)
+    # Cada criterio lo revisa metas.validar contra sus catálogos.
+    criterios: list[dict] = Field(min_length=1, max_length=metas.MAX_CRITERIOS)
+
+
+@app.post("/metas/evaluar")
+async def metas_evaluar(
+    solicitud: SolicitudMeta,
+    pool: AsyncConnectionPool = Depends(get_pool),
+    osrm: OSRMClient = Depends(get_osrm_client),
+) -> dict:
+    """Cada criterio de una meta guiada sobre los lugares de una zona, por separado: sí,
+    no o sin dato en cada AGEB y localidad, y cuántos lugares y cuánta gente en cada
+    caso. Ver docs/producto/metas.md."""
+    try:
+        criterios = metas.validar(solicitud.criterios)
+        resultado = await metas.evaluar(pool, osrm, _zona_de(solicitud.zona), criterios)
+    except (metas.ConsultaInvalida, riesgos.ZonaInvalida) as exc:
+        raise HTTPException(422, str(exc)) from None
+    if resultado is None:
+        raise HTTPException(404, "la zona no toca nada cargado en Mapo")
     return resultado

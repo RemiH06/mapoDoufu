@@ -17,6 +17,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.LecturaCenso
   alias MapoWeb.Leyenda
   alias MapoWeb.Marcas
+  alias MapoWeb.Metas
 
   # Cada capa es un acetato sobre el plano (docs/arquitectura/decisiones.md,
   # "Concepto visual"). El orden de la lista es el orden de la pila: la
@@ -34,6 +35,9 @@ defmodule MapoWeb.MapaLive.Index do
   # son prestados y no dicen nada de los datos.
   @capas %{
     "propios" => %{nombre: "Tus datos", fuente: "Tu equipo", enfoque: "consumo"},
+    # Metas guiadas (29m, docs/producto/metas.md): criterios por separado sobre
+    # los mismos lugares que Servicios; su tinta no la usa ningún otro acetato.
+    "meta" => %{nombre: "Meta", fuente: "Varias fuentes", enfoque: "seguridad"},
     "coropleta" => %{
       nombre: "Censo por AGEB",
       fuente: "INEGI · Censo 2020",
@@ -68,7 +72,7 @@ defmodule MapoWeb.MapaLive.Index do
 
   # Los acetatos que se citan: los de fuentes públicas. "Tus datos" es del
   # equipo y nunca va en un enlace permanente (docs/producto/citar.md).
-  @citables ~w(coropleta vivienda voronoi coloreado isocrona transporte riesgos servicios)
+  @citables ~w(meta coropleta vivienda voronoi coloreado isocrona transporte riesgos servicios)
 
   # Alcances apilados: cada uno con una tinta, en este orden.
   @tintas_isocrona ~w(movilidad urbanismo comercio seguridad demografia)
@@ -226,6 +230,18 @@ defmodule MapoWeb.MapaLive.Index do
           form={@servicios_form}
           meta={@servicios_meta}
           zona={@zona}
+        />
+        <MapoWeb.MapaLive.CintaMeta.cinta
+          :if={id == "meta"}
+          plantilla={@meta_plantilla && Metas.plantilla(@meta_plantilla)}
+          valores={@meta_valores}
+          giro={@meta_giro}
+          punto={@meta_punto}
+          poniendo?={@meta_poniendo?}
+          resultado={@meta_resultado}
+          fuera={@meta_fuera}
+          resalte={@meta_resalte}
+          conteo={@meta_conteo}
         />
         <div :if={id in @citables and activa?(assigns, id)} class="cinta-citar">
           <button
@@ -1879,6 +1895,17 @@ defmodule MapoWeb.MapaLive.Index do
            as: "servicios_capa"
          ),
        servicios_meta: nil,
+       meta_plantilla: nil,
+       meta_valores: %{},
+       meta_giro: "",
+       meta_punto: nil,
+       meta_poniendo?: false,
+       meta: nil,
+       meta_resultado: nil,
+       meta_lugares: [],
+       meta_fuera: [],
+       meta_resalte: nil,
+       meta_conteo: nil,
        coropleta_leyenda: nil,
        vivienda_form:
          to_form(%{"indicador" => "eic_alqui", "anio" => "", "segmento" => ""},
@@ -1895,6 +1922,7 @@ defmodule MapoWeb.MapaLive.Index do
        abiertas: [],
        orden: [
          "propios",
+         "meta",
          "isocrona",
          "riesgos",
          "transporte",
@@ -1983,7 +2011,8 @@ defmodule MapoWeb.MapaLive.Index do
 
     publicas = a |> activas() |> Enum.flat_map(&Map.get(por_capa, &1, []))
 
-    propias = for ab <- a.abiertas, do: "Datos del equipo: #{ab.capa.nombre} (#{ab.capa.archivo})."
+    propias =
+      for ab <- a.abiertas, do: "Datos del equipo: #{ab.capa.nombre} (#{ab.capa.archivo})."
 
     {:reply,
      %{
@@ -2129,6 +2158,101 @@ defmodule MapoWeb.MapaLive.Index do
      socket
      |> assign(servicios_meta: nil)
      |> push_event("capa_servicios", %{activa: false})
+     |> sincronizar_url()}
+  end
+
+  # Metas guiadas. Cambiar de plantilla trae sus valores de omisión; los
+  # demás cambios del formulario solo se guardan hasta "Calcular".
+  def handle_event("meta_cambiar", %{"meta" => params}, socket) do
+    clave = params["plantilla"]
+    a = socket.assigns
+
+    socket =
+      cond do
+        is_nil(Metas.plantilla(clave)) ->
+          assign(socket, meta_plantilla: nil, meta_valores: %{})
+
+        clave != a.meta_plantilla ->
+          p = Metas.plantilla(clave)
+          assign(socket, meta_plantilla: clave, meta_valores: Metas.valores_iniciales(p))
+
+        true ->
+          assign(socket,
+            meta_valores: Map.merge(a.meta_valores, params["valores"] || %{}),
+            meta_giro: params["giro"] || a.meta_giro
+          )
+      end
+
+    {:noreply, socket}
+  end
+
+  def handle_event("meta_calcular", %{"meta" => params}, socket) do
+    {:noreply, socket} = handle_event("meta_cambiar", %{"meta" => params}, socket)
+    a = socket.assigns
+
+    case a.meta_plantilla &&
+           Metas.normalizar(
+             Metas.plantilla(a.meta_plantilla),
+             a.meta_valores,
+             a.meta_giro,
+             a.meta_punto
+           ) do
+      {:ok, estado} ->
+        {:noreply,
+         socket |> assign(meta_fuera: []) |> poner_meta(estado, true) |> sincronizar_url()}
+
+      {:error, motivo} ->
+        {:noreply, put_flash(socket, :error, motivo)}
+
+      nil ->
+        {:noreply, put_flash(socket, :error, "Elige una meta.")}
+    end
+  end
+
+  # El punto de la meta se elige con el mismo clic que el de un alcance.
+  def handle_event("meta_punto", _params, socket) do
+    poniendo = not socket.assigns.meta_poniendo?
+
+    {:noreply,
+     socket
+     |> assign(meta_poniendo?: poniendo, isocrona_poniendo?: false)
+     |> push_event("modo_isocrona", %{activo: poniendo})}
+  end
+
+  def handle_event("meta_criterio", %{"id" => id}, socket) do
+    a = socket.assigns
+
+    if a.meta_resultado && Enum.any?(a.meta_resultado["criterios"], &(&1["id"] == id)) do
+      fuera = if id in a.meta_fuera, do: a.meta_fuera -- [id], else: a.meta_fuera ++ [id]
+      {:noreply, socket |> assign(meta_fuera: fuera) |> pintar_meta_estado() |> sincronizar_url()}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("meta_resaltar", %{"id" => id}, socket) do
+    a = socket.assigns
+
+    if a.meta_resultado && Enum.any?(a.meta_resultado["criterios"], &(&1["id"] == id)) do
+      resalte = if a.meta_resalte == id, do: nil, else: id
+      {:noreply, socket |> assign(meta_resalte: resalte) |> pintar_meta_estado()}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("quitar_meta", _params, socket) do
+    {:noreply,
+     socket
+     |> assign(
+       meta: nil,
+       meta_resultado: nil,
+       meta_lugares: [],
+       meta_fuera: [],
+       meta_resalte: nil
+     )
+     |> push_event("capa_meta", %{activa: false})
+     |> actualizar_mesa()
      |> sincronizar_url()}
   end
 
@@ -2284,7 +2408,7 @@ defmodule MapoWeb.MapaLive.Index do
       true ->
         {:noreply,
          socket
-         |> assign(isocrona_poniendo?: true)
+         |> assign(isocrona_poniendo?: true, meta_poniendo?: false)
          |> push_event("modo_isocrona", %{activo: true})
          |> actualizar_mesa()}
     end
@@ -2320,18 +2444,26 @@ defmodule MapoWeb.MapaLive.Index do
 
   def handle_event("click_mapa", %{"lat" => lat, "lon" => lon}, socket)
       when is_number(lat) and is_number(lon) do
-    if socket.assigns.isocrona_poniendo? do
-      minutos = minutos_validos(socket.assigns.isocrona_form[:minutos].value) || 10.0
+    cond do
+      socket.assigns.meta_poniendo? ->
+        {:noreply,
+         socket
+         |> assign(meta_poniendo?: false, meta_punto: {lat / 1, lon / 1})
+         |> push_event("modo_isocrona", %{activo: false})}
 
-      {:noreply,
-       socket
-       |> assign(isocrona_poniendo?: false)
-       |> push_event("modo_isocrona", %{activo: false})
-       |> calcular_isocrona(lat, lon, minutos)
-       |> pintar_isocronas()
-       |> sincronizar_url()}
-    else
-      {:noreply, socket}
+      socket.assigns.isocrona_poniendo? ->
+        minutos = minutos_validos(socket.assigns.isocrona_form[:minutos].value) || 10.0
+
+        {:noreply,
+         socket
+         |> assign(isocrona_poniendo?: false)
+         |> push_event("modo_isocrona", %{activo: false})
+         |> calcular_isocrona(lat, lon, minutos)
+         |> pintar_isocronas()
+         |> sincronizar_url()}
+
+      true ->
+        {:noreply, socket}
     end
   end
 
@@ -2753,6 +2885,119 @@ defmodule MapoWeb.MapaLive.Index do
     end)
   end
 
+  # Evalúa la meta en mapo_core y la pinta. Con `apoyo?` también pone los
+  # acetatos de la plantilla; al reconstruir de la URL no, porque ya vienen en ella.
+  defp poner_meta(socket, estado, apoyo?) do
+    zona = socket.assigns.zona
+
+    if is_nil(zona) do
+      put_flash(socket, :error, "Elige una zona primero.")
+    else
+      case MapoCore.metas_evaluar(zona["clave"], Metas.criterios(estado)) do
+        {:ok, %{"criterios" => criterios, "plano" => plano} = r} ->
+          lugares = for f <- plano["features"], do: {f["properties"]["p"], f["properties"]["k"]}
+          ids = Enum.map(criterios, & &1["id"])
+          p = Metas.plantilla(estado.plantilla)
+          fuera = Enum.filter(socket.assigns.meta_fuera, &(&1 in ids))
+
+          socket
+          |> assign(
+            meta: estado,
+            meta_plantilla: estado.plantilla,
+            meta_valores: Map.merge(Metas.valores_iniciales(p), valores_texto(estado.valores)),
+            meta_giro: estado.giro || "",
+            meta_punto: estado.punto,
+            meta_resultado: Map.delete(r, "plano"),
+            meta_lugares: lugares,
+            meta_fuera: fuera,
+            meta_resalte: nil
+          )
+          |> push_event("capa_meta", %{
+            activa: true,
+            geojson: plano,
+            criterios:
+              for(c <- criterios, do: %{id: c["id"], texto: c["texto"], unidad: unidad_meta(c)}),
+            punto: punto_meta(estado.punto),
+            activos: ids -- fuera,
+            resalte: nil
+          })
+          |> contar_meta()
+          |> then(&if(apoyo?, do: apoyo_meta(&1, p, estado), else: &1))
+          |> actualizar_mesa()
+
+        error ->
+          error_de_zona(socket, "Meta", error)
+      end
+    end
+  end
+
+  defp valores_texto(valores),
+    do: Map.new(valores, fn {k, v} -> {k, if(is_nil(v), do: "", else: to_string(v))} end)
+
+  defp punto_meta(nil), do: nil
+  defp punto_meta({lat, lon}), do: %{lat: lat, lon: lon}
+
+  defp unidad_meta(%{"tipo" => "alcance"} = c), do: if(c["lat"], do: "min en auto", else: "km")
+  defp unidad_meta(%{"tipo" => "servicio"}), do: "min"
+  defp unidad_meta(%{"tipo" => "censo"}), do: "%"
+  defp unidad_meta(%{"tipo" => "densidad"}), do: "personas por km²"
+  defp unidad_meta(%{"tipo" => "riesgo"}), do: "puntos cerca"
+  defp unidad_meta(%{"tipo" => "competencia"}), do: "negocios"
+  defp unidad_meta(_c), do: ""
+
+  defp contar_meta(socket) do
+    a = socket.assigns
+    activos = Enum.map(a.meta_resultado["criterios"], & &1["id"]) -- a.meta_fuera
+    assign(socket, meta_conteo: Metas.interseccion(a.meta_lugares, activos))
+  end
+
+  # Prender, apagar o resaltar un criterio no pide nada: el plano ya tiene el sí
+  # y el no de cada lugar.
+  defp pintar_meta_estado(socket) do
+    socket = contar_meta(socket)
+    a = socket.assigns
+
+    push_event(socket, "meta_estado", %{
+      activos: Enum.map(a.meta_resultado["criterios"], & &1["id"]) -- a.meta_fuera,
+      resalte: a.meta_resalte
+    })
+  end
+
+  # Los acetatos que explican la meta, con los mismos valores de sus criterios.
+  defp apoyo_meta(socket, p, estado) do
+    criterio = fn id -> Enum.find(p.criterios, &(&1.id == id)) end
+
+    Enum.reduce(p.apoyo, socket, fn
+      :transporte, s ->
+        if s.assigns.transporte_activa?, do: s, else: poner_transporte(s)
+
+      :voronoi, s ->
+        poner_voronoi(s, estado.giro)
+
+      {:alcance, id}, s ->
+        with {lat, lon} <- estado.punto,
+             minutos when is_number(minutos) <- estado.valores[id],
+             true <- length(s.assigns.isocronas) < @max_isocronas do
+          s |> calcular_isocrona(lat, lon, minutos / 1) |> pintar_isocronas()
+        else
+          _ -> s
+        end
+
+      {:servicio, id}, s ->
+        c = criterio.(id)
+
+        poner_servicios(s, %{
+          "servicio" => c.servicio,
+          "modo" => c.modo,
+          "umbral" => to_string(round(estado.valores[id]))
+        })
+
+      {:riesgos, id}, s ->
+        c = criterio.(id)
+        poner_riesgos(s, %{"peligros" => c.peligros, "cerca_m" => to_string(estado.valores[id])})
+    end)
+  end
+
   defp error_de_zona(socket, que, {:error, {:status, 422, %{"detail" => d}}}) when is_binary(d),
     do: put_flash(socket, :error, que <> ": " <> d <> ".")
 
@@ -3089,11 +3334,12 @@ defmodule MapoWeb.MapaLive.Index do
       alcance: alcance_url(a),
       ver: if(a.elegida in Map.keys(@capas) and a.elegida != "propios", do: a.elegida)
     ]
+    |> Kernel.++(if a.meta_resultado, do: Metas.a_url(a.meta, a.meta_fuera), else: [])
     |> Enum.reject(fn {_k, v} -> v in [nil, false] end)
     |> Enum.map(fn {k, v} -> {k, to_string(v)} end)
   end
 
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca servicio modo umbral alcance ver sesion)a
+  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca servicio modo umbral alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
 
   # La lectura de omisión (la primera de su lista) no va en el enlace.
   defp no_omision(como, [{_, como} | _]), do: nil
@@ -3143,6 +3389,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> riesgos_de_url(params)
     |> servicios_de_url(params)
     |> isocrona_de_url(params["alcance"])
+    |> meta_de_url(params)
     |> ver_de_url(params["ver"])
   end
 
@@ -3218,6 +3465,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> then(&if(a.transporte_activa?, do: poner_transporte(&1), else: &1))
     |> then(&if(a.riesgos_meta, do: poner_riesgos(&1, a.riesgos_form.params), else: &1))
     |> then(&if(a.servicios_meta, do: poner_servicios(&1, a.servicios_form.params), else: &1))
+    |> then(&if(a.meta_resultado, do: poner_meta(&1, a.meta, false), else: &1))
     |> then(&if(a.coloreado_activa?, do: poner_coloreado(&1), else: &1))
     |> then(&if(a.vivienda_activa?, do: poner_vivienda(&1, a.vivienda_form.params), else: &1))
   end
@@ -3240,6 +3488,13 @@ defmodule MapoWeb.MapaLive.Index do
   end
 
   defp coropleta_de_url(socket, _params), do: socket
+
+  defp meta_de_url(socket, params) do
+    case Metas.de_url(params) do
+      {:ok, estado, fuera} -> socket |> assign(meta_fuera: fuera) |> poner_meta(estado, false)
+      :error -> socket
+    end
+  end
 
   defp vivienda_de_url(socket, %{"viv" => clave} = params) when is_binary(clave) do
     socket = catalogo_vivienda(socket)
@@ -3448,6 +3703,29 @@ defmodule MapoWeb.MapaLive.Index do
     )
   end
 
+  # La meta cita la fuente original de cada criterio prendido y el censo, que
+  # pone la gente de todos; cada fuente una vez.
+  defp citas(a, "meta", enlace) do
+    p = Metas.plantilla(a.meta.plantilla)
+    prendidos = Enum.reject(a.meta_resultado["criterios"], &(&1["id"] in a.meta_fuera))
+
+    gente =
+      Cita.armar("censo",
+        que: "personas por AGEB urbano y localidad, meta «#{p.titulo}», #{lugar(a)}",
+        datos: "2020",
+        version: carga("censo", a),
+        enlace: enlace
+      )
+
+    por_criterio =
+      for c <- prendidos,
+          cita <- citas_criterio(c, "meta «#{p.titulo}»: #{c["texto"]}", enlace) do
+        cita
+      end
+
+    Enum.uniq_by([gente | Enum.reject(por_criterio, &is_nil/1)], & &1.corta)
+  end
+
   defp citas(a, "coloreado", enlace) do
     [
       Cita.armar("marco",
@@ -3489,6 +3767,35 @@ defmodule MapoWeb.MapaLive.Index do
 
     [alcance | gente]
   end
+
+  defp citas_criterio(%{"cita" => %{"fuente" => "censo"}}, _que, _enlace), do: []
+
+  defp citas_criterio(%{"cita" => %{"fuente" => "riesgos", "peligros" => ps}}, que, enlace),
+    do: for(pe <- ps, do: Cita.armar(Cotejo.fuente_peligro(pe), que: que, enlace: enlace))
+
+  defp citas_criterio(%{"cita" => %{"fuente" => "gtfs", "feeds" => feeds} = c}, que, enlace) do
+    version = c["calculado"] && "calculado el #{c["calculado"]}"
+
+    for(f <- feeds, do: Cita.gtfs(f, que: que, version: version, enlace: enlace)) ++
+      red_criterio(c, que, enlace)
+  end
+
+  defp citas_criterio(%{"cita" => %{"fuente" => f} = c}, que, enlace) do
+    version = c["calculado"] && "calculado el #{c["calculado"]}"
+
+    destinos =
+      if f == "osm", do: [], else: [Cita.armar(f, que: que, version: version, enlace: enlace)]
+
+    destinos ++ red_criterio(c, que, enlace)
+  end
+
+  # Lo que se mide por calle cita a OSM, que es la red.
+  defp red_criterio(%{"red" => red} = c, que, enlace) when is_binary(red) do
+    version = c["calculado"] && "calculado el #{c["calculado"]}"
+    [Cita.armar("osm", que: "#{que}; #{red}", version: version, enlace: enlace)]
+  end
+
+  defp red_criterio(_c, _que, _enlace), do: []
 
   defp fuente_vivienda(%{"indicador" => %{"clave" => "eic_" <> _}}),
     do: {"eic2025", "eic2025", "2025"}
@@ -3548,6 +3855,7 @@ defmodule MapoWeb.MapaLive.Index do
   defp activa?(assigns, "transporte"), do: assigns.transporte_activa?
   defp activa?(assigns, "riesgos"), do: assigns.riesgos_meta != nil
   defp activa?(assigns, "servicios"), do: assigns.servicios_meta != nil
+  defp activa?(assigns, "meta"), do: assigns.meta_resultado != nil
 
   defp activas(assigns), do: Enum.filter(assigns.orden, &activa?(assigns, &1))
 
@@ -3577,6 +3885,8 @@ defmodule MapoWeb.MapaLive.Index do
     assigns
     |> activas()
     |> Enum.map(&fuente_puesta(assigns, &1))
+    # La meta junta varias fuentes en una: cada una cuenta una vez.
+    |> Enum.flat_map(&String.split(&1, ", "))
     |> Enum.uniq()
     |> case do
       [] -> "ninguna todavía"
@@ -3595,7 +3905,31 @@ defmodule MapoWeb.MapaLive.Index do
   defp fuente_puesta(%{servicios_meta: %{} = meta}, "servicios"),
     do: meta |> servicio_puesto() |> Map.get("fuente") |> String.split(" ") |> hd()
 
+  defp fuente_puesta(%{meta_resultado: %{"criterios" => criterios}}, "meta") do
+    criterios
+    |> Enum.flat_map(&fuentes_meta/1)
+    |> Enum.uniq()
+    |> Enum.join(", ")
+  end
+
   defp fuente_puesta(_assigns, id), do: @capas[id].fuente |> String.split(" · ") |> hd()
+
+  @publica_meta %{
+    "censo" => "INEGI",
+    "denue" => "INEGI",
+    "clues" => "DGIS",
+    "osm" => "OSM",
+    "gtfs" => "GTFS"
+  }
+
+  # Quién publica lo de cada criterio: la gente siempre es del censo.
+  defp fuentes_meta(%{"cita" => %{"fuente" => "riesgos", "peligros" => ps}}),
+    do: ["INEGI" | Enum.map(ps, &publica_peligro/1)]
+
+  defp fuentes_meta(%{"cita" => %{"fuente" => f}}),
+    do: Enum.uniq(["INEGI", @publica_meta[f] || f])
+
+  defp publica_peligro(clave), do: Cita.autor(Cotejo.fuente_peligro(clave)) || clave
 
   defp publica(%{"fuente" => fuente}), do: fuente |> String.split([",", " ("]) |> hd()
 

@@ -161,6 +161,16 @@ defmodule Mapo.MapoCore do
   end
 
   @doc """
+  Los criterios de una meta guiada sobre los lugares de una zona (clave de la
+  zona común; docs/producto/metas.md): por criterio, cuántos lugares y cuánta
+  gente lo cumplen, no lo cumplen o no tienen el dato, y el plano con sí, no o
+  `nil` en cada AGEB y localidad. 422 con el motivo si un criterio no vale.
+  """
+  def metas_evaluar(zona, criterios) do
+    post("/metas/evaluar", %{zona: zona, criterios: criterios}, receive_timeout: 120_000)
+  end
+
+  @doc """
   Fecha (`"AAAA-MM-DD"`) de la última carga de una tabla citable, del estado
   si la tabla es por estado; `nil` si no hay o mapo_core no responde. Es la
   versión que lleva la cita de las tablas que no traen una propia.

@@ -27,6 +27,7 @@
 - [datos-propios.md](producto/datos-propios.md): archivos del equipo (tabla, vectorial, ráster) como acetato, su cruce con fuentes públicas, la distancia entre capas y el valor de un ráster: formatos, límites, ubicación, procedencia, permisos y qué se guarda.
 - [configuracion.md](producto/configuracion.md): `/configuracion` con barra lateral, modo sudo por apartado, seguridad (segundo factor, passkeys, sesiones, registro) y las preferencias de la cuenta (tema, menos movimiento, alto contraste, daltonismo, cifras y fechas): qué guarda cada una y dónde se aplica.
 - [mapa-completo.md](producto/mapa-completo.md): exportar `/mapa` como lámina en PNG, PDF o SVG (carta, A4, tabloide, 1080x1350): qué lleva, de dónde sale la leyenda, la atribución de OSM, el modo infografía con logo que no se sube y las tipografías servidas por Mapo.
+- [metas.md](producto/metas.md): metas guiadas en `/mapa` (restaurante, sucursal, brechas de servicios, gente cerca de un peligro, transporte contra densidad): cada criterio por separado con sí, no o sin dato por lugar, la intersección que se arma prendiendo criterios y lo que dice cada plantilla de sus límites.
 - [descargas.md](producto/descargas.md): los datos de los acetatos puestos en CSV, TSV, XLSX, GeoJSON, GeoPackage, Shapefile, GeoParquet o SQL, gratis por zona, con las fuentes dentro del archivo, y cómo se validó cada formato.
 
 ## Arquitectura
@@ -131,6 +132,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Logística: flota mixta, depósitos, casetas y zonas de reparto, noviembre 2026](historial/2026-11-logistica.md)
 - [Configuración, seguridad de la cuenta y equipos, noviembre 2026](historial/2026-11-configuracion.md)
 - [Mapa completo e infografía, noviembre 2026](historial/2026-11-mapa-completo.md)
+- [Metas guiadas, noviembre 2026](historial/2026-11-metas.md)
 
 ## Gaiarda
 

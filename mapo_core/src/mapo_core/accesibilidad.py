@@ -372,6 +372,35 @@ def metodo(s: Servicio, modo: str) -> str:
             f" {origen} Solo destinos del mismo estado.{extra}")
 
 
+async def lugares_de_zona(cur, z: dict, tolerancia: float) -> list[dict]:
+    """Los lugares de una zona (zona.py): cada AGEB urbano con censo cuyo punto de dentro
+    cae en ella, con su polígono simplificado, y cada localidad sin AGEB con su punto.
+    `d` es el renglón del censo o del ITER; `lat` y `lon`, el punto que cuenta; `km2`, el
+    área del AGEB (None en una localidad). `cur` lleva dict_row. También los usa metas.py."""
+    sql, params = zona_comun.geom_sql(z)
+    # La zona partida en pedazos chicos: punto en polígono contra un municipio entero
+    # tardaba más de un segundo con decenas de miles de destinos.
+    zonas_sql = (f"WITH z AS MATERIALIZED ({sql}),"
+                 " zs AS MATERIALIZED (SELECT ST_Subdivide(geom, 128) AS g FROM z)")
+    dentro = "EXISTS (SELECT 1 FROM zs WHERE zs.g && {p} AND ST_Intersects(zs.g, {p}))"
+    await cur.execute(
+        f"""{zonas_sql}
+           SELECT a.cvegeo AS clave, a.cve_ent, a.cve_mun, 'ageb' AS tipo, c.datos_json AS d,
+                  ST_AsGeoJSON(ST_SimplifyPreserveTopology(a.geom, %(tol)s), 5) AS gj,
+                  ST_Y(pt.p) AS lat, ST_X(pt.p) AS lon, (ST_Area(a.geom::geography) / 1e6)::float AS km2
+           FROM agebs a JOIN fuente_censo_poblacion c ON c.cvegeo = a.cvegeo
+                CROSS JOIN LATERAL (SELECT ST_PointOnSurface(a.geom) AS p OFFSET 0) pt
+           WHERE a.geom && (SELECT geom FROM z) AND {dentro.format(p="pt.p")}
+           UNION ALL
+           SELECT l.cvegeo, l.cve_ent, l.cve_mun, 'localidad', l.datos, ST_AsGeoJSON(l.geom, 5),
+                  ST_Y(l.geom), ST_X(l.geom), NULL
+           FROM localidades l
+           WHERE l.geom && (SELECT geom FROM z) AND {dentro.format(p="l.geom")} AND coalesce(l.pobtot, 1) > 0
+             AND NOT EXISTS (SELECT 1 FROM agebs a WHERE a.geom && l.geom AND ST_Covers(a.geom, l.geom))""",
+        {**params, "tol": tolerancia})
+    return await cur.fetchall()
+
+
 async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
     """Una zona de la zona común (zona.py): por servicio, la curva de su grupo de
     población, y el plano con los minutos de cada lugar. Un lugar es de la zona si su
@@ -389,25 +418,10 @@ async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
         cur = conn.cursor(row_factory=dict_row)
         # Con miles de AGEB (un estado) el plano pesaría megas: se simplifica más.
         tolerancia = 0.0001 if resuelta["km2"] < 5_000 else 0.0004
-        # La zona partida en pedazos chicos: punto en polígono contra un municipio entero
-        # tardaba más de un segundo con decenas de miles de destinos.
+        lugares_zona = await lugares_de_zona(cur, z, tolerancia)
         zonas_sql = (f"WITH z AS MATERIALIZED ({sql}),"
                      " zs AS MATERIALIZED (SELECT ST_Subdivide(geom, 128) AS g FROM z)")
         dentro = "EXISTS (SELECT 1 FROM zs WHERE zs.g && {p} AND ST_Intersects(zs.g, {p}))"
-        await cur.execute(
-            f"""{zonas_sql}
-               SELECT a.cvegeo AS clave, a.cve_ent, a.cve_mun, 'ageb' AS tipo, c.datos_json AS d,
-                      ST_AsGeoJSON(ST_SimplifyPreserveTopology(a.geom, %(tol)s), 5) AS gj
-               FROM agebs a JOIN fuente_censo_poblacion c ON c.cvegeo = a.cvegeo
-                    CROSS JOIN LATERAL (SELECT ST_PointOnSurface(a.geom) AS p OFFSET 0) pt
-               WHERE a.geom && (SELECT geom FROM z) AND {dentro.format(p="pt.p")}
-               UNION ALL
-               SELECT l.cvegeo, l.cve_ent, l.cve_mun, 'localidad', l.datos, ST_AsGeoJSON(l.geom, 5)
-               FROM localidades l
-               WHERE l.geom && (SELECT geom FROM z) AND {dentro.format(p="l.geom")} AND coalesce(l.pobtot, 1) > 0
-                 AND NOT EXISTS (SELECT 1 FROM agebs a WHERE a.geom && l.geom AND ST_Covers(a.geom, l.geom))""",
-            {**params, "tol": tolerancia})
-        lugares_zona = await cur.fetchall()
         # Por municipio primero (idx_acc_minutos_mun): por clave sola recorría la tabla.
         de_lugares = sorted({(u["cve_ent"], u["cve_mun"]) for u in lugares_zona})
         await cur.execute(

@@ -660,7 +660,9 @@ defmodule MapoWeb.MapaLive.IndexTest do
       assert html =~ "Sin licencia declarada"
       assert html =~ "frecuencias del 2026-11-25"
       # El padrón de SETRAN: las rutas que el GTFS no trae, por clave.
-      assert html =~ "tiene 2 de 221 rutas que este GTFS no trae (48 de 5,890 vehículos): C05, C11."
+      assert html =~
+               "tiene 2 de 221 rutas que este GTFS no trae (48 de 5,890 vehículos): C05, C11."
+
       assert_patch(lv) =~ "transporte=1"
 
       render_click(lv, "quitar_transporte", %{})
@@ -893,7 +895,7 @@ defmodule MapoWeb.MapaLive.IndexTest do
       {:ok, lv, _html} = live(conn, ~p"/mapa")
 
       orden =
-        ~w(coropleta propios isocrona riesgos transporte voronoi servicios vivienda coloreado)
+        ~w(coropleta propios meta isocrona riesgos transporte voronoi servicios vivienda coloreado)
 
       render_hook(lv, "ordenar", %{"orden" => orden})
       assert_push_event(lv, "orden_capas", %{orden: ^orden})
@@ -921,6 +923,7 @@ defmodule MapoWeb.MapaLive.IndexTest do
       assert_push_event(lv, "orden_capas", %{
         orden: [
           "propios",
+          "meta",
           "isocrona",
           "riesgos",
           "transporte",
@@ -1845,8 +1848,7 @@ defmodule MapoWeb.MapaLive.IndexTest do
       assert enlace =~ "/mapa?zona=ent:14"
       refute enlace =~ "sesion"
 
-      assert "INEGI (2021). Censo de Población y Vivienda 2020: principales resultados por AGEB y manzana urbana. Datos de 2020. Tabla cargada en Mapo el 2026-11-17." in
-               fuentes
+      assert "INEGI (2021). Censo de Población y Vivienda 2020: principales resultados por AGEB y manzana urbana. Datos de 2020. Tabla cargada en Mapo el 2026-11-17." in fuentes
 
       assert Enum.any?(fuentes, &(&1 =~ "Marco Geoestadístico"))
     end

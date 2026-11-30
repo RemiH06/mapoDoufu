@@ -40,8 +40,9 @@ defmodule MapoWeb.DescargaController do
   # El cuerpo crudo, sin creerle a Content-Length.
   defp leer(conn, acumulado) do
     case Plug.Conn.read_body(conn, length: 1_000_000) do
-      {estado, pedazo, conn} when byte_size(acumulado) + byte_size(pedazo) > @max_bytes and
-                                     estado in [:ok, :more] ->
+      {estado, pedazo, conn}
+      when byte_size(acumulado) + byte_size(pedazo) > @max_bytes and
+             estado in [:ok, :more] ->
         {:demasiado, conn}
 
       {:ok, pedazo, conn} ->

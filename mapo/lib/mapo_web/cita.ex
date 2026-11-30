@@ -187,6 +187,9 @@ defmodule MapoWeb.Cita do
   @doc "Las claves del catálogo."
   def fuentes, do: Map.keys(@referencias)
 
+  @doc "Quién publica una fuente del catálogo, o `nil`."
+  def autor(fuente), do: @referencias[fuente] && @referencias[fuente].autor
+
   @doc """
   Fecha de hoy en el centro de México (UTC−6, sin horario de verano desde
   2022). Sin base de zonas horarias: no hace falta para un día.

@@ -39,6 +39,7 @@ que se está viendo y un texto de cita listo para copiar. Hecho en la sesión 24
 | `servicio`, `modo`, `umbral` | Acetato "Servicios" | Los servicios del modo, `pie` o `auto`, de 1 a 120 minutos; lo raro cae a centro de salud, a pie, 15 |
 | `alcance` | Alcances en auto: `lat,lon,minutos`, hasta cinco separados por `;` (`isocronas.md`) | Lat 14 a 33.5, lon −119 a −85, de 1 a 120 minutos; uno que no pasa se salta |
 | `ver` | Cinta abierta | Los acetatos de la pantalla, menos "Tus datos" |
+| `meta`, `meta_val`, `meta_giro`, `meta_punto`, `meta_fuera` | Meta guiada: plantilla, valor de cada criterio (`id:valor`, vacío es lo de la zona), giro, punto y criterios apagados (`metas.md`) | `MapoWeb.Metas.de_url/1`; uno fuera de rango ignora la meta entera |
 | `sesion`, `capa` | Del equipo (ya existían) | El scope; no van en la cita |
 
 El año del SNIIV se escribe aunque se haya pedido "último completo": el enlace

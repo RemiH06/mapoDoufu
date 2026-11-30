@@ -836,6 +836,26 @@ FICHAS = {
 PELIGROS = ("agua_superficial", "agua_subterranea", "descargas", "retc", "fuego", "acuifero", "sequia", "anp")
 
 
+# Los peligros de puntos que tienen "gente cerca" y lo que cuenta de cada uno.
+PELIGROS_CERCA = ("agua_superficial", "agua_subterranea", "descargas", "retc", "fuego")
+
+
+async def puntos_cerca(conn, zona: dict, clave: str) -> list[dict]:
+    """Los puntos de un peligro de los que se mide la gente cerca, los mismos que cuenta
+    `resumen`: los sitios de agua en rojo, toda descarga y todo establecimiento del RETC,
+    los focos del último año que no son fuente fija. `zona` viene de `preparar`."""
+    if clave.startswith("agua_"):
+        return [s for s in await _filas_agua(conn, zona, clave.removeprefix("agua_")) if s["semaforo"] == "ROJO"]
+    if clave == "descargas":
+        return await _filas_descargas(conn, zona)
+    if clave == "retc":
+        return await _filas_retc(conn, zona)
+    if clave == "fuego":
+        anio = await _anio_fuego(conn)
+        return [f for f in await _filas_fuego(conn, zona, anio) if not f["fija"]] if anio else []
+    raise ZonaInvalida(f"peligro sin puntos: {clave}")
+
+
 def peligros_validos(texto: str) -> list[str]:
     claves = list(dict.fromkeys(texto.split(",")))
     if not all(c in PELIGROS for c in claves):
