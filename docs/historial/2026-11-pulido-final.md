@@ -3,9 +3,11 @@
 Lo que hacía que Mapo se sintiera hecho con plantilla, y los arrastres de diseño que
 dejaron las sesiones 16 a 29m. Sigue abierta: lo pendiente está en `steps.md`.
 Tramos 1 a 5, el menú de rubros, el cruce y la escala de "Tus datos" desplegados el
-2026-11-30 (`9cdd73e`; revertir: `deploy-20261130b` para antes de los dos últimos, o
+2026-11-30 (`9cdd73e`); el mapa completo fuera de `/mapa`, el buscador con la zona y los
+arrastres, el mismo día después. Revertir: `deploy-20261130c` (antes de estos tres, sin
+migración), `deploy-20261130b` (antes del cruce y la escala de "Tus datos") o
 `deploy-20261130` y el respaldo `mapo_prod-20261130-0346.dump`, por la migración
-`fotos_perfil`).
+`fotos_perfil`.
 
 ## Decisiones de Remi (2026-11-30)
 
@@ -18,6 +20,13 @@ Tramos 1 a 5, el menú de rubros, el cruce y la escala de "Tus datos" desplegado
 - **Transporte:** la ruta se resalta al tocarla; seguir al cursor parecía que se prendían
   rutas al azar.
 - **Foto de perfil** para ver quién está conectado a una sesión.
+- **Mapa completo fuera de /mapa:** la leyenda es lo que se ve en el plano; la descarga de
+  datos baja lo de la zona completo, aunque esté apagado; "Descargar" va en la cabecera de
+  la hoja.
+- **`/buscador`** con la zona común solo por estado, municipio o metrópoli: todo lo del
+  buscador va por municipio.
+- **Escala propia solo en Servicios:** Riesgos y Transporte no pintan un número.
+- **Zonas fijas en la URL**, consultadas al abrir el enlace.
 
 ## Qué se hizo
 
@@ -43,12 +52,42 @@ Tramos 1 a 5, el menú de rubros, el cruce y la escala de "Tus datos" desplegado
 - **Escala propia en "Tus datos"** (`9cdd73e`): una capa propia pintada por columna lleva el
   mismo control de paleta, método y clases que el censo; se repinta sin pedir datos y se
   queda al cambiar de columna o de fechas (arrastre de la 29e).
+- **Mapa completo y datos en `/riesgos`, `/accesibilidad` y `/logistica`** (`41f6d9f`): el
+  diálogo pasa a `MapoWeb.Descarga` con `data-plano`; cada plano expone `laminaMapo`
+  (`leyenda`, `tablas`, `marcas`, `zona`) y cada vista responde `lamina` con lugar,
+  fuentes por capa y notas de método. En logística las paradas, que son marcadores HTML,
+  van encima de la foto como marcas con la tinta de su ruta. Ver `../producto/mapa-completo.md`
+  y `../producto/descargas.md`.
+- **`/buscador` con la zona común** (`293570f`): el selector (con `tipos`) va en el membrete;
+  la zona da el estado y llena el hueco de municipios, y el hueco la mueve de vuelta. El
+  enlace lleva `zona=` cuando no es un estado entero; los de solo `?q=` abren igual. Ver
+  `../producto/zona.md`, "En /buscador".
+- **Escala de Servicios, 3x3 oscuro y fijas en la URL** (`1595e1b`): los minutos llevan el
+  control del censo (por omisión, cortes en la mitad, el umbral y el doble: se ve igual);
+  el 3x3 en oscuro refleja la luminosidad en OKLab (baja-baja a unos 2:1 contra el fondo);
+  `fijas=clave~clave` en `/riesgos` y `/accesibilidad`. La cinta alta con dos indicadores ya
+  no era problema: en columna mide de 687 a 715 px contra 610 visibles y se recorre sin
+  tapar el plano.
 - **Arrastres que ya estaban resueltos sin tachar:** las fichas se recorren para quedar
   visibles (`alcanzar`, 29a) y los nombres del mapa base van encima de los datos.
 - **`steps.md` limpio:** solo presente y pendientes; la versión con todas las sesiones
   quedó en `private/` (fuera del repo).
 
+- **Pasada de capturas** (`diseno29.js`): todas las pantallas en los tres tamaños y los dos
+  modos, ahora también equipo, sesión, datos, cruce, cuatro apartados de configuración, y
+  portada y entrada sin sesión (los ids salen de la cuenta). Las propuestas que salieron
+  esperan a Remi (`steps.md`). `capturas.sh` pasa `MAPO_CORE_URL`, para que `subir.js`
+  corra en Pixilate (`http://mapo_core:8010`).
+
 ## Bugs reales
+
+- El pie de la lámina encimaba "Notas de método" con la raya de los créditos cuando la
+  segunda columna seguía una sección de la primera: su alto no contaba el hueco del
+  nombre de la sección. Pasaba también en `/mapa`.
+- En celular, una zona de nombre largo ("Zona metropolitana de Guadalajara") partía el
+  membrete en dos renglones y tapaba la hoja: el membrete mide `--alto-cabecera` fijo.
+  Ahora va en un renglón con el nombre cortado (completo en su `title`).
+- Las fijas de un enlace se escribían en el orden en que llegaban, no en el del enlace.
 
 - La utilidad `w-full` de Tailwind le ganaba a la regla que encoge el plano (las reglas
   de Mapo viven en `@layer components`): el plano se corría 440 px sin encogerse y su
@@ -64,6 +103,10 @@ Tramos 1 a 5, el menú de rubros, el cruce y la escala de "Tus datos" desplegado
 
 ## Validación
 
-- `mix precommit` con 578 pruebas y `pytest` verdes en cada tramo.
+- `mix precommit` con 578 pruebas y `pytest` verdes en cada tramo; 590 al cerrar los
+  tramos de mapa completo, buscador y arrastres.
+- Capturas de la lámina, el diálogo y las descargas en las tres vistas (`lamina29.js`: PNG
+  carta, GeoPackage y CSV), del buscador con la zona (`buscador29.js`) y de los arrastres
+  (`arrastres29.js`), en los tres tamaños.
 - Capturas en escritorio, celular y acostado (`scripts/capturas/diseno29.js` y
   `caras29.js`, con dos cuentas del mismo equipo que suben su foto desde la interfaz).
