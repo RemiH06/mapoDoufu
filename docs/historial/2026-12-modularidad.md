@@ -1,6 +1,6 @@
 # Modularidad (diciembre 2026, sesión 30a)
 
-Desplegada el 2026-12-01 (`5fffb8a`). Revertir: `deploy-20261201` (sin migración).
+Desplegada el 2026-12-01 (`44e8c4e`). Revertir: `deploy-20261201` (sin migración).
 
 Partir los archivos que habían crecido con cada sesión, sin cambiar comportamiento, y
 poner avisos automáticos para que no vuelva a pasar sin que nadie lo note. Criterio:

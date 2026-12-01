@@ -98,7 +98,7 @@ está en `docs/arquitectura/decisiones.md` ("Plano común"); la fuente, en
 
 ## Despliegue
 
-Producción en `338af51` el 2026-11-22 (revertir: `deploy-20261122d`; sin
+Producción en `387afae` el 2026-11-22 (revertir: `deploy-20261122d`; sin
 migración). Antes: `scripts/plano/extraer.sh ~/srv/mapo-plano 20261122`
 en Pixilate (31 s, 1.2 GB) y `MAPO_PLANO_DATOS` en el `.env`. El script
 terminaba con `pmtiles show | head`, y con `pipefail` el SIGPIPE de `head`

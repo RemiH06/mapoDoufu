@@ -50,7 +50,7 @@ planeación del Censo de Gobiernos Municipales 2025. Fichas en `../fuentes/`:
 
 ## Despliegue
 
-Producción en `2c82eb9` el 2026-11-22 (revertir: `deploy-20261122c`; sin migración, las
+Producción en `9c6027a` el 2026-11-22 (revertir: `deploy-20261122c`; sin migración, las
 tablas las crea `mapo_core`), y el arreglo de la Ciudad de México después. Cargados el
 rezago social (61,430 AGEB), EFIPEM 2019 a 2023 (cero descuadres), el CNGMD (2,465
 municipios) y los Censos Económicos de los 32 estados, cada uno cuadrando con su total

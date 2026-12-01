@@ -3,7 +3,7 @@
 Lo que hacía que Mapo se sintiera hecho con plantilla, y los arrastres de diseño que
 dejaron las sesiones 16 a 29m. Cerrada el 2026-11-30.
 Tramos 1 a 5, el menú de rubros, el cruce y la escala de "Tus datos" desplegados el
-2026-11-30 (`9cdd73e`); el mapa completo fuera de `/mapa`, el buscador con la zona y los
+2026-11-30 (`cecba5b`); el mapa completo fuera de `/mapa`, el buscador con la zona y los
 arrastres, el mismo día después. Revertir: `deploy-20261130c` (antes de estos tres, sin
 migración), `deploy-20261130b` (antes del cruce y la escala de "Tus datos") o
 `deploy-20261130` y el respaldo `mapo_prod-20261130-0346.dump`, por la migración
@@ -30,39 +30,39 @@ migración), `deploy-20261130b` (antes del cruce y la escala de "Tus datos") o
 
 ## Qué se hizo
 
-- **Transporte** (`9cf34da`): resalte al clic, se quita al tocar fuera. El clic en el
+- **Transporte** (`8146d46`): resalte al clic, se quita al tocar fuera. El clic en el
   plano busca en un cuadro de 5 px si el punto exacto no toca nada (`clics` de
   `plano.js`): una ruta de 2 px casi no se atinaba.
-- **IBM Plex y papeles lisos** (`a5a35ce`): `--sans`, `--cond` y `--mano` en Plex; las
+- **IBM Plex y papeles lisos** (`b7e0f44`): `--sans`, `--cond` y `--mano` en Plex; las
   tipografías nuevas servidas por Mapo como las demás; la lámina técnica también en Plex
   (las demás siguen como opción de la infografía). Fuera `.pegado::before/::after` y los
   motivos con bandas; quedan la cuadrícula (urbanismo) y los renglones (demografía), más
   tenues.
-- **Cinta en columna** (`298befe`): 400 px a la izquierda, bajo el membrete, con su
+- **Cinta en columna** (`bc22bb1`): 400 px a la izquierda, bajo el membrete, con su
   scroll; el plano se recorre a su lado (`:has()`), MapLibre se reacomoda con un
   `ResizeObserver` y el encuadre se mide desde la caja del plano. En celular, hoja con asa
   (`hoja.js`, `data-hoja` en `<html>`: asomada, mitad, completa); acostado, columna a la
   izquierda sin asa.
-- **Foto de perfil y caras** (`aa0c3a0`, migración `fotos_perfil`): ver
+- **Foto de perfil y caras** (`a335ca9`, migración `fotos_perfil`): ver
   `../producto/configuracion.md` y `../producto/marcas.md`.
-- **Menú de rubros en el giro de `/mapa`** (`913224b`): el del buscador pasa a
+- **Menú de rubros en el giro de `/mapa`** (`ac21650`): el del buscador pasa a
   `MapoWeb.MenuRubros` y lo usan el Área por negocio y la meta de sucursal.
-- **Cruce sin columna vacía** (`71999e6`): `.equipo` con un solo papel va en una columna
+- **Cruce sin columna vacía** (`40fd4b3`): `.equipo` con un solo papel va en una columna
   (arrastre de la 16; vale también para distancia y ráster).
-- **Escala propia en "Tus datos"** (`9cdd73e`): una capa propia pintada por columna lleva el
+- **Escala propia en "Tus datos"** (`cecba5b`): una capa propia pintada por columna lleva el
   mismo control de paleta, método y clases que el censo; se repinta sin pedir datos y se
   queda al cambiar de columna o de fechas (arrastre de la 29e).
-- **Mapa completo y datos en `/riesgos`, `/accesibilidad` y `/logistica`** (`41f6d9f`): el
+- **Mapa completo y datos en `/riesgos`, `/accesibilidad` y `/logistica`** (`0b25462`): el
   diálogo pasa a `MapoWeb.Descarga` con `data-plano`; cada plano expone `laminaMapo`
   (`leyenda`, `tablas`, `marcas`, `zona`) y cada vista responde `lamina` con lugar,
   fuentes por capa y notas de método. En logística las paradas, que son marcadores HTML,
   van encima de la foto como marcas con la tinta de su ruta. Ver `../producto/mapa-completo.md`
   y `../producto/descargas.md`.
-- **`/buscador` con la zona común** (`293570f`): el selector (con `tipos`) va en el membrete;
+- **`/buscador` con la zona común** (`98206b6`): el selector (con `tipos`) va en el membrete;
   la zona da el estado y llena el hueco de municipios, y el hueco la mueve de vuelta. El
   enlace lleva `zona=` cuando no es un estado entero; los de solo `?q=` abren igual. Ver
   `../producto/zona.md`, "En /buscador".
-- **Escala de Servicios, 3x3 oscuro y fijas en la URL** (`1595e1b`): los minutos llevan el
+- **Escala de Servicios, 3x3 oscuro y fijas en la URL** (`61a340d`): los minutos llevan el
   control del censo (por omisión, cortes en la mitad, el umbral y el doble: se ve igual);
   el 3x3 en oscuro refleja la luminosidad en OKLab (baja-baja a unos 2:1 contra el fondo);
   `fijas=clave~clave` en `/riesgos` y `/accesibilidad`. La cinta alta con dos indicadores ya

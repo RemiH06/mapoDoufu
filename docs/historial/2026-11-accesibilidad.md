@@ -56,6 +56,6 @@ supermercado y una estación de transporte masivo. Ficha en
 
 ## Despliegue
 
-Producción en `dc64425` el 2026-11-22 (código en `e2aecec`; revertir:
+Producción en `f871d1f` el 2026-11-22 (código en `37e2261`; revertir:
 `deploy-20261122`; sin migración, las tablas las crea `mapo_core`). CLUES cargado y los 9 servicios calculados a pie y en auto
 para Jalisco el mismo día.

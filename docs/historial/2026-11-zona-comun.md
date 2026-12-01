@@ -71,7 +71,7 @@ navegador real con `scripts/capturas/zona.js` en escritorio y celular, claro y o
 
 ## Despliegue
 
-Producción en `7bc4ec3` el 2026-11-23 (revertir: `deploy-20261123`; la migración agrega
+Producción en `ae741c5` el 2026-11-23 (revertir: `deploy-20261123`; la migración agrega
 `users.zona_operacion`, que puede quedarse). Respaldo previo en
 `~/srv/mapo-respaldos/antes-sesion29b.dump`. Cargadas en producción las 92 metrópolis y
 las 74,226 colonias (el zip de CONAPO, con el mismo sha256, en

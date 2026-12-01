@@ -67,7 +67,7 @@ API a la descarga masiva, porque la paginación de la API pierde negocios.
 
 ## Despliegue
 
-En Pixilate el 2026-11-17 (`c3b22d2`; para revertir, `deploy-20261117b`). Hay
+En Pixilate el 2026-11-17 (`4b5cffc`; para revertir, `deploy-20261117b`). Hay
 que correr `cli denue --estado 14` después del `up`: crea las columnas nuevas y
 sin ellas `/buscador/patron` falla. En producción tardó 53 s y dejó 401,813
 negocios (29,785 con plaza); la tabla de antes quedó respaldada. El patrón de

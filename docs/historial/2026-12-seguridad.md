@@ -1,7 +1,7 @@
 # Última pasada de seguridad, diciembre 2026
 
-Sesión 30b, el 2026-12-01. Desplegada ese día (`1bc651c`), con respaldo previo de la base. Revertir: `deploy-20261201b` (sin migración; `up -d --build` vuelve a crear la base sin la opción nueva de Postgres). Casos esquina de lo construido de la 18 en adelante
-(`git log 0309e35..`), sobre la base de la 17
+Sesión 30b, el 2026-12-01. Desplegada ese día (`5a72c8c`), con respaldo previo de la base. Revertir: `deploy-20261201b` (sin migración; `up -d --build` vuelve a crear la base sin la opción nueva de Postgres). Casos esquina de lo construido de la 18 en adelante
+(`git log 5f5fbce..`), sobre la base de la 17
 ([2026-11-seguridad.md](2026-11-seguridad.md)). La pasada empezó con un arnés que
 mete basura en cada ruta de `mapo_core`. Corrido sin topes, uno de sus casos llenó la
 memoria de la VM de WSL de Pixilate y tumbó producción unos minutos. De ahí salió el
@@ -57,6 +57,13 @@ hallazgo más grande: nada en Mapo tenía tope de memoria ni de tiempo.
 - **Pruebas intermitentes.** 21 corridas completas de `mix test` (15 sin carga y 6 con
   `pytest` corriendo a la vez) sin una falla. No se reprodujo; `test_helper.exs` ya
   espera 1 s en `assert_receive`.
+
+## Historia de git reescrita
+
+El 2026-12-01 se reescribió la historia desde el 2026-11-15 para quitar de una
+validación vieja el nombre de un establecimiento. El árbol de archivos quedó igual; los
+hashes y los tags `deploy-...` de esas fechas cambiaron, y los que cita `docs/` ya son
+los nuevos.
 
 ## Pendiente
 
