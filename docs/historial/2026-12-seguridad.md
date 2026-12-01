@@ -1,6 +1,6 @@
 # Última pasada de seguridad, diciembre 2026
 
-Sesión 30b, el 2026-12-01. Casos esquina de lo construido de la 18 en adelante
+Sesión 30b, el 2026-12-01. Desplegada ese día (`1bc651c`), con respaldo previo de la base. Revertir: `deploy-20261201b` (sin migración; `up -d --build` vuelve a crear la base sin la opción nueva de Postgres). Casos esquina de lo construido de la 18 en adelante
 (`git log 0309e35..`), sobre la base de la 17
 ([2026-11-seguridad.md](2026-11-seguridad.md)). La pasada empezó con un arnés que
 mete basura en cada ruta de `mapo_core`. Corrido sin topes, uno de sus casos llenó la
