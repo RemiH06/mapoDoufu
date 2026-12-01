@@ -2,11 +2,11 @@ defmodule MapoWeb.MapaLive.Index do
   use MapoWeb, :live_view
 
   import MapoWeb.Cifras
-  import MapoWeb.Iconos, only: [icono: 1]
   import MapoWeb.MapaLive.Coropleta
   import MapoWeb.MapaLive.Escalas
   import MapoWeb.MapaLive.Mesa
   import MapoWeb.MapaLive.Propios
+  import MapoWeb.MapaLive.Riesgos
   import MapoWeb.MapaLive.Transporte
   import MapoWeb.MapaLive.Url
   import MapoWeb.MapaLive.Vivienda
@@ -26,6 +26,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.MapaLive.Coropleta
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.Propios
+  alias MapoWeb.MapaLive.Riesgos
   alias MapoWeb.MapaLive.Transporte
   alias MapoWeb.MapaLive.Vivienda
   alias MapoWeb.Marcas
@@ -37,6 +38,7 @@ defmodule MapoWeb.MapaLive.Index do
   # Los eventos de cada acetato los atiende su módulo.
   @eventos_coropleta ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)
   @eventos_propios ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)
+  @eventos_riesgos ~w(mostrar_riesgos quitar_riesgos)
   @eventos_transporte ~w(mostrar_transporte color_rutas quitar_transporte)
   @eventos_vivienda ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)
 
@@ -353,97 +355,6 @@ defmodule MapoWeb.MapaLive.Index do
     </Layouts.app>
     """
   end
-
-  attr :form, :any, required: true
-  attr :meta, :map, default: nil
-  attr :zona, :map, default: nil
-
-  # Los peligros de /riesgos, con su figura y su ícono; la gente cerca se cuenta allá.
-  defp cinta_riesgos(assigns) do
-    ~H"""
-    <.form for={@form} id="riesgos_capa_form" phx-submit="mostrar_riesgos" class="cinta-campos">
-      <fieldset class="cinta-peligros">
-        <legend class="etiqueta">Peligros</legend>
-
-        <label :for={{clave, titulo} <- Cotejo.dibujables()}>
-          <input
-            type="checkbox"
-            name="riesgos_capa[peligros][]"
-            value={clave}
-            checked={clave in (@form.params["peligros"] || [])}
-          /> <span style={"color: var(#{Cotejo.tinta(clave)})"}><.icono nombre={clave} /></span>
-          {titulo}
-        </label>
-      </fieldset>
-
-      <.input
-        field={@form[:cerca_m]}
-        type="select"
-        label="Alrededor"
-        options={[
-          {"250 m", "250"},
-          {"500 m", "500"},
-          {"1 km", "1000"},
-          {"2 km", "2000"},
-          {"5 km", "5000"}
-        ]}
-        class="cinta-control"
-      />
-      <div class="cinta-botones">
-        <.button phx-disable-with="Poniendo..." class="boton primario">
-          {if @meta, do: "Actualizar", else: "Poner"}
-        </.button>
-
-        <.button :if={@meta} type="button" phx-click="quitar_riesgos" class="boton">
-          Quitar
-        </.button>
-      </div>
-    </.form>
-
-    <p :if={is_nil(@meta)} class="cinta-texto">
-      Dentro de la zona y a su alrededor. Hasta 5,000 km². Cada peligro por separado: cercanía no dice causa.
-    </p>
-
-    <ul
-      :if={@meta && Cotejo.colores(Enum.map(@meta, & &1["clave"])) != []}
-      class="cinta-clases"
-      aria-label="Colores"
-    >
-      <li :for={[variable, texto, hueco] <- Cotejo.colores(Enum.map(@meta, & &1["clave"]))}>
-        <span
-          class={["muestra-peligro", hueco && "hueca"]}
-          style={"--color: var(#{variable})"}
-          aria-hidden="true"
-        ></span> {texto}
-      </li>
-    </ul>
-
-    <ul :if={@meta} class="cinta-fuentes">
-      <li :for={c <- @meta}>
-        <b>{c["titulo"]}</b>{cuantos(c)}: {c["fuente"]}<span :if={c["fecha_dato"] not in [nil, ""]}>, {c["fecha_dato"]}</span>.
-      </li>
-
-      <li :if={@zona}>
-        <.link
-          class="enlace"
-          navigate={
-            ~p"/riesgos" <>
-              "?" <>
-              MapoWeb.ZonaSelector.query(zona: @zona["clave"], cerca: @form.params["cerca_m"])
-          }
-        >
-          Cuánta gente vive cerca
-        </.link>
-      </li>
-    </ul>
-    """
-  end
-
-  defp cuantos(%{"dibujados" => n, "total" => total}) when n < total,
-    do: " (#{cifra(n)} de #{cifra(total)})"
-
-  defp cuantos(%{"puntos" => true, "total" => total}), do: " (#{cifra(total)})"
-  defp cuantos(_capa), do: ""
 
   attr :form, :any, required: true
   attr :meta, :map, default: nil
@@ -970,16 +881,8 @@ defmodule MapoWeb.MapaLive.Index do
   def handle_event(evento, params, socket) when evento in @eventos_transporte,
     do: Transporte.evento(evento, params, socket)
 
-  def handle_event("mostrar_riesgos", %{"riesgos_capa" => params}, socket),
-    do: {:noreply, socket |> poner_riesgos(params) |> sincronizar_url()}
-
-  def handle_event("quitar_riesgos", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(riesgos_meta: nil)
-     |> push_event("capa_riesgos", %{activa: false})
-     |> sincronizar_url()}
-  end
+  def handle_event(evento, params, socket) when evento in @eventos_riesgos,
+    do: Riesgos.evento(evento, params, socket)
 
   # Al pasar a auto se van los servicios que solo van a pie.
   def handle_event("cambiar_servicios", %{"servicios_capa" => params}, socket),
@@ -1348,57 +1251,6 @@ defmodule MapoWeb.MapaLive.Index do
           put_flash(socket, :error, "mapo_core no está disponible ahorita mismo.")
       end
     end
-  end
-
-  defp poner_riesgos(socket, params) do
-    zona = socket.assigns.zona
-    pedidos = List.wrap(params["peligros"])
-    peligros = for {c, _} <- Cotejo.dibujables(), c in pedidos, do: c
-
-    cerca =
-      if params["cerca_m"] in ~w(250 500 1000 2000 5000), do: params["cerca_m"], else: "1000"
-
-    socket =
-      assign(socket,
-        riesgos_form: to_form(%{"peligros" => peligros, "cerca_m" => cerca}, as: "riesgos_capa")
-      )
-
-    cond do
-      is_nil(zona) ->
-        put_flash(socket, :error, "Elige una zona primero.")
-
-      peligros == [] ->
-        put_flash(socket, :error, "Elige al menos un peligro.")
-
-      true ->
-        case MapoCore.riesgos_capas(zona["clave"], String.to_integer(cerca), peligros) do
-          {:ok, %{"capas" => capas}} ->
-            socket
-            |> assign(riesgos_meta: Enum.map(capas, &meta_riesgo/1))
-            |> push_event("capa_riesgos", %{
-              activa: true,
-              zona: zona["geojson"],
-              capas: Enum.map(capas, &Map.take(&1, ["clave", "datos"]))
-            })
-            |> actualizar_mesa()
-
-          error ->
-            error_de_zona(socket, "Riesgos", error)
-        end
-    end
-  end
-
-  defp meta_riesgo(capa) do
-    datos = capa["datos"]
-    n = length(datos["features"])
-
-    capa
-    |> Map.delete("datos")
-    |> Map.merge(%{
-      "dibujados" => n,
-      "total" => datos["total"] || n,
-      "puntos" => match?([%{"geometry" => %{"type" => "Point"}} | _], datos["features"])
-    })
   end
 
   defp form_servicios(params) do
@@ -1786,16 +1638,6 @@ defmodule MapoWeb.MapaLive.Index do
       :error -> socket
     end
   end
-
-  defp riesgos_de_url(socket, %{"riesgos" => texto} = params) when is_binary(texto) do
-    peligros = texto |> String.split(",") |> Enum.filter(&Cotejo.dibujable?/1)
-
-    if peligros == [],
-      do: socket,
-      else: poner_riesgos(socket, %{"peligros" => peligros, "cerca_m" => params["cerca"]})
-  end
-
-  defp riesgos_de_url(socket, _params), do: socket
 
   defp servicios_de_url(socket, %{"servicio" => clave} = params) when is_binary(clave) do
     if Enum.any?(Cotejo.servicios("pie"), &(elem(&1, 0) == clave)) do
