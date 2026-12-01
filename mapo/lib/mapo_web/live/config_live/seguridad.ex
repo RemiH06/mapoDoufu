@@ -321,4 +321,15 @@ defmodule MapoWeb.ConfigLive.Seguridad do
   def texto(%{tipo: "baja_programada"}), do: "Pidió borrar la cuenta"
   def texto(%{tipo: "baja_cancelada"}), do: "Canceló el borrado de la cuenta"
   def texto(%{tipo: t}), do: t
+
+  # Lo que pinta el apartado: passkeys, sesiones abiertas y registro.
+  def cargar_seguridad(socket) do
+    scope = socket.assigns.current_scope
+
+    assign(socket,
+      passkeys: Passkeys.list(scope),
+      sesiones: Seguridad.list_sesiones(scope),
+      eventos: Seguridad.list_eventos(scope)
+    )
+  end
 end

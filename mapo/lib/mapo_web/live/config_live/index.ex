@@ -12,19 +12,25 @@ defmodule MapoWeb.ConfigLive.Index do
   use MapoWeb, :live_view
 
   import MapoWeb.Cifras, only: [cifra: 2, fecha: 1]
+  import MapoWeb.ConfigLive.Seguridad, only: [cargar_seguridad: 1]
+  import MapoWeb.ConfigLive.Sudo
 
   alias Mapo.Accounts
   alias Mapo.MapoCore
   alias Mapo.Accounts.Seguridad, as: Seg
-  alias Mapo.Accounts.{Baja, Exportar, Foto, Passkeys}
+  alias Mapo.Accounts.{Baja, Exportar, Foto}
   alias Mapo.Reportes
   alias MapoWeb.ConfigLive.Ayuda
   alias MapoWeb.ConfigLive.Cuenta
+  alias MapoWeb.ConfigLive.SegundoFactor
   alias MapoWeb.ConfigLive.Seguridad
-  alias MapoWeb.Agente
   alias MapoWeb.UserAuth
   alias MapoWeb.Preferencias
   alias MapoWeb.ZonaSelector
+
+  @eventos_segundo_factor ~w(totp_empezar totp_cancelar totp_activar totp_desactivar codigos_nuevos
+                              ocultar_codigos passkey_empezar passkey_crear passkey_fallo passkey_editar
+                              passkey_renombrar passkey_quitar)
 
   @apartados [
     {"cuenta", "Cuenta"},
@@ -37,9 +43,6 @@ defmodule MapoWeb.ConfigLive.Index do
     {"ayuda", "Ayuda y fuentes"}
   ]
   @claves Enum.map(@apartados, &elem(&1, 0))
-
-  # Minutos desde la última entrada para cambiar lo que da acceso a la cuenta.
-  @sudo_minutos -10
 
   @impl true
   def render(assigns) do
@@ -381,18 +384,6 @@ defmodule MapoWeb.ConfigLive.Index do
     """
   end
 
-  attr :que, :string, required: true
-  attr :apartado, :string, required: true
-
-  defp pedir_sudo(assigns) do
-    ~H"""
-    <p class="nota">
-      Para {@que} hay que confirmar que eres tú (entraste hace más de 10 minutos).
-      <.link href={~p"/users/log-in?#{[volver: @apartado]}"}>Volver a entrar</.link>
-    </p>
-    """
-  end
-
   attr :field, Phoenix.HTML.FormField, required: true
   attr :opciones, :list, required: true
 
@@ -439,7 +430,7 @@ defmodule MapoWeb.ConfigLive.Index do
      |> assign(
        apartados: @apartados,
        apartado: "cuenta",
-       sudo?: Accounts.sudo_mode?(user, @sudo_minutos),
+       sudo?: sudo(socket),
        email_form: to_form(Accounts.change_user_email(user, %{}, validate_unique: false)),
        password_form: to_form(Accounts.change_user_password(user, %{}, hash_password: false)),
        trigger_submit: false,
@@ -547,16 +538,6 @@ defmodule MapoWeb.ConfigLive.Index do
 
   defp cargar(socket, _apartado), do: socket
 
-  defp cargar_seguridad(socket) do
-    scope = socket.assigns.current_scope
-
-    assign(socket,
-      passkeys: Passkeys.list(scope),
-      sesiones: Seg.list_sesiones(scope),
-      eventos: Seg.list_eventos(scope)
-    )
-  end
-
   @impl true
   def handle_async(:zona, {:ok, zona}, socket), do: {:noreply, assign(socket, zona: zona)}
   def handle_async(:zona, _salida, socket), do: {:noreply, socket}
@@ -604,147 +585,8 @@ defmodule MapoWeb.ConfigLive.Index do
     end
   end
 
-  def handle_event("totp_empezar", _params, socket) do
-    if sudo(socket),
-      do: {:noreply, assign(socket, totp_nuevo: Seg.nuevo_secreto(), codigos: nil)},
-      else: {:noreply, sin_sudo(socket)}
-  end
-
-  def handle_event("totp_cancelar", _params, socket),
-    do: {:noreply, assign(socket, totp_nuevo: nil)}
-
-  def handle_event("totp_activar", %{"totp" => %{"codigo" => codigo}}, socket) do
-    with true <- sudo(socket),
-         secreto when is_binary(secreto) <- socket.assigns.totp_nuevo,
-         {:ok, user, codigos} <- Seg.activar_totp(socket.assigns.current_scope, secreto, codigo) do
-      Seg.registrar(user, "totp_activado", socket.assigns.meta)
-
-      {:noreply,
-       socket
-       |> con_usuario(user)
-       |> assign(totp_nuevo: nil, codigos: codigos)
-       |> cargar_seguridad()
-       |> put_flash(:info, "Segundo factor activado. Guarda los códigos de recuperación.")}
-    else
-      false ->
-        {:noreply, sin_sudo(socket)}
-
-      nil ->
-        {:noreply, socket}
-
-      {:error, :codigo} ->
-        {:noreply,
-         put_flash(
-           socket,
-           :error,
-           "Ese código no coincide. Revisa la hora del teléfono e inténtalo con el siguiente."
-         )}
-    end
-  end
-
-  def handle_event("totp_desactivar", %{"totp" => %{"codigo" => codigo}}, socket) do
-    with true <- sudo(socket),
-         {:ok, user} <- Seg.desactivar_totp(socket.assigns.current_scope, codigo) do
-      Seg.registrar(user, "totp_desactivado", socket.assigns.meta)
-
-      {:noreply,
-       socket
-       |> con_usuario(user)
-       |> assign(codigos: nil)
-       |> cargar_seguridad()
-       |> put_flash(:info, "Segundo factor desactivado.")}
-    else
-      false -> {:noreply, sin_sudo(socket)}
-      {:error, _} -> {:noreply, put_flash(socket, :error, "Ese código no sirve.")}
-    end
-  end
-
-  def handle_event("codigos_nuevos", _params, socket) do
-    with true <- sudo(socket),
-         true <- Seg.totp_activo?(socket.assigns.current_scope.user),
-         {:ok, user, codigos} <- Seg.regenerar_codigos(socket.assigns.current_scope) do
-      Seg.registrar(user, "codigos_nuevos", socket.assigns.meta)
-      {:noreply, socket |> con_usuario(user) |> assign(codigos: codigos) |> cargar_seguridad()}
-    else
-      false -> {:noreply, sin_sudo(socket)}
-      _ -> {:noreply, put_flash(socket, :error, "No se pudieron generar.")}
-    end
-  end
-
-  def handle_event("ocultar_codigos", _params, socket),
-    do: {:noreply, assign(socket, codigos: nil)}
-
-  # Passkeys: el JS pide el reto (con respuesta), crea la llave en el dispositivo
-  # y manda lo que regresó. El reto se queda aquí, en el proceso.
-  def handle_event("passkey_empezar", _params, socket) do
-    if sudo(socket) do
-      {reto, user, opciones} = Passkeys.reto_registro(socket.assigns.current_scope)
-
-      {:reply, %{opciones: opciones}, socket |> con_usuario(user) |> assign(passkey_reto: reto)}
-    else
-      {:reply, %{}, sin_sudo(socket)}
-    end
-  end
-
-  def handle_event("passkey_crear", params, socket) do
-    user = socket.assigns.current_scope.user
-    nombre = Agente.resumir(socket.assigns.meta[:agente])
-
-    with true <- sudo(socket),
-         %Wax.Challenge{} = reto <- socket.assigns.passkey_reto,
-         {:ok, pk} <- Passkeys.registrar(user, reto, params, nombre) do
-      Seg.registrar(user, "passkey_agregada", socket.assigns.meta, %{"nombre" => pk.nombre})
-
-      {:noreply,
-       socket
-       |> assign(passkey_reto: nil, passkey_editando: pk.id)
-       |> cargar_seguridad()
-       |> put_flash(:info, "Passkey agregada. Ponle un nombre que la distinga.")}
-    else
-      false ->
-        {:noreply, sin_sudo(socket)}
-
-      error ->
-        {:noreply, socket |> assign(passkey_reto: nil) |> put_flash(:error, error_passkey(error))}
-    end
-  end
-
-  def handle_event("passkey_fallo", %{"motivo" => motivo}, socket) do
-    {:noreply,
-     socket
-     |> assign(passkey_reto: nil)
-     |> put_flash(:error, error_passkey({:navegador, motivo}))}
-  end
-
-  def handle_event("passkey_editar", %{"id" => id}, socket) do
-    case Integer.parse(to_string(id)) do
-      {n, ""} -> {:noreply, assign(socket, passkey_editando: n)}
-      _ -> {:noreply, socket}
-    end
-  end
-
-  def handle_event("passkey_renombrar", %{"passkey" => %{"id" => id, "nombre" => nombre}}, socket) do
-    case Passkeys.renombrar(socket.assigns.current_scope, id, nombre) do
-      {:error, %Ecto.Changeset{}} ->
-        {:noreply, put_flash(socket, :error, "El nombre va de 1 a 60 caracteres.")}
-
-      _ ->
-        {:noreply, socket |> assign(passkey_editando: nil) |> cargar_seguridad()}
-    end
-  end
-
-  def handle_event("passkey_quitar", %{"id" => id}, socket) do
-    scope = socket.assigns.current_scope
-
-    with true <- sudo(socket),
-         {:ok, pk} <- Passkeys.quitar(scope, id) do
-      Seg.registrar(scope.user, "passkey_quitada", socket.assigns.meta, %{"nombre" => pk.nombre})
-      {:noreply, socket |> cargar_seguridad() |> put_flash(:info, "Passkey quitada.")}
-    else
-      false -> {:noreply, sin_sudo(socket)}
-      _ -> {:noreply, cargar_seguridad(socket)}
-    end
-  end
+  def handle_event(evento, params, socket) when evento in @eventos_segundo_factor,
+    do: SegundoFactor.evento(evento, params, socket)
 
   def handle_event("cerrar_sesion", %{"id" => id}, socket) do
     scope = socket.assigns.current_scope
@@ -885,40 +727,6 @@ defmodule MapoWeb.ConfigLive.Index do
       false -> {:noreply, sin_sudo(socket)}
       changeset -> {:noreply, assign(socket, password_form: to_form(changeset, action: :insert))}
     end
-  end
-
-  defp error_passkey({:error, :limite}),
-    do: "Ya tienes #{Passkeys.max()} passkeys, el máximo. Quita una para agregar otra."
-
-  defp error_passkey({:error, :repetida}), do: "Esa passkey ya estaba agregada."
-  defp error_passkey({:navegador, "NotAllowedError"}), do: "Se canceló o pasó el tiempo."
-
-  defp error_passkey({:navegador, "InvalidStateError"}),
-    do: "Este dispositivo ya tiene una passkey de tu cuenta."
-
-  defp error_passkey({:navegador, "SecurityError"}),
-    do: "Las passkeys solo sirven en #{Passkeys.rp_id()}."
-
-  defp error_passkey(_), do: "No se pudo agregar la passkey. Vuelve a intentarlo."
-
-  # El modo sudo se vence con la página abierta: se revisa otra vez al guardar.
-  defp sudo(socket), do: Accounts.sudo_mode?(socket.assigns.current_scope.user, @sudo_minutos)
-
-  defp sin_sudo(socket) do
-    socket
-    |> assign(sudo?: false)
-    |> put_flash(
-      :error,
-      "Pasaron más de 10 minutos desde que entraste: vuelve a entrar para cambiarlo."
-    )
-  end
-
-  defp con_usuario(socket, user) do
-    scope = socket.assigns.current_scope
-    # Lo virtual (authenticated_at, para el modo sudo) viene de la sesión, no de la base.
-    assign(socket,
-      current_scope: %{scope | user: %{user | authenticated_at: scope.user.authenticated_at}}
-    )
   end
 
   defp assign_pref_form(socket) do
