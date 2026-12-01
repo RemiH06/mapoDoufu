@@ -4,7 +4,7 @@
 archivo 619 assets/css/buscador.css
 archivo 550 assets/css/cotejo.css
 archivo 631 assets/css/logistica.css
-archivo 1080 assets/css/mapa.css
+archivo 998 assets/css/mapa.css
 archivo 889 assets/css/mesa.css
 archivo 897 assets/css/perfil.css
 archivo 1335 assets/js/lamina.js
@@ -17,7 +17,7 @@ archivo 1725 lib/mapo_web/live/buscador_live/index.ex
 archivo 952 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 1557 lib/mapo_web/live/logistica_live/index.ex
-archivo 1393 lib/mapo_web/live/mapa_live/index.ex
+archivo 1182 lib/mapo_web/live/mapa_live/index.ex
 archivo 521 lib/mapo_web/live/perfil_live/index.ex
 archivo 1051 lib/mapo_web/live/riesgos_live/index.ex
 archivo 1194 lib/mapo_web/perfil_documentos.ex
