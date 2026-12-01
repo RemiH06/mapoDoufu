@@ -2,9 +2,10 @@ defmodule MapoWeb.MapaLive.Mesa do
   @moduledoc """
   La pila de acetatos de /mapa: qué capas hay, en qué orden van y cuáles están
   puestas. Los acetatos la consultan y le avisan al hook cuando cambia.
+  También el aviso común cuando la consulta de un acetato por zona falla.
   """
 
-  import Phoenix.LiveView, only: [push_event: 3]
+  import Phoenix.LiveView, only: [push_event: 3, put_flash: 3]
 
   # Cada capa es un acetato sobre el plano (docs/arquitectura/decisiones.md,
   # "Concepto visual"). El orden de la lista es el orden de la pila: la
@@ -80,4 +81,14 @@ defmodule MapoWeb.MapaLive.Mesa do
   def activa?(assigns, "meta"), do: assigns.meta_resultado != nil
 
   def activas(assigns), do: Enum.filter(assigns.orden, &activa?(assigns, &1))
+
+  # Lo que dice el acetato `que` cuando mapo_core no pudo con la zona.
+  def error_de_zona(socket, que, {:error, {:status, 422, %{"detail" => d}}}) when is_binary(d),
+    do: put_flash(socket, :error, que <> ": " <> d <> ".")
+
+  def error_de_zona(socket, _que, {:error, {:status, 404, _}}),
+    do: put_flash(socket, :error, "Esa zona no toca nada cargado en Mapo.")
+
+  def error_de_zona(socket, _que, _error),
+    do: put_flash(socket, :error, "mapo_core no está disponible ahorita mismo.")
 end
