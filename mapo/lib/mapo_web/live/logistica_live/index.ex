@@ -1329,9 +1329,6 @@ defmodule MapoWeb.LogisticaLive.Index do
   defp rango_pesos(a, b) when a == b, do: pesos(a)
   defp rango_pesos(a, b), do: "#{pesos(a)} a #{pesos(b)}"
 
-  defp pesos(nil), do: "sin dato"
-  defp pesos(v), do: "$" <> cifra(round(v))
-
   defp duracion(min) when is_number(min) do
     m = round(min)
 

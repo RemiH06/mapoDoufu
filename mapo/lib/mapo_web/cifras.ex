@@ -55,6 +55,17 @@ defmodule MapoWeb.Cifras do
     signo <> Enum.join([entero | decimales], sep_decimal)
   end
 
+  @doc """
+  Pesos redondeados al entero, con signo; sin valor, "sin dato".
+
+      iex> MapoWeb.Cifras.pesos(1234.6)
+      "$1,235"
+      iex> MapoWeb.Cifras.pesos(nil)
+      "sin dato"
+  """
+  def pesos(nil), do: "sin dato"
+  def pesos(v), do: "$" <> cifra(round(v))
+
   @meses ~w(enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre)
 
   @doc """

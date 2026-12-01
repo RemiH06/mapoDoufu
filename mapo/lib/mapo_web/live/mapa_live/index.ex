@@ -829,9 +829,6 @@ defmodule MapoWeb.MapaLive.Index do
 
   defp con_monto(_segmento), do: ""
 
-  defp pesos(nil), do: "sin dato"
-  defp pesos(v), do: "$#{cifra(round(v))}"
-
   defp valor_eic(%{"valor" => nil, "nota" => nota}), do: "sin dato (#{nota || "no publicado"})"
   defp valor_eic(%{"unidad" => "viviendas", "valor" => v}), do: cifra(round(v))
 
