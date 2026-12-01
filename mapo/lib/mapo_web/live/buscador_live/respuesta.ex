@@ -1,0 +1,278 @@
+defmodule MapoWeb.BuscadorLive.Respuesta do
+  @moduledoc """
+  La respuesta de /buscador (docs/producto/buscador.md): las cifras de la
+  intención con su método y sus fuentes, el empleo formal del rubro, y el
+  patrón y las zonas candidatas (`MapoWeb.BuscadorLive.Zonas`).
+  """
+
+  use MapoWeb, :html
+
+  import MapoWeb.Cifras
+  import MapoWeb.BuscadorLive.Zonas
+
+  alias MapoWeb.Leyenda
+
+  # La capa de más arriba de cada respuesta pone la piel de la mesa.
+  @piel %{
+    "donde_poner" => "comercio",
+    "cuantos" => "comercio",
+    "cuantos_cerca" => "movilidad",
+    "donde_contratar" => "demografia"
+  }
+
+  attr :resultado, :map, required: true
+  attr :escala, :map, default: nil
+  attr :catalogo, :map, required: true
+  attr :zonas, :map, default: nil
+  attr :zonas_error, :string, default: nil
+  attr :criterios, :map, required: true
+  attr :zona_vista, :map, default: nil
+  attr :patron, :map, default: nil
+  attr :patron_error, :string, default: nil
+
+  def respuesta(assigns) do
+    ~H"""
+    <section
+      id="respuesta"
+      class="respuesta pegado"
+      data-piel={piel(@resultado["intencion"])}
+      aria-labelledby="respuesta-titulo"
+    >
+      <div class="respuesta-cabeza">
+        <h2 id="respuesta-titulo">{@resultado["cifras"]["que"]}</h2>
+        <%!-- Solo en celular: el papel abre bajo para dejar ver el plano. --%>
+        <button
+          type="button"
+          class="agrandar"
+          aria-controls="respuesta"
+          aria-expanded="false"
+          phx-click={
+            JS.toggle_class("alta", to: "#respuesta")
+            |> JS.toggle_attribute({"aria-expanded", "true", "false"})
+          }
+        >
+          <span class="ver-mas">Ver todo</span><span class="ver-menos">Ver el plano</span>
+        </button>
+      </div>
+
+      <%= case @resultado["intencion"] do %>
+        <% "cuantos_cerca" -> %>
+          <p class="grande num">{cifra(@resultado["cifras"]["total_negocios"])}</p>
+
+          <p>
+            {unidad(@resultado["cifras"])} a {@resultado["cifras"]["minutos"]} minutos en auto, {metodo(
+              @resultado["cifras"]["metodo"]
+            )}.
+          </p>
+        <% "donde_contratar" -> %>
+          <table class="cifras">
+            <thead>
+              <tr>
+                <th>Municipio</th>
+
+                <th class="num">Personas</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr :for={m <- @resultado["cifras"]["municipios"]}>
+                <td>{m["nombre"]}</td>
+
+                <td class="num">{dato(m["poblacion"])}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p :if={@resultado["cifras"]["laboral"]}>
+            Desocupación del estado:
+            <b class="num">{cifra(@resultado["cifras"]["laboral"]["tasa_desocupacion"], 2)} %</b>
+            (ENOE {@resultado["cifras"]["laboral"]["anio"]}, {trimestre(
+              @resultado["cifras"]["laboral"]["trimestre"]
+            )}).
+          </p>
+        <% intencion -> %>
+          <table class="cifras">
+            <thead>
+              <tr>
+                <th>Municipio</th>
+
+                <th class="num">{String.capitalize(unidad(@resultado["cifras"]))}</th>
+
+                <th :if={intencion == "donde_poner"} class="num">Población</th>
+
+                <th :if={intencion == "donde_poner"} class="num">
+                  Hab. por {singular(@resultado["cifras"])}
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr :for={m <- @resultado["cifras"]["municipios"]}>
+                <td>{m["nombre"]}</td>
+
+                <td class="num">{cifra(m["negocios"])}</td>
+
+                <td :if={intencion == "donde_poner"} class="num">{dato(m["poblacion"])}</td>
+
+                <td :if={intencion == "donde_poner"} class="num">
+                  {dato(m["habitantes_por_negocio"])}
+                </td>
+              </tr>
+            </tbody>
+
+            <tfoot :if={length(@resultado["cifras"]["municipios"]) > 1}>
+              <tr>
+                <td>Juntos</td>
+
+                <td class="num">{cifra(@resultado["cifras"]["total_negocios"])}</td>
+
+                <td :if={intencion == "donde_poner"} class="num">
+                  {dato(@resultado["cifras"]["total_poblacion"])}
+                </td>
+
+                <td :if={intencion == "donde_poner"} class="num">
+                  {dato(@resultado["cifras"]["habitantes_por_negocio"])}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <.empleo_formal
+            :if={@resultado["cifras"]["empleo_formal"]}
+            empleo={@resultado["cifras"]["empleo_formal"]}
+            municipios={@resultado["cifras"]["municipios"]}
+          />
+          <details
+            :if={@resultado["cifras"]["formula"] || intencion == "donde_poner"}
+            class="como-se-lee"
+            phx-mounted={JS.ignore_attributes(["open"])}
+          >
+            <summary>Cómo se lee</summary>
+
+            <p :if={@resultado["cifras"]["formula"]} class="formula">
+              {@resultado["cifras"]["formula"]}
+            </p>
+
+            <p :if={intencion == "donde_poner"} class="leyenda">
+              {leyenda(@resultado["cifras"])} La tinta es la densidad: personas por km² de cada
+              AGEB. Ninguna cifra decide sola.
+            </p>
+          </details>
+      <% end %>
+
+      <Leyenda.clases
+        :if={@escala}
+        escala={@escala}
+        titulo={@resultado["capas"]["coropleta"]["etiqueta"] <> " por km²"}
+        unidad="por quintiles"
+      />
+      <ul :if={@resultado["avisos"] != []} class="avisos">
+        <li :for={aviso <- @resultado["avisos"]}>{aviso}</li>
+      </ul>
+
+      <.patron
+        :if={@resultado["intencion"] in ~w(donde_poner cuantos)}
+        patron={@patron}
+        error={@patron_error}
+        cifras={@resultado["cifras"]}
+      />
+      <.zonas
+        :if={@resultado["intencion"] == "donde_poner"}
+        catalogo={@catalogo}
+        zonas={@zonas}
+        error={@zonas_error}
+        criterios={@criterios}
+        cifras={@resultado["cifras"]}
+        zona_vista={@zona_vista}
+      />
+      <p class="fuente">{fuentes(@resultado["intencion"])}</p>
+    </section>
+    """
+  end
+
+  attr :empleo, :map, required: true
+  attr :municipios, :list, required: true
+
+  # Contexto del rubro en el municipio con el IMSS: los grupos del IMSS más
+  # cercanos al rubro, no sus clases de DENUE (docs/fuentes/imss.md).
+  defp empleo_formal(assigns) do
+    nombres = Map.new(assigns.municipios, &{&1["cve_mun"], &1["nombre"]})
+    assigns = assign(assigns, nombres: nombres)
+
+    ~H"""
+    <section class="empleo-formal" aria-labelledby="t-empleo">
+      <h3 id="t-empleo">Empleo formal en {Enum.map_join(@empleo["grupos"], ", ", & &1["nombre"])}</h3>
+
+      <table class="cifras">
+        <thead>
+          <tr>
+            <th>Municipio</th>
+
+            <th class="num">Puestos</th>
+
+            <th class="num">del municipio</th>
+
+            <th class="num">Salario diario</th>
+
+            <th :if={@empleo["periodo_anual"]} class="num">Contra un año antes</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr :for={m <- @empleo["municipios"]}>
+            <td>{@nombres[m["cve_mun"]] || m["cve_mun"]}</td>
+
+            <td class="num">{cifra(m["puestos_rubro"])}</td>
+
+            <td class="num">
+              {if m["puestos_total"] > 0,
+                do: "#{cifra(m["puestos_rubro"] / m["puestos_total"] * 100)} %",
+                else: "sin dato"}
+            </td>
+
+            <td class="num">{dato_pesos(m["salario_diario_rubro"])}</td>
+
+            <td :if={@empleo["periodo_anual"]} class="num">
+              {if v = m["variacion_anual_rubro"], do: "#{cifra(v, 2)} %", else: "sin dato"}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="leyenda">
+        IMSS, {mes(@empleo["periodo"])}. Solo empleo formal, en el municipio del registro
+        patronal; el salario es el de cotización, con tope. El IMSS no clasifica como DENUE:
+        el grupo es lo más cercano al rubro.
+        <span :if={!@empleo["periodo_anual"]}>
+          Sin variación anual: falta el mismo mes del año anterior.
+        </span>
+      </p>
+    </section>
+    """
+  end
+
+  defp dato_pesos(nil), do: "sin dato"
+  defp dato_pesos(v), do: "$#{cifra(v, 2)}"
+
+  # Un servicio público no compite: lo que se lee en la celda es cobertura.
+  defp leyenda(%{"unidad" => "unidades"}),
+    do:
+      "Las celdas son la zona más cerca de cada unidad que de otra: celda grande, menos cobertura."
+
+  defp leyenda(_),
+    do:
+      "Las celdas son la zona más cerca de cada negocio que de otro: celda grande, poca competencia."
+
+  def piel(intencion), do: Map.get(@piel, intencion, "urbanismo")
+
+  defp trimestre("trim" <> n), do: "trimestre #{n}"
+  defp trimestre(t), do: t
+
+  defp dato(nil), do: "sin dato"
+  defp dato(v), do: cifra(v)
+
+  defp fuentes("donde_poner"), do: "INEGI · DENUE y Censo 2020 · OSRM"
+  defp fuentes("cuantos"), do: "INEGI · DENUE"
+  defp fuentes("cuantos_cerca"), do: "INEGI · DENUE · OSRM"
+  defp fuentes("donde_contratar"), do: "INEGI · Censo 2020 y ENOE"
+end
