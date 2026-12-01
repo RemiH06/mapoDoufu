@@ -5,7 +5,6 @@
 809 src/mapo_core/cli.py
 600 src/mapo_core/dataset_vivienda.py
 592 src/mapo_core/datos_geo.py
-801 src/mapo_core/db.py
 671 src/mapo_core/perfil.py
 953 src/mapo_core/riesgos.py
 787 src/mapo_core/transporte.py
