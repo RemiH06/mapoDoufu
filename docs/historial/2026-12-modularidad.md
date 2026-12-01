@@ -1,5 +1,7 @@
 # Modularidad (diciembre 2026, sesión 30a)
 
+Desplegada el 2026-12-01 (`5fffb8a`). Revertir: `deploy-20261201` (sin migración).
+
 Partir los archivos que habían crecido con cada sesión, sin cambiar comportamiento, y
 poner avisos automáticos para que no vuelva a pasar sin que nadie lo note. Criterio:
 se parte por responsabilidad, no por número de líneas; el tamaño solo obliga a mirar.
