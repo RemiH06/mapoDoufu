@@ -20,6 +20,7 @@ defmodule MapoWeb.MapaLive.Index do
   require MapoWeb.Marcas
 
   alias Mapo.Capas
+  alias Mapo.Limite
   alias Mapo.MapoCore
   alias Mapo.Sesiones
   alias Mapo.Sesiones.Anotacion
@@ -28,34 +29,16 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.LecturaCenso
-  alias MapoWeb.MapaLive.Coloreado
-  alias MapoWeb.MapaLive.Coropleta
-  alias MapoWeb.MapaLive.Isocronas
+  alias MapoWeb.MapaLive.Despacho
   alias MapoWeb.MapaLive.Mesa
-  alias MapoWeb.MapaLive.Meta
-  alias MapoWeb.MapaLive.Propios
-  alias MapoWeb.MapaLive.Riesgos
-  alias MapoWeb.MapaLive.Servicios
-  alias MapoWeb.MapaLive.Transporte
-  alias MapoWeb.MapaLive.Voronoi
-  alias MapoWeb.MapaLive.Vivienda
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
   alias MapoWeb.Presentes
 
   @capas Mesa.capas()
 
-  # Los eventos de cada acetato los atiende su módulo.
-  @eventos_coloreado ~w(mostrar_coloreado quitar_coloreado)
-  @eventos_coropleta ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)
-  @eventos_isocrona ~w(agregar_isocrona cancelar_isocrona quitar_isocrona)
-  @eventos_meta ~w(meta_cambiar meta_calcular meta_punto meta_criterio meta_resaltar quitar_meta)
-  @eventos_propios ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)
-  @eventos_riesgos ~w(mostrar_riesgos quitar_riesgos)
-  @eventos_servicios ~w(cambiar_servicios mostrar_servicios escala_servicios quitar_servicios)
-  @eventos_transporte ~w(mostrar_transporte color_rutas quitar_transporte)
-  @eventos_voronoi ~w(mostrar_voronoi quitar_voronoi)
-  @eventos_vivienda ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)
+  # Los eventos de cada acetato los atiende su módulo (MapaLive.Despacho).
+  @despacho Despacho.eventos()
 
   # Los acetatos que se citan: los de fuentes públicas. "Tus datos" es del
   # equipo y nunca va en un enlace permanente (docs/producto/citar.md).
@@ -97,7 +80,7 @@ defmodule MapoWeb.MapaLive.Index do
         herramienta={@herramienta}
         marcas={@marcas}
         presentes={@presentes}
-        yo={@current_scope.user.email}
+        yo={@cuenta? && @current_scope.user.email}
       />
 
       <section
@@ -115,10 +98,10 @@ defmodule MapoWeb.MapaLive.Index do
         </div>
 
         <.cinta_propios
-          :if={id == "propios"}
+          :if={id == "propios" and @cuenta?}
           capas={@capas_propias}
           abiertas={@abiertas}
-        />
+        /> <Despacho.propios_sin_cuenta :if={id == "propios" and not @cuenta?} />
         <.cinta_coropleta
           :if={id == "coropleta"}
           form={@coropleta_form}
@@ -245,13 +228,11 @@ defmodule MapoWeb.MapaLive.Index do
         <dt class="sr-only">Exportar</dt>
 
         <dd class="rotulo-accion">
-          <button type="button" id="abrir-lamina" class="enlace" data-abrir-lamina>
-            Descargar
-          </button>
+          <Despacho.descargar cuenta?={@cuenta?} />
         </dd>
       </dl>
 
-      <MapoWeb.Descarga.dialogo plano="mapa-tecnico" />
+      <MapoWeb.Descarga.dialogo :if={@cuenta?} plano="mapa-tecnico" />
       <MapoWeb.MenuRubros.menu
         :if={@rubros_catalogo}
         id="menu-rubros-mapa"
@@ -265,6 +246,7 @@ defmodule MapoWeb.MapaLive.Index do
         elegida={@elegida}
         sesion={@sesion}
         capas={@capas}
+        cuenta?={@cuenta?}
       />
     </Layouts.app>
     """
@@ -272,10 +254,17 @@ defmodule MapoWeb.MapaLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
-    sesiones = Sesiones.list_sesiones_del_usuario(socket.assigns.current_scope)
+    scope = socket.assigns.current_scope
+    cuenta? = scope != nil
+
+    # Sin cuenta no hay sesiones ni datos del equipo, y las consultas se cuentan
+    # por IP (docs/producto/mapa-sin-cuenta.md).
+    sesiones = if cuenta?, do: Sesiones.list_sesiones_del_usuario(scope), else: []
 
     {:ok,
      assign(socket,
+       cuenta?: cuenta?,
+       ip: if(cuenta?, do: nil, else: MapoWeb.UserAuth.meta(socket)[:ip] || "sin-ip"),
        # La mesa neutra desde el primer render (el hook la pone al navegar).
        piel_raiz: "neutra",
        zona: nil,
@@ -339,7 +328,7 @@ defmodule MapoWeb.MapaLive.Index do
        vivienda_valores: nil,
        vivienda_meta: nil,
        vivienda_ficha: nil,
-       capas_propias: Capas.list_capas_del_usuario(socket.assigns.current_scope),
+       capas_propias: if(cuenta?, do: Capas.list_capas_del_usuario(scope), else: []),
        abiertas: [],
        orden: [
          "propios",
@@ -378,7 +367,10 @@ defmodule MapoWeb.MapaLive.Index do
     # La vista se reconstruye de la URL una sola vez, al conectar: los
     # cambios de después los escribe `sincronizar_url` y no hay que volver a
     # aplicarlos. El render estático no llega al hook.
-    if connected?(socket) and not socket.assigns.reconstruida? do
+    # Sin cuenta, abrir un enlace también cuenta contra el tope por IP: si no,
+    # recargar uno con todos los acetatos saltaría el tope.
+    if connected?(socket) and not socket.assigns.reconstruida? and
+         (socket.assigns.cuenta? or Limite.consulta_anonima?(socket.assigns.ip)) do
       {:noreply,
        socket
        |> assign(reconstruida?: true, url_params: leidos(params))
@@ -402,6 +394,11 @@ defmodule MapoWeb.MapaLive.Index do
      |> modo_marcas()
      |> sincronizar_url()}
   end
+
+  # Marcas, sesiones y la descarga son de quien tiene cuenta.
+  def handle_event(evento, _params, %{assigns: %{cuenta?: false}} = socket)
+      when evento in ~w(elegir_sesion lamina) or Marcas.evento_de_marca(evento),
+      do: {:noreply, socket}
 
   def handle_event("elegir_sesion", %{"sesion" => id}, socket) do
     {:noreply, socket |> cambiar_sesion(vacio_para_nil(id)) |> sincronizar_url()}
@@ -481,31 +478,11 @@ defmodule MapoWeb.MapaLive.Index do
 
   def handle_event("ordenar", _params, socket), do: {:noreply, socket}
 
-  def handle_event(evento, params, socket) when evento in @eventos_coropleta,
-    do: Coropleta.evento(evento, params, socket)
-
-  # La escala de una capa propia pintada por columna (29): se rehace con los
-  # valores que ya están y solo se repinta esa capa.
   def handle_event("escala_propia:" <> _ = evento, params, socket),
-    do: Propios.evento(evento, params, socket)
+    do: Despacho.evento(evento, params, socket)
 
-  def handle_event(evento, params, socket) when evento in @eventos_vivienda,
-    do: Vivienda.evento(evento, params, socket)
-
-  def handle_event(evento, params, socket) when evento in @eventos_voronoi,
-    do: Voronoi.evento(evento, params, socket)
-
-  def handle_event(evento, params, socket) when evento in @eventos_transporte,
-    do: Transporte.evento(evento, params, socket)
-
-  def handle_event(evento, params, socket) when evento in @eventos_riesgos,
-    do: Riesgos.evento(evento, params, socket)
-
-  def handle_event(evento, params, socket) when evento in @eventos_servicios,
-    do: Servicios.evento(evento, params, socket)
-
-  def handle_event(evento, params, socket) when evento in @eventos_meta,
-    do: Meta.evento(evento, params, socket)
+  def handle_event(evento, params, socket) when is_map_key(@despacho, evento),
+    do: Despacho.evento(evento, params, socket)
 
   # Un rubro o sector del menú llena el giro de la cinta abierta: el del área
   # por negocio o el de la meta. mapo_core reconoce el nombre (rubros.py).
@@ -522,15 +499,6 @@ defmodule MapoWeb.MapaLive.Index do
          assign(socket, voronoi_form: to_form(%{"clase_actividad" => nombre}, as: "voronoi_capa"))}
     end
   end
-
-  def handle_event(evento, params, socket) when evento in @eventos_propios,
-    do: Propios.evento(evento, params, socket)
-
-  def handle_event(evento, params, socket) when evento in @eventos_coloreado,
-    do: Coloreado.evento(evento, params, socket)
-
-  def handle_event(evento, params, socket) when evento in @eventos_isocrona,
-    do: Isocronas.evento(evento, params, socket)
 
   def handle_event("click_mapa", %{"lat" => lat, "lon" => lon}, socket)
       when is_number(lat) and is_number(lon) do
@@ -590,7 +558,11 @@ defmodule MapoWeb.MapaLive.Index do
         socket
 
       is_nil(previa) and is_nil(nueva) ->
-        if id, do: put_flash(socket, :error, "Esa sesión no es de tus equipos."), else: socket
+        cond do
+          is_nil(id) -> socket
+          socket.assigns.cuenta? -> put_flash(socket, :error, "Esa sesión no es de tus equipos.")
+          true -> put_flash(socket, :error, "Entra con tu cuenta para ver las marcas de tu equipo.")
+        end
 
       true ->
         scope = socket.assigns.current_scope

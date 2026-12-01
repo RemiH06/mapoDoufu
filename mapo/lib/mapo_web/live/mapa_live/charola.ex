@@ -12,6 +12,7 @@ defmodule MapoWeb.MapaLive.Charola do
   attr :elegida, :string, default: nil
   attr :sesion, :any, default: nil
   attr :capas, :map, required: true
+  attr :cuenta?, :boolean, default: true
 
   def charola(assigns) do
     ~H"""
@@ -53,7 +54,7 @@ defmodule MapoWeb.MapaLive.Charola do
       </button>
 
       <%!-- En el celular el rótulo no cabe: la descarga se abre desde aquí. --%>
-      <button type="button" class="pestana pestana-lamina" data-abrir-lamina>
+      <button :if={@cuenta?} type="button" class="pestana pestana-lamina" data-abrir-lamina>
         <span class="pelicula" aria-hidden="true"></span> <b>Descargar</b>
         <em>mapa o datos</em>
       </button>

@@ -150,9 +150,9 @@ cuando se confirme la página estable de cada una.
 
 ## Límites
 
-- **El enlace pide cuenta.** Todas las pantallas con datos piden iniciar
-  sesión; quien abre una cita sin cuenta pasa por el inicio de sesión y vuelve a
-  la vista. Abrir `/mapa` sin cuenta es otra decisión (costo y abuso).
+- **El enlace de `/mapa` abre sin cuenta** (`mapa-sin-cuenta.md`), con tope de
+  consultas por IP. Los de las demás vistas piden iniciar sesión; quien abre uno
+  sin cuenta pasa por el inicio de sesión y vuelve a la vista.
 - **Reconstruye la vista, no los datos de ese día.** Si una tabla se recarga, el
   enlace muestra la versión nueva; la cita dice qué versión se consultó.
 - **Sin página `/metodo/<indicador>`.** El método va en la cinta y en

@@ -15,6 +15,9 @@ defmodule Mapo.Limite do
 
   @tabla :mapo_limite
   @limpieza :timer.hours(1)
+  # /mapa sin cuenta, por IP y por hora.
+  @pesadas_ip 10
+  @consultas_ip 200
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
@@ -33,10 +36,31 @@ defmodule Mapo.Limite do
   hora por cuenta y tipo. Sin esto, una cuenta cualquiera podía tenerlo ocupado sin
   parar (sesión 30b).
   """
-  def pesada?(%{user: %{id: id}}, que, max \\ 60), do: permitir?({que, id}, max, 3600)
+  def pesada?(quien, que, max \\ 60)
+  def pesada?(%{user: %{id: id}}, que, max), do: permitir?({que, id}, max, 3600)
 
-  def aviso_pesadas(max \\ 60),
+  # Sin cuenta (/mapa abierto): por IP y con un tope más chico.
+  def pesada?({:ip, ip}, que, _max), do: permitir?({que, {:ip, ip}}, @pesadas_ip, 3600)
+
+  def aviso_pesadas(max \\ 60)
+  def aviso_pesadas({:ip, _}), do: aviso_anonimo()
+  def aviso_pesadas(%{user: _}), do: aviso_pesadas(60)
+
+  def aviso_pesadas(max),
     do: "Llevas #{max} consultas de este tipo en una hora. Espera un poco."
+
+  @doc "A quién se le cuenta una consulta de una LiveView: la cuenta o, sin ella, la IP."
+  def quien(%{current_scope: %{user: _} = scope}), do: scope
+  def quien(assigns), do: {:ip, assigns[:ip]}
+
+  @doc """
+  Tope general de /mapa sin cuenta: `#{@consultas_ip}` eventos que consultan a
+  mapo_core por hora por IP. Las pesadas tienen además el suyo (`#{@pesadas_ip}`).
+  """
+  def consulta_anonima?(ip), do: permitir?({:mapa_anonimo, ip}, @consultas_ip, 3600)
+
+  def aviso_anonimo,
+    do: "Sin cuenta, las consultas tienen un tope por hora. Espera un poco o entra con tu cuenta."
 
   @doc """
   Corre `consulta` si cabe en `pesada?/3`; si no, responde como un 422 de mapo_core

@@ -1,0 +1,88 @@
+defmodule MapoWeb.MapaLive.Despacho do
+  @moduledoc """
+  Qué módulo atiende cada evento de un acetato de /mapa y qué cambia sin cuenta
+  (docs/producto/mapa-sin-cuenta.md): nada de "Tus datos", y lo que consulta a
+  mapo_core cuenta contra el tope por IP (quitar no consulta).
+  """
+
+  use MapoWeb, :html
+
+  alias Mapo.Limite
+  alias MapoWeb.MapaLive.Coloreado
+  alias MapoWeb.MapaLive.Coropleta
+  alias MapoWeb.MapaLive.Isocronas
+  alias MapoWeb.MapaLive.Meta
+  alias MapoWeb.MapaLive.Propios
+  alias MapoWeb.MapaLive.Riesgos
+  alias MapoWeb.MapaLive.Servicios
+  alias MapoWeb.MapaLive.Transporte
+  alias MapoWeb.MapaLive.Voronoi
+  alias MapoWeb.MapaLive.Vivienda
+
+  @por_modulo [
+    {Coloreado, ~w(mostrar_coloreado quitar_coloreado)},
+    {Coropleta, ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)},
+    {Isocronas, ~w(agregar_isocrona cancelar_isocrona quitar_isocrona)},
+    {Meta, ~w(meta_cambiar meta_calcular meta_punto meta_criterio meta_resaltar quitar_meta)},
+    {Propios, ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)},
+    {Riesgos, ~w(mostrar_riesgos quitar_riesgos)},
+    {Servicios, ~w(cambiar_servicios mostrar_servicios escala_servicios quitar_servicios)},
+    {Transporte, ~w(mostrar_transporte color_rutas quitar_transporte)},
+    {Voronoi, ~w(mostrar_voronoi quitar_voronoi)},
+    {Vivienda,
+     ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)}
+  ]
+
+  @doc "Evento => módulo que lo atiende."
+  def eventos, do: for({m, evs} <- @por_modulo, e <- evs, into: %{}, do: {e, m})
+
+  @doc """
+  Atiende `evento`. La escala de una capa propia pintada por columna
+  (`escala_propia:<id>`, 29) va a Propios.
+  """
+  def evento("escala_propia:" <> _ = evento, params, socket),
+    do: atender(Propios, evento, params, socket)
+
+  def evento(evento, params, socket),
+    do: atender(Map.fetch!(eventos(), evento), evento, params, socket)
+
+  defp atender(modulo, evento, params, socket) do
+    cond do
+      socket.assigns.cuenta? ->
+        modulo.evento(evento, params, socket)
+
+      modulo == Propios ->
+        {:noreply, socket}
+
+      String.starts_with?(evento, "quitar_") or Limite.consulta_anonima?(socket.assigns.ip) ->
+        modulo.evento(evento, params, socket)
+
+      true ->
+        {:noreply, Phoenix.LiveView.put_flash(socket, :error, Limite.aviso_anonimo())}
+    end
+  end
+
+  @doc "La cinta de \"Tus datos\" sin cuenta."
+  def propios_sin_cuenta(assigns) do
+    ~H"""
+    <p class="cinta-texto">
+      Tus datos se suben a un equipo. <.link navigate={~p"/users/log-in"} class="enlace">Entra</.link>
+      o <.link navigate={~p"/users/register"} class="enlace">crea una cuenta</.link>.
+    </p>
+    """
+  end
+
+  attr :cuenta?, :boolean, required: true
+
+  @doc "La acción del rótulo: descargar con cuenta; sin ella, la invitación a entrar."
+  def descargar(assigns) do
+    ~H"""
+    <button :if={@cuenta?} type="button" id="abrir-lamina" class="enlace" data-abrir-lamina>
+      Descargar
+    </button>
+    <.link :if={not @cuenta?} navigate={~p"/users/log-in"} class="enlace">
+      Entra para descargar
+    </.link>
+    """
+  end
+end

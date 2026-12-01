@@ -29,6 +29,7 @@
 - [mapa-completo.md](producto/mapa-completo.md): exportar `/mapa` como lámina en PNG, PDF o SVG (carta, A4, tabloide, 1080x1350): qué lleva, de dónde sale la leyenda, la atribución de OSM, el modo infografía con logo que no se sube y las tipografías servidas por Mapo.
 - [metas.md](producto/metas.md): metas guiadas en `/mapa` (restaurante, sucursal, brechas de servicios, gente cerca de un peligro, transporte contra densidad): cada criterio por separado con sí, no o sin dato por lugar, la intersección que se arma prendiendo criterios y lo que dice cada plantilla de sus límites.
 - [descargas.md](producto/descargas.md): los datos de los acetatos puestos en CSV, TSV, XLSX, GeoJSON, GeoPackage, Shapefile, GeoParquet o SQL, gratis por zona, con las fuentes dentro del archivo, y cómo se validó cada formato.
+- [mapa-sin-cuenta.md](producto/mapa-sin-cuenta.md): `/mapa` abierto sin cuenta: qué se puede, qué no (datos propios, marcas, descargas) y los topes de consultas por IP.
 
 ## Arquitectura
 

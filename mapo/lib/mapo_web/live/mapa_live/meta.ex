@@ -130,8 +130,8 @@ defmodule MapoWeb.MapaLive.Meta do
         put_flash(socket, :error, "Elige una zona primero.")
 
       # Una meta con alcance rutea en vivo: hasta unas 2,500 consultas a OSRM.
-      not Limite.pesada?(socket.assigns.current_scope, :meta) ->
-        put_flash(socket, :error, Limite.aviso_pesadas())
+      not Limite.pesada?(Limite.quien(socket.assigns), :meta) ->
+        put_flash(socket, :error, Limite.aviso_pesadas(Limite.quien(socket.assigns)))
 
       true ->
         case MapoCore.metas_evaluar(zona["clave"], Metas.criterios(estado)) do

@@ -16,7 +16,7 @@ defmodule MapoWeb.MapaLive.CintaMarcas do
   attr :herramienta, :string, required: true
   attr :marcas, :map, required: true
   attr :presentes, :list, required: true
-  attr :yo, :string, required: true
+  attr :yo, :any, required: true, doc: "el correo de quien ve; false sin cuenta"
 
   def cinta_marcas(assigns) do
     ~H"""
@@ -33,7 +33,14 @@ defmodule MapoWeb.MapaLive.CintaMarcas do
         <p class="fuente">a mano, del equipo</p>
       </div>
 
-      <p :if={@sesiones == []} class="cinta-texto">
+      <p :if={!@yo} class="cinta-texto">
+        Las marcas se guardan en una sesión de equipo. <.link
+          navigate={~p"/users/log-in"}
+          class="enlace"
+        >Entra</.link> o <.link navigate={~p"/users/register"} class="enlace">crea una cuenta</.link>.
+      </p>
+
+      <p :if={@yo && @sesiones == []} class="cinta-texto">
         Las marcas se guardan en una sesión de tu equipo. <.link
           navigate={~p"/teams"}
           class="enlace"

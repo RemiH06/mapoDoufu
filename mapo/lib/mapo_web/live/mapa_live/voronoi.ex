@@ -83,8 +83,8 @@ defmodule MapoWeb.MapaLive.Voronoi do
       is_nil(zona) ->
         put_flash(socket, :error, "Elige una zona primero.")
 
-      not Limite.pesada?(socket.assigns.current_scope, :voronoi) ->
-        put_flash(socket, :error, Limite.aviso_pesadas())
+      not Limite.pesada?(Limite.quien(socket.assigns), :voronoi) ->
+        put_flash(socket, :error, Limite.aviso_pesadas(Limite.quien(socket.assigns)))
 
       true ->
         case MapoCore.voronoi_denue(zona["clave"], clase_actividad) do

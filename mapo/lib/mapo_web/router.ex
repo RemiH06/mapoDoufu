@@ -110,7 +110,6 @@ defmodule MapoWeb.Router do
 
       live "/sesiones/:id", SesionLive.Show, :show
 
-      live "/mapa", MapaLive.Index, :index
       live "/buscador", BuscadorLive.Index, :index
       live "/perfil", PerfilLive.Index, :index
       live "/logistica", LogisticaLive.Index, :index
@@ -132,6 +131,10 @@ defmodule MapoWeb.Router do
       live "/users/log-in/:token", UserLive.Confirmation, :new
 
       live "/invitaciones/:token", InvitacionLive.Show, :show
+
+      # Se abre sin cuenta, con límites (docs/producto/mapa-sin-cuenta.md): sin
+      # datos propios, marcas ni descargas, y con tope de consultas por IP.
+      live "/mapa", MapaLive.Index, :index
     end
 
     post "/users/log-in", UserSessionController, :create
