@@ -17,7 +17,7 @@ archivo 1725 lib/mapo_web/live/buscador_live/index.ex
 archivo 952 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 1557 lib/mapo_web/live/logistica_live/index.ex
-archivo 893 lib/mapo_web/live/mapa_live/index.ex
+archivo 772 lib/mapo_web/live/mapa_live/index.ex
 archivo 521 lib/mapo_web/live/perfil_live/index.ex
 archivo 1051 lib/mapo_web/live/riesgos_live/index.ex
 archivo 1194 lib/mapo_web/perfil_documentos.ex
@@ -31,5 +31,5 @@ plantilla 253 lib/mapo_web/live/buscador_live/index.ex
 plantilla 167 lib/mapo_web/live/datos_live/distancia.ex
 plantilla 193 lib/mapo_web/live/datos_live/index.ex
 plantilla 216 lib/mapo_web/live/logistica_live/index.ex
-plantilla 299 lib/mapo_web/live/mapa_live/index.ex
+plantilla 202 lib/mapo_web/live/mapa_live/index.ex
 plantilla 235 lib/mapo_web/live/riesgos_live/index.ex

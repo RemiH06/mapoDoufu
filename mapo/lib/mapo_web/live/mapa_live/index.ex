@@ -1,6 +1,8 @@
 defmodule MapoWeb.MapaLive.Index do
   use MapoWeb, :live_view
 
+  import MapoWeb.MapaLive.Charola
+  import MapoWeb.MapaLive.CintaMarcas
   import MapoWeb.MapaLive.Citas
   import MapoWeb.MapaLive.Coloreado
   import MapoWeb.MapaLive.Coropleta
@@ -88,60 +90,15 @@ defmodule MapoWeb.MapaLive.Index do
       >
       </div>
 
-      <section
-        id="cinta-marcas"
-        class="cinta pegado"
-        hidden={@elegida != "marcas"}
-        aria-label="Tus marcas"
-      >
-        <button type="button" class="asa" data-asa aria-label="Cambiar el alto de la cinta"></button>
-        <div class="cinta-titulo">
-          <h2>Tus marcas</h2>
-
-          <p class="fuente">a mano, del equipo</p>
-        </div>
-
-        <p :if={@sesiones == []} class="cinta-texto">
-          Las marcas se guardan en una sesión de tu equipo. <.link
-            navigate={~p"/teams"}
-            class="enlace"
-          >Abre o crea una</.link>.
-        </p>
-
-        <.form
-          :if={@sesiones != []}
-          for={%{}}
-          as={:marcas}
-          id="sesion_marcas_form"
-          phx-change="elegir_sesion"
-          class="cinta-campos"
-        >
-          <label>
-            <span class="etiqueta">Sesión</span>
-            <select name="sesion" class="cinta-control">
-              <option value="">Ninguna</option>
-              {Phoenix.HTML.Form.options_for_select(
-                opciones_sesiones(@sesiones),
-                @sesion && @sesion.id
-              )}
-            </select>
-          </label>
-        </.form>
-        <Marcas.selector :if={@sesion} herramienta={@herramienta} />
-        <p :if={@sesiones != []} class="cinta-texto pista-forma">
-          <%= if @sesion do %>
-            <Marcas.pista herramienta={@herramienta} /> {marcas(map_size(@marcas))}.
-          <% else %>
-            Elige una sesión para ver sus marcas y poner nuevas.
-          <% end %>
-
-          <.link :if={@sesion} navigate={~p"/sesiones/#{@sesion}"} class="enlace">
-            Abrir la sesión
-          </.link>
-        </p>
-        <Marcas.lapices :if={@sesion} marcas={@marcas} yo={@current_scope.user.email} />
-        <Presentes.presentes :if={@sesion} presentes={@presentes} />
-      </section>
+      <.cinta_marcas
+        elegida={@elegida}
+        sesiones={@sesiones}
+        sesion={@sesion}
+        herramienta={@herramienta}
+        marcas={@marcas}
+        presentes={@presentes}
+        yo={@current_scope.user.email}
+      />
 
       <section
         :for={id <- @orden}
@@ -302,65 +259,13 @@ defmodule MapoWeb.MapaLive.Index do
         evento="elegir_giro"
       />
 
-      <nav
-        id="charola"
-        class="charola"
-        aria-label="Acetatos"
-        aria-describedby="charola-ayuda"
-        phx-hook="Charola"
-      >
-        <p id="charola-ayuda" class="sr-only">
-          Arrastra una pestaña para cambiar el orden de la pila; con teclado, abre su cinta y usa Más arriba o Más abajo.
-        </p>
-        <%!-- Solo en pantallas angostas: la charola se pliega en una lista. --%>
-        <button
-          type="button"
-          class="charola-boton"
-          aria-expanded="false"
-          aria-controls="charola"
-          phx-click={
-            JS.toggle_class("abierta", to: "#charola")
-            |> JS.toggle_attribute({"aria-expanded", "true", "false"})
-          }
-        >
-          <b>Acetatos</b> <em>{encima(assigns)}</em> <span aria-hidden="true">▴</span>
-        </button>
-
-        <button
-          type="button"
-          class="pestana"
-          phx-click={elegir_js("marcas")}
-          aria-pressed={to_string(@sesion != nil)}
-          aria-expanded={to_string(@elegida == "marcas")}
-          aria-controls="cinta-marcas"
-          style="--capa: var(--accent)"
-        >
-          <span class="pelicula lapiz" aria-hidden="true"></span> <b>Tus marcas</b>
-          <em>{if @sesion, do: @sesion.nombre, else: "sin sesión"}</em>
-        </button>
-
-        <%!-- En el celular el rótulo no cabe: la descarga se abre desde aquí. --%>
-        <button type="button" class="pestana pestana-lamina" data-abrir-lamina>
-          <span class="pelicula" aria-hidden="true"></span> <b>Descargar</b>
-          <em>mapa o datos</em>
-        </button>
-
-        <button
-          :for={id <- @orden}
-          id={"pestana-#{id}"}
-          type="button"
-          class="pestana"
-          data-capa={id}
-          phx-click={elegir_js(id)}
-          aria-pressed={to_string(activa?(assigns, id))}
-          aria-expanded={to_string(@elegida == id)}
-          aria-controls={"cinta-#{id}"}
-          style={"--capa: var(--f-#{@capas[id].enfoque})"}
-        >
-          <span class="pelicula" aria-hidden="true"></span> <b>{@capas[id].nombre}</b>
-          <em>{if activa?(assigns, id), do: "encima", else: "en la charola"}</em>
-        </button>
-      </nav>
+      <.charola
+        orden={@orden}
+        activas={activas(assigns)}
+        elegida={@elegida}
+        sesion={@sesion}
+        capas={@capas}
+      />
     </Layouts.app>
     """
   end
@@ -855,32 +760,6 @@ defmodule MapoWeb.MapaLive.Index do
         |> cargar_rubros()
         |> modo_marcas(),
       else: socket
-  end
-
-  ## Cómo citar cada acetato.
-
-  defp opciones_sesiones(sesiones) do
-    sesiones
-    |> Enum.group_by(& &1.team.name)
-    |> Enum.sort_by(&elem(&1, 0))
-    |> Enum.map(fn {equipo, lista} -> {equipo, Enum.map(lista, &{&1.nombre, &1.id})} end)
-  end
-
-  defp marcas(1), do: "1 marca en la sesión"
-  defp marcas(n), do: "#{n} marcas en la sesión"
-
-  # Elegir una pestaña también pliega la charola en pantallas angostas.
-  defp elegir_js(capa) do
-    JS.push("elegir", value: %{capa: capa})
-    |> JS.remove_class("abierta", to: "#charola")
-    |> JS.set_attribute({"aria-expanded", "false"}, to: "#charola .charola-boton")
-  end
-
-  defp encima(assigns) do
-    case length(activas(assigns)) + if(assigns.sesion, do: 1, else: 0) do
-      0 -> "nada encima"
-      n -> "#{n} encima"
-    end
   end
 
   defp acetatos(assigns) do
