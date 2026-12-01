@@ -11,7 +11,7 @@ defmodule MapoWeb.ConfigLive.Ayuda do
 
   @docs "https://github.com/RemiH06/mapoDoufu/blob/master/docs/"
 
-  # Las tablas citables de mapo_core (TABLAS_CITABLES en server.py), con el
+  # Las tablas citables de mapo_core (TABLAS_CITABLES en rutas/fuentes.py), con el
   # nombre de su fuente y su documento. El año del dato va en el nombre; la
   # fecha de abajo es cuándo se cargó en Mapo.
   @fuentes [

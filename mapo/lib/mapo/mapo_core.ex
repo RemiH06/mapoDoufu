@@ -11,7 +11,7 @@ defmodule Mapo.MapoCore do
   @doc """
   Los indicadores validos para `coropleta_censo_poblacion/3`, con
   etiqueta en espanol para mostrar en un selector. Debe mantenerse
-  igual al `INDICADORES_CHOROPLETH` de `mapo_core/src/mapo_core/server.py`.
+  igual al `INDICADORES_CHOROPLETH` de `mapo_core/src/mapo_core/consultas.py`.
   """
   def indicadores_censo do
     [

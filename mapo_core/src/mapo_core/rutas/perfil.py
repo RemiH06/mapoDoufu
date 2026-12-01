@@ -1,0 +1,48 @@
+"""Perfil de una zona y zonas que se le parecen."""
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from psycopg_pool import AsyncConnectionPool
+
+from mapo_core import perfil, similares
+from mapo_core.db import get_pool
+from mapo_core.rutas.comun import zona_de
+
+router = APIRouter()
+
+
+@router.get("/perfil_zona")
+async def perfil_zona(
+    zona: str | None = Query(default=None, max_length=6_000),
+    cve_ent: str | None = Query(default=None, pattern=r"^\d{2}$"),
+    cve_mun: str | None = Query(default=None, pattern=r"^\d{3}$"),
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """Perfil de una zona (clave de zona.py, o un municipio como antes de la 29h): cada
+    documento con su nivel y su fuente. Ver docs/producto/perfil.md."""
+    try:
+        resultado = await perfil.perfil(pool, zona_de(zona, cve_ent, cve_mun))
+    except perfil.ConsultaInvalida as exc:
+        raise HTTPException(422, str(exc)) from None
+    if resultado is None:
+        raise HTTPException(404, "la zona no toca nada cargado en Mapo")
+    return resultado
+
+
+@router.get("/perfil_zona/similares")
+async def perfil_similares(
+    zona: str = Query(max_length=6_000),
+    areas: str = Query(default="", max_length=200),
+    margen: str = Query(default="cerca", max_length=20),
+    donde: str = Query(default="todo", max_length=20),
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """Zonas del mismo nivel que se parecen en las áreas pedidas, con el desglose
+    variable por variable. Sin puntaje. Ver docs/producto/perfil.md."""
+    try:
+        resultado = await similares.buscar(pool, zona_de(zona), areas=[a for a in areas.split(",") if a],
+                                           margen=margen, donde=donde)
+    except (similares.ConsultaInvalida, perfil.ConsultaInvalida) as exc:
+        raise HTTPException(422, str(exc)) from None
+    if resultado is None:
+        raise HTTPException(404, "la zona no toca nada cargado en Mapo")
+    return resultado

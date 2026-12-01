@@ -18,7 +18,9 @@
 │   └── priv/static/plano/   worker de MapLibre, letras, íconos y frontera del mapa base
 └── mapo_core/               Python + FastAPI. Datos y motor de decisión
     ├── src/mapo_core/
-    │   ├── server.py        rutas HTTP
+    │   ├── server.py        la app: monta los routers y el manejo de errores de la base
+    │   ├── rutas/           un APIRouter por dominio (geo, datos, logistica, buscador, ...),
+    │   │                    con sus esquemas; comun.py tiene el cliente de OSRM y la zona
     │   ├── consultas.py     consultas compartidas por el modo técnico y el buscador
     │   ├── buscador.py      analizador de preguntas y resolución de intenciones
     │   ├── cli.py           carga de fuentes (python -m mapo_core.cli ...)

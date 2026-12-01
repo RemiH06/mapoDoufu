@@ -8,6 +8,5 @@
 801 src/mapo_core/db.py
 671 src/mapo_core/perfil.py
 953 src/mapo_core/riesgos.py
-1115 src/mapo_core/server.py
 787 src/mapo_core/transporte.py
 643 src/mapo_core/zona.py
