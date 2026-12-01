@@ -2,6 +2,7 @@ defmodule MapoWeb.MapaLive.Index do
   use MapoWeb, :live_view
 
   import MapoWeb.Cifras
+  import MapoWeb.MapaLive.Coloreado
   import MapoWeb.MapaLive.Coropleta
   import MapoWeb.MapaLive.Mesa
   import MapoWeb.MapaLive.Propios
@@ -23,6 +24,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.LecturaCenso
+  alias MapoWeb.MapaLive.Coloreado
   alias MapoWeb.MapaLive.Coropleta
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.Propios
@@ -38,6 +40,7 @@ defmodule MapoWeb.MapaLive.Index do
   @capas Mesa.capas()
 
   # Los eventos de cada acetato los atiende su módulo.
+  @eventos_coloreado ~w(mostrar_coloreado quitar_coloreado)
   @eventos_coropleta ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)
   @eventos_propios ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)
   @eventos_riesgos ~w(mostrar_riesgos quitar_riesgos)
@@ -357,28 +360,6 @@ defmodule MapoWeb.MapaLive.Index do
         </button>
       </nav>
     </Layouts.app>
-    """
-  end
-
-  attr :activa?, :boolean, required: true
-
-  defp cinta_coloreado(assigns) do
-    ~H"""
-    <div class="cinta-campos">
-      <div class="cinta-botones">
-        <.button phx-click="mostrar_coloreado" class="boton primario">
-          {if @activa?, do: "Actualizar", else: "Poner"}
-        </.button>
-
-        <.button :if={@activa?} type="button" phx-click="quitar_coloreado" class="boton">
-          Quitar
-        </.button>
-      </div>
-    </div>
-
-    <p class="cinta-texto" data-lamina-nota={@activa?}>
-      Los municipios de los estados que toca la zona, sin dos vecinos del mismo tono.
-    </p>
     """
   end
 
@@ -849,18 +830,8 @@ defmodule MapoWeb.MapaLive.Index do
   def handle_event(evento, params, socket) when evento in @eventos_propios,
     do: Propios.evento(evento, params, socket)
 
-  def handle_event("mostrar_coloreado", _params, socket) do
-    {:noreply, socket |> poner_coloreado() |> sincronizar_url()}
-  end
-
-  def handle_event("quitar_coloreado", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(coloreado_activa?: false)
-     |> push_event("capa_coloreado", %{activa: false})
-     |> actualizar_mesa()
-     |> sincronizar_url()}
-  end
+  def handle_event(evento, params, socket) when evento in @eventos_coloreado,
+    do: Coloreado.evento(evento, params, socket)
 
   # Agregar un alcance deja el plano esperando el clic del punto de salida.
   def handle_event("agregar_isocrona", %{"isocrona_capa" => %{"minutos" => minutos}}, socket) do
@@ -1140,28 +1111,6 @@ defmodule MapoWeb.MapaLive.Index do
         c = criterio.(id)
         poner_riesgos(s, %{"peligros" => c.peligros, "cerca_m" => to_string(estado.valores[id])})
     end)
-  end
-
-  defp poner_coloreado(socket) do
-    zona = socket.assigns.zona
-
-    if is_nil(zona) do
-      put_flash(socket, :error, "Elige una zona primero.")
-    else
-      case MapoCore.coloreado_municipios(zona["clave"]) do
-        {:ok, %{"features" => []}} ->
-          put_flash(socket, :error, "Mapo no tiene municipios cargados en esa zona todavía.")
-
-        {:ok, geojson} ->
-          socket
-          |> assign(coloreado_activa?: true)
-          |> push_event("capa_coloreado", %{activa: true, geojson: geojson})
-          |> actualizar_mesa()
-
-        {:error, _} ->
-          put_flash(socket, :error, "mapo_core no está disponible ahorita mismo.")
-      end
-    end
   end
 
   # Un alcance más al final de la pila de alcances. La gente dentro se cuenta
