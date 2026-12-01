@@ -293,6 +293,28 @@ defmodule Mapo.Accounts do
   end
 
   @doc """
+  Como `deliver_login_instructions/2`, pero el correo sale en otro proceso: quien pide
+  el enlace recibe la respuesta en el mismo tiempo exista o no la cuenta. Mandarlo
+  aquí mismo tardaba lo que tarda AhaSend y eso delataba las cuentas (sesión 30b).
+  El token sí se guarda antes de regresar.
+  """
+  def deliver_login_instructions_aparte(%User{} = user, magic_link_url_fun)
+      when is_function(magic_link_url_fun, 1) do
+    {encoded_token, user_token} = UserToken.build_email_token(user, "login")
+    Repo.insert!(user_token)
+    url = magic_link_url_fun.(encoded_token)
+
+    Task.start(fn ->
+      with {:error, motivo} <- UserNotifier.deliver_login_instructions(user, url) do
+        require Logger
+        Logger.error("No salió el enlace de inicio de sesión: #{inspect(motivo)}")
+      end
+    end)
+
+    :ok
+  end
+
+  @doc """
   Deletes the signed token with the given context.
   """
   def delete_user_session_token(token) do

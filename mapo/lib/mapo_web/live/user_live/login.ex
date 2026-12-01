@@ -141,16 +141,13 @@ defmodule MapoWeb.UserLive.Login do
   def handle_event("submit_magic", %{"user" => %{"email" => email}}, socket) do
     # Va por el WebSocket: la regla de Cloudflare no lo ve. Se cuenta antes de
     # buscar la cuenta y el mensaje es el mismo, para no revelar cuáles existen.
-    clave = {:enlace, email |> String.trim() |> String.downcase()}
+    clave = {:enlace, email |> Mapo.Accounts.User.normalizar_email() |> String.downcase()}
 
     user =
       Limite.permitir?(clave, @max_enlaces, @ventana_enlaces) && Accounts.get_user_by_email(email)
 
     if user do
-      Accounts.deliver_login_instructions(
-        user,
-        &url(~p"/users/log-in/#{&1}")
-      )
+      Accounts.deliver_login_instructions_aparte(user, &url(~p"/users/log-in/#{&1}"))
     end
 
     info =

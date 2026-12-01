@@ -50,19 +50,20 @@ defmodule MapoWeb.UserLive.RegistrationTest do
                ~r/Se envió un correo a .*, revísalo para confirmar tu cuenta/
     end
 
-    test "renders errors for duplicated email", %{conn: conn} do
+    test "un correo que ya tiene cuenta responde igual y le manda un enlace para entrar",
+         %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/register")
-
       user = user_fixture(%{email: "test@email.com"})
 
-      result =
+      {:ok, _lv, html} =
         lv
-        |> form("#registration_form",
-          user: %{"email" => user.email}
-        )
+        |> form("#registration_form", user: %{"email" => String.upcase(user.email)})
         |> render_submit()
+        |> follow_redirect(conn, ~p"/users/log-in")
 
-      assert result =~ "ya está en uso"
+      assert html =~ ~r/Se envió un correo a .*, revísalo para confirmar tu cuenta/
+      refute html =~ "ya está en uso"
+      assert Mapo.Repo.get_by!(Mapo.Accounts.UserToken, user_id: user.id).context == "login"
     end
   end
 

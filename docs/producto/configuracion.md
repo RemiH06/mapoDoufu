@@ -160,8 +160,11 @@ Sesión 29. Sirve para ver quién está conectado a una sesión del equipo (`mar
   centro, se reduce a 256 px y se vuelve a codificar en JPEG al 85 %. No sube la foto
   original ni su EXIF (en un celular trae el lugar donde se tomó). La orientación del
   EXIF se aplica antes. Un formato que el navegador no abre (HEIC en algunos) se dice.
-- **En el servidor** (`Mapo.Accounts.Foto`): solo JPEG (empieza con `FF D8 FF`) y de 100 KB
-  o menos; no se decodifica. Va en su propia tabla (`fotos_perfil`), no en `users`, y se
+- **En el servidor** (`Mapo.Accounts.Foto`): solo JPEG de 100 KB o menos. No decodifica
+  los píxeles, pero lee la cabecera: los lados que declara (el SOF) van de 1 a 1,024 px y
+  no puede traer EXIF (APP1). Lo primero frena un JPEG chico que declara 65,535 x 65,535 y
+  le revienta la pestaña a quien lo ve; lo segundo, a quien suba sin pasar por el
+  navegador (sesión 30b). Va en su propia tabla (`fotos_perfil`), no en `users`, y se
   borra con la cuenta.
 - **Quién la ve:** `/fotos/:id` responde solo a la persona y a quien comparte algún equipo
   con ella; a los demás, 404 sin decir si hay foto. Se sirve como `image/jpeg` con

@@ -58,7 +58,10 @@ defmodule Mapo.Capas.Distancias do
       ORDER BY d.metros NULLS LAST, a.id
       """
 
-      filas = Repo.query!(sql, params ++ [etiqueta, primera(lleva)], timeout: @timeout).rows
+      filas =
+        con_tope(fn ->
+          Repo.query!(sql, params ++ [etiqueta, primera(lleva)], timeout: @timeout)
+        end).rows
 
       a_menos =
         if radio = opciones[:radio],
@@ -109,6 +112,8 @@ defmodule Mapo.Capas.Distancias do
     }
 
     Derivadas.guardar(scope, origen, attrs, fn capa_id ->
+      Repo.query!("SET LOCAL statement_timeout = #{@timeout}")
+
       Repo.query!(
         """
         INSERT INTO capa_filas (capa_id, geom, datos)
@@ -120,6 +125,22 @@ defmodule Mapo.Capas.Distancias do
         timeout: @timeout
       )
     end)
+  end
+
+  # Que Postgres corte la consulta al mismo tiempo que Ecto deja de esperarla: con
+  # radio, miles contra miles en una zona densa pasaban de 200 s, y sin el tope la
+  # consulta seguía en la base aunque ya nadie la leyera (sesión 30b).
+  defp con_tope(consulta) do
+    {:ok, resultado} =
+      Repo.transaction(
+        fn ->
+          Repo.query!("SET LOCAL statement_timeout = #{@timeout}")
+          consulta.()
+        end,
+        timeout: @timeout + 5_000
+      )
+
+    resultado
   end
 
   # El FROM del cálculo y sus parámetros: $1 origen, $2 destino, $3 radio y

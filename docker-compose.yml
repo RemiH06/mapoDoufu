@@ -1,6 +1,9 @@
 services:
   db:
     image: postgis/postgis:16-3.4-alpine
+    # Si quien pidió una consulta ya se fue (mapo dejó de esperar, mapo_core se
+    # reinició), Postgres la corta en vez de seguir hasta terminar (sesión 30b).
+    command: ["postgres", "-c", "client_connection_check_interval=10s"]
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

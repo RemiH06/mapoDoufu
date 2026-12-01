@@ -112,6 +112,32 @@ Un tercero que conozca un correo puede agotar sus intentos de contraseña
 y dejarlo fuera 15 minutos. Se acepta: es molesto, no da acceso, y con
 correo real queda el enlace.
 
+Ni el enlace mágico ni el registro dicen si un correo tiene cuenta: responden
+lo mismo, y el correo sale en otro proceso para que la respuesta tarde igual
+(`Accounts.deliver_login_instructions_aparte/2`). Registrarse con un correo que
+ya tiene cuenta le manda a esa cuenta un enlace para entrar, con el mismo tope
+de 5 por hora (sesión 30b).
+
+### Topes de memoria y de tiempo
+
+Mapo comparte la VM de WSL de Pixilate con otros proyectos. El 2026-12-01 una
+petición sin tope (en pruebas) la llenó y tumbó todo, producción incluida, así
+que cada pieza lleva uno (sesión 30b):
+
+- **Memoria:** la base 4 GB y `mapo` 2 GB (`mem_limit`). `mapo_core` no lleva
+  `mem_limit` porque las cargas del CLI corren con `run` sobre el mismo servicio;
+  el tope va al proceso del servidor (`MAPO_CORE_MEMORIA_GB`, 6 GB de memoria
+  virtual): una petición que se pasa recibe `MemoryError` y el servidor sigue.
+  OSRM ocupa sus 5 GB fijos y no lleva.
+- **Tiempo:** el servidor de `mapo_core` corta cada consulta a los 150 s (lo más
+  que `mapo` espera, `vrp_zona`) y responde 504. La distancia entre capas de
+  `mapo` corta a los 120 s. Postgres revisa cada 10 s si el cliente sigue ahí
+  (`client_connection_check_interval`, en `docker-compose.yml`): una consulta
+  que nadie va a leer ya no sigue hasta terminar.
+- **Consultas pesadas por cuenta** (`Mapo.Limite.pesada/4`): 60 por hora por
+  tipo en metas, logística, zona de reparto, Voronoi y el patrón del buscador;
+  300 en las zonas candidatas, que se vuelven a pedir al mover un criterio.
+
 ### Sin dominio: Tailscale
 
 `tailscale serve --bg 1865` publica `https://<máquina>.<tailnet>.ts.net`
@@ -374,4 +400,7 @@ Hecha el 2026-10-30 antes del primer despliegue
 hallazgos críticos ni altos. La segunda, el 2026-11-17
 ([historial/2026-11-seguridad.md](historial/2026-11-seguridad.md)),
 cerró lo que quedó abierto en octubre y un SSRF en la lectura de
-proyecciones; lo pendiente está al final de ese documento.
+proyecciones. La tercera, el 2026-12-01
+([historial/2026-12-seguridad.md](historial/2026-12-seguridad.md)), puso
+topes de memoria, tiempo y consultas por cuenta, y dejó dos arneses de
+basura como regresión; lo pendiente está al final de ese documento.

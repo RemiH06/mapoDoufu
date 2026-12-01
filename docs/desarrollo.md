@@ -149,6 +149,34 @@ su propia transacción que se revierte al final. `conftest.py` fuerza
 compose monta `mapo_core/tests`, así que no hace falta reconstruir la
 imagen después de cambiar un test.
 
+`mapo_core` instala las versiones exactas de `uv.lock`, con hashes (sesión 30b).
+Para subir una dependencia: `uv lock --upgrade-package X` en la laptop,
+`--build` de `mapo_core`, `pytest` y `pip-audit` sobre `uv export --frozen`.
+
+**Basura en todas las rutas** (sesión 30b), dos arneses que toman las rutas del
+código y no de una lista a mano, así que una ruta nueva entra sola:
+
+- `mapo_core/tests/test_basura.py`: cada ruta del esquema de FastAPI con valores
+  raros en cada campo (`²`, 40 cifras, `1e308`, NaN, NUL, listas, bytes sueltos);
+  ninguna puede responder 500.
+- `mapo/test/mapo_web/basura_test.exs`: cada pantalla GET del router con un
+  marcador (`zqa"zqb'<zqx>`) y valores raros en cada parámetro que se lee de la
+  URL; no puede tronar ni pintar el marcador sin escapar. También, ids de la ruta
+  que no caben en `bigint` (404).
+
+Los dos se comprobaron rompiendo a propósito la defensa (un manejador de
+errores, un `raw` en el buscador) y viendo que fallan.
+
+La cuota del equipo con subidas simultáneas no se puede probar en el sandbox de
+Ecto (comparte una sola conexión): `scripts/pruebas/carrera_cuota.exs` lo hace
+con conexiones de verdad en `mapo-pruebas` (8 subidas a la vez, pasa una).
+
+Los contenedores de pruebas llevan tope de memoria (`docker-compose.pruebas.yml`):
+comparten la VM de WSL con producción y una corrida sin tope la colgó entera el
+2026-12-01. Si alguna vez hay que reiniciar WSL (`wsl --shutdown`), después hay
+que relanzar la tarea `bakery-wsl-debian`, que la mantiene viva; sin ella WSL se
+apaga solo al quedar inactivo y producción con él.
+
 ### Avisos de tamaño y complejidad
 
 Desde la 30a, para que los archivos no crezcan sin que nadie lo note. Se

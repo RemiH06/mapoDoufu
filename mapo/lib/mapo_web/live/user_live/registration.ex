@@ -1,7 +1,7 @@
 defmodule MapoWeb.UserLive.Registration do
   use MapoWeb, :live_view
 
-  alias Mapo.Accounts
+  alias Mapo.{Accounts, Limite}
   alias Mapo.Accounts.User
 
   @impl true
@@ -65,31 +65,46 @@ defmodule MapoWeb.UserLive.Registration do
   end
 
   @impl true
+  # Con un correo que ya tiene cuenta se responde igual que con uno nuevo y a esa
+  # cuenta le llega un enlace para entrar (con el tope del enlace mágico): decir "ya
+  # está en uso" dejaba saber quién tiene cuenta (sesión 30b).
   def handle_event("save", %{"user" => user_params}, socket) do
     case Accounts.register_user(user_params) do
       {:ok, user} ->
-        {:ok, _} =
-          Accounts.deliver_login_instructions(
-            user,
-            &url(~p"/users/log-in/#{&1}")
-          )
-
-        {:noreply,
-         socket
-         |> put_flash(
-           :info,
-           "Se envió un correo a #{user.email}, revísalo para confirmar tu cuenta."
-         )
-         |> push_navigate(to: ~p"/users/log-in")}
+        Accounts.deliver_login_instructions_aparte(user, &url(~p"/users/log-in/#{&1}"))
+        {:noreply, enviado(socket, user.email)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        {:noreply, assign_form(socket, changeset)}
+        if ya_tiene_cuenta?(changeset) do
+          email = User.normalizar_email(user_params["email"])
+          clave = {:enlace, String.downcase(email)}
+          user = Limite.permitir?(clave, 5, 3600) && Accounts.get_user_by_email(email)
+
+          if user,
+            do: Accounts.deliver_login_instructions_aparte(user, &url(~p"/users/log-in/#{&1}"))
+
+          {:noreply, enviado(socket, email)}
+        else
+          {:noreply, assign_form(socket, changeset)}
+        end
     end
   end
 
   def handle_event("validate", %{"user" => user_params}, socket) do
     changeset = Accounts.change_user_email(%User{}, user_params, validate_unique: false)
     {:noreply, assign_form(socket, Map.put(changeset, :action, :validate))}
+  end
+
+  defp enviado(socket, email) do
+    socket
+    |> put_flash(:info, "Se envió un correo a #{email}, revísalo para confirmar tu cuenta.")
+    |> push_navigate(to: ~p"/users/log-in")
+  end
+
+  defp ya_tiene_cuenta?(changeset) do
+    Enum.all?(changeset.errors, fn {campo, {_, meta}} ->
+      campo == :email and (meta[:validation] == :unsafe_unique or meta[:constraint] == :unique)
+    end)
   end
 
   defp assign_form(socket, %Ecto.Changeset{} = changeset) do
