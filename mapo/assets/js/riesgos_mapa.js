@@ -2,7 +2,7 @@ import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, escapar, fuente, quitar, bordes, circulo, ficha, margenHoja} from "./plano"
 import {conZona} from "./zona_plano"
 import {cargarPeligros, pintarPeligro, textoPeligro, iconoHtml, tintaDe, tintaVar, coloresDe, esPuntos} from "./peligros"
-import {muestraColor, coleccion} from "./lamina"
+import {muestraColor, coleccion} from "./lamina/leyenda"
 
 // Plano de /riesgos. El LiveView decide la zona y manda lo que hay que dibujar:
 // "previa" (el círculo antes de consultar), "zona" (el contorno y una capa por

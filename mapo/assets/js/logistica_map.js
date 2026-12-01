@@ -1,7 +1,7 @@
 import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, escapar, fuente, quitar, recuadroDePuntos, relleno, margenHoja} from "./plano"
 import {conZona} from "./zona_plano"
-import {muestraColor, coleccion} from "./lamina"
+import {muestraColor, coleccion} from "./lamina/leyenda"
 
 // Plano de /logistica. El estado (paradas, flota, rutas, zona) vive en el
 // LiveView; aquí solo se dibuja y se avisa: un clic pone una parada (o el

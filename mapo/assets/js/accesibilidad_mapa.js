@@ -2,7 +2,7 @@ import {crearPlano, alListo, clics, css, escapar, fuente, quitar, bordes, margen
 import {conZona} from "./zona_plano"
 import {cargarPeligros, iconoHtml} from "./peligros"
 import {pintarServicio, rangosMinutos, TINTA} from "./servicios_capa"
-import {muestraColor, coleccion} from "./lamina"
+import {muestraColor, coleccion} from "./lamina/leyenda"
 
 // Plano de /accesibilidad. El LiveView manda "zona" (el contorno, sus límites
 // municipales, sus AGEB y localidades con los minutos a cada servicio, y los
