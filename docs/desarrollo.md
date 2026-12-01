@@ -139,7 +139,7 @@ primero IPv6 y le suma 2 segundos a cada petición.
 ## Probar
 
 ```bash
-docker compose exec mapo mix precommit          # formato + compilación + tests de mapo
+docker compose exec mapo mix precommit          # formato, compilación, Credo (aviso) y tests de mapo
 docker compose exec mapo_core pytest            # tests de mapo_core, contra mapo_test
 ```
 
@@ -148,6 +148,34 @@ su propia transacción que se revierte al final. `conftest.py` fuerza
 `DATABASE_NAME=mapo_test` aunque el compose traiga `mapo_dev`. El
 compose monta `mapo_core/tests`, así que no hace falta reconstruir la
 imagen después de cambiar un test.
+
+### Avisos de tamaño y complejidad
+
+Desde la 30a, para que los archivos no crezcan sin que nadie lo note. Se
+parte por responsabilidad, no por número de líneas: el aviso obliga a mirar.
+
+| Chequeo | Dónde | Umbral | Si se pasa |
+|---|---|---|---|
+| Tamaño de archivo | `mapo/test/tamano_test.exs`, `mapo_core/tests/test_tamano.py` | 500 líneas | la prueba falla |
+| Plantilla `~H` | `mapo/test/tamano_test.exs` | 150 líneas | la prueba falla |
+| Complejidad, anidamiento, aridad, `quote` largo | Credo en `mix precommit` (`mapo/.credo.exs`) | complejidad 12, anidamiento 3, aridad 6, `quote` 150 | aviso, no detiene |
+| Complejidad, ramas, sentencias | ruff (`[tool.ruff]` en `mapo_core/pyproject.toml`) | 12, 12, 50 | aviso, se corre a mano |
+
+Los archivos que ya pasaban el umbral al poner el aviso están en
+`tamano_excepciones.txt` (uno por lado) con su tamaño de ese día: no pueden
+crecer, y la lista solo se achica. Al partir uno se baja su número o se borra
+su renglón; si queda listado un archivo que ya está bajo el umbral, la prueba
+pide borrarlo. Lo de `scripts/` no entra: son scripts de una entrega.
+
+ruff no está en la imagen de producción ni lee el `pyproject.toml` del árbol
+(el compose no lo monta); en pruebas:
+
+```bash
+dc.sh exec -T mapo_core sh -c 'cat > /app/pyproject.toml' < mapo_core/pyproject.toml
+dc.sh exec -T mapo_core ruff check src tests   # pip install ruff si la imagen es vieja
+```
+
+Credo y ruff están en modo aviso hasta fijar los umbrales definitivos.
 
 ## Revisar el diseño con capturas
 

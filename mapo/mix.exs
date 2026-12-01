@@ -79,7 +79,9 @@ defmodule Mapo.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      # Avisos de complejidad en `mix precommit` (30a); ver docs/desarrollo.md.
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
   end
 
@@ -102,7 +104,14 @@ defmodule Mapo.MixProject do
         "esbuild mapo --minify",
         "phx.digest"
       ],
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: [
+        "compile --warnings-as-errors",
+        "deps.unlock --unused",
+        "format",
+        # Modo aviso: lista lo que sale sin detener el precommit.
+        "credo --mute-exit-status",
+        "test"
+      ]
     ]
   end
 end

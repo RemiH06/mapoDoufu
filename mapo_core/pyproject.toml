@@ -2,7 +2,7 @@
 name = "mapo-core"
 version = "0.1.0"
 description = "Motor de datos y decision de Mapo: VRP, isocronas, datos geograficos propios (vendorizados de Gaiarda)"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "pytest-asyncio>=0.24"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.8"]
 
 [build-system]
 requires = ["hatchling"]
@@ -31,3 +31,17 @@ packages = ["src/mapo_core"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# Avisos de complejidad (30a), no de estilo: `ruff check` en el contenedor.
+# Umbrales en docs/desarrollo.md, "Avisos de tamaño y complejidad".
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["C901", "PLR0912", "PLR0915"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.pylint]
+max-branches = 12
+max-statements = 50
