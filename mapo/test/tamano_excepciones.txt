@@ -17,13 +17,13 @@ archivo 1725 lib/mapo_web/live/buscador_live/index.ex
 archivo 952 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 1557 lib/mapo_web/live/logistica_live/index.ex
-archivo 3141 lib/mapo_web/live/mapa_live/index.ex
+archivo 2808 lib/mapo_web/live/mapa_live/index.ex
 archivo 521 lib/mapo_web/live/perfil_live/index.ex
 archivo 1051 lib/mapo_web/live/riesgos_live/index.ex
 archivo 1194 lib/mapo_web/perfil_documentos.ex
 archivo 978 test/mapo_web/live/buscador_live/index_test.exs
 archivo 507 test/mapo_web/live/config_live_test.exs
-archivo 1621 test/mapo_web/live/mapa_live/index_test.exs
+archivo 1413 test/mapo_web/live/mapa_live/index_test.exs
 archivo 700 test/mapo_web/live/perfil_live/index_test.exs
 archivo 618 test/mapo_web/live/riesgos_live/index_test.exs
 plantilla 188 lib/mapo_web/descarga.ex
