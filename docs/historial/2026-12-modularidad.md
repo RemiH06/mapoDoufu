@@ -33,7 +33,7 @@ Ver `docs/desarrollo.md`, "Avisos de tamaño y complejidad".
   válida en Python 3.12 (`cruce.py`); `requires-python` subió a `>=3.12`, que es lo que
   ya trae la imagen.
 
-Los umbrales están para que Remi los ajuste; mientras, Credo y ruff no detienen nada.
+Credo y ruff se quedan como aviso: no detienen nada. Remi decidió que lo que sigue grande ya no necesita más partición.
 
 ## Cortes
 
@@ -91,7 +91,7 @@ del render, el rótulo, `reconstruir` desde la URL y la sesión del equipo.
 - **Renombrar choca con variables locales:** `_resuelta` iba a ser `resuelta` en
   `rutas/comun.py`, pero en logística ya había una variable con ese nombre (ruff `F823`).
   Quedó `zona_resuelta`.
-- **Pixilate se reinició a media sesión** y dejó un `.beam` truncado en `_build` de test
+- **Pixilate se reinició a media sesión** (lo necesitaba otro proyecto) y dejó un `.beam` truncado en `_build` de test
   (`MapaHelpers` "no se pudo cargar"); `MIX_ENV=test mix clean` lo arregló. El contenedor
   `mapo` de pruebas no vuelve solo tras reiniciar: `dc.sh up -d`.
 
