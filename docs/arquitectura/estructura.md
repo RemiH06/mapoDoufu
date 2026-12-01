@@ -12,8 +12,14 @@
 ├── mapo/                    Elixir + Phoenix LiveView (módulos Mapo / MapoWeb)
 │   ├── lib/mapo/            contextos: Accounts, Teams, Sesiones, Notas, MapoCore (cliente HTTP)
 │   ├── lib/mapo_web/live/   una carpeta por pantalla (mapa_live, perfil_live, logistica_live, ...)
-│   │                        y marcas.ex (eventos de marcas, compartido por /mapa y la sesión)
-│   ├── assets/js/           plano.js (el plano común, MapLibre), un hook por mapa, marcas.js (con marcas_trazos.js) y la portada
+│   │                        y marcas.ex (eventos de marcas, compartido por /mapa y la sesión).
+│   │                        En cada carpeta, index.ex orquesta (monta, despacha eventos, lee la
+│   │                        URL) y cada pieza con estado o plantilla propia va en su módulo: en
+│   │                        mapa_live, uno por acetato (coropleta.ex, vivienda.ex, riesgos.ex...)
+│   │                        más mesa.ex, url.ex, escalas.ex y citas.ex
+│   ├── lib/mapo_web/perfil_documentos/  un módulo por papel de /perfil
+│   ├── assets/js/           plano.js (el plano común, MapLibre), un hook por mapa, marcas.js (con marcas_trazos.js) y la portada;
+│   │                        lamina.js (el hook del mapa completo) con sus piezas en lamina/
 │   │                        (sin npm; MapLibre, pmtiles, los estilos de Protomaps y anime.js en assets/vendor/)
 │   └── priv/static/plano/   worker de MapLibre, letras, íconos y frontera del mapa base
 └── mapo_core/               Python + FastAPI. Datos y motor de decisión
@@ -25,6 +31,7 @@
     │   ├── buscador.py      analizador de preguntas y resolución de intenciones
     │   ├── cli.py           carga de fuentes (python -m mapo_core.cli ...)
     │   ├── db.py            conexión psycopg v3 a la misma Postgres, sin ORM
+    │   ├── esquema/         el DDL de sus tablas por dominio, aplicado en orden de nombre
     │   ├── *_downloader.py  una por fuente (geo, censo, denue, enigh, enoe)
     │   ├── sesnsp_ingesta.py  carga manual de SESNSP
     │   ├── vrp.py  logistica.py  casetas.py  combustible.py  isocronas.py  voronoi.py  coloreado_mapa.py  enigh_resumen.py

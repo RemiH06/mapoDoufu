@@ -134,6 +134,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Mapa completo e infografía, noviembre 2026](historial/2026-11-mapa-completo.md)
 - [Metas guiadas, noviembre 2026](historial/2026-11-metas.md)
 - [Pulido final de diseño: IBM Plex, cinta en columna, foto de perfil, descargas en las tres vistas, buscador con zona, noviembre 2026](historial/2026-11-pulido-final.md)
+- [Modularidad: un módulo por acetato, un router por dominio y avisos de tamaño, diciembre 2026](historial/2026-12-modularidad.md)
 
 ## Gaiarda
 
