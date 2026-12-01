@@ -9,6 +9,7 @@ defmodule MapoWeb.MapaLive.Index do
   import MapoWeb.MapaLive.Servicios
   import MapoWeb.MapaLive.Transporte
   import MapoWeb.MapaLive.Url
+  import MapoWeb.MapaLive.Voronoi
   import MapoWeb.MapaLive.Vivienda
 
   require MapoWeb.Marcas
@@ -28,6 +29,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.MapaLive.Riesgos
   alias MapoWeb.MapaLive.Servicios
   alias MapoWeb.MapaLive.Transporte
+  alias MapoWeb.MapaLive.Voronoi
   alias MapoWeb.MapaLive.Vivienda
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
@@ -41,6 +43,7 @@ defmodule MapoWeb.MapaLive.Index do
   @eventos_riesgos ~w(mostrar_riesgos quitar_riesgos)
   @eventos_servicios ~w(cambiar_servicios mostrar_servicios escala_servicios quitar_servicios)
   @eventos_transporte ~w(mostrar_transporte color_rutas quitar_transporte)
+  @eventos_voronoi ~w(mostrar_voronoi quitar_voronoi)
   @eventos_vivienda ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)
 
   # Los acetatos que se citan: los de fuentes públicas. "Tus datos" es del
@@ -354,49 +357,6 @@ defmodule MapoWeb.MapaLive.Index do
         </button>
       </nav>
     </Layouts.app>
-    """
-  end
-
-  attr :form, :any, required: true
-  attr :activa?, :boolean, required: true
-  attr :resumen, :string, default: nil
-
-  attr :lista?, :boolean, default: false
-
-  defp cinta_voronoi(assigns) do
-    ~H"""
-    <.form for={@form} id="voronoi_capa_form" phx-submit="mostrar_voronoi" class="cinta-campos">
-      <.input
-        field={@form[:clase_actividad]}
-        type="text"
-        label="Giro"
-        placeholder="florería, policía..."
-        class="cinta-control"
-      />
-      <button
-        :if={@lista?}
-        type="button"
-        class="enlace elegir-de-lista"
-        popovertarget="menu-rubros-mapa"
-        aria-haspopup="dialog"
-      >
-        Elegir de la lista
-      </button>
-      <div class="cinta-botones">
-        <.button phx-disable-with="Poniendo..." class="boton primario">
-          {if @activa?, do: "Actualizar", else: "Poner"}
-        </.button>
-
-        <.button :if={@activa?} type="button" phx-click="quitar_voronoi" class="boton">
-          Quitar
-        </.button>
-      </div>
-    </.form>
-
-    <p class="cinta-texto" data-lamina-nota={@activa? and @resumen != nil}>
-      {@resumen ||
-        "Cada celda es la parte de la zona más cerca de ese negocio que de otro. Celda grande, poca oferta. Los de fuera a 5 km o menos también compiten."}
-    </p>
     """
   end
 
@@ -763,13 +723,8 @@ defmodule MapoWeb.MapaLive.Index do
   def handle_event(evento, params, socket) when evento in @eventos_vivienda,
     do: Vivienda.evento(evento, params, socket)
 
-  def handle_event(
-        "mostrar_voronoi",
-        %{"voronoi_capa" => %{"clase_actividad" => clase_actividad}},
-        socket
-      ) do
-    {:noreply, socket |> poner_voronoi(clase_actividad) |> sincronizar_url()}
-  end
+  def handle_event(evento, params, socket) when evento in @eventos_voronoi,
+    do: Voronoi.evento(evento, params, socket)
 
   def handle_event(evento, params, socket) when evento in @eventos_transporte,
     do: Transporte.evento(evento, params, socket)
@@ -889,15 +844,6 @@ defmodule MapoWeb.MapaLive.Index do
         {:noreply,
          assign(socket, voronoi_form: to_form(%{"clase_actividad" => nombre}, as: "voronoi_capa"))}
     end
-  end
-
-  def handle_event("quitar_voronoi", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(voronoi_activa?: false, voronoi_resumen: nil)
-     |> push_event("capa_voronoi", %{activa: false})
-     |> actualizar_mesa()
-     |> sincronizar_url()}
   end
 
   def handle_event(evento, params, socket) when evento in @eventos_propios,
@@ -1082,37 +1028,6 @@ defmodule MapoWeb.MapaLive.Index do
     do: Presentes.lista(Sesiones.topico_sesion(sesion.id), socket.assigns.current_scope.user.id)
 
   ## Poner cada acetato. Sirven igual al botón de la cinta y a la URL.
-
-  defp poner_voronoi(socket, clase_actividad) do
-    zona = socket.assigns.zona
-    clase_actividad = vacio_para_nil(clase_actividad)
-
-    if is_nil(zona) do
-      put_flash(socket, :error, "Elige una zona primero.")
-    else
-      case MapoCore.voronoi_denue(zona["clave"], clase_actividad) do
-        {:ok, %{"celdas" => geojson} = respuesta} ->
-          socket
-          |> assign(
-            voronoi_activa?: true,
-            voronoi_resumen: resumen_voronoi(respuesta),
-            voronoi_form: to_form(%{"clase_actividad" => clase_actividad}, as: "voronoi_capa")
-          )
-          |> push_event("capa_voronoi", %{activa: true, geojson: geojson})
-          |> actualizar_mesa()
-
-        {:error, {:status, 422, body}} ->
-          mensaje = if is_map(body), do: body["detail"], else: nil
-          put_flash(socket, :error, mensaje || "No hay suficientes negocios con ese filtro.")
-
-        {:error, {:status, 404, _}} ->
-          put_flash(socket, :error, "Esa zona no toca nada cargado en Mapo.")
-
-        {:error, _} ->
-          put_flash(socket, :error, "mapo_core no está disponible ahorita mismo.")
-      end
-    end
-  end
 
   # Evalúa la meta en mapo_core y la pinta. Con `apoyo?` también pone los
   # acetatos de la plantilla; al reconstruir de la URL no, porque ya vienen en ella.
@@ -1412,15 +1327,6 @@ defmodule MapoWeb.MapaLive.Index do
       :error -> socket
     end
   end
-
-  # El giro es texto libre, como en la cinta: mapo_core lo pasa por la tabla
-  # de rubros o lo busca como texto con parámetros, nunca en el SQL.
-  defp voronoi_de_url(socket, giro) when is_binary(giro) do
-    giro = String.trim(giro)
-    if String.length(giro) <= 60, do: poner_voronoi(socket, giro), else: socket
-  end
-
-  defp voronoi_de_url(socket, _giro), do: socket
 
   # Hasta cinco alcances; uno con un punto fuera de México o minutos de más se
   # salta sin pedirlo.
@@ -1776,30 +1682,6 @@ defmodule MapoWeb.MapaLive.Index do
 
   defp lugar(%{zona: %{"nombre" => nombre}}), do: nombre
   defp lugar(_assigns), do: "México"
-
-  # Dice qué se dibujó: el filtro pudo reconocer un rubro de la tabla.
-  defp resumen_voronoi(%{"num_negocios" => n} = r) do
-    que = if is_binary(r["filtro"]), do: "#{r["filtro"]}: ", else: ""
-
-    fuera =
-      case r["num_fuera"] do
-        f when is_integer(f) and f > 0 ->
-          " y #{cifra(f)} de fuera a #{div(r["competencia_m"] || 5000, 1000)} km o menos que compiten"
-
-        _ ->
-          ""
-      end
-
-    sin_denue =
-      if (r["sin_denue"] || []) != [],
-        do:
-          " Del otro lado del límite hay un estado sin DENUE en Mapo: ahí no se ve la competencia.",
-        else: ""
-
-    "#{que}#{cifra(n)} en la zona#{fuera}. Celda grande, poca oferta.#{sin_denue}"
-  end
-
-  defp resumen_voronoi(_respuesta), do: nil
 
   # Qué se cita del censo: cada lectura con su unidad (y su fórmula, si es combinada).
   defp que_coropleta(l) do
