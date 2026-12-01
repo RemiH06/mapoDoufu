@@ -107,30 +107,30 @@ defmodule MapoWeb.PerfilLive.Index do
       </div>
 
       <div :if={@perfil} class="documentos" id="documentos">
-        <PerfilDocumentos.cedula perfil={@perfil}>
+        <PerfilDocumentos.Cedula.cedula perfil={@perfil}>
           <.notas_de documento="demografia" {notas(assigns)} />
-        </PerfilDocumentos.cedula>
-        <PerfilDocumentos.ficha_obra perfil={@perfil}>
+        </PerfilDocumentos.Cedula.cedula>
+        <PerfilDocumentos.FichaObra.ficha_obra perfil={@perfil}>
           <.notas_de documento="vivienda" {notas(assigns)} />
-        </PerfilDocumentos.ficha_obra>
-        <PerfilDocumentos.hoja_ruta perfil={@perfil}>
+        </PerfilDocumentos.FichaObra.ficha_obra>
+        <PerfilDocumentos.HojaRuta.hoja_ruta perfil={@perfil}>
           <.notas_de documento="servicios" {notas(assigns)} />
-        </PerfilDocumentos.hoja_ruta>
-        <PerfilDocumentos.libro perfil={@perfil}>
+        </PerfilDocumentos.HojaRuta.hoja_ruta>
+        <PerfilDocumentos.Libro.libro perfil={@perfil}>
           <.notas_de documento="comercio" {notas(assigns)} />
-        </PerfilDocumentos.libro>
-        <PerfilDocumentos.ticket perfil={@perfil}>
+        </PerfilDocumentos.Libro.libro>
+        <PerfilDocumentos.Ticket.ticket perfil={@perfil}>
           <.notas_de documento="consumo" {notas(assigns)} />
-        </PerfilDocumentos.ticket>
-        <PerfilDocumentos.expediente perfil={@perfil}>
+        </PerfilDocumentos.Ticket.ticket>
+        <PerfilDocumentos.Expediente.expediente perfil={@perfil}>
           <.notas_de documento="seguridad" {notas(assigns)} />
-        </PerfilDocumentos.expediente>
-        <PerfilDocumentos.tarjeta perfil={@perfil}>
+        </PerfilDocumentos.Expediente.expediente>
+        <PerfilDocumentos.Tarjeta.tarjeta perfil={@perfil}>
           <.notas_de documento="laboral" {notas(assigns)} />
-        </PerfilDocumentos.tarjeta>
-        <PerfilDocumentos.cuenta perfil={@perfil}>
+        </PerfilDocumentos.Tarjeta.tarjeta>
+        <PerfilDocumentos.Cuenta.cuenta perfil={@perfil}>
           <.notas_de documento="hacienda" {notas(assigns)} />
-        </PerfilDocumentos.cuenta>
+        </PerfilDocumentos.Cuenta.cuenta>
       </div>
 
       <PerfilSimilares.similares
