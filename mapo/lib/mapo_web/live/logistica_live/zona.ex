@@ -13,6 +13,7 @@ defmodule MapoWeb.LogisticaLive.Zona do
   import MapoWeb.LogisticaLive.Flota
   import MapoWeb.LogisticaLive.Formato
 
+  alias Mapo.Limite
   alias Mapo.MapoCore
   alias MapoWeb.ZonaSelector
   alias MapoWeb.LogisticaLive.Flota
@@ -201,15 +202,16 @@ defmodule MapoWeb.LogisticaLive.Zona do
   def evento("simular", %{"zona" => params}, socket) do
     socket = assign(socket, zform: zona_form(params))
 
-    case zona_solicitud(params, socket.assigns) do
-      {:ok, solicitud} ->
-        {:noreply,
-         socket
-         |> assign(zcalculando: true, zerror: nil)
-         |> start_async(:zona, fn -> {solicitud, MapoCore.vrp_zona(solicitud)} end)}
-
-      {:error, mensaje} ->
-        {:noreply, assign(socket, zerror: mensaje)}
+    with {:ok, solicitud} <- zona_solicitud(params, socket.assigns),
+         true <-
+           Limite.pesada?(socket.assigns.current_scope, :vrp_zona) ||
+             {:error, Limite.aviso_pesadas()} do
+      {:noreply,
+       socket
+       |> assign(zcalculando: true, zerror: nil)
+       |> start_async(:zona, fn -> {solicitud, MapoCore.vrp_zona(solicitud)} end)}
+    else
+      {:error, mensaje} -> {:noreply, assign(socket, zerror: mensaje)}
     end
   end
 

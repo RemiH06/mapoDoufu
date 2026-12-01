@@ -12,6 +12,7 @@ defmodule MapoWeb.MapaLive.Voronoi do
   import MapoWeb.MapaLive.Mesa
   import MapoWeb.MapaLive.Url
 
+  alias Mapo.Limite
   alias Mapo.MapoCore
 
   attr :form, :any, required: true
@@ -78,30 +79,35 @@ defmodule MapoWeb.MapaLive.Voronoi do
     zona = socket.assigns.zona
     clase_actividad = vacio_para_nil(clase_actividad)
 
-    if is_nil(zona) do
-      put_flash(socket, :error, "Elige una zona primero.")
-    else
-      case MapoCore.voronoi_denue(zona["clave"], clase_actividad) do
-        {:ok, %{"celdas" => geojson} = respuesta} ->
-          socket
-          |> assign(
-            voronoi_activa?: true,
-            voronoi_resumen: resumen_voronoi(respuesta),
-            voronoi_form: to_form(%{"clase_actividad" => clase_actividad}, as: "voronoi_capa")
-          )
-          |> push_event("capa_voronoi", %{activa: true, geojson: geojson})
-          |> actualizar_mesa()
+    cond do
+      is_nil(zona) ->
+        put_flash(socket, :error, "Elige una zona primero.")
 
-        {:error, {:status, 422, body}} ->
-          mensaje = if is_map(body), do: body["detail"], else: nil
-          put_flash(socket, :error, mensaje || "No hay suficientes negocios con ese filtro.")
+      not Limite.pesada?(socket.assigns.current_scope, :voronoi) ->
+        put_flash(socket, :error, Limite.aviso_pesadas())
 
-        {:error, {:status, 404, _}} ->
-          put_flash(socket, :error, "Esa zona no toca nada cargado en Mapo.")
+      true ->
+        case MapoCore.voronoi_denue(zona["clave"], clase_actividad) do
+          {:ok, %{"celdas" => geojson} = respuesta} ->
+            socket
+            |> assign(
+              voronoi_activa?: true,
+              voronoi_resumen: resumen_voronoi(respuesta),
+              voronoi_form: to_form(%{"clase_actividad" => clase_actividad}, as: "voronoi_capa")
+            )
+            |> push_event("capa_voronoi", %{activa: true, geojson: geojson})
+            |> actualizar_mesa()
 
-        {:error, _} ->
-          put_flash(socket, :error, "mapo_core no está disponible ahorita mismo.")
-      end
+          {:error, {:status, 422, body}} ->
+            mensaje = if is_map(body), do: body["detail"], else: nil
+            put_flash(socket, :error, mensaje || "No hay suficientes negocios con ese filtro.")
+
+          {:error, {:status, 404, _}} ->
+            put_flash(socket, :error, "Esa zona no toca nada cargado en Mapo.")
+
+          {:error, _} ->
+            put_flash(socket, :error, "mapo_core no está disponible ahorita mismo.")
+        end
     end
   end
 

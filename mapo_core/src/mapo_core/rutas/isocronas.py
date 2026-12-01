@@ -16,10 +16,12 @@ router = APIRouter()
 
 
 class SolicitudIsocrona(BaseModel):
-    lat: float
-    lon: float
-    minutos: float
-    num_direcciones: int = 16
+    # Topes aquí también, no solo en `mapo`: un `num_direcciones` de 40 cifras
+    # llenaba la memoria del contenedor (sesión 30b).
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    minutos: float = Field(le=240, allow_inf_nan=False)
+    num_direcciones: int = Field(default=16, le=64)
 
 
 @router.post("/isocronas/calcular")

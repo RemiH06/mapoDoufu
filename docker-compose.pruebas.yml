@@ -7,20 +7,28 @@
 # "Pruebas en Pixilate". `name` lo separa de mapo-prod: su base es otra.
 name: mapo-pruebas
 
+# Tope de memoria en cada contenedor: pruebas comparte la VM de WSL con
+# producción, y una consulta sin tope en pruebas la colgó entera el 2026-12-01.
 services:
   db:
     # Sin puerto en el host: se entra con `docker compose exec db psql`
     ports: !reset []
+    mem_limit: 2g
 
   mapo_core:
     ports: !reset []
+    mem_limit: 2g
     environment:
+      # Virtual, no residente: el servidor arranca con ~1 GB virtual. pytest corre
+      # en este mismo contenedor y también lo lleva; el tope real es mem_limit.
+      MAPO_CORE_MEMORIA_GB: "4"
       MAPO_OSRM_URL: http://osrm:5000
     volumes:
       # Crudos de las fuentes que se cargan a mano, de lectura
       - ${MAPO_CRUDOS:-../mapo-crudos}:/crudos:ro
 
   mapo:
+    mem_limit: 3g
     # 1866 y no 1864: el 1865 es producción y así nunca se confunden
     ports: !override
       - "127.0.0.1:1866:4000"

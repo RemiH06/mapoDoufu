@@ -7,7 +7,7 @@ defmodule MapoWeb.LogisticaLive.Index do
   import MapoWeb.LogisticaLive.Paradas
   import MapoWeb.LogisticaLive.Zona
 
-  alias Mapo.MapoCore
+  alias Mapo.{Limite, MapoCore}
   alias MapoWeb.Cita
   alias MapoWeb.LogisticaLive.Flota
   alias MapoWeb.LogisticaLive.Zona
@@ -397,7 +397,7 @@ defmodule MapoWeb.LogisticaLive.Index do
     do: {:noreply, socket}
 
   def handle_event("calcular", _params, socket) do
-    %{paradas: paradas, flota: flota, opciones: opciones} = socket.assigns
+    %{paradas: paradas, flota: flota, opciones: opciones, current_scope: scope} = socket.assigns
 
     if num_paradas(paradas) < 1 do
       {:noreply,
@@ -409,7 +409,8 @@ defmodule MapoWeb.LogisticaLive.Index do
        socket
        |> assign(calculando: true, error: nil)
        |> start_async(:vrp, fn ->
-         {{paradas, flota, opciones}, foto, vehiculos, MapoCore.vrp_calcular(solicitud)}
+         vrp = Limite.pesada(scope, :vrp, fn -> MapoCore.vrp_calcular(solicitud) end)
+         {{paradas, flota, opciones}, foto, vehiculos, vrp}
        end)}
     end
   end
@@ -464,17 +465,13 @@ defmodule MapoWeb.LogisticaLive.Index do
   end
 
   def handle_async(:vrp, {:ok, {_estado, _foto, _veh, {:error, {:status, 422, cuerpo}}}}, socket) do
-    mensaje = if is_map(cuerpo), do: cuerpo["detail"]
+    # El detalle es texto, o `%{"mensaje" => ...}` si es el tope de Limite.pesada.
+    mensaje = if is_map(cuerpo), do: with(%{"mensaje" => m} <- cuerpo["detail"], do: m)
 
-    {:noreply,
-     assign(socket,
-       calculando: false,
-       error:
-         if(is_binary(mensaje),
-           do: mensaje,
-           else: "No se encontró un reparto con esas restricciones."
-         )
-     )}
+    mensaje =
+      if is_binary(mensaje), do: mensaje, else: "Ningún reparto cumple esas restricciones."
+
+    {:noreply, assign(socket, calculando: false, error: mensaje)}
   end
 
   def handle_async(:vrp, _fallo, socket) do

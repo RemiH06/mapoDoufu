@@ -18,6 +18,20 @@ defmodule Mapo.LimiteTest do
     assert Limite.permitir?(b, 1, 3600)
   end
 
+  test "una consulta pesada corre hasta el tope y después responde como un 422 de mapo_core" do
+    scope = %{user: %{id: make_ref()}}
+    consulta = fn -> {:ok, :hecha} end
+
+    assert Limite.pesada(scope, :prueba, consulta, 2) == {:ok, :hecha}
+    assert Limite.pesada(scope, :prueba, consulta, 2) == {:ok, :hecha}
+
+    assert {:error, {:status, 422, %{"detail" => %{"mensaje" => "Llevas 2 consultas" <> _}}}} =
+             Limite.pesada(scope, :prueba, consulta, 2)
+
+    # Otra cuenta no comparte el contador.
+    assert Limite.pesada(%{user: %{id: make_ref()}}, :prueba, consulta, 2) == {:ok, :hecha}
+  end
+
   test "la limpieza borra ventanas terminadas y deja la vigente" do
     clave = {:prueba, make_ref()}
     assert Limite.permitir?(clave, 1, 3600)

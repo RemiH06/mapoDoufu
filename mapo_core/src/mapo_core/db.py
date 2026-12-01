@@ -37,7 +37,16 @@ def _conninfo() -> str:
     password = os.environ.get("DATABASE_PASSWORD", "postgres")
     # Sin JIT: con punto en polígono contra una zona (zona.py) Postgres estima costos
     # enormes y compila 1.4 s una consulta que corre en 0.1 s (sesión 29b).
-    return f"host={host} dbname={dbname} user={user} password={password} options='-c jit=off'"
+    opciones = "-c jit=off"
+    if tiempo_consulta:
+        opciones += f" -c statement_timeout={tiempo_consulta}"
+    return f"host={host} dbname={dbname} user={user} password={password} options='{opciones}'"
+
+
+# Tope de cada consulta. Solo lo fija el servidor (server.py): lo más que `mapo`
+# espera una respuesta, porque pasado eso nadie la lee y solo ocupa la base. El CLI
+# no lo tiene: sus cargas tardan lo que tarden.
+tiempo_consulta: str | None = None
 
 
 _pool: AsyncConnectionPool | None = None

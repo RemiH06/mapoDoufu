@@ -26,6 +26,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
       POSTGRES_DB: mapo_prod
     networks: [interna]
+    # Topes de memoria: Mapo comparte la VM de WSL con otros proyectos, y sin tope
+    # una sola consulta desbocada la colgaba entera (sesión 30b). OSRM no lleva:
+    # ocupa sus 5 GB fijos desde que arranca.
+    mem_limit: 4g
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mapo -d mapo_prod"]
       interval: 10s
@@ -66,6 +70,9 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       MAPO_OSRM_URL: http://osrm:5000
       MAPO_OSRM_PIE_URL: http://osrm_pie:5000
+      # Tope del proceso del servidor (server.py), no del contenedor: las cargas
+      # del CLI corren con `run` sobre este mismo servicio y no lo llevan.
+      MAPO_CORE_MEMORIA_GB: "6"
     # `default` da salida a internet para refrescar fuentes con el CLI
     networks: [interna, default]
     depends_on: !override
@@ -94,6 +101,7 @@ services:
     volumes: !override
       - ${MAPO_PLANO_DATOS:?falta MAPO_PLANO_DATOS en .env}:/plano:ro
     init: true
+    mem_limit: 2g
     environment:
       DATABASE_URL: ecto://mapo:${POSTGRES_PASSWORD}@db/mapo_prod
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?falta SECRET_KEY_BASE en .env}

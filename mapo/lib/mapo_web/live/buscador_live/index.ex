@@ -4,7 +4,7 @@ defmodule MapoWeb.BuscadorLive.Index do
   import MapoWeb.BuscadorLive.Pregunta
   import MapoWeb.BuscadorLive.Respuesta
 
-  alias Mapo.MapoCore
+  alias Mapo.{Limite, MapoCore}
   alias MapoWeb.Escala
   alias MapoWeb.ZonaSelector
 
@@ -626,18 +626,6 @@ defmodule MapoWeb.BuscadorLive.Index do
      |> push_event("capa_zonas", %{activa: true, cvegeos: zonas["cvegeos"]})}
   end
 
-  def handle_async(
-        :zonas,
-        {:ok, {:error, {:status, 422, %{"detail" => %{"mensaje" => m}}}}},
-        socket
-      ) do
-    {:noreply, assign(socket, zonas_error: m)}
-  end
-
-  def handle_async(:zonas, _fallo, socket) do
-    {:noreply, assign(socket, zonas_error: "No se pudieron calcular las zonas candidatas.")}
-  end
-
   def handle_async(:patron, _respuesta, %{assigns: %{resultado: nil}} = socket),
     do: {:noreply, socket}
 
@@ -650,12 +638,13 @@ defmodule MapoWeb.BuscadorLive.Index do
      |> push_event("capa_focos", %{activa: focos != [], focos: focos})}
   end
 
-  def handle_async(
-        :patron,
-        {:ok, {:error, {:status, 422, %{"detail" => %{"mensaje" => m}}}}},
-        socket
-      ) do
-    {:noreply, assign(socket, patron_error: m)}
+  # Un 422 de mapo_core o el tope de consultas (Limite.pesada): su mensaje, tal cual.
+  def handle_async(que, {:ok, {:error, {:status, 422, %{"detail" => %{"mensaje" => m}}}}}, socket)
+      when que in [:zonas, :patron],
+      do: {:noreply, assign(socket, [{:"#{que}_error", m}])}
+
+  def handle_async(:zonas, _fallo, socket) do
+    {:noreply, assign(socket, zonas_error: "No se pudieron calcular las zonas candidatas.")}
   end
 
   def handle_async(:patron, _fallo, socket) do
@@ -705,16 +694,20 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   defp pedir_zonas(%{assigns: %{resultado: %{"intencion" => "donde_poner"}}} = socket) do
-    %{cve_ent: cve_ent, resuelta: plantilla, criterios: criterios} = socket.assigns
-    start_async(socket, :zonas, fn -> MapoCore.buscador_zonas(cve_ent, plantilla, criterios) end)
+    %{cve_ent: cve_ent, resuelta: plantilla, criterios: criterios, current_scope: s} =
+      socket.assigns
+
+    zonas = fn -> MapoCore.buscador_zonas(cve_ent, plantilla, criterios) end
+    start_async(socket, :zonas, fn -> Limite.pesada(s, :buscador_zonas, zonas, 300) end)
   end
 
   defp pedir_zonas(socket), do: socket
 
   defp pedir_patron(%{assigns: %{resultado: %{"intencion" => i}}} = socket)
        when i in ~w(donde_poner cuantos) do
-    %{cve_ent: cve_ent, resuelta: plantilla} = socket.assigns
-    start_async(socket, :patron, fn -> MapoCore.buscador_patron(cve_ent, plantilla) end)
+    %{cve_ent: cve_ent, resuelta: plantilla, current_scope: s} = socket.assigns
+    patron = fn -> MapoCore.buscador_patron(cve_ent, plantilla) end
+    start_async(socket, :patron, fn -> Limite.pesada(s, :buscador_patron, patron) end)
   end
 
   defp pedir_patron(socket), do: socket

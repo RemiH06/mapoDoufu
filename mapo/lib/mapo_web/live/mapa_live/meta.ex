@@ -18,6 +18,7 @@ defmodule MapoWeb.MapaLive.Meta do
   import MapoWeb.MapaLive.Url
   import MapoWeb.MapaLive.Voronoi, only: [poner_voronoi: 2]
 
+  alias Mapo.Limite
   alias Mapo.MapoCore
   alias MapoWeb.MapaLive.Isocronas
   alias MapoWeb.Metas
@@ -124,44 +125,50 @@ defmodule MapoWeb.MapaLive.Meta do
   def poner_meta(socket, estado, apoyo?) do
     zona = socket.assigns.zona
 
-    if is_nil(zona) do
-      put_flash(socket, :error, "Elige una zona primero.")
-    else
-      case MapoCore.metas_evaluar(zona["clave"], Metas.criterios(estado)) do
-        {:ok, %{"criterios" => criterios, "plano" => plano} = r} ->
-          lugares = for f <- plano["features"], do: {f["properties"]["p"], f["properties"]["k"]}
-          ids = Enum.map(criterios, & &1["id"])
-          p = Metas.plantilla(estado.plantilla)
-          fuera = Enum.filter(socket.assigns.meta_fuera, &(&1 in ids))
+    cond do
+      is_nil(zona) ->
+        put_flash(socket, :error, "Elige una zona primero.")
 
-          socket
-          |> assign(
-            meta: estado,
-            meta_plantilla: estado.plantilla,
-            meta_valores: Map.merge(Metas.valores_iniciales(p), valores_texto(estado.valores)),
-            meta_giro: estado.giro || "",
-            meta_punto: estado.punto,
-            meta_resultado: Map.delete(r, "plano"),
-            meta_lugares: lugares,
-            meta_fuera: fuera,
-            meta_resalte: nil
-          )
-          |> push_event("capa_meta", %{
-            activa: true,
-            geojson: plano,
-            criterios:
-              for(c <- criterios, do: %{id: c["id"], texto: c["texto"], unidad: unidad_meta(c)}),
-            punto: punto_meta(estado.punto),
-            activos: ids -- fuera,
-            resalte: nil
-          })
-          |> contar_meta()
-          |> then(&if(apoyo?, do: apoyo_meta(&1, p, estado), else: &1))
-          |> actualizar_mesa()
+      # Una meta con alcance rutea en vivo: hasta unas 2,500 consultas a OSRM.
+      not Limite.pesada?(socket.assigns.current_scope, :meta) ->
+        put_flash(socket, :error, Limite.aviso_pesadas())
 
-        error ->
-          error_de_zona(socket, "Meta", error)
-      end
+      true ->
+        case MapoCore.metas_evaluar(zona["clave"], Metas.criterios(estado)) do
+          {:ok, %{"criterios" => criterios, "plano" => plano} = r} ->
+            lugares = for f <- plano["features"], do: {f["properties"]["p"], f["properties"]["k"]}
+            ids = Enum.map(criterios, & &1["id"])
+            p = Metas.plantilla(estado.plantilla)
+            fuera = Enum.filter(socket.assigns.meta_fuera, &(&1 in ids))
+
+            socket
+            |> assign(
+              meta: estado,
+              meta_plantilla: estado.plantilla,
+              meta_valores: Map.merge(Metas.valores_iniciales(p), valores_texto(estado.valores)),
+              meta_giro: estado.giro || "",
+              meta_punto: estado.punto,
+              meta_resultado: Map.delete(r, "plano"),
+              meta_lugares: lugares,
+              meta_fuera: fuera,
+              meta_resalte: nil
+            )
+            |> push_event("capa_meta", %{
+              activa: true,
+              geojson: plano,
+              criterios:
+                for(c <- criterios, do: %{id: c["id"], texto: c["texto"], unidad: unidad_meta(c)}),
+              punto: punto_meta(estado.punto),
+              activos: ids -- fuera,
+              resalte: nil
+            })
+            |> contar_meta()
+            |> then(&if(apoyo?, do: apoyo_meta(&1, p, estado), else: &1))
+            |> actualizar_mesa()
+
+          error ->
+            error_de_zona(socket, "Meta", error)
+        end
     end
   end
 
