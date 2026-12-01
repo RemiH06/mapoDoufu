@@ -6,6 +6,7 @@ defmodule MapoWeb.MapaLive.Index do
   import MapoWeb.MapaLive.Escalas
   import MapoWeb.MapaLive.Mesa
   import MapoWeb.MapaLive.Url
+  import MapoWeb.MapaLive.Vivienda
 
   require MapoWeb.Marcas
 
@@ -20,11 +21,15 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.LecturaCenso
   alias MapoWeb.Leyenda
   alias MapoWeb.MapaLive.Mesa
+  alias MapoWeb.MapaLive.Vivienda
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
   alias MapoWeb.Presentes
 
   @capas Mesa.capas()
+
+  # Los eventos de cada acetato los atiende su módulo.
+  @eventos_vivienda ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)
 
   @tonos ~w(consumo seguridad laboral)
 
@@ -471,400 +476,6 @@ defmodule MapoWeb.MapaLive.Index do
     />
     """
   end
-
-  attr :form, :any, required: true
-  attr :catalogo, :map, default: nil
-  attr :activa?, :boolean, required: true
-  attr :escala, :map, default: nil
-  attr :opciones, :map, required: true
-  attr :meta, :map, default: nil
-  attr :ficha, :map, default: nil
-
-  defp cinta_vivienda(assigns) do
-    ~H"""
-    <p :if={is_nil(@catalogo)} class="cinta-texto">
-      No se pudo leer la lista de indicadores: mapo_core no responde.
-    </p>
-
-    <.form
-      :if={@catalogo}
-      for={@form}
-      id="vivienda_capa_form"
-      phx-change="cambiar_vivienda"
-      phx-submit="mostrar_vivienda"
-      class="cinta-campos"
-    >
-      <.input
-        field={@form[:indicador]}
-        type="select"
-        label="Indicador"
-        options={opciones_vivienda(@catalogo)}
-        class="cinta-control"
-      />
-      <.input
-        :if={sniiv?(@form)}
-        field={@form[:anio]}
-        type="select"
-        label="Año"
-        prompt="Último completo"
-        options={opciones_anios(@catalogo)}
-        class="cinta-control"
-      />
-      <.input
-        :if={sniiv?(@form)}
-        field={@form[:segmento]}
-        type="select"
-        label="Segmento"
-        prompt="Todos"
-        options={@catalogo["segmentos"]}
-        class="cinta-control"
-      />
-      <div class="cinta-botones">
-        <.button phx-disable-with="Poniendo..." class="boton primario">
-          {if @activa?, do: "Actualizar", else: "Poner"}
-        </.button>
-
-        <.button :if={@activa?} type="button" phx-click="quitar_vivienda" class="boton">
-          Quitar
-        </.button>
-      </div>
-    </.form>
-
-    <div :if={@meta} class="cinta-texto cinta-metodo">
-      <p>
-        <b>{@meta["indicador"]["etiqueta"]}</b>, {@meta["indicador"]["unidad"]}, por {@meta["nivel"]}.
-      </p>
-
-      <p>{@meta["metodo"]}</p>
-    </div>
-
-    <div :if={@activa? and @escala} class="cinta-leyendas">
-      <Leyenda.clases escala={@escala} tinta="urbanismo" />
-      <Leyenda.confianza :if={confianza(@meta)} tipo={confianza(@meta)} tinta="urbanismo" />
-      <.form_escala
-        id="vivienda_escala"
-        evento="escala_vivienda"
-        tinta="urbanismo"
-        opciones={@opciones}
-      />
-    </div>
-
-    <p :if={@activa? and is_nil(@ficha)} class="cinta-texto">
-      {if @meta["nivel"] == "AGEB",
-        do: "Toca una AGEB para ver su valor o su rango.",
-        else: "Toca un municipio para ver sus cuatro fuentes por separado."}
-    </p>
-    <.ficha_vivienda :if={@ficha} ficha={@ficha} />
-    """
-  end
-
-  attr :ficha, :map, required: true
-
-  defp ficha_vivienda(assigns) do
-    ~H"""
-    <div id="ficha-vivienda" class="cinta-ficha">
-      <div class="cinta-ficha-titulo">
-        <h3>{@ficha["nombre"]}</h3>
-        <button type="button" phx-click="cerrar_ficha_vivienda" class="enlace">Cerrar</button>
-      </div>
-
-      <div class="fuentes">
-        <section aria-label="Índice SHF">
-          <h4>Índice SHF de precios</h4>
-
-          <%= if shf = @ficha["shf"] do %>
-            <p class="nivel">
-              {nivel_shf(shf)} · 2018 = 100
-            </p>
-
-            <dl class="ficha-datos">
-              <dt>{shf["ultimo"]["anio"]} T{shf["ultimo"]["trimestre"]}</dt>
-
-              <dd>{cifra(shf["ultimo"]["indice"] * 1.0)}</dd>
-
-              <dt>Cambio en un año</dt>
-
-              <dd>{con_unidad(shf["variacion_anual"], "%")}</dd>
-
-              <%= if av = shf["avaluos"] do %>
-                <dt>Avalúos en {av["anio"]}</dt>
-
-                <dd>{cifra(av["total"])}</dd>
-
-                <dt>Menos avalúos, {av["minimo"]["anio"]}</dt>
-
-                <dd>{cifra(av["minimo"]["total"])}</dd>
-              <% end %>
-            </dl>
-
-            <p :if={texto = avaluos_sin_indice(shf["avaluos"])} class="nivel">{texto}</p>
-            <.serie_shf serie={shf["serie"]} nombre={shf["nombre"]} />
-          <% else %>
-            <p class="nivel">Sin serie cargada.</p>
-          <% end %>
-        </section>
-
-        <section aria-label="SNIIV">
-          <h4>Créditos y subsidios (SNIIV)</h4>
-
-          <%= if sniiv = @ficha["sniiv"] do %>
-            <p class="nivel">
-              Del municipio, {sniiv["anio"]}. Lo prestado, no el precio. Acciones · monto promedio.
-            </p>
-
-            <dl class="ficha-datos">
-              <%= for s <- sniiv["segmentos"] do %>
-                <dt>{s["segmento"]}</dt>
-
-                <dd>
-                  {cifra(s["acciones"])} · {pesos(s["promedio"])}{con_monto(s)}
-                </dd>
-              <% end %>
-            </dl>
-
-            <p class="nivel">
-              Destinos: {Enum.map_join(sniiv["destinos"], ", ", fn [d, n] -> "#{d} (#{cifra(n)})" end)}
-            </p>
-          <% else %>
-            <p class="nivel">Sin registros completos en el SNIIV.</p>
-          <% end %>
-        </section>
-
-        <section aria-label="Intercensal 2025">
-          <h4>Tenencia (Intercensal 2025)</h4>
-
-          <%= if eic = @ficha["eic"] do %>
-            <p class="nivel">Del municipio, por muestra. CV: coeficiente de variación.</p>
-
-            <dl class="ficha-datos">
-              <%= for e <- eic do %>
-                <dt>{e["etiqueta"]}</dt>
-
-                <dd>{valor_eic(e)}</dd>
-              <% end %>
-            </dl>
-          <% else %>
-            <p class="nivel">Sin dato de la Intercensal.</p>
-          <% end %>
-        </section>
-
-        <section aria-label="ENVI 2020">
-          <h4>Renta y valor (ENVI 2020)</h4>
-
-          <%= if envi = @ficha["envi"] do %>
-            <p class="nivel">Del estado: la ENVI no llega a municipio.</p>
-
-            <dl class="ficha-datos">
-              <%= for e <- envi do %>
-                <dt>{e["etiqueta"]}</dt>
-
-                <dd>{valor_envi(e)}</dd>
-              <% end %>
-            </dl>
-          <% else %>
-            <p class="nivel">Sin dato de la ENVI.</p>
-          <% end %>
-        </section>
-      </div>
-    </div>
-    """
-  end
-
-  defp nivel_shf(%{"nivel" => "municipio"}), do: "Del municipio"
-
-  defp nivel_shf(%{"nivel" => "zm", "nombre" => nombre}),
-    do: "De la zona metropolitana de #{nombre} (SUN 2018): SHF no lo publica para este municipio"
-
-  defp nivel_shf(_shf), do: "Del estado: SHF no lo publica para este municipio"
-
-  # Cuánto de la serie de una zona sale de municipios como este, los que no
-  # tienen índice propio (docs/fuentes/shf.md).
-  defp avaluos_sin_indice(%{"sin_indice" => %{"municipios" => 1, "total" => n}, "total" => total}),
-    do:
-      "#{cifra(n)} de los #{cifra(total)} avalúos de la zona son de este municipio, el único sin índice propio."
-
-  defp avaluos_sin_indice(%{"sin_indice" => %{"municipios" => m, "total" => n}, "total" => total}),
-    do:
-      "#{cifra(n)} de los #{cifra(total)} avalúos de la zona son de sus #{m} municipios sin índice propio, este entre ellos."
-
-  defp avaluos_sin_indice(_avaluos), do: nil
-
-  attr :serie, :list, required: true
-  attr :nombre, :string, required: true
-
-  # Serie trimestral del índice SHF: una línea, sin leyenda (el título la
-  # nombra), con la base 2018 = 100 punteada. Cada trimestre lleva su <title>
-  # para leer el valor al pasar el cursor, y la tabla completa va plegada.
-  defp serie_shf(assigns) do
-    assigns = assign(assigns, :g, geometria_serie(assigns.serie))
-
-    ~H"""
-    <figure class="serie-shf">
-      <div class="serie-eje">
-        <span>{cifra(@g.hi * 1.0)}</span>
-      </div>
-
-      <svg
-        viewBox={"0 0 #{@g.ancho} #{@g.alto}"}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={"Índice SHF de #{@nombre}: #{@g.resumen}"}
-      >
-        <line
-          x1="0"
-          x2={@g.ancho}
-          y1={@g.y100}
-          y2={@g.y100}
-          class="serie-base"
-          vector-effect="non-scaling-stroke"
-        /> <polyline points={@g.puntos} class="serie-linea" vector-effect="non-scaling-stroke" />
-        <rect
-          :for={h <- @g.huecos}
-          x={h.x}
-          y="0"
-          width={h.ancho}
-          height={@g.alto}
-          class="serie-hueco"
-        >
-          <title>{h.texto}</title>
-        </rect>
-      </svg>
-
-      <div class="serie-eje">
-        <span>{cifra(@g.lo * 1.0)}</span>
-      </div>
-
-      <figcaption class="serie-eje">
-        <span>{@g.desde}</span> <span>base 2018 = 100</span> <span>{@g.hasta}</span>
-      </figcaption>
-
-      <details class="serie-tabla">
-        <summary>Ver la serie</summary>
-
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Trimestre</th><th scope="col">Índice</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr :for={[a, t, v] <- Enum.reverse(@serie)}>
-              <td>{a} T{t}</td>
-
-              <td>{cifra(v * 1.0)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
-    </figure>
-    """
-  end
-
-  # Coordenadas en un lienzo de 300 x 64; el dominio incluye 100 para que la
-  # base siempre se vea. El SVG se estira a lo ancho y el trazo no se deforma.
-  defp geometria_serie(serie) do
-    {ancho, alto, margen} = {300, 64, 3}
-    valores = Enum.map(serie, fn [_a, _t, v] -> v end)
-    lo = min(Enum.min(valores), 100)
-    hi = max(Enum.max(valores), 100)
-    n = length(serie)
-    paso = if n > 1, do: ancho / (n - 1), else: ancho
-    x = fn i -> if n > 1, do: i * paso, else: ancho / 2 end
-    y = fn v -> margen + (hi - v) / max(hi - lo, 1.0e-9) * (alto - 2 * margen) end
-    [[a0, t0, v0] | _] = serie
-    [an, tn, vn] = List.last(serie)
-
-    %{
-      ancho: ancho,
-      alto: alto,
-      lo: lo,
-      hi: hi,
-      y100: Float.round(y.(100) * 1.0, 2),
-      puntos:
-        serie
-        |> Enum.with_index()
-        |> Enum.map_join(" ", fn {[_a, _t, v], i} ->
-          "#{Float.round(x.(i) * 1.0, 2)},#{Float.round(y.(v) * 1.0, 2)}"
-        end),
-      huecos:
-        serie
-        |> Enum.with_index()
-        |> Enum.map(fn {[a, t, v], i} ->
-          %{
-            x: Float.round(max(x.(i) - paso / 2, 0) * 1.0, 2),
-            ancho: Float.round(paso * 1.0, 2),
-            texto: "#{a} T#{t}: #{cifra(v * 1.0)}"
-          }
-        end),
-      desde: "#{a0} T#{t0}",
-      hasta: "#{an} T#{tn}",
-      resumen: "de #{cifra(v0 * 1.0)} en #{a0} T#{t0} a #{cifra(vn * 1.0)} en #{an} T#{tn}"
-    }
-  end
-
-  defp sniiv?(form), do: String.starts_with?(form[:indicador].value || "", "sniiv_")
-
-  defp opciones_vivienda(%{"indicadores" => indicadores}) do
-    indicadores
-    |> Enum.chunk_by(& &1["fuente"])
-    |> Enum.map(fn [%{"fuente" => f} | _] = grupo ->
-      {f, Enum.map(grupo, &{"#{&1["etiqueta"]} (#{&1["unidad"]})", &1["clave"]})}
-    end)
-  end
-
-  defp opciones_anios(%{"anios_sniiv" => anios}) do
-    Enum.map(anios, fn
-      %{"anio" => a, "meses" => 12} -> {to_string(a), a}
-      %{"anio" => a, "meses" => m} -> {"#{a} (#{m} de 12 meses)", a}
-    end)
-  end
-
-  defp con_unidad(nil, _unidad), do: "sin dato"
-  defp con_unidad(v, "%"), do: "#{cifra(v * 1.0)} %"
-
-  # El promedio sale solo de las acciones con monto; si no son todas, se dice.
-  defp con_monto(%{"con_monto" => c, "acciones" => a}) when is_integer(c) and c < a,
-    do: " (#{cifra(c)} con monto)"
-
-  defp con_monto(_segmento), do: ""
-
-  defp valor_eic(%{"valor" => nil, "nota" => nota}), do: "sin dato (#{nota || "no publicado"})"
-  defp valor_eic(%{"unidad" => "viviendas", "valor" => v}), do: cifra(round(v))
-
-  defp valor_eic(%{"valor" => v, "cv" => cv}) when is_number(cv),
-    do: "#{cifra(v * 1.0)} % · CV #{cifra(cv * 1.0)}"
-
-  defp valor_eic(%{"valor" => v}), do: "#{cifra(v * 1.0)} %"
-
-  defp valor_envi(%{"valor" => nil}), do: "sin dato"
-  defp valor_envi(%{"unidad" => "pesos", "valor" => v}), do: pesos(v)
-
-  defp valor_envi(%{"valor" => v, "error_estandar" => ee}) when is_number(ee),
-    do: "#{cifra(v * 1.0)} % ± #{cifra(ee * 1.0)}"
-
-  defp valor_envi(%{"valor" => v}), do: "#{cifra(v * 1.0)} %"
-
-  # El catálogo de la vista se pide la primera vez que se abre su cinta (o
-  # cuando la URL trae un indicador de vivienda).
-  defp cargar_catalogo_vivienda(%{assigns: %{elegida: "vivienda"}} = socket),
-    do: catalogo_vivienda(socket)
-
-  defp cargar_catalogo_vivienda(socket), do: socket
-
-  defp catalogo_vivienda(%{assigns: %{vivienda_catalogo: nil}} = socket) do
-    case MapoCore.vivienda_catalogo() do
-      {:ok, catalogo} -> assign(socket, vivienda_catalogo: catalogo)
-      {:error, _} -> socket
-    end
-  end
-
-  defp catalogo_vivienda(socket), do: socket
-
-  # Vivienda dice qué tan confiable es cada valor cuando la fuente lo mide.
-  defp confianza(%{"indicador" => %{"clave" => "precio_ageb"}}), do: :rango
-  defp confianza(%{"indicador" => %{"clave" => "eic_" <> _}}), do: :cv
-  defp confianza(_), do: nil
 
   # Un ráster propio llega pintado en quintiles desde el servidor (la imagen
   # trae la transparencia de cada uno): su leyenda es fija.
@@ -1778,23 +1389,8 @@ defmodule MapoWeb.MapaLive.Index do
     end
   end
 
-  def handle_event("escala_vivienda", %{"escala" => params}, socket) do
-    opciones = Escala.opciones(params)
-    socket = assign(socket, vivienda_opciones: opciones)
-
-    socket =
-      if socket.assigns.vivienda_activa? do
-        escala = Escala.construir(socket.assigns.vivienda_valores, opciones)
-
-        socket
-        |> assign(vivienda_escala: escala)
-        |> push_event("escala_vivienda", %{escala: Escala.para_plano(escala)})
-      else
-        socket
-      end
-
-    {:noreply, sincronizar_url(socket)}
-  end
+  def handle_event(evento, params, socket) when evento in @eventos_vivienda,
+    do: Vivienda.evento(evento, params, socket)
 
   def handle_event("quitar_coropleta", _params, socket) do
     {:noreply,
@@ -2071,38 +1667,6 @@ defmodule MapoWeb.MapaLive.Index do
         {:reply, %{campos: [], procedencia: [], otras: 0}, socket}
     end
   end
-
-  def handle_event("cambiar_vivienda", %{"vivienda_capa" => params}, socket) do
-    {:noreply, assign(socket, vivienda_form: to_form(params, as: "vivienda_capa"))}
-  end
-
-  def handle_event("mostrar_vivienda", %{"vivienda_capa" => params}, socket) do
-    {:noreply, socket |> poner_vivienda(params) |> sincronizar_url()}
-  end
-
-  def handle_event("quitar_vivienda", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(
-       vivienda_activa?: false,
-       vivienda_escala: nil,
-       vivienda_valores: nil,
-       vivienda_meta: nil,
-       vivienda_ficha: nil
-     )
-     |> push_event("capa_vivienda", %{activa: false})
-     |> actualizar_mesa()
-     |> sincronizar_url()}
-  end
-
-  # El clic en un municipio del acetato pide su ficha: las cuatro fuentes,
-  # cada una con su nivel, en la cinta de la capa.
-  def handle_event("ficha_vivienda", %{"cvegeo" => cvegeo}, socket) when is_binary(cvegeo) do
-    {:noreply, socket |> abrir_ficha_vivienda(cvegeo) |> sincronizar_url()}
-  end
-
-  def handle_event("cerrar_ficha_vivienda", _params, socket),
-    do: {:noreply, socket |> assign(vivienda_ficha: nil) |> sincronizar_url()}
 
   def handle_event("mostrar_coloreado", _params, socket) do
     {:noreply, socket |> poner_coloreado() |> sincronizar_url()}
@@ -2942,76 +2506,6 @@ defmodule MapoWeb.MapaLive.Index do
     }
   end
 
-  defp poner_vivienda(socket, params) do
-    zona = socket.assigns.zona
-    socket = assign(socket, vivienda_form: to_form(params, as: "vivienda_capa"))
-    sniiv? = String.starts_with?(params["indicador"] || "", "sniiv_")
-    anio = if sniiv?, do: vacio_para_nil(params["anio"])
-    segmento = if sniiv?, do: vacio_para_nil(params["segmento"])
-
-    if is_nil(zona) do
-      put_flash(socket, :error, "Elige una zona primero.")
-    else
-      case MapoCore.vivienda_municipios(zona["clave"], params["indicador"], anio, segmento) do
-        {:ok, %{"features" => [], "nivel" => "AGEB"}} ->
-          put_flash(socket, :error, "Todavía no hay precio de oferta por AGEB en esa zona.")
-
-        {:ok, %{"features" => []}} ->
-          put_flash(socket, :error, "No hay municipios cargados en esa zona todavía.")
-
-        {:ok, geojson} ->
-          valores = Enum.map(geojson["features"], & &1["properties"]["valor_choropleth"])
-          escala = Escala.construir(valores, socket.assigns.vivienda_opciones)
-          meta = Map.take(geojson, ~w(indicador nivel anio meses segmento metodo version))
-
-          socket
-          |> assign(
-            vivienda_activa?: true,
-            vivienda_escala: escala,
-            vivienda_valores: valores,
-            vivienda_meta: meta
-          )
-          |> push_event("capa_vivienda", %{
-            activa: true,
-            geojson: geojson,
-            escala: Escala.para_plano(escala),
-            etiqueta: meta["indicador"]["etiqueta"],
-            unidad: meta["indicador"]["unidad"]
-          })
-          |> actualizar_mesa()
-
-        {:error, {:status, 400, _}} ->
-          put_flash(socket, :error, "Ese indicador o segmento no existe.")
-
-        {:error, _} ->
-          put_flash(socket, :error, "mapo_core no está disponible ahorita mismo.")
-      end
-    end
-  end
-
-  # El municipio de la ficha llega como cvegeo; los enlaces de antes de la 29d
-  # traen solo el municipio (3 dígitos), del primer estado de la zona.
-  defp abrir_ficha_vivienda(socket, <<cve_ent::binary-size(2), cve_mun::binary-size(3)>>),
-    do: abrir_ficha_vivienda(socket, cve_ent, cve_mun)
-
-  defp abrir_ficha_vivienda(socket, cve_mun),
-    do: abrir_ficha_vivienda(socket, socket.assigns.form[:cve_ent].value, cve_mun)
-
-  defp abrir_ficha_vivienda(socket, cve_ent, cve_mun) do
-    case MapoCore.vivienda_ficha(cve_ent, cve_mun) do
-      {:ok, ficha} ->
-        socket
-        |> assign(
-          vivienda_ficha: Map.put(ficha, "cvegeo", cve_ent <> cve_mun),
-          elegida: "vivienda"
-        )
-        |> modo_marcas()
-
-      {:error, _} ->
-        put_flash(socket, :error, "No se pudo leer la ficha de ese municipio.")
-    end
-  end
-
   defp poner_coloreado(socket) do
     zona = socket.assigns.zona
 
@@ -3216,31 +2710,6 @@ defmodule MapoWeb.MapaLive.Index do
       :error -> socket
     end
   end
-
-  defp vivienda_de_url(socket, %{"viv" => clave} = params) when is_binary(clave) do
-    socket = catalogo_vivienda(socket)
-
-    with %{"indicadores" => indicadores} = catalogo <- socket.assigns.vivienda_catalogo,
-         true <- Enum.any?(indicadores, &(&1["clave"] == clave)) do
-      anios = Enum.map(catalogo["anios_sniiv"] || [], &to_string(&1["anio"]))
-      anio = if params["anio"] in anios, do: params["anio"], else: ""
-      seg = if params["seg"] in (catalogo["segmentos"] || []), do: params["seg"], else: ""
-
-      socket =
-        socket
-        |> assign(vivienda_opciones: Escala.de_url(params["vesc"]))
-        |> poner_vivienda(%{"indicador" => clave, "anio" => anio, "segmento" => seg})
-
-      if socket.assigns.vivienda_activa? and is_binary(params["ficha"]) and
-           String.match?(params["ficha"], ~r/\A(\d{2})?\d{3}\z/),
-         do: abrir_ficha_vivienda(socket, params["ficha"]),
-         else: socket
-    else
-      _ -> socket
-    end
-  end
-
-  defp vivienda_de_url(socket, _params), do: socket
 
   defp riesgos_de_url(socket, %{"riesgos" => texto} = params) when is_binary(texto) do
     peligros = texto |> String.split(",") |> Enum.filter(&Cotejo.dibujable?/1)
@@ -3529,20 +2998,6 @@ defmodule MapoWeb.MapaLive.Index do
 
   defp red_criterio(_c, _que, _enlace), do: []
 
-  defp fuente_vivienda(%{"indicador" => %{"clave" => "eic_" <> _}}),
-    do: {"eic2025", "eic2025", "2025"}
-
-  defp fuente_vivienda(%{"indicador" => %{"clave" => "sniiv_" <> _}} = meta) do
-    meses =
-      if meta["meses"] && meta["meses"] < 12, do: " (#{meta["meses"]} de 12 meses)", else: ""
-
-    seg = if meta["segmento"], do: ", segmento #{meta["segmento"]}", else: ""
-    {"sniiv", "sniiv", "#{meta["anio"]}#{meses}#{seg}"}
-  end
-
-  defp fuente_vivienda(%{"indicador" => %{"clave" => "shf_" <> _}}), do: {"shf", "shf", nil}
-  defp fuente_vivienda(_meta), do: {"iieg", "precio", "julio de 2024"}
-
   # La fecha de carga es la versión de las tablas que no traen una propia.
   defp fecha_carga(tabla, a), do: MapoCore.carga(tabla, vacio_para_nil(a.form[:cve_ent].value))
 
@@ -3670,10 +3125,6 @@ defmodule MapoWeb.MapaLive.Index do
   end
 
   defp resumen_voronoi(_respuesta), do: nil
-
-  defp vacio_para_nil(nil), do: nil
-  defp vacio_para_nil(""), do: nil
-  defp vacio_para_nil(valor), do: valor
 
   # Qué se cita del censo: cada lectura con su unidad (y su fórmula, si es combinada).
   defp que_coropleta(l) do

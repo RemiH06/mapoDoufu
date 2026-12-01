@@ -99,4 +99,9 @@ defmodule MapoWeb.MapaLive.Url do
 
   def minutos_texto(min) when min == trunc(min), do: Integer.to_string(trunc(min))
   def minutos_texto(min), do: Float.to_string(min)
+
+  # Un campo vacío de un formulario o de la URL es lo mismo que no mandarlo.
+  def vacio_para_nil(nil), do: nil
+  def vacio_para_nil(""), do: nil
+  def vacio_para_nil(valor), do: valor
 end
