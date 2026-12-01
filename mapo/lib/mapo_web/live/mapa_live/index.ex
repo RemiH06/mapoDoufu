@@ -3,6 +3,9 @@ defmodule MapoWeb.MapaLive.Index do
 
   import MapoWeb.Cifras
   import MapoWeb.Iconos, only: [icono: 1]
+  import MapoWeb.MapaLive.Escalas
+  import MapoWeb.MapaLive.Mesa
+  import MapoWeb.MapaLive.Url
 
   require MapoWeb.Marcas
 
@@ -16,58 +19,12 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.Escala
   alias MapoWeb.LecturaCenso
   alias MapoWeb.Leyenda
+  alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
   alias MapoWeb.Presentes
 
-  # Cada capa es un acetato sobre el plano (docs/arquitectura/decisiones.md,
-  # "Concepto visual"). El orden de la lista es el orden de la pila: la
-  # primera queda encima; se cambia arrastrando las pestañas o con los botones
-  # de la cinta. Desde la 29d la mesa es neutra (blanco o negro según el
-  # tema): el color es solo de los datos, cada acetato con su tinta.
-  #
-  # "Tus marcas" no está en esta lista: no es un acetato impreso sino lo que
-  # el equipo anota a mano, así que va siempre encima y no se reordena. Sus
-  # marcas son las de una sesión del equipo (`?sesion=ID`),
-  # las mismas que se ven en /sesiones/:id y en vivo con ella.
-  #
-  # "propios" junta hasta tres capas del equipo en un solo acetato, cada una
-  # con una tinta que ningún otro acetato de esta pantalla ocupa: esos colores
-  # son prestados y no dicen nada de los datos.
-  @capas %{
-    "propios" => %{nombre: "Tus datos", fuente: "Tu equipo", enfoque: "consumo"},
-    # Metas guiadas (29m, docs/producto/metas.md): criterios por separado sobre
-    # los mismos lugares que Servicios; su tinta no la usa ningún otro acetato.
-    "meta" => %{nombre: "Meta", fuente: "Varias fuentes", enfoque: "seguridad"},
-    "coropleta" => %{
-      nombre: "Censo por AGEB",
-      fuente: "INEGI · Censo 2020",
-      enfoque: "demografia"
-    },
-    "vivienda" => %{
-      nombre: "Vivienda",
-      fuente: "SHF · SNIIV · INEGI",
-      enfoque: "urbanismo"
-    },
-    "voronoi" => %{nombre: "Área por negocio", fuente: "INEGI · DENUE", enfoque: "comercio"},
-    "isocrona" => %{nombre: "Alcance en auto", fuente: "OSRM", enfoque: "movilidad"},
-    "transporte" => %{nombre: "Transporte público", fuente: "GTFS · OSM", enfoque: "movilidad"},
-    "riesgos" => %{
-      nombre: "Riesgos",
-      fuente: "Conagua · SEMARNAT · NASA · SMN",
-      enfoque: "laboral"
-    },
-    "servicios" => %{
-      nombre: "Servicios",
-      fuente: "CLUES · DENUE · GTFS · OSM",
-      enfoque: "movilidad"
-    },
-    "coloreado" => %{
-      nombre: "Municipios",
-      fuente: "INEGI · Marco Geoestadístico",
-      enfoque: "urbanismo"
-    }
-  }
+  @capas Mesa.capas()
 
   @tonos ~w(consumo seguridad laboral)
 
@@ -400,7 +357,7 @@ defmodule MapoWeb.MapaLive.Index do
   defp cinta_coropleta(assigns) do
     l = LecturaCenso.normalizar(assigns.form.params)
     {_modo, aviso} = LecturaCenso.modo(l)
-    assigns = assign(assigns, l: l, aviso: aviso, dos_tasas?: dos_tasas?(l))
+    assigns = assign(assigns, l: l, aviso: aviso, dos_tasas?: LecturaCenso.dos_tasas?(l))
 
     ~H"""
     <.form
@@ -485,11 +442,6 @@ defmodule MapoWeb.MapaLive.Index do
     """
   end
 
-  defp dos_tasas?(l) do
-    l["indicador2"] != nil and LecturaCenso.tipo(l["como"]) == :tasa and
-      LecturaCenso.tipo(l["como2"]) == :tasa
-  end
-
   attr :leyenda, :map, required: true
 
   defp leyenda_coropleta(assigns) do
@@ -519,107 +471,6 @@ defmodule MapoWeb.MapaLive.Index do
     />
     """
   end
-
-  attr :id, :string, required: true
-  attr :evento, :string, required: true
-  attr :opciones, :map, required: true
-  attr :tres?, :boolean, default: false, doc: "3x3: la paleta y las clases son fijas"
-  attr :tinta, :string, required: true, doc: "enfoque del acetato, para la rampa de su tinta"
-
-  defp form_escala(assigns) do
-    metodos = Escala.metodos()
-
-    assigns =
-      assign(assigns,
-        form: to_form(Escala.params(assigns.opciones), as: "escala", id: assigns.id),
-        metodos:
-          if(assigns.tres?, do: Enum.reject(metodos, &(elem(&1, 1) == "manual")), else: metodos)
-      )
-
-    ~H"""
-    <details
-      id={"#{@id}_detalles"}
-      class="escala-detalles"
-      style={"--tinta-escala: var(--f-#{@tinta})"}
-      phx-mounted={Phoenix.LiveView.JS.ignore_attributes(["open"])}
-    >
-      <summary>
-        Escala:
-        <span
-          :if={not @tres?}
-          class="rampa"
-          style={rampa_estilo(@opciones.paleta, @opciones.invertir)}
-          aria-hidden="true"
-        ></span> {resumen_escala(@opciones, @tres?)}
-      </summary>
-
-      <.form for={@form} id={"#{@id}_form"} phx-change={@evento} class="cinta-campos cinta-escala">
-        <%!-- Cada paleta se ve como su rampa; el nombre, al pasar el cursor y
-             para lectores de pantalla. --%>
-        <fieldset :if={not @tres?} class="paletas">
-          <legend class="etiqueta">Paleta</legend>
-
-          <label
-            :for={{nombre, clave} <- Escala.paletas()}
-            class="paleta"
-            title={nombre}
-            style={rampa_estilo(clave, @opciones.invertir)}
-          >
-            <input
-              type="radio"
-              name={@form[:paleta].name}
-              value={clave}
-              checked={@opciones.paleta == clave}
-              class="sr-only"
-            /> <span class="rampa" aria-hidden="true"></span> <span class="sr-only">{nombre}</span>
-          </label>
-        </fieldset>
-
-        <.input
-          field={@form[:metodo]}
-          type="select"
-          label="Clases por"
-          options={@metodos}
-          class="cinta-control"
-        />
-        <.input
-          :if={not @tres? and @opciones.metodo != "manual"}
-          field={@form[:clases]}
-          type="select"
-          label="Clases"
-          options={Escala.clases_posibles()}
-          class="cinta-control cinta-corto"
-        />
-        <.input
-          :if={not @tres? and @opciones.metodo == "manual"}
-          field={@form[:cortes]}
-          type="text"
-          label="Cortes"
-          placeholder="10, 20, 30"
-          phx-debounce="600"
-          class="cinta-control"
-        /> <.input :if={not @tres?} field={@form[:invertir]} type="checkbox" label="Invertir" />
-      </.form>
-    </details>
-    """
-  end
-
-  defp rampa_estilo(clave, invertir) do
-    r = Escala.rampa(clave, invertir)
-    "--rampa: #{r.claro}; --rampa-osc: #{r.oscuro}"
-  end
-
-  defp resumen_escala(o, true), do: "3x3, #{metodo_corto(o.metodo)}"
-
-  defp resumen_escala(o, false) do
-    {paleta, _} = List.keyfind(Escala.paletas(), o.paleta, 1)
-    clases = if o.metodo == "manual", do: "", else: ", #{o.clases} clases"
-
-    "#{String.downcase(paleta)}, #{metodo_corto(o.metodo)}#{clases}#{if o.invertir, do: ", invertida"}"
-  end
-
-  defp metodo_corto(m),
-    do: m |> then(&List.keyfind(Escala.metodos(), &1, 1)) |> elem(0) |> String.downcase()
 
   attr :form, :any, required: true
   attr :catalogo, :map, default: nil
@@ -3251,86 +3102,6 @@ defmodule MapoWeb.MapaLive.Index do
   # conectar. Al leerla, cada valor pasa por su catálogo cerrado; uno que no
   # está se ignora sin error. "Tus datos" y las marcas son del equipo: la
   # sesión va en la barra de direcciones (ya iba), nunca en el enlace de la cita.
-
-  defp params_url(a) do
-    vivienda = a.vivienda_activa? && a.vivienda_meta
-    l = a.coropleta_activa? && a.coropleta_lectura
-
-    [
-      zona: a.zona && a.zona["clave"],
-      censo: l && l["indicador"],
-      como: l && no_omision(l["como"], LecturaCenso.lecturas(l["indicador"])),
-      b: l && l["b"],
-      censo2: l && l["indicador2"],
-      como2:
-        l && l["indicador2"] &&
-          no_omision(l["como2"], LecturaCenso.lecturas(l["indicador2"], false)),
-      modo2: l && dos_tasas?(l) && l["modo2"] == "altura" && "altura",
-      esc: l && Escala.a_url(a.coropleta_opciones),
-      viv: vivienda && vivienda["indicador"]["clave"],
-      anio: vivienda && vivienda["anio"],
-      seg: vivienda && vivienda["segmento"],
-      vesc: vivienda && Escala.a_url(a.vivienda_opciones),
-      ficha: vivienda && a.vivienda_ficha && a.vivienda_ficha["cvegeo"],
-      negocios: a.voronoi_activa? && (a.voronoi_form[:clase_actividad].value || ""),
-      municipios: a.coloreado_activa? && "1",
-      transporte: a.transporte_activa? && "1",
-      riesgos: a.riesgos_meta && Enum.join(a.riesgos_form.params["peligros"], ","),
-      cerca: a.riesgos_meta && a.riesgos_form.params["cerca_m"],
-      servicio: a.servicios_meta && a.servicios_meta["servicio"],
-      modo: a.servicios_meta && a.servicios_meta["modo"],
-      umbral: a.servicios_meta && a.servicios_meta["umbral"],
-      # La de omisión del censo no se escribe en la URL, pero aquí no es la de omisión.
-      sesc:
-        a.servicios_meta && a.servicios_opciones &&
-          (Escala.a_url(a.servicios_opciones) || "tinta:cuantiles:5"),
-      alcance: alcance_url(a),
-      ver: if(a.elegida in Map.keys(@capas) and a.elegida != "propios", do: a.elegida)
-    ]
-    |> Kernel.++(if a.meta_resultado, do: Metas.a_url(a.meta, a.meta_fuera), else: [])
-    |> Enum.reject(fn {_k, v} -> v in [nil, false] end)
-    |> Enum.map(fn {k, v} -> {k, to_string(v)} end)
-  end
-
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca servicio modo umbral alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
-
-  # La lectura de omisión (la primera de su lista) no va en el enlace.
-  defp no_omision(como, [{_, como} | _]), do: nil
-  defp no_omision(como, _lecturas), do: como
-
-  # Lo que trae la URL, en el orden de `params_url`: si lo reconstruido no es
-  # igual (un valor fuera de catálogo), la URL se corrige.
-  defp leidos(params) do
-    for k <- @claves_url, v = params[Atom.to_string(k)], is_binary(v), do: {k, v}
-  end
-
-  # Cada alcance como `lat,lon,minutos`, separados por `;`.
-  defp alcance_url(%{isocronas: []}), do: nil
-
-  defp alcance_url(%{isocronas: isocronas}) do
-    Enum.map_join(isocronas, ";", fn %{lat: lat, lon: lon, minutos: min} ->
-      "#{Float.round(lat / 1, 5)},#{Float.round(lon / 1, 5)},#{minutos_texto(min)}"
-    end)
-  end
-
-  defp ruta_mapa([]), do: ~p"/mapa"
-  # `~p` ordenaría las claves; así el enlace sale en el orden de la vista.
-  defp ruta_mapa(params), do: ~p"/mapa" <> "?" <> MapoWeb.ZonaSelector.query(params)
-
-  defp sincronizar_url(socket) do
-    a = socket.assigns
-    params = params_url(a) ++ if(a.sesion, do: [sesion: to_string(a.sesion.id)], else: [])
-
-    if params == a.url_params do
-      socket
-    else
-      # Lo que se citaba ya no es lo que se ve.
-      socket
-      |> assign(url_params: params, citando: nil)
-      |> push_patch(to: ruta_mapa(params), replace: true)
-    end
-  end
-
   defp reconstruir(socket, params) do
     socket
     |> ubicar_de_url(params)
@@ -3543,9 +3314,6 @@ defmodule MapoWeb.MapaLive.Index do
   end
 
   defp isocrona_de_url(socket, _alcance), do: socket
-
-  defp minutos_texto(min) when min == trunc(min), do: Integer.to_string(trunc(min))
-  defp minutos_texto(min), do: Float.to_string(min)
 
   defp ver_de_url(socket, ver) do
     if ver in Map.keys(@capas) and ver != "propios",
@@ -3792,13 +3560,6 @@ defmodule MapoWeb.MapaLive.Index do
   defp edicion_denue(nil), do: nil
   defp edicion_denue(fecha), do: "edición vigente en INEGI al cargarla en Mapo el #{fecha}"
 
-  # Con la cinta de "Tus marcas" abierta y una sesión elegida, el clic en el
-  # plano pone marca (le gana a la isócrona).
-  defp modo_marcas(socket) do
-    activo = socket.assigns.elegida == "marcas" and socket.assigns.sesion != nil
-    push_event(socket, "modo_marcas", %{activo: activo})
-  end
-
   defp opciones_sesiones(sesiones) do
     sesiones
     |> Enum.group_by(& &1.team.name)
@@ -3808,23 +3569,6 @@ defmodule MapoWeb.MapaLive.Index do
 
   defp marcas(1), do: "1 marca en la sesión"
   defp marcas(n), do: "#{n} marcas en la sesión"
-
-  # Le dice al hook el orden de la pila.
-  defp actualizar_mesa(socket),
-    do: push_event(socket, "orden_capas", %{orden: socket.assigns.orden})
-
-  defp activa?(assigns, "propios"), do: assigns.abiertas != []
-  defp activa?(assigns, "coropleta"), do: assigns.coropleta_activa?
-  defp activa?(assigns, "voronoi"), do: assigns.voronoi_activa?
-  defp activa?(assigns, "coloreado"), do: assigns.coloreado_activa?
-  defp activa?(assigns, "vivienda"), do: assigns.vivienda_activa?
-  defp activa?(assigns, "isocrona"), do: assigns.isocronas != [] or assigns.isocrona_poniendo?
-  defp activa?(assigns, "transporte"), do: assigns.transporte_activa?
-  defp activa?(assigns, "riesgos"), do: assigns.riesgos_meta != nil
-  defp activa?(assigns, "servicios"), do: assigns.servicios_meta != nil
-  defp activa?(assigns, "meta"), do: assigns.meta_resultado != nil
-
-  defp activas(assigns), do: Enum.filter(assigns.orden, &activa?(assigns, &1))
 
   # Elegir una pestaña también pliega la charola en pantallas angostas.
   defp elegir_js(capa) do

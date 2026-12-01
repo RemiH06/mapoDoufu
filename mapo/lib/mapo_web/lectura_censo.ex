@@ -151,6 +151,11 @@ defmodule MapoWeb.LecturaCenso do
   def tipo("dif"), do: :conteo
   def tipo(_), do: :tasa
 
+  @doc "Si la lectura lleva dos indicadores y los dos son tasas."
+  def dos_tasas?(l) do
+    l["indicador2"] != nil and tipo(l["como"]) == :tasa and tipo(l["como2"]) == :tasa
+  end
+
   @doc """
   El canal de cada indicador: `{modo, aviso}`. Modos: `color`, `circulos`,
   `color_circulos`, `bivariado`, `altura`. Con dos conteos el segundo se deja
