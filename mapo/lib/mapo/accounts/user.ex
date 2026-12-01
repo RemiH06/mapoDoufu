@@ -63,13 +63,26 @@ defmodule Mapo.Accounts.User do
     |> validate_email(opts)
   end
 
+  @doc """
+  El correo como se guarda y se busca: sin espacios a los lados y en Unicode NFC, para
+  que "é" compuesta y "e" más acento sean el mismo correo (sesión 30b).
+  """
+  def normalizar_email(email) when is_binary(email),
+    do: email |> String.trim() |> :unicode.characters_to_nfc_binary()
+
+  def normalizar_email(email), do: email
+
+  # Sin espacios ni caracteres invisibles o de control (\p{C}: un espacio de ancho
+  # cero haría dos correos que se ven iguales en la lista del equipo).
+  @formato_email ~r/^[^@,;\s\p{C}]+@[^@,;\s\p{C}]+$/u
+  def formato_email, do: @formato_email
+
   defp validate_email(changeset, opts) do
     changeset =
       changeset
+      |> update_change(:email, &normalizar_email/1)
       |> validate_required([:email])
-      |> validate_format(:email, ~r/^[^@,;\s]+@[^@,;\s]+$/,
-        message: "debe tener un signo @ y sin espacios"
-      )
+      |> validate_format(:email, @formato_email, message: "debe tener un signo @ y sin espacios")
       |> validate_length(:email, max: 160)
 
     if Keyword.get(opts, :validate_unique, true) do

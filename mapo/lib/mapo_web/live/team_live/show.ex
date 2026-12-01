@@ -203,7 +203,8 @@ defmodule MapoWeb.TeamLive.Show do
     membership = Teams.get_membership!(id)
 
     case Teams.remove_member(scope, team, membership) do
-      {:ok, _membership} ->
+      {:ok, quitada} ->
+        MapoWeb.UserAuth.reconectar_cuenta(quitada.user_id)
         memberships = Teams.list_team_memberships(team.id)
 
         {:noreply,

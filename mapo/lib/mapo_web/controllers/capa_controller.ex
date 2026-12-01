@@ -38,10 +38,5 @@ defmodule MapoWeb.CapaController do
     end
   end
 
-  defp entero(texto) do
-    case Integer.parse(texto) do
-      {n, ""} -> n
-      _ -> nil
-    end
-  end
+  defp entero(texto), do: Mapo.Id.entero(texto)
 end

@@ -21,7 +21,8 @@ defmodule Mapo.Teams.Invitacion do
     invitacion
     |> cast(attrs, [:email, :role, :token, :estado, :team_id, :invitado_por_id])
     |> validate_required([:email, :role, :token, :estado, :team_id])
-    |> validate_format(:email, ~r/^[^@,;\s]+@[^@,;\s]+$/,
+    |> update_change(:email, &Mapo.Accounts.User.normalizar_email/1)
+    |> validate_format(:email, Mapo.Accounts.User.formato_email(),
       message: "debe tener un signo @ y sin espacios"
     )
     |> unique_constraint(:token)

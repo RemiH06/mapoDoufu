@@ -9,8 +9,17 @@ defmodule MapoWeb.FotoTest do
 
   alias Mapo.Accounts.Foto
 
-  # Lo mínimo que empieza como JPEG; el servidor no lo decodifica.
-  @jpeg <<0xFF, 0xD8, 0xFF, 0xE0>> <> :binary.copy(<<0>>, 200)
+  # Cabecera mínima de un JPEG (APP0, SOF0 con sus lados, SOS); el servidor no
+  # decodifica los píxeles.
+  @app0 <<0xFF, 0xE0, 16::16, "JFIF", 0, 1, 1, 0, 0, 1, 0, 1, 0, 0>>
+  @sos <<0xFF, 0xDA, 8::16, 1, 1, 0, 0, 63, 0>> <> :binary.copy(<<0>>, 200) <> <<0xFF, 0xD9>>
+  @jpeg <<0xFF, 0xD8>> <>
+          @app0 <> <<0xFF, 0xC0, 11::16, 8, 256::16, 256::16, 1, 1, 0x11, 0>> <> @sos
+
+  defp jpeg(alto, ancho, antes \\ <<>>),
+    do:
+      <<0xFF, 0xD8>> <>
+        @app0 <> antes <> <<0xFF, 0xC0, 11::16, 8, alto::16, ancho::16, 1, 1, 0x11, 0>> <> @sos
 
   setup :register_and_log_in_user
 
@@ -25,6 +34,16 @@ defmodule MapoWeb.FotoTest do
     # Cambiarla reemplaza la de antes.
     assert {:ok, _} = Foto.guardar(scope.user.id, @jpeg <> "x")
     assert Foto.obtener(scope.user.id).imagen == @jpeg <> "x"
+  end
+
+  test "lados declarados y EXIF: una bomba de decodificación o la ubicación de la foto, no" do
+    assert Foto.valida?(jpeg(1024, 1024))
+    refute Foto.valida?(jpeg(65_535, 65_535))
+    refute Foto.valida?(jpeg(0, 256))
+    refute Foto.valida?(jpeg(256, 256, <<0xFF, 0xE1, 8::16, "Exif", 0, 0>>))
+    # Sin SOF antes de los datos, o con un segmento cortado: no.
+    refute Foto.valida?(<<0xFF, 0xD8>> <> @app0 <> @sos)
+    refute Foto.valida?(<<0xFF, 0xD8, 0xFF, 0xE0, 200::16, 0, 0>>)
   end
 
   test "la ve quien comparte equipo; los demás, 404", %{conn: conn, scope: scope} do

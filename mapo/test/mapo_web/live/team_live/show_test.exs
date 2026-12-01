@@ -114,6 +114,11 @@ defmodule MapoWeb.TeamLive.ShowTest do
     {:ok, membership} =
       Teams.create_membership(%{team_id: team.id, user_id: member.id, role: :member})
 
+    # Una sesión abierta de quien sale: sus LiveViews se reconectan y vuelven a
+    # revisar la membresía, para que no le sigan llegando marcas por PubSub.
+    token = Mapo.Accounts.generate_user_session_token(member)
+    MapoWeb.Endpoint.subscribe("users_sessions:#{Base.url_encode64(token)}")
+
     {:ok, lv, _html} = live(conn, ~p"/teams/#{team}")
 
     html =
@@ -123,6 +128,7 @@ defmodule MapoWeb.TeamLive.ShowTest do
 
     assert html =~ "Miembro quitado del equipo."
     refute html =~ member.email
+    assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
   end
 
   test "cannot remove the last owner", %{conn: conn, scope: scope} do

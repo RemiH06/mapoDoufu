@@ -10,7 +10,18 @@ defmodule MapoWeb.Router do
     plug :put_root_layout, html: {MapoWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :cabeceras_seguras
+    plug :ids_validos
     plug :fetch_current_scope_for_user
+  end
+
+  # Un `:id` de la ruta que no es un entero de `bigint` es 404 desde aquí: antes,
+  # uno de 40 cifras tronaba (500) en la consulta de la pantalla (sesión 30b).
+  defp ids_validos(conn, _opts) do
+    if Enum.all?(conn.path_params, fn {k, v} ->
+         not String.ends_with?(k, "id") or Mapo.Id.entero(v)
+       end),
+       do: conn,
+       else: conn |> send_resp(404, "") |> halt()
   end
 
   # CSP que solo deja correr los scripts propios. El único en línea es el del

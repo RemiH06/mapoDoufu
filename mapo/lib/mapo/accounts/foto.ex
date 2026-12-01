@@ -28,9 +28,45 @@ defmodule Mapo.Accounts.Foto do
 
   def max_bytes, do: @max_bytes
 
-  @doc "Revisa que sea un JPEG del tamaño esperado."
-  def valida?(<<0xFF, 0xD8, 0xFF, _::binary>> = imagen), do: byte_size(imagen) <= @max_bytes
+  # El navegador la manda de 256 px; algo de holgura por si cambia, pero no tanta
+  # como para que un JPEG chico que declara 65,535 x 65,535 le reviente la pestaña a
+  # quien la ve (sesión 30b).
+  @max_lado 1024
+
+  @doc """
+  Revisa que sea un JPEG del tamaño esperado: peso, lados declarados en su cabecera
+  (SOF) y sin EXIF (APP1), que es lo que trae el lugar donde se tomó. El navegador ya
+  lo quita al recodificar; esto es para quien suba sin pasar por él. No decodifica
+  los píxeles.
+  """
+  def valida?(<<0xFF, 0xD8, resto::binary>> = imagen) when byte_size(imagen) <= @max_bytes,
+    do: segmentos_validos?(resto)
+
   def valida?(_imagen), do: false
+
+  # Cada segmento: FF, marcador, largo de 2 bytes (contándose) y datos. Hasta el SOS,
+  # donde empiezan los datos comprimidos; antes tiene que haber salido el SOF.
+  defp segmentos_validos?(bin, sof? \\ false)
+  defp segmentos_validos?(<<0xFF, 0xDA, _::binary>>, sof?), do: sof?
+  defp segmentos_validos?(<<0xFF, 0xE1, _::binary>>, _sof?), do: false
+
+  defp segmentos_validos?(<<0xFF, m, largo::16, resto::binary>>, sof?)
+       when largo >= 2 and byte_size(resto) >= largo - 2 do
+    <<datos::binary-size(largo - 2), sigue::binary>> = resto
+
+    cond do
+      m in [0xC4, 0xC8, 0xCC] or m not in 0xC0..0xCF -> segmentos_validos?(sigue, sof?)
+      lados_validos?(datos) -> segmentos_validos?(sigue, true)
+      true -> false
+    end
+  end
+
+  defp segmentos_validos?(_bin, _sof?), do: false
+
+  defp lados_validos?(<<_precision, alto::16, ancho::16, _::binary>>),
+    do: alto in 1..@max_lado and ancho in 1..@max_lado
+
+  defp lados_validos?(_datos), do: false
 
   @doc "Guarda (o cambia) la foto de una cuenta. `{:error, motivo}` si no sirve."
   def guardar(user_id, imagen) do

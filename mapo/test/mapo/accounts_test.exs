@@ -61,6 +61,22 @@ defmodule Mapo.AccountsTest do
       assert %{email: ["debe tener un signo @ y sin espacios"]} = errors_on(changeset)
     end
 
+    test "sin caracteres invisibles, y la é compuesta o descompuesta es el mismo correo" do
+      for raro <- ["re​mi@mapo.test", "remi@ma­po.test", "remi\u0000@mapo.test"] do
+        {:error, changeset} = Accounts.register_user(%{email: raro})
+        assert %{email: ["debe tener un signo @ y sin espacios"]} = errors_on(changeset)
+      end
+
+      descompuesta = "josé#{System.unique_integer([:positive])}@mapo.test"
+      compuesta = :unicode.characters_to_nfc_binary(descompuesta)
+      {:ok, user} = Accounts.register_user(valid_user_attributes(email: " " <> descompuesta))
+
+      assert user.email == compuesta
+      assert Accounts.get_user_by_email(descompuesta).id == user.id
+      {:error, changeset} = Accounts.register_user(%{email: compuesta})
+      assert "has already been taken" in errors_on(changeset).email
+    end
+
     test "validates maximum values for email for security" do
       too_long = String.duplicate("db", 100)
       {:error, changeset} = Accounts.register_user(%{email: too_long})

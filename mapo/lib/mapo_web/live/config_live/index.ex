@@ -592,7 +592,7 @@ defmodule MapoWeb.ConfigLive.Index do
     scope = socket.assigns.current_scope
     actual = Enum.find(socket.assigns.sesiones, &(&1.token == socket.assigns.token_actual))
 
-    with {id, ""} <- Integer.parse(id),
+    with id when is_integer(id) <- Mapo.Id.entero(id),
          false <- actual && actual.id == id,
          [_ | _] = tokens <- Seg.cerrar_sesion(scope, id) do
       UserAuth.disconnect_sessions(tokens)

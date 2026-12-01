@@ -362,12 +362,7 @@ defmodule MapoWeb.MapaLive.Propios do
     end
   end
 
-  defp entero(id) do
-    case Integer.parse(to_string(id)) do
-      {n, ""} -> n
-      _ -> nil
-    end
-  end
+  defp entero(id), do: Mapo.Id.entero(to_string(id))
 
   defp valores_capa(%{geojson: %{"features" => fs}}),
     do: Enum.map(fs, & &1["properties"]["valor_choropleth"])

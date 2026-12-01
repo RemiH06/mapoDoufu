@@ -11,7 +11,7 @@ defmodule MapoWeb.FotoController do
   def show(conn, %{"id" => id}) do
     quien = conn.assigns.current_scope.user.id
 
-    with {de, ""} <- Integer.parse(id),
+    with de when is_integer(de) <- Mapo.Id.entero(id),
          true <- Foto.visible?(quien, de),
          %Foto{imagen: imagen} <- Foto.obtener(de) do
       conn

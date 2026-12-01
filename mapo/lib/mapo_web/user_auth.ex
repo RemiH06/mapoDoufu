@@ -222,6 +222,19 @@ defmodule MapoWeb.UserAuth do
     end)
   end
 
+  @doc """
+  Desconecta todos los LiveViews de una cuenta sin cerrarle la sesión: se reconectan
+  solos y su `mount` vuelve a revisar los permisos. Al sacar a alguien de un equipo,
+  para que no le sigan llegando por PubSub las marcas, notas y presencia de una
+  sesión que tenía abierta (sesión 30b).
+  """
+  def reconectar_cuenta(user_id) do
+    %Mapo.Accounts.User{id: user_id}
+    |> Mapo.Accounts.Scope.for_user()
+    |> Mapo.Accounts.Seguridad.list_sesiones()
+    |> disconnect_sessions()
+  end
+
   defp user_session_topic(token), do: "users_sessions:#{Base.url_encode64(token)}"
 
   @doc """
