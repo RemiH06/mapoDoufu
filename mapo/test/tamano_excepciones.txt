@@ -16,7 +16,7 @@ archivo 860 lib/mapo_web/live/accesibilidad_live/index.ex
 archivo 1024 lib/mapo_web/live/buscador_live/index.ex
 archivo 952 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
-archivo 1557 lib/mapo_web/live/logistica_live/index.ex
+archivo 693 lib/mapo_web/live/logistica_live/index.ex
 archivo 772 lib/mapo_web/live/mapa_live/index.ex
 archivo 521 lib/mapo_web/live/perfil_live/index.ex
 archivo 1051 lib/mapo_web/live/riesgos_live/index.ex
@@ -30,8 +30,8 @@ plantilla 218 lib/mapo_web/live/accesibilidad_live/index.ex
 plantilla 253 lib/mapo_web/live/buscador_live/index.ex
 plantilla 167 lib/mapo_web/live/datos_live/distancia.ex
 plantilla 193 lib/mapo_web/live/datos_live/index.ex
-plantilla 216 lib/mapo_web/live/logistica_live/index.ex
 plantilla 202 lib/mapo_web/live/mapa_live/index.ex
 plantilla 235 lib/mapo_web/live/riesgos_live/index.ex
-# Movida tal cual de buscador_live/index.ex en la 30a.
+# Movidas tal cual de su index.ex en la 30a.
 plantilla 156 lib/mapo_web/live/buscador_live/respuesta.ex
+plantilla 216 lib/mapo_web/live/logistica_live/hoja.ex
