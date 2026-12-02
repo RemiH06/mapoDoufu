@@ -147,8 +147,25 @@ de `entidades`) y lo vuelve a encuadrar al cambiarlo. Todo encuadre mide
 la pregunta y la respuesta en pantalla y deja lo encuadrado en el hueco
 entre las dos.
 
-La pregunta va en la URL (`?q=`) para poder compartirla. Las ediciones a
-mano de la plantilla no viajan en la URL.
+La pregunta va en la URL (`?q=`) para poder compartirla. Al resolver, la URL
+se reescribe (sin llenar el historial) con la zona y la plantilla resuelta,
+así que lo editado a mano también viaja y el enlace da la misma respuesta
+aunque la pregunta escrita diga otra cosa (sesión 32,
+`MapoWeb.BuscadorLive.Url`):
+
+| Parámetro | Qué es | Se valida contra |
+|---|---|---|
+| `que` | La intención | Las del catálogo; sin una válida, el enlace es solo la pregunta |
+| `rubro`, `sector` | El rubro o un sector entero | Los del catálogo; un rubro raro no tapa un sector válido |
+| `minutos` | Minutos en auto | De 1 a 120 |
+| `edad` | Grupo de edad | Los del catálogo |
+| `publicos=1` | Solo el sector público | Solo `1` |
+| `punto` | `lat,lon` del punto de partida | Lat 14 a 33.5, lon −119 a −85 |
+
+Los municipios van en `zona` (`mun:14039,14120`). Lo de la URL manda sobre lo
+que entienda el analizador de `q`; un valor fuera de catálogo o de rango se
+ignora y se queda lo de la pregunta. La ruta que escribe la pantalla misma no
+se vuelve a resolver. Un enlace con solo `?q=` (los de antes) abre como siempre.
 
 Qué huecos lleva cada intención lo dice `GET /buscador/catalogo`, que
 también trae los rubros por sector (con `buscar` para el filtro del menú) y

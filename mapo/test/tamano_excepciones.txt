@@ -12,12 +12,11 @@ archivo 506 assets/js/marcas.js
 archivo 582 lib/mapo_web/cotejo.ex
 archivo 528 lib/mapo_web/escala.ex
 archivo 860 lib/mapo_web/live/accesibilidad_live/index.ex
-archivo 1024 lib/mapo_web/live/buscador_live/index.ex
+archivo 973 lib/mapo_web/live/buscador_live/index.ex
 archivo 760 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 693 lib/mapo_web/live/logistica_live/index.ex
 archivo 772 lib/mapo_web/live/mapa_live/index.ex
-archivo 521 lib/mapo_web/live/perfil_live/index.ex
 archivo 708 lib/mapo_web/live/riesgos_live/index.ex
 archivo 978 test/mapo_web/live/buscador_live/index_test.exs
 archivo 507 test/mapo_web/live/config_live_test.exs
@@ -25,7 +24,7 @@ archivo 700 test/mapo_web/live/perfil_live/index_test.exs
 archivo 618 test/mapo_web/live/riesgos_live/index_test.exs
 plantilla 188 lib/mapo_web/descarga.ex
 plantilla 218 lib/mapo_web/live/accesibilidad_live/index.ex
-plantilla 253 lib/mapo_web/live/buscador_live/index.ex
+plantilla 242 lib/mapo_web/live/buscador_live/index.ex
 plantilla 167 lib/mapo_web/live/datos_live/distancia.ex
 plantilla 193 lib/mapo_web/live/datos_live/index.ex
 plantilla 202 lib/mapo_web/live/mapa_live/index.ex

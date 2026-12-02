@@ -71,8 +71,23 @@ zona que no resuelve deja la hoja vacía. La
 cita de cada servicio trae tres referencias: la fuente de los destinos (CLUES, DENUE u
 OSM), el censo y OSM como red, con la fecha del cálculo como versión.
 
-`/perfil` y `/buscador` ya guardaban su estado en la URL (`cve_ent`, `cve_mun`
-y `q`); todavía no tienen botón de cita.
+### `/perfil`
+
+`zona=` (y `parecidas=` si se buscaron parecidos); ver `perfil.md`. Cada uno de
+los ocho documentos tiene "Cómo citar" al pie, junto a las notas del equipo. Cita
+solo las fuentes que el documento de verdad muestra para esa zona (el anexo de
+rezago social, el precio de oferta o la tenencia de la Intercensal entran si
+salieron), con el periodo que trae el perfil (año de SESNSP y de EFIPEM, mes del
+IMSS, trimestre de la ENOE). Un documento sin datos no cita nada. El enlace va
+al documento: `/perfil?zona=mun:14039#doc-demografia`. El reparto de fuentes por
+documento está en `MapoWeb.PerfilLive.Citas`.
+
+### `/buscador`
+
+La URL lleva la pregunta, la zona y la plantilla resuelta (`buscador.md`). La
+respuesta tiene "Cómo citar" al pie, con las fuentes de su intención (DENUE, el
+censo y OSM según el caso, la ENOE en "dónde contratar") y el IMSS si salió el
+empleo formal del rubro. El enlace es el de lo resuelto, con la plantilla.
 
 ## El texto de la cita
 
@@ -144,6 +159,18 @@ texto), autor largo (para BibTeX), año comprobado o `nil`, título y liga.
 | `anp`, `uso_suelo` | CONANP, INEGI (copias de CONABIO) | s. f. | Geoportal de CONABIO |
 | `siap` | SIAP, SADER | s. f. | Cierre agrícola |
 | `defunciones` | INEGI | s. f. | Programa EDR |
+| `rezago` | CONEVAL | s. f. | Página del GRS por AGEB 2020 |
+| `enigh` | INEGI | s. f. | Programa ENIGH 2024 |
+| `enoe` | INEGI | s. f. | Programa ENOE (15 años y más) |
+| `sesnsp` | SESNSP | s. f. | Datos abiertos de incidencia delictiva (gob.mx) |
+| `imss` | IMSS | s. f. | Portal de datos abiertos |
+| `efipem` | INEGI | s. f. | Programa EFIPEM |
+| `cngmd` | INEGI | s. f. | Programa CNGMD 2025 |
+| `censos_economicos` | INEGI | s. f. | Programa CE 2024 |
+
+Las ligas de la sesión 32 se comprobaron el 2026-12-01 por el título de cada
+página; la del IMSS responde 503 a los programas (bloquea clientes que no son
+navegador), pero es la raíz de las descargas que usa Mapo.
 
 Las ligas "sin liga" son de crudos bajados a mano (`docs/fuentes/`): ponerlas
 cuando se confirme la página estable de cada una.

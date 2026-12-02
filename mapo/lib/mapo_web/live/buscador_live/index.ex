@@ -1,10 +1,13 @@
 defmodule MapoWeb.BuscadorLive.Index do
   use MapoWeb, :live_view
 
+  import MapoWeb.BuscadorLive.Plantilla
   import MapoWeb.BuscadorLive.Pregunta
   import MapoWeb.BuscadorLive.Respuesta
 
   alias Mapo.{Limite, MapoCore}
+  alias MapoWeb.BuscadorLive.Url
+  alias MapoWeb.Cita
   alias MapoWeb.Escala
   alias MapoWeb.ZonaSelector
 
@@ -34,6 +37,10 @@ defmodule MapoWeb.BuscadorLive.Index do
   }
 
   @capas ~w(puntos coropleta voronoi isocrona zonas focos)
+
+  # Lo que recibe `Respuesta.respuesta/1`, con el mismo nombre.
+  @de_respuesta ~w(resultado escala catalogo zonas zonas_error criterios zona_vista patron
+                   patron_error citando citas cita_enlace)a
 
   # Sin mínimo ni minutos, mapo_core arranca en la mediana de cada uno. Por
   # omisión, lejos de la competencia; el patrón del rubro dice si se agrupa.
@@ -297,21 +304,12 @@ defmodule MapoWeb.BuscadorLive.Index do
         Resolviendo con las fuentes, tarda unos segundos.
       </p>
 
-      <.respuesta
-        :if={@resultado}
-        resultado={@resultado}
-        escala={@escala}
-        catalogo={@catalogo}
-        zonas={@zonas}
-        zonas_error={@zonas_error}
-        criterios={@criterios}
-        zona_vista={@zona_vista}
-        patron={@patron}
-        patron_error={@patron_error}
-      />
+      <.respuesta :if={@resultado} {de_respuesta(assigns)} />
     </Layouts.app>
     """
   end
+
+  defp de_respuesta(assigns), do: Map.take(assigns, @de_respuesta)
 
   @impl true
   def mount(_params, _session, socket) do
@@ -379,27 +377,46 @@ defmodule MapoWeb.BuscadorLive.Index do
        criterios: @criterios,
        zona_vista: nil,
        patron: nil,
-       patron_error: nil
+       patron_error: nil,
+       ruta_escrita: nil,
+       citando: false,
+       citas: [],
+       cita_enlace: nil
      )}
   end
 
   @impl true
   # `?q=` sola es como siempre (los enlaces viejos); `zona=` pone antes el
-  # estado y, si la pregunta no nombra municipios, los de la zona.
-  def handle_params(%{"q" => texto} = params, _uri, socket) when texto != "" do
-    socket =
-      with clave when is_binary(clave) <- params["zona"],
-           {:ok, zona} <- ZonaSelector.resolver(clave),
-           {:ok, ent, _} <- contexto(zona) do
-        poner_contexto(socket, zona, ent)
-      else
-        _ -> socket
-      end
+  # estado y, si la pregunta no nombra municipios, los de la zona. Lo editado a
+  # mano en la plantilla (`que=`, `rubro=`...; `Url`) manda sobre lo que dice
+  # la pregunta. La ruta que escribe la misma pantalla al resolver no se vuelve
+  # a interpretar.
+  def handle_params(params, uri, socket) do
+    texto = String.slice(params["q"] || "", 0, 300)
+    extra = Url.leer(params, socket.assigns.catalogo)
 
-    {:noreply, interpretar(socket, String.slice(texto, 0, 300))}
+    cond do
+      Url.misma?(socket.assigns.ruta_escrita, uri) ->
+        {:noreply, socket}
+
+      String.trim(texto) == "" and extra == %{} ->
+        {:noreply, socket}
+
+      true ->
+        {socket, muns} =
+          with clave when is_binary(clave) <- params["zona"],
+               {:ok, zona} <- ZonaSelector.resolver(clave),
+               {:ok, ent, muns} <- contexto(zona) do
+            {poner_contexto(socket, zona, ent), muns}
+          else
+            _ -> {socket, nil}
+          end
+
+        # Con la plantilla en el enlace, los municipios son los de la zona.
+        extra = if extra != %{} and muns, do: Map.put(extra, "municipios", muns), else: extra
+        {:noreply, interpretar(socket, texto, extra)}
+    end
   end
-
-  def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
   # Lo manda el selector de zona. La zona da el estado y llena el hueco de
   # municipios (un estado lo deja vacío); lo que no es por municipio no entra.
@@ -448,7 +465,7 @@ defmodule MapoWeb.BuscadorLive.Index do
 
     case String.trim(texto) do
       "" -> {:noreply, socket}
-      texto -> {:noreply, push_patch(socket, to: ruta(texto, socket.assigns.zona))}
+      texto -> {:noreply, push_patch(socket, to: Url.pregunta(texto, socket.assigns.zona))}
     end
   end
 
@@ -459,7 +476,7 @@ defmodule MapoWeb.BuscadorLive.Index do
   def handle_event("editar", %{"plantilla" => params}, socket) do
     {:noreply,
      socket
-     |> cambiar_plantilla(editar(socket.assigns.plantilla, params, socket))
+     |> cambiar_plantilla(editar(socket.assigns.plantilla, params, socket.assigns.municipios))
      |> sincronizar_zona()}
   end
 
@@ -506,6 +523,17 @@ defmodule MapoWeb.BuscadorLive.Index do
 
     {:noreply, socket |> assign(criterios: criterios) |> quitar_zona_vista() |> pedir_zonas()}
   end
+
+  def handle_event("citar", _params, %{assigns: %{citando: true}} = socket),
+    do: {:noreply, assign(socket, citando: false)}
+
+  def handle_event("citar", _params, %{assigns: %{resultado: r, ruta_escrita: ruta}} = socket)
+      when is_map(r) and is_binary(ruta) do
+    enlace = Cita.enlace(ruta)
+    {:noreply, assign(socket, citando: true, citas: Url.citas(r, enlace), cita_enlace: enlace)}
+  end
+
+  def handle_event("citar", _params, socket), do: {:noreply, socket}
 
   def handle_event("ver_foco", %{"lat" => lat, "lon" => lon}, socket) do
     with {lat, ""} <- Float.parse(lat), {lon, ""} <- Float.parse(lon) do
@@ -578,9 +606,14 @@ defmodule MapoWeb.BuscadorLive.Index do
         push_event(socket, "capa_#{id}", datos_capa(id, capas[id], escala))
       end)
 
+    %{texto: texto, zona: zona, resuelta: plantilla} = socket.assigns
+    ruta = Url.ruta(texto, zona, plantilla)
+
     {:noreply,
      socket
      |> assign(
+       ruta_escrita: ruta,
+       citando: false,
        resultado: resultado,
        escala: escala,
        resolviendo: false,
@@ -592,6 +625,7 @@ defmodule MapoWeb.BuscadorLive.Index do
        patron_error: nil
      )
      |> push_event("piel", %{piel: piel(resultado["intencion"])})
+     |> push_patch(to: ruta, replace: true)
      |> pedir_zonas()
      |> pedir_patron()}
   end
@@ -722,18 +756,29 @@ defmodule MapoWeb.BuscadorLive.Index do
     |> push_event("capa_puntos", %{activa: false})
   end
 
-  defp interpretar(socket, texto) do
-    case socket.assigns.cve_ent && MapoCore.buscador_interpretar(texto, socket.assigns.cve_ent) do
+  # `extra`: lo de la plantilla que trae el enlace (`Url.leer/2`), encima de lo
+  # que se entendió. Sin texto, solo eso.
+  defp interpretar(socket, texto, extra) do
+    entendido =
+      if String.trim(texto) == "",
+        do: {:ok, %{"plantilla" => %{}, "reconocidos" => [], "avisos" => []}},
+        else:
+          socket.assigns.cve_ent &&
+            MapoCore.buscador_interpretar(texto, socket.assigns.cve_ent)
+
+    case entendido do
       {:ok, %{"plantilla" => plantilla} = respuesta} ->
+        plantilla = con_municipios_de_zona(Map.merge(@vacia, plantilla), socket)
+
         socket
         |> assign(
           texto: texto,
           escrito: texto,
           sugerencias: [],
-          reconocidos: respuesta["reconocidos"],
+          reconocidos: if(extra == %{}, do: respuesta["reconocidos"], else: []),
           avisos: respuesta["avisos"]
         )
-        |> cambiar_plantilla(con_municipios_de_zona(Map.merge(@vacia, plantilla), socket))
+        |> cambiar_plantilla(Map.merge(plantilla, extra))
         |> sincronizar_zona()
         |> limpiar_resultado()
         |> resolver_si_completa()
@@ -744,57 +789,6 @@ defmodule MapoWeb.BuscadorLive.Index do
         |> put_flash(:error, "mapo_core no está disponible ahorita mismo.")
     end
   end
-
-  # Los cambios de la plantilla a mano. "agregar" suma un municipio;
-  # "municipio" es el único del perfil. Lo que no viene en `params` no se
-  # toca. El rubro llega aparte, del menú ("elegir_que").
-  defp editar(plantilla, params, socket) do
-    plantilla
-    |> poner_intencion(params["intencion"])
-    |> poner_municipios(params, socket.assigns.municipios)
-    |> poner_entero("minutos", params["minutos"])
-    |> poner_valor("edad", params["edad"])
-    |> poner_publicos(params["solo_publicos"])
-  end
-
-  defp poner_intencion(plantilla, nil), do: plantilla
-  defp poner_intencion(plantilla, ""), do: %{plantilla | "intencion" => nil}
-  defp poner_intencion(plantilla, intencion), do: %{plantilla | "intencion" => intencion}
-
-  # "rubro:clave" o "sector:clave".
-  defp poner_que(plantilla, "rubro:" <> r), do: %{plantilla | "rubro" => r, "sector" => nil}
-  defp poner_que(plantilla, "sector:" <> s), do: %{plantilla | "rubro" => nil, "sector" => s}
-  defp poner_que(plantilla, _), do: %{plantilla | "rubro" => nil, "sector" => nil}
-
-  defp poner_municipios(plantilla, params, municipios) do
-    validos = MapSet.new(municipios, &elem(&1, 1))
-
-    lista =
-      cond do
-        Map.has_key?(params, "municipio") -> List.wrap(vacio_para_nil(params["municipio"]))
-        Map.has_key?(params, "municipios") -> params["municipios"]
-        Map.has_key?(params, "agregar") -> []
-        true -> plantilla["municipios"]
-      end
-
-    lista = lista ++ List.wrap(vacio_para_nil(params["agregar"]))
-    %{plantilla | "municipios" => lista |> Enum.filter(&(&1 in validos)) |> Enum.uniq()}
-  end
-
-  defp poner_entero(plantilla, _campo, nil), do: plantilla
-
-  defp poner_entero(plantilla, campo, texto) do
-    case Integer.parse(texto) do
-      {n, ""} when n > 0 -> %{plantilla | campo => n}
-      _ -> %{plantilla | campo => nil}
-    end
-  end
-
-  defp poner_valor(plantilla, _campo, nil), do: plantilla
-  defp poner_valor(plantilla, campo, valor), do: %{plantilla | campo => vacio_para_nil(valor)}
-
-  defp poner_publicos(plantilla, nil), do: plantilla
-  defp poner_publicos(plantilla, valor), do: %{plantilla | "solo_publicos" => valor == "true"}
 
   # Con la pregunta "cuántos cerca", el clic en el plano elige el punto.
   defp cambiar_plantilla(socket, plantilla) do
@@ -856,34 +850,6 @@ defmodule MapoWeb.BuscadorLive.Index do
   defp datos_capa("puntos", puntos, _), do: %{activa: true, puntos: puntos}
   defp datos_capa(id, _capa, _) when id in ~w(zonas focos), do: %{activa: false}
 
-  # Los huecos de la intención elegida que siguen vacíos. Cuáles lleva cada
-  # intención lo dice el catálogo de mapo_core, que también lo valida al
-  # resolver.
-  defp huecos_vacios(%{"intencion" => nil}, _catalogo), do: ["intencion"]
-
-  defp huecos_vacios(plantilla, catalogo) do
-    huecos =
-      Enum.find_value(catalogo["intenciones"], [], fn i ->
-        i["intencion"] == plantilla["intencion"] && i["huecos"]
-      end)
-
-    Enum.reject(huecos, &lleno?(&1, plantilla))
-  end
-
-  defp lleno?("rubro", p), do: (p["rubro"] || p["sector"]) != nil
-  defp lleno?("municipios", p), do: p["municipios"] != []
-  defp lleno?("municipio", p), do: length(p["municipios"]) == 1
-  defp lleno?("punto", p), do: p["lat"] != nil
-  defp lleno?(campo, p), do: p[campo] != nil
-
-  defp nombre_hueco("intencion"), do: "la pregunta"
-  defp nombre_hueco("rubro"), do: "el rubro"
-  defp nombre_hueco("municipios"), do: "al menos un municipio"
-  defp nombre_hueco("municipio"), do: "un municipio"
-  defp nombre_hueco("punto"), do: "el punto de partida"
-  defp nombre_hueco("minutos"), do: "los minutos"
-  defp nombre_hueco("edad"), do: "la edad"
-
   # El plano sale con la respuesta, o antes si la pregunta pide un punto.
   defp sin_plano?(%{resultado: resultado, plantilla: plantilla}),
     do: is_nil(resultado) and plantilla["intencion"] != "cuantos_cerca"
@@ -913,16 +879,6 @@ defmodule MapoWeb.BuscadorLive.Index do
       _ -> nil
     end
   end
-
-  defp vacio_para_nil(""), do: nil
-  defp vacio_para_nil(valor), do: valor
-
-  # El enlace de una pregunta: la zona va solo si no es un estado entero (con
-  # el estado basta la pregunta, como en los enlaces de antes de la 29).
-  defp ruta(texto, %{"tipo" => t, "clave" => clave}) when t != "estado",
-    do: "/buscador?" <> URI.encode_query(q: texto) <> "&" <> ZonaSelector.query(zona: clave)
-
-  defp ruta(texto, _zona), do: "/buscador?" <> URI.encode_query(q: texto)
 
   # Qué estado y qué municipios da una zona, o por qué no sirve aquí.
   defp contexto(%{"tipo" => "estado", "clave" => "ent:" <> ent}), do: {:ok, ent, []}

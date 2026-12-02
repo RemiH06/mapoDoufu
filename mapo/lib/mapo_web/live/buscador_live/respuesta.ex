@@ -29,6 +29,9 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
   attr :zona_vista, :map, default: nil
   attr :patron, :map, default: nil
   attr :patron_error, :string, default: nil
+  attr :citando, :boolean, default: false
+  attr :citas, :list, default: []
+  attr :cita_enlace, :string, default: nil
 
   def respuesta(assigns) do
     ~H"""
@@ -185,8 +188,46 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
         cifras={@resultado["cifras"]}
         zona_vista={@zona_vista}
       />
-      <p class="fuente">{fuentes(@resultado["intencion"])}</p>
+      <.pie {pie_de(assigns)} />
     </section>
+    """
+  end
+
+  defp pie_de(a),
+    do: %{
+      intencion: a.resultado["intencion"],
+      citando: a.citando,
+      citas: a.citas,
+      enlace: a.cita_enlace
+    }
+
+  attr :intencion, :string, required: true
+  attr :citando, :boolean, required: true
+  attr :citas, :list, required: true
+  attr :enlace, :string, default: nil
+
+  # Las fuentes de la respuesta y cómo citarla, con el enlace de lo resuelto
+  # (`MapoWeb.BuscadorLive.Url`).
+  defp pie(assigns) do
+    ~H"""
+    <p class="fuente">{fuentes(@intencion)}</p>
+    <div class="cinta-citar">
+      <button
+        type="button"
+        id="citar-respuesta"
+        class="enlace"
+        phx-click="citar"
+        aria-expanded={to_string(@citando)}
+      >
+        {if @citando, do: "Cerrar la cita", else: "Cómo citar"}
+      </button>
+      <MapoWeb.Cita.como_citar
+        :if={@citando and @citas != []}
+        id="cita-respuesta"
+        citas={@citas}
+        enlace={@enlace}
+      />
+    </div>
     """
   end
 

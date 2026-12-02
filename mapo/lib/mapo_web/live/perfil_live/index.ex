@@ -17,7 +17,10 @@ defmodule MapoWeb.PerfilLive.Index do
   alias Mapo.MapoCore
   alias Mapo.Notas
   alias Mapo.Teams
+  alias MapoWeb.Cita
   alias MapoWeb.PerfilDocumentos
+  alias MapoWeb.PerfilLive.Citas
+  alias MapoWeb.PerfilLive.Pie
   alias MapoWeb.PerfilSimilares
   alias MapoWeb.ZonaSelector
 
@@ -108,28 +111,28 @@ defmodule MapoWeb.PerfilLive.Index do
 
       <div :if={@perfil} class="documentos" id="documentos">
         <PerfilDocumentos.Cedula.cedula perfil={@perfil}>
-          <.notas_de documento="demografia" {notas(assigns)} />
+          <Pie.pie documento="demografia" {pie(assigns)} />
         </PerfilDocumentos.Cedula.cedula>
         <PerfilDocumentos.FichaObra.ficha_obra perfil={@perfil}>
-          <.notas_de documento="vivienda" {notas(assigns)} />
+          <Pie.pie documento="vivienda" {pie(assigns)} />
         </PerfilDocumentos.FichaObra.ficha_obra>
         <PerfilDocumentos.HojaRuta.hoja_ruta perfil={@perfil}>
-          <.notas_de documento="servicios" {notas(assigns)} />
+          <Pie.pie documento="servicios" {pie(assigns)} />
         </PerfilDocumentos.HojaRuta.hoja_ruta>
         <PerfilDocumentos.Libro.libro perfil={@perfil}>
-          <.notas_de documento="comercio" {notas(assigns)} />
+          <Pie.pie documento="comercio" {pie(assigns)} />
         </PerfilDocumentos.Libro.libro>
         <PerfilDocumentos.Ticket.ticket perfil={@perfil}>
-          <.notas_de documento="consumo" {notas(assigns)} />
+          <Pie.pie documento="consumo" {pie(assigns)} />
         </PerfilDocumentos.Ticket.ticket>
         <PerfilDocumentos.Expediente.expediente perfil={@perfil}>
-          <.notas_de documento="seguridad" {notas(assigns)} />
+          <Pie.pie documento="seguridad" {pie(assigns)} />
         </PerfilDocumentos.Expediente.expediente>
         <PerfilDocumentos.Tarjeta.tarjeta perfil={@perfil}>
-          <.notas_de documento="laboral" {notas(assigns)} />
+          <Pie.pie documento="laboral" {pie(assigns)} />
         </PerfilDocumentos.Tarjeta.tarjeta>
         <PerfilDocumentos.Cuenta.cuenta perfil={@perfil}>
-          <.notas_de documento="hacienda" {notas(assigns)} />
+          <Pie.pie documento="hacienda" {pie(assigns)} />
         </PerfilDocumentos.Cuenta.cuenta>
       </div>
 
@@ -151,68 +154,15 @@ defmodule MapoWeb.PerfilLive.Index do
   defp nivel(%{"tipo" => t}) when t in ~w(municipios metropoli estado), do: "municipio"
   defp nivel(_zona), do: "colonia"
 
-  defp notas(assigns),
-    do: %{notas: assigns.notas, equipo?: assigns.equipo_id != nil, ronda: assigns.nota_ronda}
-
-  attr :documento, :string, required: true
-  attr :notas, :map, required: true
-  attr :equipo?, :boolean, required: true
-  attr :ronda, :integer, required: true
-
-  # La forma lleva la ronda en el id: al guardar una nota se vuelve a crear
-  # vacía y cerrada.
-  defp notas_de(assigns) do
-    assigns =
-      assign(assigns,
-        notas: assigns.notas[assigns.documento] || [],
-        forma: "nota-forma-#{assigns.documento}-#{assigns.ronda}"
-      )
-
-    ~H"""
-    <div class="notas">
-      <ul :if={@notas != []}>
-        <li :for={nota <- @notas} id={"nota-#{nota.id}"}>
-          <span class="nota-texto">{nota.texto}</span>
-          <span class="nota-autor">{nota.user.email}</span>
-          <button
-            type="button"
-            class="nota-borrar"
-            phx-click="borrar_nota"
-            phx-value-id={nota.id}
-            data-confirm="¿Borrar esta nota para todo el equipo?"
-            aria-label="Borrar nota"
-          >
-            ×
-          </button>
-        </li>
-      </ul>
-
-      <%= if @equipo? do %>
-        <button
-          type="button"
-          class="nota-mas"
-          phx-click={JS.toggle(to: "##{@forma}", display: "flex") |> JS.focus(to: "##{@forma} input")}
-          aria-controls={@forma}
-        >
-          + nota del equipo
-        </button>
-
-        <form id={@forma} phx-submit="crear_nota" class="nota-forma" style="display: none">
-          <input type="hidden" name="documento" value={@documento} />
-          <input
-            type="text"
-            name="texto"
-            maxlength="500"
-            required
-            aria-label="Nota del equipo"
-            class="campo"
-          /> <button class="chico primario">Guardar</button>
-        </form>
-      <% else %>
-        <.link navigate={~p"/teams/new"} class="nota-mas">Crea un equipo para anotar</.link>
-      <% end %>
-    </div>
-    """
+  defp pie(a) do
+    %{
+      notas: a.notas,
+      equipo?: a.equipo_id != nil,
+      ronda: a.nota_ronda,
+      citando: a.citando,
+      citas: a.citas,
+      enlace: a.cita_enlace
+    }
   end
 
   @impl true
@@ -236,7 +186,10 @@ defmodule MapoWeb.PerfilLive.Index do
        equipo_id: equipos |> List.first() |> then(&(&1 && &1.id)),
        notas_de: nil,
        notas: %{},
-       nota_ronda: 0
+       nota_ronda: 0,
+       citando: nil,
+       citas: [],
+       cita_enlace: nil
      )}
   end
 
@@ -341,7 +294,8 @@ defmodule MapoWeb.PerfilLive.Index do
         similares: nil,
         error_similares: nil,
         buscando: false,
-        abierto: nil
+        abierto: nil,
+        citando: nil
       )
       |> cargar_notas(clave)
       |> start_async(:perfil, fn -> MapoCore.perfil_zona(clave) end)
@@ -385,6 +339,20 @@ defmodule MapoWeb.PerfilLive.Index do
         {:noreply,
          push_patch(socket, to: ruta(%{zona: socket.assigns.consultada, filtro: filtro}))},
       else: {:noreply, socket}
+  end
+
+  def handle_event("citar", %{"documento" => doc}, socket) when is_binary(doc) do
+    a = socket.assigns
+
+    cond do
+      a.citando == doc or is_nil(a.perfil) ->
+        {:noreply, assign(socket, citando: nil)}
+
+      true ->
+        enlace = Cita.enlace(ruta(%{zona: a.consultada, filtro: nil}) <> "#doc-" <> doc)
+        citas = Citas.de(a.perfil, doc, enlace)
+        {:noreply, assign(socket, citando: doc, citas: citas, cita_enlace: enlace)}
+    end
   end
 
   def handle_event("abrir_similar", %{"clave" => clave}, socket) do

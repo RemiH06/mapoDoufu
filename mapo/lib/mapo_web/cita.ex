@@ -179,6 +179,73 @@ defmodule MapoWeb.Cita do
       anio: nil,
       titulo: "Estadísticas de defunciones registradas",
       url: "https://www.inegi.org.mx/programas/edr/"
+    },
+    # Las de `/perfil` y `/buscador` (sesión 32).
+    "rezago" => %{
+      clave: "coneval_grs_ageb2020",
+      autor: "CONEVAL",
+      autor_largo: "Consejo Nacional de Evaluación de la Política de Desarrollo Social",
+      anio: nil,
+      titulo: "Grado de Rezago Social por AGEB urbana 2020",
+      url: "https://www.coneval.org.mx/Medicion/IRS/Paginas/Rezago_social_AGEB_2020.aspx"
+    },
+    "enigh" => %{
+      clave: "inegi_enigh2024",
+      autor: "INEGI",
+      autor_largo: @inegi,
+      anio: nil,
+      titulo:
+        "Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH) 2024: concentrado de hogares",
+      url: "https://www.inegi.org.mx/programas/enigh/nc/2024/"
+    },
+    "enoe" => %{
+      clave: "inegi_enoe",
+      autor: "INEGI",
+      autor_largo: @inegi,
+      anio: nil,
+      titulo: "Encuesta Nacional de Ocupación y Empleo (ENOE), microdatos",
+      url: "https://www.inegi.org.mx/programas/enoe/15ymas/"
+    },
+    "sesnsp" => %{
+      clave: "sesnsp_idm",
+      autor: "SESNSP",
+      autor_largo: "Secretariado Ejecutivo del Sistema Nacional de Seguridad Pública",
+      anio: nil,
+      titulo: "Incidencia delictiva del fuero común, municipal",
+      url: "https://www.gob.mx/sesnsp/acciones-y-programas/datos-abiertos-de-incidencia-delictiva"
+    },
+    "imss" => %{
+      clave: "imss_asegurados",
+      autor: "IMSS",
+      autor_largo: "Instituto Mexicano del Seguro Social",
+      anio: nil,
+      titulo: "Datos abiertos: asegurados y puestos de trabajo",
+      url: "http://datos.imss.gob.mx/"
+    },
+    "efipem" => %{
+      clave: "inegi_efipem",
+      autor: "INEGI",
+      autor_largo: @inegi,
+      anio: nil,
+      titulo: "Finanzas Públicas Estatales y Municipales (EFIPEM)",
+      url: "https://www.inegi.org.mx/programas/finanzas/"
+    },
+    "cngmd" => %{
+      clave: "inegi_cngmd2025",
+      autor: "INEGI",
+      autor_largo: @inegi,
+      anio: nil,
+      titulo:
+        "Censo Nacional de Gobiernos Municipales y Demarcaciones Territoriales de la Ciudad de México 2025",
+      url: "https://www.inegi.org.mx/programas/cngmd/2025/"
+    },
+    "censos_economicos" => %{
+      clave: "inegi_ce2024",
+      autor: "INEGI",
+      autor_largo: @inegi,
+      anio: nil,
+      titulo: "Censos Económicos 2024",
+      url: "https://www.inegi.org.mx/programas/ce/2024/"
     }
   }
 

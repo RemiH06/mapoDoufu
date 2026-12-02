@@ -140,6 +140,8 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Última pasada de seguridad: topes de memoria, tiempo y consultas por cuenta, diciembre 2026](historial/2026-12-seguridad.md)
 - [`/mapa` sin cuenta, con tope de consultas por IP, diciembre 2026](historial/2026-12-mapa-sin-cuenta.md)
 - [Códigos postales de SEPOMEX de los 32 estados, octubre de 2026, diciembre 2026](historial/2026-12-sepomex.md)
+- [Fuentes automáticas: revisión diaria, DENUE 11_2026 y respaldo al prender, diciembre 2026](historial/2026-12-fuentes-automaticas.md)
+- [Sesión 32: pendientes técnicos, diciembre 2026](historial/2026-12-pendientes-tecnicos.md)
 
 ## Gaiarda
 
