@@ -97,6 +97,7 @@ con agua dentro y 70.4 negocios por 1,000 habitantes.
 Jalos, Ojuelos, San Juan) y los primeros de otros estados (Neza, Tlalne, Tlalnepantla,
 Ecatepec, Naucalpan, Izcalli, GAM, San Pedro, Escobedo, San Nicolás, San Miguel,
 Dolores). Cada clave se comprobó contra `municipios` de la base de pruebas; Tijuana y
-Juárez (Chihuahua) quedaron fuera porque su municipio no salió en esa consulta y no se
-comprobó la clave. Prueba: los apodos de otro estado no se cuelan y el nombre completo
+Juárez (Chihuahua) quedaron fuera: el marco de municipios tiene diez estados (09, 11,
+13, 14, 15, 19, 21, 26, 29 y 31) y Baja California y Chihuahua no están, así que su
+clave no se pudo comprobar ni el buscador las usaría. Prueba: los apodos de otro estado no se cuelan y el nombre completo
 gana al apodo.
