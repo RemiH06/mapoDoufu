@@ -225,3 +225,31 @@ CREATE TABLE IF NOT EXISTS fuente_sinaica_diario (
     actualizado        TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (estacion_id, parametro, fecha)
 );
+
+-- Sesión 32: clima de ERA5 (Copernicus) por estado y municipio (docs/fuentes/era5.md).
+-- `celdas`: cuántas celdas de la malla caen en la zona; 0 = la zona es más chica que una
+-- celda y se usó la más cercana. Es reanálisis, no medición.
+CREATE TABLE IF NOT EXISTS fuente_era5_mensual (
+    nivel       TEXT NOT NULL,       -- estado | municipio
+    clave       TEXT NOT NULL,       -- cve_ent o cvegeo del municipio
+    variable    TEXT NOT NULL,       -- temperatura (°C), precipitacion (mm del mes), viento_u, viento_v (m/s)
+    anio        INTEGER NOT NULL,
+    mes         INTEGER NOT NULL,
+    valor       DOUBLE PRECISION,    -- NULL si todas las celdas son mar
+    celdas      INTEGER NOT NULL,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (nivel, clave, variable, anio, mes)
+);
+
+CREATE TABLE IF NOT EXISTS fuente_era5_hora (
+    nivel       TEXT NOT NULL,
+    clave       TEXT NOT NULL,
+    variable    TEXT NOT NULL,       -- temperatura (°C), viento_u, viento_v, rafaga (m/s)
+    mes         INTEGER NOT NULL,
+    hora_utc    INTEGER NOT NULL,    -- 0 a 23, en UTC (la mayor parte del país es UTC-6)
+    valor       DOUBLE PRECISION NOT NULL,  -- promedio de los años con dato
+    anios       INTEGER NOT NULL,
+    celdas      INTEGER NOT NULL,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (nivel, clave, variable, mes, hora_utc)
+);

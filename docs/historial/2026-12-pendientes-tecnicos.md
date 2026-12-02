@@ -184,8 +184,29 @@ atraso. Sin pantalla todavía.
   de 10^31 ppm. Ahora cada parámetro tiene un rango físico (`sinaica.RANGOS`); lo de
   fuera no entra al promedio y se cuenta en `horas_fuera`.
 
-**Validación:** el día de más PM10 de 2024 es Las Pintas, 2024-01-19, el mismo que da
+**Validación de SINAICA:** el día de más PM10 de 2024 es Las Pintas, 2024-01-19, el mismo que da
 la numeralia IMECA de Jalisco como máximo del año (`../fuentes/sinaica.md`). Pruebas:
 `test_sinaica.py` (hora vacía, negativa e imposible fuera del promedio, 985 como
 saturación, día sin horas válidas sin promedio, día encimado entre bloques, parcial solo
 si falta el completo, estación fuera de México sin punto, carpeta sin catálogo).
+
+## Clima de ERA5
+
+Con la cuenta de Copernicus, `scripts/era5/bajar.py` baja ERA5-Land mensual 1995-2024 y
+ERA5 por hora del día 2015-2024, recortados a México, un archivo por variable y año (el
+horario completo del país serían decenas de GB). `cli ambiental --fuente era5` promedia
+las celdas de cada estado y de cada municipio cargado (`../fuentes/era5.md`).
+
+**Bug evitado:** ERA5-Land mensual da la lluvia como promedio diario en metros, no como
+total del mes; sin multiplicar por los días, la lluvia anual habría salido 30 veces menor.
+
+**Validación:** contra la normal 1991-2020 del SINA por estado, mediana de 1.14, con
+sesgo de más en las sierras del centro (hasta 1.55) y de menos en la península (0.66):
+sirve para patrones, no para milímetros. Temperatura de Jalisco 19.9 °C; viento de abril
+en Guadalajara del oeste por la tarde, como el régimen ya documentado. Pruebas:
+`test_era5.py` (lluvia por días del mes con bisiesto, kelvin, promedio sin mar).
+
+**Incidente:** con las descargas de ERA5 y de SINAICA nacional corriendo, la VM de WSL de
+Pixilate se volvió a trabar y producción dio 530 hasta que Remi corrió `wsl --shutdown`
+y `bakery-wsl-debian`. La VM ya usa 12 de 15 GB con lo que vive ahí; las descargas largas
+van una a la vez.
