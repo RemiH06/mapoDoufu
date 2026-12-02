@@ -38,7 +38,7 @@ HORA = {
     "2m_temperature": ("temperatura", "kelvin"),
     "10m_u_component_of_wind": ("viento_u", None),
     "10m_v_component_of_wind": ("viento_v", None),
-    "10m_wind_gust_since_previous_post_processing": ("rafaga", None),
+    "instantaneous_10m_wind_gust": ("rafaga", None),  # el promedio mensual no trae la de post-proceso
 }
 
 

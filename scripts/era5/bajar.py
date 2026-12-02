@@ -32,8 +32,7 @@ PEDIDOS = [
      range(1995, 2025)),
     ("era5-hora", "reanalysis-era5-single-levels-monthly-means", "monthly_averaged_reanalysis_by_hour_of_day",
      [f"{h:02d}:00" for h in range(24)],
-     ["10m_u_component_of_wind", "10m_v_component_of_wind", "10m_wind_gust_since_previous_post_processing",
-      "2m_temperature"],
+     ["10m_u_component_of_wind", "10m_v_component_of_wind", "instantaneous_10m_wind_gust", "2m_temperature"],
      range(2015, 2025)),
 ]
 
