@@ -233,6 +233,21 @@ async def test_mover_un_criterio_no_vuelve_a_preguntarle_a_osrm(conn, pool_de_un
 
 
 @pytest.mark.asyncio
+async def test_recargar_denue_por_fuera_no_deja_minutos_viejos(conn, pool_de_una_conexion):
+    # El CLI o la revisión diaria cargan en otro proceso: la llave lleva la versión.
+    await _municipio(conn)
+    await _ageb(conn, "0001", 1.0, 5000)
+    await _negocio(conn, "n1", 5.0)
+    osrm = OSRMFalso()
+
+    _pedir(pool_de_una_conexion, osrm, minimo=0, minutos=0)
+    await conn.execute("UPDATE fuente_denue_negocios SET actualizado = now() + interval '1 day'")
+    _pedir(pool_de_una_conexion, osrm, minimo=0, minutos=0)
+
+    assert osrm.llamadas == 2
+
+
+@pytest.mark.asyncio
 async def test_sin_negocios_la_distancia_no_descarta_y_se_avisa(conn, pool_de_una_conexion):
     await _municipio(conn)
     await _ageb(conn, "0001", 1.0, 5000)

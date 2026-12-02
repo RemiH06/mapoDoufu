@@ -52,9 +52,10 @@ MAX_AGEBS = 2000
 
 MAX_FILAS = 20
 
-# (puntos de las AGEB, minutos por AGEB). Solo lo calculado por calle, y hasta
-# reiniciar: DENUE cambia con una carga a mano. Con esto, mover un criterio es
-# una consulta al censo y un filtro.
+# (puntos de las AGEB, minutos por AGEB). Solo lo calculado por calle; la llave
+# lleva la versión de DENUE del estado (`consultas.version_denue`), así que una
+# recarga lo deja sin usar. Con esto, mover un criterio es una consulta al censo
+# y un filtro.
 _MINUTOS_GUARDADOS = 32
 _guardados: OrderedDict[tuple, tuple[list[tuple], dict[str, float | None]]] = OrderedDict()
 
@@ -163,7 +164,8 @@ async def calcular(
     unidad: str,
     sentido: str = "lejos",
 ) -> dict:
-    llave = (cve_ent, tuple(sorted(cve_muns)), tuple(sorted(clases)))
+    version = await consultas.version_denue(pool, cve_ent)
+    llave = (version, cve_ent, tuple(sorted(cve_muns)), tuple(sorted(clases)))
     avisos: list[str] = []
 
     if llave in _guardados:

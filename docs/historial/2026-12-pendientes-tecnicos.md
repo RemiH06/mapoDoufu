@@ -66,3 +66,16 @@ nada). Detalle en `../producto/configuracion.md`, "Equipos".
 `reportes_live_test.exs`). En el navegador de pruebas, con la cuenta de capturas en
 `MAPO_ADMINS` y dos reportes de la cuenta compañera: la lista, el filtro marcado en claro
 y oscuro y en celular, y el selector de rol solo en la fila de la compañera.
+
+## La memoria del buscador sigue a DENUE sola
+
+Zonas candidatas y patrones guardan en la memoria del servidor lo ya calculado. Una carga
+de DENUE con el CLI corre en otro proceso y no la veía: había que reiniciar `mapo_core`
+(la revisión diaria sí avisaba, con `_olvidar_resultados`). Ahora la llave lleva la
+versión de DENUE del estado (`consultas.version_denue`, `max(actualizado)`), así que
+cualquier recarga, también restaurar un respaldo, deja lo guardado sin usar; el aviso de
+la revisión diaria se quitó por sobrar. El índice `idx_denue_cve_ent` pasó a
+`(cve_ent, actualizado)`: la versión cuesta 0.1 ms en vez de 170 (medido en la base de
+pruebas, copia de producción) y también sirve al borrado de lo viejo al recargar. El
+esquema lo aplica el CLI o la revisión diaria; en producción se aplicó al desplegar.
+Prueba: `test_recargar_denue_por_fuera_no_deja_minutos_viejos`.

@@ -110,16 +110,6 @@ async def test_rutas_internas(conn, pool_de_una_conexion):
         app.dependency_overrides.clear()
 
 
-def test_una_recarga_vacia_la_memoria_del_buscador():
-    from mapo_core import patrones, zonas
-    from mapo_core.rutas import interno
-
-    patrones._guardados["x"] = {}
-    zonas._guardados["x"] = ([], {})
-    interno._olvidar_resultados()
-    assert not patrones._guardados and not zonas._guardados
-
-
 @pytest.mark.asyncio
 async def test_sin_tabla_de_revisiones_no_truena(conn, pool_de_una_conexion):
     # Recién desplegado, el servidor responde antes de que exista la tabla.

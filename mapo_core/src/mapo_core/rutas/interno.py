@@ -14,7 +14,7 @@ import sys
 from fastapi import APIRouter, Depends, HTTPException
 from psycopg_pool import AsyncConnectionPool
 
-from mapo_core import actualizacion, patrones, zonas
+from mapo_core import actualizacion
 from mapo_core.db import get_pool
 
 router = APIRouter()
@@ -66,14 +66,7 @@ async def revisar(clave: str, pool: AsyncConnectionPool = Depends(get_pool)) -> 
         _log.error("revisión de %s terminó con %s: %s", clave, proceso.returncode, cola)
         return {"fuente": clave, "resultado": "fallo", "avisos": [],
                 "detalle": {"error": f"el proceso terminó con código {proceso.returncode}", "traza": cola}}
+    # Lo que el buscador guardó en memoria lleva la versión de DENUE en la llave
+    # (consultas.version_denue): una recarga no necesita avisarle a este proceso.
     _log.info("revisión de %s: %s", clave, resultado["resultado"])
-    if resultado.get("resultado") == "recargada":
-        _olvidar_resultados()
     return resultado
-
-
-def _olvidar_resultados() -> None:
-    """El buscador guarda zonas y patrones ya calculados en la memoria de este proceso;
-    la recarga corrió en otro y no los ve. Sin esto había que reiniciar mapo_core."""
-    patrones._guardados.clear()
-    zonas._guardados.clear()

@@ -30,7 +30,7 @@ import numpy as np
 from psycopg_pool import AsyncConnectionPool
 from scipy.spatial import cKDTree
 
-from mapo_core import rubros
+from mapo_core import consultas, rubros
 from mapo_core.zonas import plano
 
 SORTEOS = 199
@@ -259,7 +259,9 @@ async def _focos(pool: AsyncConnectionPool, cve_ent: str, cve_muns: list[str], c
 
 
 async def calcular(pool: AsyncConnectionPool, cve_ent: str, cve_muns: list[str], clases: list[str]) -> dict:
-    llave = (cve_ent, tuple(sorted(cve_muns)), tuple(sorted(clases)))
+    # Con la versión de DENUE: una recarga deja lo guardado sin usar.
+    version = await consultas.version_denue(pool, cve_ent)
+    llave = (version, cve_ent, tuple(sorted(cve_muns)), tuple(sorted(clases)))
     if llave in _guardados:
         _guardados.move_to_end(llave)
         return _guardados[llave]

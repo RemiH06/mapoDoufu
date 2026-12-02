@@ -321,6 +321,18 @@ async def valores_por_ageb(
         return dict(await cursor.fetchall())
 
 
+async def version_denue(pool: AsyncConnectionPool, cve_ent: str):
+    """Cuándo se cargó el DENUE de un estado (`max(actualizado)`), o None. Va en la
+    llave de lo que el buscador guarda en memoria: una recarga por el CLI, por la
+    revisión diaria o desde un respaldo cambia la llave y lo guardado ya no se usa.
+    Con el índice (cve_ent, actualizado) es una lectura del índice."""
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT max(actualizado) FROM fuente_denue_negocios WHERE cve_ent = %(e)s", {"e": cve_ent}
+        )
+        return (await cursor.fetchone())[0]
+
+
 async def ubicaciones_de_clases(
     pool: AsyncConnectionPool, cve_ent: str, clases: list[str]
 ) -> list[tuple[float, float]]:

@@ -245,10 +245,12 @@ matriz da el dato exacto y cualquier umbral se resuelve filtrando.
   métodos.
 - **Tope de 2,000 AGEB.** Cabe la zona metropolitana (1,840). El estado entero
   (4,932) tardaría cerca de un minuto, y se dice en vez de intentarlo.
-- **Se guardan en memoria** los minutos de las últimas 32 consultas, hasta
-  reiniciar `mapo_core`. Mover un criterio tarda de 20 a 40 ms. Después de una
-  carga de DENUE con el CLI hay que reiniciar; la revisión diaria los borra sola
-  (`actualizacion.md`).
+- **Se guardan en memoria** los minutos de las últimas 32 consultas (y los
+  patrones del rubro). Mover un criterio tarda de 20 a 40 ms. La llave lleva la
+  versión de DENUE del estado (`max(actualizado)`, con el índice
+  `(cve_ent, actualizado)` cuesta 0.1 ms): una recarga por el CLI, por la revisión
+  diaria o desde un respaldo deja lo guardado sin usar, sin reiniciar nada
+  (sesión 32).
 
 ### Lo que no dice
 

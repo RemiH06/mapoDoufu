@@ -43,7 +43,10 @@ CREATE TABLE IF NOT EXISTS fuente_denue_negocios (
     cve_ageb        TEXT,
     actualizado     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS idx_denue_cve_ent ON fuente_denue_negocios (cve_ent);
+-- (cve_ent, actualizado): sirve a todo lo que filtra por estado, al borrado de lo
+-- viejo al recargar y a la versión de DENUE del buscador (consultas.version_denue).
+DROP INDEX IF EXISTS idx_denue_cve_ent;
+CREATE INDEX IF NOT EXISTS idx_denue_ent_actualizado ON fuente_denue_negocios (cve_ent, actualizado);
 CREATE INDEX IF NOT EXISTS idx_denue_cve_mun ON fuente_denue_negocios (cve_ent, cve_mun);
 CREATE INDEX IF NOT EXISTS idx_denue_clase   ON fuente_denue_negocios (clase_actividad);
 -- Sesión 18: CLEE y la plaza o mercado donde está el local (la API los llama
