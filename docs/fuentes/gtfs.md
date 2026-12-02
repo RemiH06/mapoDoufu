@@ -160,6 +160,9 @@ con `scripts/transporte/auditoria_zmg.py` (uv, `pypdf`), que deja `padron_zmg.cs
   (por eso el cargador de OSM no las guarda). De las 18 que faltan, solo C11 está en OSM, y
   sin trazo.
 - **rutasgdl.com** no se usó: sin datos abiertos ni licencia.
+- **Repetida el 2026-12-01** con el feed nuevo de SETRAN (misma vigencia, hasta el
+  2026-12-31) y el mismo padrón: mismo resultado, 18 claves y 374 vehículos;
+  `padron_zmg.csv` no cambió.
 
 En `/mapa`, la cinta del acetato dice las que faltan cuando la zona toca un municipio de la
 ZMG (`../producto/transporte.md`). La tabla va en `mapo_core`

@@ -41,3 +41,17 @@ recarga o falla, llega un correo. Cómo funciona: `../producto/actualizacion.md`
   `Diario.correr/0` arma el correo con recargas y avisos de vigencia.
 - Una huella por bytes del zip habría recargado cada día los feeds que el servidor
   vuelve a empaquetar: se cambió a la de su contenido antes de desplegar.
+
+## En producción
+
+- Desplegado el 2026-12-01 (`5d29948` y `e8249a4`); revertir con `deploy-20261201e`.
+  El servidor no crea tablas: `/interno/fuentes` respondía 500 hasta que existiera
+  `fuentes_revisiones`. Ahora responde vacío sin ella, y se creó con
+  `inicializar_esquema`.
+- `gtfs:jal-setran` recargado por la ruta interna (403 rutas, 14,508 paradas), con las
+  paradas de Jalisco recalculadas en `/accesibilidad` (4,161 lugares; 14,003 paradas y
+  11,781 frecuentes) y la auditoría de la ZMG repetida: sin cambios.
+- Cron de Pixilate con la línea `@reboot` (la anterior quedó en
+  `~/srv/mapo-respaldos/crontab-antes-sesion31.txt`); `--si-falta` probado con un
+  respaldo del día: sale sin hacer nada.
+- La primera vuelta completa es el 2026-12-02 a las 5:00.
