@@ -16,6 +16,7 @@ from mapo_core.rutas import (
     datos,
     fuentes,
     geo,
+    interno,
     isocronas,
     logistica,
     metas,
@@ -39,10 +40,11 @@ db.tiempo_consulta = "150s"
 # Memoria del proceso del servidor: una petición que se pasa recibe MemoryError
 # (500 de esa sola petición) en vez de llenar la VM que comparte con todo lo demás
 # (sesión 30b). Va aquí y no como mem_limit del contenedor para no topar las
-# cargas del CLI, que corren con `run` sobre el mismo servicio.
+# cargas del CLI, que corren con `run` sobre el mismo servicio. Solo el tope suave:
+# la revisión diaria de fuentes (rutas/interno.py) lo sube en su propio proceso.
 if _gb := os.environ.get("MAPO_CORE_MEMORIA_GB"):
     _tope = int(float(_gb) * 1024**3)
-    resource.setrlimit(resource.RLIMIT_AS, (_tope, _tope))
+    resource.setrlimit(resource.RLIMIT_AS, (_tope, resource.getrlimit(resource.RLIMIT_AS)[1]))
 
 
 @app.exception_handler(psycopg.OperationalError)
@@ -76,6 +78,6 @@ def salud() -> dict[str, str]:
 
 for _modulo in (
     geo, datos, logistica, isocronas, voronoi, coloreado, perfil, buscador,
-    vivienda, fuentes, zona, accesibilidad, transporte, riesgos, metas,
+    vivienda, fuentes, zona, accesibilidad, transporte, riesgos, metas, interno,
 ):
     app.include_router(_modulo.router)

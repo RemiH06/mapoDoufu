@@ -172,6 +172,9 @@ ZMG (`../producto/transporte.md`). La tabla va en `mapo_core`
 - Monterrey, Puebla, León, Tijuana, Juárez: sin GTFS abierto.
 - ZMG: las 18 rutas del padrón sin GTFS solo se pueden pedir a SETRAN (por transparencia,
   a la Coordinación General Estratégica de Gestión del Territorio).
-- Refrescar: el de Jalisco vence el 2026-12-31; Querétaro y Aguascalientes ya vencieron
-  (su URL original puede traer uno nuevo).
+- Desde la sesión 31 cada feed se revisa solo cada mañana y se recarga si cambió
+  (`../producto/actualizacion.md`); el correo avisa del que vence en 30 días o ya
+  venció. Al 2026-12-01: Jalisco publicó otro feed, pero con la misma vigencia (hasta
+  el 2026-12-31); Querétaro (2026-10-17) y Aguascalientes (2025-12-31) siguen
+  vencidos, sin feed nuevo en su URL original ni en el hub.
 - Paradas de OSM en la accesibilidad (hoy solo GTFS: OSM no dice si la ruta opera).

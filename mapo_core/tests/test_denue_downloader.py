@@ -43,13 +43,14 @@ def _fila(id_="7", **cambios):
         longitud="-103.35199402",
     )
     fila.update(cambios)
-    return fila
+    # leer_zip pasa los encabezados a minúsculas antes de normalizar.
+    return {k.lower(): v for k, v in fila.items()}
 
 
-def _zip(tmp_path, filas):
+def _zip(tmp_path, filas, encabezado=CAMPOS):
     texto = io.StringIO()
-    escritor = csv.DictWriter(texto, fieldnames=CAMPOS, quoting=csv.QUOTE_ALL)
-    escritor.writeheader()
+    escritor = csv.DictWriter(texto, fieldnames=[c.lower() for c in CAMPOS], quoting=csv.QUOTE_ALL)
+    csv.writer(texto, quoting=csv.QUOTE_ALL).writerow(encabezado)
     escritor.writerows(filas)
     ruta = tmp_path / "denue_14_csv.zip"
     with zipfile.ZipFile(ruta, "w") as zf:
@@ -91,6 +92,15 @@ def test_leer_zip_respeta_acentos_en_latin_1(tmp_path):
     (n,) = list(leer_zip(ruta, "14"))
 
     assert n["ubicacion"] == "Guadalajara, Tlajomulco de Zúñiga, Jalisco"
+
+
+def test_leer_zip_con_encabezados_en_mayusculas(tmp_path):
+    # La edición 11_2026 (2026-11-25) cambió "id,...,tipoCenCom" por "ID,...,TIPOCENCOM".
+    ruta = _zip(tmp_path, [_fila()], encabezado=[c.upper() for c in CAMPOS])
+
+    (n,) = list(leer_zip(ruta, "14"))
+
+    assert (n["id"], n["tipo_plaza"], n["tipo"]) == ("7", "MERCADO PUBLICO", "Fijo")
 
 
 def test_leer_zip_truena_si_un_id_se_repite(tmp_path):

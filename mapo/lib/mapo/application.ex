@@ -15,6 +15,7 @@ defmodule Mapo.Application do
       MapoWeb.Presence,
       Mapo.Limite,
       Mapo.Limpieza,
+      Mapo.Fuentes.Diario,
       # Start a worker by calling: Mapo.Worker.start_link(arg)
       # {Mapo.Worker, arg},
       # Start to serve requests, typically the last entry

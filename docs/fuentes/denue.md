@@ -83,7 +83,24 @@ tarda unos 5 minutos en vez de media hora. `--archivo` usa un ZIP ya bajado.
 - **El CSV trae más de lo que se guarda:** código SCIAN (`codigo_act`), manzana
   y `fecha_alta` (año y mes). La fecha sirve al estudio de sobrevivencia.
 - `/buscador/zonas` y `/buscador/patron` guardan resultados en memoria: después
-  de una carga, reiniciar `mapo_core`.
+  de una carga con el CLI, reiniciar `mapo_core`. La revisión diaria
+  (`../producto/actualizacion.md`) los vacía sola al recargar.
+
+## Edición 11_2026 y revisión de cada lunes (2026-12-01, sesión 31)
+
+DENUE se revisa solo cada lunes por estado cargado (`../producto/actualizacion.md`).
+La primera revisión encontró la edición 11_2026 (publicada el 2026-11-25), que cambió:
+
+- **Encabezados en mayúsculas** (`ID`, `NOM_ESTAB`, `TIPOCENCOM`, `TIPOUNIECO`) y
+  columna nueva `FECHA_ALTA`. El lector pasa los encabezados a minúsculas, así que
+  lee las dos formas. Sigue en Latin-1 y sin BOM.
+- **45 nombres de clase nuevos** (SCIAN 2023): "Comercio al por menor de gasolina y
+  diésel" en vez de "...diesel", "gas LP" en vez de "gas L. P.", "Escuelas de
+  educación preescolar y centros de estimulación temprana", etc. Están en
+  `clases.csv` con el sector y rubro de su clase anterior (`origen = scian2023`); los
+  nombres viejos se quedan para las ediciones anteriores.
+- Jalisco: 403,409 negocios (antes 401,813), 14 que ya no vienen.
+- Los metadatos dicen `AccrualPeriodicity: ANUAL`.
 
 ## Paginación inestable de la API (medida el 2026-11-17)
 

@@ -637,10 +637,10 @@ async def guardar(pool: AsyncConnectionPool, feed: dict, rutas: list[dict], para
 
 
 async def cargar_feed(pool: AsyncConnectionPool, feed: Feed, archivo: Path, url: str,
-                      hoy: datetime.date | None = None) -> dict:
+                      hoy: datetime.date | None = None, rutas_minimas: int = 1) -> dict:
     lectura = leer(archivo, feed.excluir_agencias, hoy)
-    if not lectura.rutas:
-        raise ArchivoInvalido(f"{feed.clave}: ninguna ruta con trazo")
+    if len(lectura.rutas) < max(rutas_minimas, 1):
+        raise ArchivoInvalido(f"{feed.clave}: {len(lectura.rutas)} rutas con trazo, menos de {rutas_minimas}")
     fila = {
         "feed": feed.clave, "titulo": feed.titulo, "productor": feed.productor, "licencia": feed.licencia,
         "pagina": feed.pagina, "url": url, "via": feed.via, "sha256": _sha256(archivo),

@@ -379,6 +379,22 @@ defmodule Mapo.MapoCore do
     end
   end
 
+  @doc """
+  Las fuentes que se revisan cada mañana (`/interno/fuentes`), con sus días y su
+  última revisión. Ver Mapo.Fuentes.Diario y docs/producto/actualizacion.md.
+  """
+  def fuentes_revisables, do: get("/interno/fuentes", [])
+
+  @doc """
+  Revisa una fuente y la recarga si cambió. Puede tardar horas (DENUE de un estado
+  grande): mapo_core la corta a las 3 horas y aquí se espera un poco más.
+  """
+  def fuente_revisar(clave),
+    do:
+      post("/interno/fuentes/#{URI.encode(clave, &URI.char_unreserved?/1)}", %{},
+        receive_timeout: :timer.minutes(185)
+      )
+
   defp post_archivo(path, contenido, params) do
     opts =
       [

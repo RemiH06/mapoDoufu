@@ -10,7 +10,8 @@ docker compose exec mapo_core python -m mapo_core.cli sniiv [--estado 14,01]
 ```
 
 Sin `--estado` baja los 32 (330,878 filas, minuto y medio). Cada estado se
-reemplaza en su propia transacción en `fuente_sniiv_financiamiento`.
+reemplaza en su propia transacción en `fuente_sniiv_financiamiento`. Se revisa sola cada
+mañana y se recarga si cambió (`../producto/actualizacion.md`).
 
 ## De dónde sale
 

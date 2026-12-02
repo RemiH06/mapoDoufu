@@ -46,4 +46,5 @@ producto, el nacional.
 docker compose exec mapo_core python -m mapo_core.cli combustible
 ```
 
-Reemplaza la tabla. Conviene correrlo cada mes o cuando cambie el acuerdo de precios.
+Reemplaza la tabla. Desde la sesión 31 se recarga sola cada mañana
+(`../producto/actualizacion.md`); el comando queda para hacerlo a mano.

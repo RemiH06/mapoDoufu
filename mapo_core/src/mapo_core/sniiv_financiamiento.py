@@ -68,6 +68,15 @@ def meses_por_anio(datos: list[dict]) -> dict[int, int]:
 async def descargar(estados: list[str] | None = None, hasta: int | None = None) -> dict[str, int]:
     """Baja los estados pedidos (default: los 32) y reemplaza sus filas, cada estado
     en su transacción. Regresa filas por estado."""
+    return await guardar(await get_pool(), await bajar(estados, hasta))
+
+
+COLUMNAS = ["anio", "meses", "cve_ent", "cve_mun", "organismo", "destino_credito",
+            "valor_vivienda", "acciones", "monto"]
+
+
+async def bajar(estados: list[str] | None = None, hasta: int | None = None) -> dict[str, list[dict]]:
+    """cve_ent -> filas listas para guardar (con `meses`), sin tocar la base."""
     estados = estados or ESTADOS
     hasta = hasta or datetime.date.today().year
     async with httpx.AsyncClient(timeout=_TIMEOUT) as cliente:
@@ -77,19 +86,23 @@ async def descargar(estados: list[str] | None = None, hasta: int | None = None) 
             return r.json()
 
         meses = meses_por_anio(await pedir(url(DESDE, hasta, "00", "anio,mes")))
-        conteo = {}
-        pool = await get_pool()
+        salida = {}
         for cve_ent in estados:
             filas = leer(await pedir(url(DESDE, hasta, cve_ent)), cve_ent)
-            columnas = ["anio", "meses", "cve_ent", "cve_mun", "organismo", "destino_credito",
-                        "valor_vivienda", "acciones", "monto"]
-            async with pool.connection() as conn, conn.transaction():
-                await conn.execute("DELETE FROM fuente_sniiv_financiamiento WHERE cve_ent = %s", (cve_ent,))
-                async with conn.cursor().copy(
-                    f"COPY fuente_sniiv_financiamiento ({', '.join(columnas)}) FROM STDIN"
-                ) as copia:
-                    for f in filas:
-                        await copia.write_row([meses.get(f["anio"], 0) if c == "meses" else f[c]
-                                               for c in columnas])
-            conteo[cve_ent] = len(filas)
+            salida[cve_ent] = [{**f, "meses": meses.get(f["anio"], 0)} for f in filas]
+    return salida
+
+
+async def guardar(pool, por_estado: dict[str, list[dict]]) -> dict[str, int]:
+    """Reemplaza las filas de cada estado, cada uno en su transacción."""
+    conteo = {}
+    for cve_ent, filas in por_estado.items():
+        async with pool.connection() as conn, conn.transaction():
+            await conn.execute("DELETE FROM fuente_sniiv_financiamiento WHERE cve_ent = %s", (cve_ent,))
+            async with conn.cursor().copy(
+                f"COPY fuente_sniiv_financiamiento ({', '.join(COLUMNAS)}) FROM STDIN"
+            ) as copia:
+                for f in filas:
+                    await copia.write_row([f[c] for c in COLUMNAS])
+        conteo[cve_ent] = len(filas)
     return conteo

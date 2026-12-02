@@ -45,6 +45,7 @@ En `.env` junto al compose, con `chmod 600`. Plantilla: `.env.example`.
 | `PHX_HOST` | el nombre con que se entra, sin `https://` |
 | `PHX_PORT` | el puerto HTTPS con que se entra; vacío es 443 |
 | `MAPO_CONTACTO` | el correo que sale en `/privacidad` |
+| `MAPO_AVISOS_CORREO` | opcional: a dónde va el resumen de la revisión diaria de fuentes (`producto/actualizacion.md`); vacío, a `MAPO_CONTACTO` |
 | `MAPO_OSRM_DATOS` | carpeta con `mexico-latest.osrm.*` |
 | `MAPO_OSRM_PIE_DATOS` | carpeta con `pie.osrm.*` (`scripts/osrm/pie.sh`); solo para `--profile calculo` |
 
@@ -252,12 +253,23 @@ En Pixilate las diez tardan unos 7 minutos (2026-11-19).
 `scripts/respaldo.sh` saca un `pg_dump -Fc` completo a
 `~/srv/mapo-respaldos/` (o a la carpeta que reciba): lo escribe a
 `.tmp` y lo renombra al terminar, con permisos solo del dueño (trae
-correos y tokens), y guarda los últimos 7. Cada uno pesa unos 250 MB.
-Se programa con el cron del usuario que opera Docker:
+correos y tokens), y guarda los últimos 7. Cada uno pesa unos 1.4 GB
+(diciembre de 2026; eran 250 MB antes del transporte y la accesibilidad).
+Se programa con el cron del usuario que opera Docker, con una segunda
+línea `@reboot` por si la máquina estaba apagada a las 4:00:
+`--si-falta` no hace nada si ya hay un respaldo de hoy, y la espera de 10
+minutos deja arrancar a Docker.
 
 ```
 0 4 * * * bash $HOME/srv/mapo/scripts/respaldo.sh >> $HOME/srv/mapo-respaldos/respaldo.log 2>&1
+@reboot sleep 600; bash $HOME/srv/mapo/scripts/respaldo.sh --si-falta >> $HOME/srv/mapo-respaldos/respaldo.log 2>&1
 ```
+
+Es cron y no un timer de systemd con `Persistent=true` porque en el WSL
+de Pixilate el usuario no tiene linger (sin sesión abierta no corre un
+timer de usuario) y uno de sistema pide sudo; `@reboot` da lo mismo. La
+revisión diaria de fuentes va a las 5:00, después de éste
+(`producto/actualizacion.md`).
 
 Con `MAPO_RESPALDO_SSH=<host>` en la línea de cron, el script además
 manda cada respaldo a otra máquina y compara el sha256 que ésta
@@ -266,7 +278,11 @@ lado, la llave autorizada lleva `restrict,command="<receptor>"`: el
 receptor guarda stdin con un nombre que pone él, con tope de tamaño,
 conserva los últimos 7 y responde el sha256. Así, quien tome el
 servidor y su llave no obtiene una terminal en la otra máquina ni
-puede leer o borrar respaldos anteriores.
+puede leer o borrar respaldos anteriores. El `ssh` va con `-T`: sin
+terminal no hay nada que pedir, y así el log no lleva el aviso de
+"Pseudo-terminal will not be allocated". El receptor de la Pi tiene tope
+de 2 GiB por respaldo; con 1.4 GB, revisarlo antes de que la base crezca
+otro 40 %.
 
 Restaurar en un contenedor aparte para comprobar un respaldo (probado
 el 2026-10-31: mismos conteos en las nueve tablas de fuentes y las

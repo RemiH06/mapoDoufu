@@ -230,7 +230,8 @@ matriz da el dato exacto y cualquier umbral se resuelve filtrando.
   (4,932) tardaría cerca de un minuto, y se dice en vez de intentarlo.
 - **Se guardan en memoria** los minutos de las últimas 32 consultas, hasta
   reiniciar `mapo_core`. Mover un criterio tarda de 20 a 40 ms. Después de una
-  carga de DENUE hay que reiniciar.
+  carga de DENUE con el CLI hay que reiniciar; la revisión diaria los borra sola
+  (`actualizacion.md`).
 
 ### Lo que no dice
 
@@ -350,9 +351,10 @@ no se genera en vivo:
     giro: se resuelve el giro entero y se avisa.
   - `nota`: lo que hay que saber al leer la cifra de ese rubro. Sale en
     los avisos de la respuesta.
-- `clases.csv`: las 918 clases de DENUE de Jalisco, cada una con su
-  sector, rubro, `sector_publico` y `origen` (de dónde salió la
-  asignación).
+- `clases.csv`: las 918 clases de DENUE de Jalisco, más los 45 nombres
+  nuevos de la edición 11_2026 (`origen = scian2023`, `../fuentes/denue.md`),
+  cada una con su sector, rubro, `sector_publico` y `origen` (de dónde salió
+  la asignación).
 - `municipios_alias.csv`: cómo le dice la gente a municipios de nombre
   largo ("Tlaquepaque", "Ciudad Guzmán", "Vallarta"). Por estado.
 

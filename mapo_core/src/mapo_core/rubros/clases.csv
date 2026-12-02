@@ -39,6 +39,7 @@ Otra acuicultura,agro_mineria_y_energia,,no,sin_rubro
 Otros servicios relacionados con la agricultura,agro_mineria_y_energia,,no,sin_rubro
 Otros servicios relacionados con la minería,agro_mineria_y_energia,,no,sin_rubro
 Pesca de camarón,agro_mineria_y_energia,,no,sin_rubro
+"Pesca y captura de otros peces, crustáceos, moluscos y otras especies",agro_mineria_y_energia,,no,scian2023
 "Pesca y captura de peces, crustáceos, moluscos y otras especies",agro_mineria_y_energia,,no,sin_rubro
 Piscicultura en agua dulce,agro_mineria_y_energia,,no,sin_rubro
 Piscicultura en agua salada,agro_mineria_y_energia,,no,sin_rubro
@@ -69,7 +70,9 @@ Comercio al por menor de automóviles y camionetas usados,autos,agencia_de_autos
 Comercio al por menor de otros vehículos de motor,autos,agencia_de_autos,no,regla
 Lavado y lubricado de automóviles y camiones,autos,autolavado,no,a_mano
 Comercio al por menor de gas L. P. en estaciones de carburación,autos,gasolinera,no,regla
+Comercio al por menor de gas LP en estaciones de carburación,autos,gasolinera,no,scian2023
 Comercio al por menor de gasolina y diesel,autos,gasolinera,no,regla
+Comercio al por menor de gasolina y diésel,autos,gasolinera,no,scian2023
 Comercio al por menor de otros combustibles,autos,gasolinera,no,regla
 Comercio al por menor en estaciones de gas natural vehicular,autos,gasolinera,no,a_mano
 Hojalatería y pintura de automóviles y camiones,autos,hojalateria,no,a_mano
@@ -89,6 +92,7 @@ Rectificación de partes de motor de automóviles y camiones,autos,taller_mecani
 Reparación de suspensiones de automóviles y camiones,autos,taller_mecanico,no,regla
 Reparación de transmisiones de automóviles y camiones,autos,taller_mecanico,no,regla
 Reparación del sistema eléctrico de automóviles y camiones,autos,taller_mecanico,no,regla
+Reparación del sistema eléctrico y electrónico de automóviles y camiones,autos,taller_mecanico,no,scian2023
 Reparación mecánica en general de automóviles y camiones,autos,taller_mecanico,no,regla
 Servicios de blindaje y de adaptación de automóviles y camiones,autos,taller_mecanico,no,regla
 Salones y clínicas de belleza y peluquerías,belleza_y_cuidado_personal,estetica,no,regla
@@ -100,6 +104,7 @@ Bibliotecas y archivos del sector público,cultura_deporte_y_entretenimiento,bib
 Billares,cultura_deporte_y_entretenimiento,billar_y_maquinitas,no,regla
 Boliches,cultura_deporte_y_entretenimiento,billar_y_maquinitas,no,regla
 Casas de juegos electrónicos,cultura_deporte_y_entretenimiento,billar_y_maquinitas,no,regla
+Casinos,cultura_deporte_y_entretenimiento,casino,no,scian2023
 Otros juegos de azar,cultura_deporte_y_entretenimiento,casino,no,regla
 "Centros nocturnos, discotecas y similares",cultura_deporte_y_entretenimiento,centro_nocturno,no,regla
 Exhibición de películas y otros materiales audiovisuales,cultura_deporte_y_entretenimiento,cine,no,regla
@@ -169,10 +174,14 @@ Escuelas para la capacitación de ejecutivos del sector privado,educacion,otros_
 Otros servicios educativos proporcionados por el sector privado,educacion,otros_educacion,no,baker
 Otros servicios educativos proporcionados por el sector público,educacion,otros_educacion,si,baker
 Servicios de apoyo a la educación,educacion,otros_educacion,no,baker
+"Servicios de capacitación para el trabajo prestados por el sector privado para personas desempleadas, subempleadas o con discapacidad",educacion,otros_educacion,no,scian2023
 "Servicios de capacitación para el trabajo prestados por el sector privado para personas desempleadas, subempleadas o discapacitadas",educacion,otros_educacion,no,baker
+"Servicios de capacitación para el trabajo prestados por el sector público para personas desempleadas, subempleadas o con discapacidad",educacion,otros_educacion,si,scian2023
 "Servicios de capacitación para el trabajo prestados por el sector público para personas desempleadas, subempleadas o discapacitadas",educacion,otros_educacion,si,baker
 Escuelas de educación preescolar del sector privado,educacion,preescolar,no,baker
 Escuelas de educación preescolar del sector público,educacion,preescolar,si,baker
+Escuelas de educación preescolar y centros de estimulación temprana del sector privado,educacion,preescolar,no,scian2023
+Escuelas de educación preescolar y centros de estimulación temprana del sector público,educacion,preescolar,si,scian2023
 Escuelas de educación media superior del sector privado,educacion,preparatoria,no,baker
 Escuelas de educación media superior del sector público,educacion,preparatoria,si,baker
 Escuelas de educación media técnica terminal del sector privado,educacion,preparatoria,no,a_mano
@@ -191,6 +200,7 @@ Banca central,finanzas_y_seguros,banco,no,regla
 Banca de desarrollo,finanzas_y_seguros,banco,no,regla
 Banca múltiple,finanzas_y_seguros,banco,no,regla
 Cajas de ahorro popular,finanzas_y_seguros,caja_de_ahorro,no,regla
+"Cajas, cooperativas y sociedades financieras de ahorro y préstamo popular",finanzas_y_seguros,caja_de_ahorro,no,scian2023
 Otras instituciones de ahorro y préstamo,finanzas_y_seguros,caja_de_ahorro,no,regla
 Uniones de crédito,finanzas_y_seguros,caja_de_ahorro,no,regla
 Casas de cambio,finanzas_y_seguros,casa_de_cambio,no,regla
@@ -201,6 +211,7 @@ Compañías de autofinanciamiento,finanzas_y_seguros,financiera,no,regla
 Otras instituciones de intermediación crediticia y financiera no bursátil,finanzas_y_seguros,financiera,no,regla
 Servicios relacionados con la intermediación crediticia no bursátil,finanzas_y_seguros,financiera,no,regla
 Sociedades financieras de objeto múltiple,finanzas_y_seguros,financiera,no,regla
+Administración de fondos para el retiro,finanzas_y_seguros,otros_financieros,no,scian2023
 Asesoría en inversiones,finanzas_y_seguros,otros_financieros,no,regla
 Casas de bolsa,finanzas_y_seguros,otros_financieros,no,regla
 Fondos y fideicomisos financieros,finanzas_y_seguros,otros_financieros,no,regla
@@ -238,6 +249,7 @@ Comercio al por menor de electrodomésticos menores y aparatos de línea blanca,
 Comercio al por menor de materiales para la construcción en tiendas de autoservicio especializadas,hogar_ferreteria_y_construccion_menudeo,ferreteria,no,regla
 Comercio al por menor en ferreterías y tlapalerías,hogar_ferreteria_y_construccion_menudeo,ferreteria,no,regla
 Comercio al por menor de gas L. P. en cilindros y para tanques estacionarios,hogar_ferreteria_y_construccion_menudeo,gas_lp,no,regla
+Comercio al por menor de gas LP en cilindros y para tanques estacionarios,hogar_ferreteria_y_construccion_menudeo,gas_lp,no,scian2023
 Instalaciones de sistemas centrales de aire acondicionado y calefacción,hogar_ferreteria_y_construccion_menudeo,instalaciones,no,regla
 Instalaciones eléctricas en construcciones,hogar_ferreteria_y_construccion_menudeo,instalaciones,no,regla
 Instalaciones hidrosanitarias y de gas,hogar_ferreteria_y_construccion_menudeo,instalaciones,no,regla
@@ -260,6 +272,7 @@ Complejos siderúrgicos,industria,,no,sin_rubro
 Confección de costales,industria,,no,sin_rubro
 Confección de otros accesorios y prendas de vestir no clasificados en otra parte,industria,,no,sin_rubro
 "Confección de prendas de vestir de cuero, piel y de materiales sucedáneos",industria,,no,sin_rubro
+"Confección de prendas de vestir de cuero, piel y materiales sucedáneos",industria,,no,scian2023
 Confección de prendas de vestir sobre medida,industria,,no,sin_rubro
 Confección de productos de textiles recubiertos y de materiales sucedáneos,industria,,no,sin_rubro
 Confección de sombreros y gorras,industria,,no,sin_rubro
@@ -278,6 +291,7 @@ Curtido y acabado de cuero y piel,industria,,no,sin_rubro
 Deshidratación de frutas y verduras,industria,,no,sin_rubro
 Despepite de algodón,industria,,no,sin_rubro
 Elaboración de aceites y grasas vegetales comestibles,industria,,no,sin_rubro
+Elaboración de alimentos balanceados para animales,industria,,no,scian2023
 Elaboración de alimentos frescos para consumo inmediato,industria,,no,sin_rubro
 Elaboración de alimentos para animales,industria,,no,sin_rubro
 Elaboración de azúcar de caña,industria,,no,sin_rubro
@@ -285,6 +299,7 @@ Elaboración de bebidas alcohólicas a base de uva,industria,,no,sin_rubro
 Elaboración de botanas,industria,,no,sin_rubro
 Elaboración de café instantáneo,industria,,no,sin_rubro
 Elaboración de café tostado y molido,industria,,no,sin_rubro
+Elaboración de café tostado y molido destinado a unidades que lo comercializan,industria,,no,scian2023
 Elaboración de cereales para el desayuno,industria,,no,sin_rubro
 Elaboración de cerveza,industria,,no,sin_rubro
 Elaboración de chocolate y productos de chocolate,industria,,no,sin_rubro
@@ -293,6 +308,7 @@ Elaboración de cigarros,industria,,no,sin_rubro
 Elaboración de condimentos y aderezos,industria,,no,sin_rubro
 Elaboración de derivados y fermentos lácteos,industria,,no,sin_rubro
 "Elaboración de dulces, chicles y productos de confitería que no sean de chocolate",industria,,no,sin_rubro
+"Elaboración de embutidos y otras conservas de carne de ganado, aves y otros animales comestibles",industria,,no,scian2023
 Elaboración de féculas y otros almidones y sus derivados,industria,,no,sin_rubro
 Elaboración de galletas y pastas para sopa,industria,,no,sin_rubro
 Elaboración de harina de maíz,industria,,no,sin_rubro
@@ -307,6 +323,7 @@ Elaboración de manteca y otras grasas animales comestibles,industria,,no,sin_ru
 Elaboración de mezcal,industria,,no,sin_rubro
 Elaboración de otras bebidas destiladas,industria,,no,sin_rubro
 Elaboración de otros alimentos,industria,,no,sin_rubro
+Elaboración de otros alimentos procesados y envasados,industria,,no,scian2023
 Elaboración de pulque,industria,,no,sin_rubro
 Elaboración de puros y otros productos de tabaco,industria,,no,sin_rubro
 Elaboración de refrescos y otras bebidas no alcohólicas,industria,,no,sin_rubro
@@ -334,14 +351,17 @@ Fabricación de asientos y accesorios interiores para vehículos automotores,ind
 Fabricación de ataúdes,industria,,no,sin_rubro
 Fabricación de autopartes de plástico con y sin reforzamiento,industria,,no,sin_rubro
 Fabricación de azulejos y losetas no refractarias,industria,,no,sin_rubro
+Fabricación de baleros o rodamientos,industria,,no,scian2023
 Fabricación de baleros y rodamientos,industria,,no,sin_rubro
 Fabricación de bandas y mangueras de hule y de plástico,industria,,no,sin_rubro
 Fabricación de banderas y otros productos textiles no clasificados en otra parte,industria,,no,sin_rubro
 Fabricación de bicicletas y triciclos,industria,,no,sin_rubro
 Fabricación de bolsas de papel y productos celulósicos recubiertos y tratados,industria,,no,sin_rubro
+Fabricación de bolsas y películas de plástico,industria,,no,scian2023
 Fabricación de bolsas y películas de plástico flexible,industria,,no,sin_rubro
 "Fabricación de bolsos de mano, maletas y similares",industria,,no,sin_rubro
 Fabricación de bombas y sistemas de bombeo,industria,,no,sin_rubro
+Fabricación de borras y estopas,industria,,no,scian2023
 Fabricación de botellas de plástico,industria,,no,sin_rubro
 Fabricación de cables de conducción eléctrica,industria,,no,sin_rubro
 Fabricación de cal,industria,,no,sin_rubro
@@ -387,6 +407,7 @@ Fabricación de espumas y productos de uretano,industria,,no,sin_rubro
 Fabricación de estructuras metálicas,industria,,no,sin_rubro
 Fabricación de explosivos,industria,,no,sin_rubro
 Fabricación de fertilizantes,industria,,no,sin_rubro
+Fabricación de fertilizantes y composta,industria,,no,scian2023
 Fabricación de fibra de vidrio,industria,,no,sin_rubro
 Fabricación de fibras químicas,industria,,no,sin_rubro
 Fabricación de focos,industria,,no,sin_rubro
@@ -400,6 +421,7 @@ Fabricación de instrumentos musicales,industria,,no,sin_rubro
 "Fabricación de jabones, limpiadores y dentífricos",industria,,no,sin_rubro
 Fabricación de juguetes,industria,,no,sin_rubro
 Fabricación de ladrillos no refractarios,industria,,no,sin_rubro
+Fabricación de laminados de plástico,industria,,no,scian2023
 Fabricación de laminados de plástico rígido,industria,,no,sin_rubro
 Fabricación de laminados y aglutinados de madera,industria,,no,sin_rubro
 Fabricación de llantas y cámaras,industria,,no,sin_rubro
@@ -424,6 +446,7 @@ Fabricación de motocicletas,industria,,no,sin_rubro
 "Fabricación de motores de combustión interna, turbinas y transmisiones",industria,,no,sin_rubro
 Fabricación de motores de gasolina y sus partes para vehículos automotrices,industria,,no,sin_rubro
 Fabricación de motores y generadores eléctricos,industria,,no,sin_rubro
+Fabricación de motores y sus partes para vehículos automotrices,industria,,no,scian2023
 Fabricación de muebles de baño,industria,,no,sin_rubro
 Fabricación de muebles de oficina y estantería,industria,,no,sin_rubro
 "Fabricación de muebles, excepto cocinas integrales, muebles modulares de baño y muebles de oficina y estantería",industria,,no,sin_rubro
@@ -461,6 +484,7 @@ Fabricación de petroquímicos básicos del gas natural y del petróleo refinado
 Fabricación de piezas metálicas troqueladas para vehículos automotrices,industria,,no,sin_rubro
 Fabricación de pigmentos y colorantes sintéticos,industria,,no,sin_rubro
 Fabricación de pinturas y recubrimientos,industria,,no,sin_rubro
+"Fabricación de plaguicidas y otros agroquímicos, excepto fertilizantes y composta",industria,,no,scian2023
 Fabricación de preparaciones farmacéuticas,industria,,no,sin_rubro
 Fabricación de productos a base de piedras de cantera,industria,,no,sin_rubro
 Fabricación de productos abrasivos,industria,,no,sin_rubro
@@ -510,6 +534,7 @@ Joyería de metales y piedras no preciosos y de otros materiales,industria,,no,s
 Laminación secundaria de cobre,industria,,no,sin_rubro
 Laminación secundaria de otros metales no ferrosos,industria,,no,sin_rubro
 Maquinado de piezas metálicas para maquinaria y equipo en general,industria,,no,sin_rubro
+Maquinado de piezas para maquinaria y equipo en general,industria,,no,scian2023
 Metalistería de metales no preciosos,industria,,no,sin_rubro
 Moldeo por fundición de piezas de hierro y acero,industria,,no,sin_rubro
 Moldeo por fundición de piezas metálicas no ferrosas,industria,,no,sin_rubro
@@ -539,6 +564,7 @@ Construcción de sistemas de distribución de petróleo y gas,inmobiliario_y_con
 Construcción de sistemas de riego agrícola,inmobiliario_y_construccion,constructora,no,regla
 División de terrenos,inmobiliario_y_construccion,constructora,no,regla
 "Edificación de inmuebles comerciales y de servicios, excepto la supervisión",inmobiliario_y_construccion,constructora,no,regla
+"Edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales, excepto la supervisión",inmobiliario_y_construccion,constructora,no,scian2023
 "Edificación de naves y plantas industriales, excepto la supervisión",inmobiliario_y_construccion,constructora,no,regla
 Edificación de vivienda multifamiliar,inmobiliario_y_construccion,constructora,no,regla
 Edificación de vivienda unifamiliar,inmobiliario_y_construccion,constructora,no,regla
@@ -586,6 +612,7 @@ Comercio al por mayor de carnes rojas,mayoreo,,no,sin_rubro
 "Comercio al por mayor de cemento, tabique y grava",mayoreo,,no,sin_rubro
 Comercio al por mayor de cerveza,mayoreo,,no,sin_rubro
 "Comercio al por mayor de cigarros, puros y tabaco",mayoreo,,no,sin_rubro
+Comercio al por mayor de combustibles,mayoreo,,no,scian2023
 Comercio al por mayor de combustibles de uso industrial,mayoreo,,no,sin_rubro
 Comercio al por mayor de conservas alimenticias,mayoreo,,no,sin_rubro
 Comercio al por mayor de cueros y pieles,mayoreo,,no,sin_rubro
@@ -604,6 +631,7 @@ Comercio al por mayor de equipo y material eléctrico,mayoreo,,no,sin_rubro
 "Comercio al por mayor de fibras, hilos y telas",mayoreo,,no,sin_rubro
 Comercio al por mayor de frutas y verduras frescas,mayoreo,,no,sin_rubro
 Comercio al por mayor de ganado y aves en pie,mayoreo,,no,sin_rubro
+Comercio al por mayor de grabaciones de audio y video en medios físicos,mayoreo,,no,scian2023
 Comercio al por mayor de huevo,mayoreo,,no,sin_rubro
 Comercio al por mayor de juguetes y bicicletas,mayoreo,,no,sin_rubro
 Comercio al por mayor de leche y otros productos lácteos,mayoreo,,no,sin_rubro
@@ -645,6 +673,7 @@ Comercio al por menor de artículos desechables,otros_comercios_al_menudeo,artic
 Comercio al por menor de artículos para la limpieza,otros_comercios_al_menudeo,articulos_de_limpieza,no,baker
 Comercio al por menor de artículos y aparatos deportivos,otros_comercios_al_menudeo,articulos_deportivos,no,baker
 Comercio al por menor de bicicletas,otros_comercios_al_menudeo,articulos_deportivos,no,baker
+Comercio al por menor de bicicletas y triciclos,otros_comercios_al_menudeo,articulos_deportivos,no,scian2023
 Comercio al por menor de artículos religiosos,otros_comercios_al_menudeo,articulos_religiosos,no,a_mano
 Comercio al por menor de teléfonos y otros aparatos de comunicación,otros_comercios_al_menudeo,celulares,no,baker
 "Comercio al por menor de mobiliario, equipo y accesorios de cómputo",otros_comercios_al_menudeo,computo,no,baker
@@ -656,9 +685,11 @@ Comercio al por menor de libros,otros_comercios_al_menudeo,libreria,no,baker
 Comercio al por menor de revistas y periódicos,otros_comercios_al_menudeo,libreria,no,baker
 "Venta de billetes de lotería, pronósticos deportivos y otros boletos de sorteo",otros_comercios_al_menudeo,loteria,no,baker
 Comercio al por menor de discos y casetes,otros_comercios_al_menudeo,musica,no,baker
+Comercio al por menor de grabaciones de audio y video en medios físicos,otros_comercios_al_menudeo,musica,no,scian2023
 Comercio al por menor de instrumentos musicales,otros_comercios_al_menudeo,musica,no,baker
 Comercio al por menor de artículos para albercas y otros artículos,otros_comercios_al_menudeo,otros_menudeo,no,a_mano
 "Comercio al por menor exclusivamente a través de Internet, y catálogos impresos, televisión y similares",otros_comercios_al_menudeo,otros_menudeo,no,a_mano
+"Intermediación de comercio al por menor, y comercio al por menor a través de catálogos impresos, televisión y similares",otros_comercios_al_menudeo,otros_menudeo,no,scian2023
 Comercio al por menor de artículos de papelería,otros_comercios_al_menudeo,papeleria,no,baker
 Comercio al por menor de regalos,otros_comercios_al_menudeo,regalos,no,baker
 Alquiler de aparatos eléctricos y electrónicos para el hogar y personales,otros_comercios_al_menudeo,renta_de_articulos,no,baker
@@ -669,6 +700,7 @@ Alquiler de prendas de vestir,otros_comercios_al_menudeo,renta_de_articulos,no,b
 Comercio al por menor de antigüedades y obras de arte,otros_comercios_al_menudeo,segunda_mano,no,baker
 Comercio al por menor de artículos usados,otros_comercios_al_menudeo,segunda_mano,no,baker
 Comercio al por menor de mascotas,otros_comercios_al_menudeo,tienda_de_mascotas,no,baker
+Comercio al por menor de mascotas y sus accesorios,otros_comercios_al_menudeo,tienda_de_mascotas,no,scian2023
 Comercio al por menor en tiendas departamentales,otros_comercios_al_menudeo,tienda_departamental,no,baker
 Asociaciones y organizaciones civiles,religion_y_asociaciones,asociacion_civil,no,regla
 Asociaciones regulatorias de actividades recreativas,religion_y_asociaciones,camara_o_sindicato,no,regla
@@ -705,6 +737,7 @@ Comercio al por menor de artículos de joyería y relojes,ropa_calzado_y_accesor
 Comercio al por menor de bisutería y accesorios de vestir,ropa_calzado_y_accesorios,joyeria,no,regla
 Comercio al por menor de artículos de mercería y bonetería,ropa_calzado_y_accesorios,merceria_y_telas,no,regla
 Comercio al por menor de telas,ropa_calzado_y_accesorios,merceria_y_telas,no,a_mano
+"Comercio al por menor de disfraces, trajes típicos y vestidos de novia",ropa_calzado_y_accesorios,ropa,no,scian2023
 "Comercio al por menor de disfraces, vestimenta regional y vestidos de novia",ropa_calzado_y_accesorios,ropa,no,regla
 Comercio al por menor de lencería,ropa_calzado_y_accesorios,ropa,no,regla
 Comercio al por menor de ropa de bebé,ropa_calzado_y_accesorios,ropa,no,regla
@@ -716,7 +749,9 @@ Servicios de ambulancias,salud,ambulancia,no,baker
 Asilos y otras residencias del sector privado para el cuidado de ancianos,salud,asilo_y_cuidado,no,baker
 Asilos y otras residencias del sector público para el cuidado de ancianos,salud,asilo_y_cuidado,si,baker
 Centros del sector privado dedicados a la atención y cuidado diurno de ancianos y discapacitados,salud,asilo_y_cuidado,no,baker
+Centros del sector privado dedicados a la atención y cuidado diurno de ancianos y personas con discapacidad,salud,asilo_y_cuidado,no,scian2023
 Centros del sector público dedicados a la atención y cuidado diurno de ancianos y discapacitados,salud,asilo_y_cuidado,si,baker
+Centros del sector público dedicados a la atención y cuidado diurno de ancianos y personas con discapacidad,salud,asilo_y_cuidado,si,scian2023
 "Residencias del sector privado con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",salud,asilo_y_cuidado,no,baker
 Residencias del sector privado para el cuidado de personas con problemas de retardo mental,salud,asilo_y_cuidado,no,baker
 "Residencias del sector público con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",salud,asilo_y_cuidado,si,baker
@@ -779,6 +814,7 @@ Agencias de empleo temporal,servicios_profesionales_y_oficinas,agencia_de_empleo
 Suministro de personal permanente,servicios_profesionales_y_oficinas,agencia_de_empleo,no,baker
 Agencias de viajes,servicios_profesionales_y_oficinas,agencia_de_viajes,no,baker
 Organización de excursiones y paquetes turísticos para agencias de viajes,servicios_profesionales_y_oficinas,agencia_de_viajes,no,baker
+Organización de excursiones y paquetes turísticos para agencias de viajes (Operadores de tours),servicios_profesionales_y_oficinas,agencia_de_viajes,no,scian2023
 Otros servicios de reservaciones,servicios_profesionales_y_oficinas,agencia_de_viajes,no,a_mano
 Servicios de arquitectura,servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,baker
 Servicios de arquitectura de paisaje y urbanismo,servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,baker
@@ -791,6 +827,7 @@ Supervisión de construcción de obras de generación y conducción de energía 
 Supervisión de construcción de otras obras de ingeniería civil,servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,baker
 Supervisión de división de terrenos y de construcción de obras de urbanización,servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,baker
 Supervisión de edificación de inmuebles comerciales y de servicios,servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,baker
+"Supervisión de edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales",servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,scian2023
 Supervisión de edificación de naves y plantas industriales,servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,baker
 Supervisión de edificación residencial,servicios_profesionales_y_oficinas,arquitectura_e_ingenieria,no,baker
 Servicios de recepción de llamadas telefónicas y promoción por teléfono,servicios_profesionales_y_oficinas,call_center,no,baker
@@ -803,9 +840,11 @@ Servicios de administración de negocios,servicios_profesionales_y_oficinas,cons
 Servicios de consultoría en administración,servicios_profesionales_y_oficinas,consultoria,no,baker
 Servicios de consultoría en medio ambiente,servicios_profesionales_y_oficinas,consultoria,no,baker
 Servicios de investigación de mercados y encuestas de opinión pública,servicios_profesionales_y_oficinas,consultoria,no,baker
+Servicios de laboratorios de pruebas,servicios_profesionales_y_oficinas,consultoria,no,scian2023
 "Servicios de fotocopiado, fax y afines",servicios_profesionales_y_oficinas,copias_e_impresion,no,baker
 Servicios de preparación de documentos,servicios_profesionales_y_oficinas,copias_e_impresion,no,a_mano
 Otros servicios relacionados con la contabilidad,servicios_profesionales_y_oficinas,despacho_contable,no,baker
+Otros servicios técnicos relacionados con la contabilidad,servicios_profesionales_y_oficinas,despacho_contable,no,scian2023
 Servicios de contabilidad y auditoría,servicios_profesionales_y_oficinas,despacho_contable,no,baker
 Servicios de fotografía y videograbación,servicios_profesionales_y_oficinas,fotografia_y_video,no,baker
 Notarías públicas,servicios_profesionales_y_oficinas,notaria,no,baker
@@ -814,6 +853,7 @@ Agencias de representación de medios,servicios_profesionales_y_oficinas,otros_s
 "Agentes y representantes de artistas, deportistas y similares",servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,a_mano
 "Artistas, escritores y técnicos independientes",servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,a_mano
 Corporativos,servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,a_mano
+Dirección y administración de grupos empresariales o corporativos,servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,scian2023
 Organizadores de convenciones y ferias comerciales e industriales,servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,a_mano
 Otros servicios de apoyo secretarial y similares,servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,a_mano
 "Otros servicios profesionales, científicos y técnicos",servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,baker
@@ -825,6 +865,7 @@ Servicios de agencias aduanales,servicios_profesionales_y_oficinas,otros_servici
 "Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector privado",servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,a_mano
 "Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector público",servicios_profesionales_y_oficinas,otros_servicios_profesionales,si,a_mano
 Servicios de traducción e interpretación,servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,a_mano
+Servicios integrales de apoyo a los negocios en instalaciones,servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,scian2023
 Agencias de anuncios publicitarios,servicios_profesionales_y_oficinas,publicidad_y_diseno,no,baker
 Agencias de correo directo,servicios_profesionales_y_oficinas,publicidad_y_diseno,no,baker
 Agencias de publicidad,servicios_profesionales_y_oficinas,publicidad_y_diseno,no,baker
@@ -840,8 +881,11 @@ Manejo de residuos peligrosos y servicios de remediación a zonas dañadas por m
 Otros servicios de manejo de residuos por el sector privado,servicios_profesionales_y_oficinas,residuos,no,a_mano
 Recolección de residuos no peligrosos por el sector privado,servicios_profesionales_y_oficinas,residuos,no,baker
 Recolección de residuos no peligrosos por el sector público,servicios_profesionales_y_oficinas,residuos,si,baker
+Recolección de residuos peligrosos por el sector privado,servicios_profesionales_y_oficinas,residuos,no,scian2023
+Recolección de residuos peligrosos por el sector público,servicios_profesionales_y_oficinas,residuos,si,scian2023
 Recuperación de residuos por el sector privado,servicios_profesionales_y_oficinas,residuos,no,baker
 Servicios de remediación de residuos por el sector privado,servicios_profesionales_y_oficinas,residuos,no,baker
+Servicios de remediación por el sector privado,servicios_profesionales_y_oficinas,residuos,no,scian2023
 Tratamiento y disposición final de residuos no peligrosos por el sector privado,servicios_profesionales_y_oficinas,residuos,no,baker
 Tratamiento y disposición final de residuos peligrosos por el sector privado,servicios_profesionales_y_oficinas,residuos,no,baker
 "Servicios de investigación y de protección y custodia, excepto mediante monitoreo",servicios_profesionales_y_oficinas,seguridad_privada,no,baker
@@ -849,6 +893,7 @@ Servicios de protección y custodia mediante el monitoreo de sistemas de segurid
 Edición de software,servicios_profesionales_y_oficinas,sistemas_y_software,no,baker
 Portales de búsqueda en la red y otros servicios de suministro de información,servicios_profesionales_y_oficinas,sistemas_y_software,no,baker
 "Procesamiento electrónico de información, hospedaje y otros servicios relacionados",servicios_profesionales_y_oficinas,sistemas_y_software,no,baker
+"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",servicios_profesionales_y_oficinas,sistemas_y_software,no,scian2023
 Servicios de diseño de sistemas de cómputo y servicios relacionados,servicios_profesionales_y_oficinas,sistemas_y_software,no,baker
 Operadores de servicios de telecomunicaciones alámbricas,servicios_profesionales_y_oficinas,telecomunicaciones,no,baker
 Operadores de servicios de telecomunicaciones inalámbricas,servicios_profesionales_y_oficinas,telecomunicaciones,no,baker

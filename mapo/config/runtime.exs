@@ -150,6 +150,16 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
+  # Revisión diaria de fuentes (Mapo.Fuentes.Diario): solo en producción. El
+  # resumen va a MAPO_AVISOS_CORREO o, sin ella, a quien responde por los datos.
+  config :mapo, Mapo.Fuentes.Diario,
+    activa: true,
+    correo:
+      Enum.find(
+        [System.get_env("MAPO_AVISOS_CORREO"), System.get_env("MAPO_CONTACTO")],
+        &(&1 not in [nil, ""])
+      )
+
   # Correo real por AhaSend (API v2, con el Req de prod.exs) cuando hay
   # llave; sin ella se queda el Logger de prod.exs. La llave solo puede
   # enviar, y solo desde mail.mapo.remlam.dev.

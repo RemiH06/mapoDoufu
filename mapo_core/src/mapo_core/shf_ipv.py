@@ -78,6 +78,11 @@ def leer_nacional(datos: dict) -> list[dict]:
 async def descargar() -> dict[str, int]:
     """Baja la serie completa y reemplaza la tabla en una transacción.
     Regresa cuántas filas quedaron por nivel."""
+    return await guardar(await get_pool(), await bajar())
+
+
+async def bajar() -> list[dict]:
+    """La serie completa, sin tocar la base (actualizacion.py la compara antes)."""
     async with httpx.AsyncClient(base_url=BASE, timeout=_TIMEOUT) as cliente:
         async def pedir(ruta: str, **params) -> dict:
             r = await cliente.get(ruta, params=params)
@@ -96,9 +101,13 @@ async def descargar() -> dict[str, int]:
             "/GetNationalPrices", startYear=a0, startQuarter=t0, endYear=a1, endQuarter=t1,
             categories=",".join(categorias(config)), metric="index",
         ))
+    return filas
 
+
+async def guardar(pool, filas: list[dict]) -> dict[str, int]:
+    if not filas:
+        raise RespuestaInvalida("la API no trajo ninguna fila")
     columnas = ["nivel", "clave", "nombre", "categoria", "anio", "trimestre", "indice"]
-    pool = await get_pool()
     async with pool.connection() as conn, conn.transaction():
         await conn.execute("DELETE FROM fuente_shf_ipv")
         async with conn.cursor().copy(f"COPY fuente_shf_ipv ({', '.join(columnas)}) FROM STDIN") as copia:

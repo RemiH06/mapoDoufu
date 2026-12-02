@@ -10,7 +10,8 @@ docker compose exec mapo_core python -m mapo_core.cli shf
 ```
 
 Baja la serie completa de la API del SNIIV (SEDATU), sin llave, y reemplaza la
-tabla `fuente_shf_ipv` en una transacción. Tarda unos 12 s.
+tabla `fuente_shf_ipv` en una transacción. Tarda unos 12 s. Se revisa sola cada
+mañana y se recarga si cambió (`../producto/actualizacion.md`).
 
 ## De dónde sale
 

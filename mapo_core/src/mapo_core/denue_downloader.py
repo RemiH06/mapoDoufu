@@ -64,8 +64,8 @@ def _normalizar(fila: dict, cve_ent: str) -> dict | None:
         "clee": _texto(fila, "clee"),
         # Plaza, mercado, edificio o parque industrial donde está el local. Sin
         # marca no quiere decir que esté en la calle: INEGI no siempre la pone.
-        "tipo_plaza": _texto(fila, "tipoCenCom"),
-        "plaza": _texto(fila, "nom_CenCom"),
+        "tipo_plaza": _texto(fila, "tipocencom"),
+        "plaza": _texto(fila, "nom_cencom"),
         "numero_local": _texto(fila, "num_local"),
         "nombre": _texto(fila, "nom_estab"),
         "razon_social": _texto(fila, "raz_social"),
@@ -78,7 +78,7 @@ def _normalizar(fila: dict, cve_ent: str) -> dict | None:
         "telefono": _texto(fila, "telefono"),
         "correo": _texto(fila, "correoelec"),
         "sitio_web": _texto(fila, "www"),
-        "tipo": _texto(fila, "tipoUniEco"),
+        "tipo": _texto(fila, "tipounieco"),
         "lat": _float_seguro(fila.get("latitud")),
         "lon": _float_seguro(fila.get("longitud")),
         "cve_ent": cve_ent,
@@ -111,7 +111,10 @@ def leer_zip(ruta: Path, cve_ent: str):
             raise ArchivoInvalido(f"Se esperaba un CSV en conjunto_de_datos/, hay {len(nombres)}.")
         with zf.open(nombres[0]) as crudo:
             vistos: set[str] = set()
-            for fila in csv.DictReader(io.TextIOWrapper(crudo, encoding=CODIFICACION, newline="")):
+            lector = csv.DictReader(io.TextIOWrapper(crudo, encoding=CODIFICACION, newline=""))
+            # La edición 11_2026 trae los encabezados en mayúsculas (ID, TIPOCENCOM); las anteriores, no.
+            lector.fieldnames = [c.lower() for c in lector.fieldnames or []]
+            for fila in lector:
                 if fila.get("cve_ent") != cve_ent:
                     raise ArchivoInvalido(f"El archivo trae negocios del estado {fila.get('cve_ent')}, no del {cve_ent}.")
                 normalizado = _normalizar(fila, cve_ent)

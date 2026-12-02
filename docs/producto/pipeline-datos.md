@@ -6,7 +6,7 @@ de vivienda (`dataset-vivienda.md`) y el paquete ambiental
 (`../fuentes/ambientales.md`, `../fuentes/imagenes.md`) en noviembre de 2026.
 
 Cada punto es un supuesto que hoy se cumple y que un pipeline automático no debe
-dar por hecho. Para cada uno: qué pasa, cómo se detecta sin una persona y qué
+dar por hecho. Lo que ya se revisa solo cada mañana está en `actualizacion.md`. Para cada uno: qué pasa, cómo se detecta sin una persona y qué
 hacer. La regla general: **un paso que no puede comprobar su resultado debe
 fallar en voz alta**, no dejar un vacío silencioso ni un número plausible y falso.
 
@@ -61,6 +61,7 @@ fallar en voz alta**, no dejar un vacío silencioso ni un número plausible y fa
 | Censo 2020 | Los cuartos se agrupan en "3 o más" | `rm` casi constante | Columnas de proporción además del promedio |
 | DENUE | `cve_ageb` viene vacío a veces | — | Asignar la AGEB por geometría |
 | DENUE, API | La paginación de `BuscarEntidad` no es estable: la misma página trae otro orden y otros negocios. En Jalisco llegaron 401,813 registros con 6,109 repetidos, y faltaron otros tantos | Ids distintos menos que registros recibidos | No paginar: cargar la descarga masiva (un CSV por estado), y negarse a cargar si un id se repite. Medición y script en `../fuentes/denue.md` |
+| DENUE, masiva | La edición 11_2026 cambió los encabezados a mayúsculas (`ID`, `TIPOCENCOM`) y 45 nombres de clase (SCIAN 2023) | El estado de cada renglón sale vacío (`cve_ent` no existe); la carga avisa de clases sin rubro | Encabezados a minúsculas al leer; las clases nuevas, a `clases.csv` con el rubro de la anterior (`../fuentes/denue.md`) |
 | DENUE, masiva | El CSV viene en Latin-1 | "Zúñiga" mal leído; clases que no empatan con `clases.csv` | Leer en Latin-1; la CLI avisa de clases sin rubro |
 | DENUE, ediciones viejas | La codificación cambia por edición (2017_11 en UTF-8 con BOM, las demás en Latin-1), y la carpeta interna también (`denue_14_csv/conjunto_de_datos/` en 2016 y 2017) | `KeyError: 'id'`: el BOM queda pegado al nombre de la primera columna | Detectar el BOM antes de leer; buscar el CSV por `conjunto_de_datos/` en cualquier carpeta |
 | DENUE, ediciones viejas | El servidor de INEGI contesta 200 con una página HTML cuando el archivo no existe | El "ZIP" empieza con `<!DO` | Revisar que empiece con `PK`. Las ediciones van de `AAAA_MM/denue_NN_MMAA_csv.zip` (2016 a 2025); las de 2010 a 2015 usan otro nombre |
