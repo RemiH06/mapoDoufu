@@ -57,6 +57,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [sniiv.md](fuentes/sniiv.md): créditos y subsidios para vivienda por municipio y año (SNIIV), por organismo, destino y segmento de valor.
 - [eic2025.md](fuentes/eic2025.md): Intercensal 2025 por municipio, con su precisión: vivienda (tenencia, escrituras, servicios) y movilidad (tiempo y medio de traslado al trabajo y a la escuela).
 - [acuiferos.md](fuentes/acuiferos.md), [renameca.md](fuentes/renameca.md), [repda.md](fuentes/repda.md), [retc.md](fuentes/retc.md), [siap.md](fuentes/siap.md), [firms.md](fuentes/firms.md), [uso-suelo.md](fuentes/uso-suelo.md), [anp.md](fuentes/anp.md), [sequia.md](fuentes/sequia.md), [defunciones.md](fuentes/defunciones.md): fuentes ambientales cargadas (sesión 22).
+- [ciclones.md](fuentes/ciclones.md): trayectorias de los ciclones del Atlántico y del Pacífico (HURDAT2 de NOAA) cada 6 horas, con categoría y toque en tierra.
 - [era5.md](fuentes/era5.md): temperatura, lluvia y viento de ERA5 (Copernicus) por estado y municipio, mes a mes desde 1995 y por hora del día, con su sesgo medido contra el SINA.
 - [sinaica.md](fuentes/sinaica.md): calidad del aire de las estaciones de SINAICA, datos horarios crudos resumidos por día, con su unidad y sin índice; cómo se bajan sin descarga masiva.
 - [clues.md](fuentes/clues.md): establecimientos de salud de la DGIS con institución, tipo, estatus y coordenadas; qué es público y a quién atiende, y las coordenadas y claves mal capturadas.

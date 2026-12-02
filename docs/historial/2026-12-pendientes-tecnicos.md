@@ -210,3 +210,16 @@ en Guadalajara del oeste por la tarde, como el régimen ya documentado. Pruebas:
 Pixilate se volvió a trabar y producción dio 530 hasta que Remi corrió `wsl --shutdown`
 y `bakery-wsl-debian`. La VM ya usa 12 de 15 GB con lo que vive ahí; las descargas largas
 van una a la vez.
+
+## Ciclones de HURDAT2
+
+`cli ambiental --fuente ciclones` carga la base oficial de trayectorias del Centro
+Nacional de Huracanes de NOAA, Atlántico y Pacífico nororiental: un punto cada 6 horas
+con viento, presión, estado y toque en tierra, y la categoría Saffir-Simpson calculada
+del viento solo para huracanes (`../fuentes/ciclones.md`). Sustituye al módulo de
+ciclones del SINA, que es una lista sin trayectoria.
+
+**Validación:** 87,584 puntos de 3,250 ciclones; Patricia 2015 (185 nudos, 872 mb, toque
+en Jalisco como categoría 4), Roslyn 2022 y Gilberto 1988 como en el registro histórico.
+Los toques en tierra caen sobre la costa y a veces fuera del polígono del estado: se
+busca por distancia. Pruebas: `test_ciclones.py`.

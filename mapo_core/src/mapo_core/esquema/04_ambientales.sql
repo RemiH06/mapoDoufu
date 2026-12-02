@@ -253,3 +253,21 @@ CREATE TABLE IF NOT EXISTS fuente_era5_hora (
     actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (nivel, clave, variable, mes, hora_utc)
 );
+
+-- Sesión 32: ciclones tropicales de HURDAT2 (NOAA), Atlántico y Pacífico nororiental
+-- (docs/fuentes/ciclones.md). Un punto cada 6 horas por ciclón.
+CREATE TABLE IF NOT EXISTS fuente_ciclones_puntos (
+    ciclon      TEXT NOT NULL,           -- clave de NOAA: cuenca, número y año (EP011949)
+    nombre      TEXT NOT NULL,           -- "Unnamed" antes de que se les pusiera nombre
+    cuenca      TEXT NOT NULL,           -- atlantico | pacifico
+    fecha_hora  TIMESTAMPTZ NOT NULL,    -- UTC
+    registro    TEXT,                    -- L = toque en tierra; otros: picos, cambios de estado
+    estado      TEXT NOT NULL,           -- TD, TS, HU, EX, SD, SS, LO, WV, DB
+    viento_kt   INTEGER,                 -- viento máximo sostenido, nudos
+    presion_mb  INTEGER,                 -- presión central mínima; NULL si no se midió
+    categoria   INTEGER,                 -- Saffir-Simpson 1 a 5, solo si estado = HU
+    geom        geometry(Point, 4326) NOT NULL,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_ciclones_geom ON fuente_ciclones_puntos USING gist (geom);
+CREATE INDEX IF NOT EXISTS idx_ciclones_ciclon ON fuente_ciclones_puntos (ciclon);
