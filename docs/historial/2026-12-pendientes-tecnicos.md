@@ -121,3 +121,43 @@ tapaba las pestañas de los acetatos y se subió.
 2 GB libres en Windows) y producción dio 530 un rato. Se recuperó con `wsl --shutdown` y la
 tarea `bakery-wsl-debian`; los contenedores volvieron solos. Desde entonces las pruebas de
 `mapo` corren con `--max-cases 4` (`docs/desarrollo.md`).
+
+## Movilidad de la Intercensal y catastro, predial y protección civil del CNGMD
+
+**Movilidad.** El zip 105 de la Intercensal que ya daba la vivienda trae, por municipio,
+cuánto tarda y en qué llega la gente al trabajo y a la escuela. `cli eic2025` ahora llena
+dos tablas en la misma transacción (`eic2025.BLOQUES`): `fuente_eic2025_vivienda` y
+`fuente_eic2025_movilidad`, con sus cinco estimadores. En `/perfil`, la hoja de ruta
+suma una tabla por municipio: más de una hora, camión y auto. Se probó con cuatro
+columnas (también a pie) y no cabía en el ancho del papel en escritorio (136 y luego
+8 px de desplazamiento lateral); se quedó en tres.
+
+**CNGMD.** De los 130 zips del censo de gobiernos municipales se bajaron los 21 de
+catastro y predial y de protección civil, y se cargan once cifras
+(`fuente_cngmd_gobierno`, `cli cngmd <carpeta>`) que salen en la cuenta pública del
+perfil: predios en el padrón, predios actualizados, predial esperado y cobrado, quién lo
+cobra, valor catastral contra el comercial, personal y eventos de protección civil. Una
+fila por municipio y variable, con la cifra o la respuesta ("no se sabe", "sin elementos
+para responder"), nunca cero. Con varios municipios se suma lo sumable y se dice de
+cuántos.
+
+**Bugs reales de los datos:**
+
+- `NS` en el predial (155 municipios), que el readme de INEGI no lista: la primera carga
+  se detuvo en "cifra ilegible". Se toma como "no se sabe".
+- El predial esperado tiene errores de miles de millones (Santiago, N.L.: 28,939 millones
+  contra 186 cobrados). Sumado, el esperado nacional daba 92.8 mil millones contra 48.7
+  cobrados. No se suma, y para un municipio se avisa si sus tres cifras no cuadran
+  (156 municipios).
+- "Suma de los 3 municipios" salía sobre tablas que son un renglón por municipio (la
+  nueva de movilidad y la de propias y rentadas, que ya lo tenía): ahora dicen "Cada
+  municipio por separado" (`nivel de="por_municipio"`).
+
+**Validación:** contra los tabulados de INEGI. Predios en el padrón idénticos
+(41,824,573); personal de protección civil 27,579 contra 27,484, y los 95 de diferencia
+son tres municipios que el tabulado deja en `ND` o en blanco. Movilidad nacional idéntica
+al decimal (cuadros 11 y 13). Pruebas: `test_eic2025.py` (bloques) y
+`test_cngmd_gobierno.py` (cifra, estatus, catálogo, zip faltante, cifra ilegible,
+predial que no cuadra); `mix precommit` con 627 pruebas. En el navegador
+(`scripts/capturas/perfil32.js`): Guadalajara, tres municipios de la ZMG y Nicolás
+Romero, en escritorio, celular y acostado, claro y oscuro, sin desplazamiento lateral.

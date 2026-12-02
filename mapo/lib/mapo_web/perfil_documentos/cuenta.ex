@@ -6,6 +6,7 @@ defmodule MapoWeb.PerfilDocumentos.Cuenta do
   use MapoWeb, :html
 
   import MapoWeb.PerfilDocumentos
+  import MapoWeb.PerfilDocumentos.Gobierno, only: [gobierno: 1]
 
   attr :perfil, :map, required: true
   slot :inner_block
@@ -20,7 +21,8 @@ defmodule MapoWeb.PerfilDocumentos.Cuenta do
         datos: d,
         ingresos: if(d && d["ingresos"], do: millones(d["ingresos"]), else: []),
         egresos: if(d && d["egresos"], do: millones(d["egresos"]), else: []),
-        planeacion: assigns.perfil["planeacion"]
+        planeacion: assigns.perfil["planeacion"],
+        gobierno: assigns.perfil["gobierno"]
       )
 
     ~H"""
@@ -167,6 +169,7 @@ defmodule MapoWeb.PerfilDocumentos.Cuenta do
 
         <p class="fuente">INEGI · Censo Nacional de Gobiernos Municipales 2025</p>
       </section>
+      <.gobierno :if={@gobierno} g={@gobierno} />
       {render_slot(@inner_block)}
     </article>
     """

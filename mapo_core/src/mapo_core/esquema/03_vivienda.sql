@@ -44,6 +44,10 @@ CREATE TABLE IF NOT EXISTS fuente_eic2025_vivienda (
 );
 CREATE INDEX IF NOT EXISTS idx_eic2025_mun ON fuente_eic2025_vivienda (cve_ent, cve_mun);
 
+-- Sesión 32: movilidad cotidiana de la misma Intercensal (traslado a la escuela y al
+-- trabajo: dónde, cuánto tarda, en qué). Mismas columnas que el bloque de vivienda.
+CREATE TABLE IF NOT EXISTS fuente_eic2025_movilidad (LIKE fuente_eic2025_vivienda INCLUDING ALL);
+
 CREATE TABLE IF NOT EXISTS fuente_envi2020_entidad (
     cve_ent        TEXT NOT NULL,       -- '00': nacional
     indicador      TEXT NOT NULL,

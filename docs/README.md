@@ -55,7 +55,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [iieg-oferta.md](fuentes/iieg-oferta.md): precios de oferta de vivienda del IIEG por anuncio y colonia, seis municipios de la ZMG; el MEDV del dataset de vivienda desde la v8.
 - [shf.md](fuentes/shf.md): índice SHF de precios de la vivienda, trimestral desde 2005, por estado, 8 zonas metropolitanas y 74 municipios; qué municipios forman cada zona y con cuántos avalúos.
 - [sniiv.md](fuentes/sniiv.md): créditos y subsidios para vivienda por municipio y año (SNIIV), por organismo, destino y segmento de valor.
-- [eic2025.md](fuentes/eic2025.md): Intercensal 2025, bloque de vivienda por municipio (tenencia, escrituras, servicios) con su precisión.
+- [eic2025.md](fuentes/eic2025.md): Intercensal 2025 por municipio, con su precisión: vivienda (tenencia, escrituras, servicios) y movilidad (tiempo y medio de traslado al trabajo y a la escuela).
 - [acuiferos.md](fuentes/acuiferos.md), [renameca.md](fuentes/renameca.md), [repda.md](fuentes/repda.md), [retc.md](fuentes/retc.md), [siap.md](fuentes/siap.md), [firms.md](fuentes/firms.md), [uso-suelo.md](fuentes/uso-suelo.md), [anp.md](fuentes/anp.md), [sequia.md](fuentes/sequia.md), [defunciones.md](fuentes/defunciones.md): fuentes ambientales cargadas (sesión 22).
 - [clues.md](fuentes/clues.md): establecimientos de salud de la DGIS con institución, tipo, estatus y coordenadas; qué es público y a quién atiende, y las coordenadas y claves mal capturadas.
 - [imss.md](fuentes/imss.md): empleo formal del IMSS por municipio y grupo de actividad (puestos, salario de cotización), con la equivalencia de claves IMSS a INEGI; validado al puesto contra el IMSS y el IIEG.
@@ -64,7 +64,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [censos-economicos.md](fuentes/censos-economicos.md): Censos Económicos 2024 por municipio y sector (unidades, personal, remuneraciones, ingresos, valor agregado de 2023), validados contra la monografía de INEGI.
 - [efipem.md](fuentes/efipem.md): finanzas públicas municipales de INEGI, ingresos y egresos por capítulo y predial, 2019 a 2023.
 - [rezago-social.md](fuentes/rezago-social.md): Grado de Rezago Social por AGEB urbana 2020 de CONEVAL, validado contra su comunicado.
-- [cngmd.md](fuentes/cngmd.md): Censo Nacional de Gobiernos Municipales 2025, por ahora los instrumentos de planeación territorial de cada municipio.
+- [cngmd.md](fuentes/cngmd.md): Censo Nacional de Gobiernos Municipales 2025: instrumentos de planeación territorial, catastro y predial y protección civil de cada municipio, validados contra los tabulados.
 - [zonas.md](fuentes/zonas.md): Metrópolis de México 2020, las colonias de CONAPO y los polígonos de CP de SEPOMEX; por qué el CP de CONAPO no sirve, medido contra DENUE.
 - [casetas.md](fuentes/casetas.md): tarifas vigentes de CAPUFE (del PDF oficial) y casetas de OSM, cómo se emparejan y cuándo una ruta cruza una.
 - [combustible.md](fuentes/combustible.md): precio del litro por estado de lo que reportan las estaciones a la CRE, validado contra Profeco.

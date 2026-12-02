@@ -69,7 +69,7 @@ defmodule MapoWeb.PerfilDocumentos.FichaObra do
 
       <section :if={@v && @v["tenencia"] not in [nil, []]} class="anexo" aria-labelledby="t-ten">
         <h3 id="t-ten">Propias y rentadas, 2025</h3>
-        <.nivel perfil={@perfil} de="municipios" />
+        <.nivel perfil={@perfil} de="por_municipio" />
         <table class="libro">
           <thead>
             <tr>

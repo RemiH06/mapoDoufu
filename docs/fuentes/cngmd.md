@@ -1,8 +1,8 @@
 # Censo Nacional de Gobiernos Municipales 2025 (INEGI)
 
-Lo que cada municipio declara de su propio gobierno en 2024. De sus decenas de tablas, Mapo
-carga por ahora una: los instrumentos de planeación territorial. En `/perfil`, al pie del
-papel "Hacienda municipal".
+Lo que cada municipio declara de su propio gobierno en 2024. De sus 130 tablas, Mapo carga
+los instrumentos de planeación territorial y, desde la sesión 32, once cifras de catastro,
+predial y protección civil. En `/perfil`, al pie del papel "Hacienda municipal".
 
 - **Dónde:** datos abiertos por tema; la tabla de instrumentos de planeación es
   `https://www.inegi.org.mx/contenidos/programas/cngmd/2025/datosabiertos/conjunto_de_datos_ins_plan_ord_jur_cngmd2025_csv.zip`
@@ -28,15 +28,51 @@ Sin comprobar todavía contra una cifra publicada (los tabulados del CNGMD 2025 
 estos conteos por estado): pendiente abajo. Lo que sí se revisó es que el perfil de
 Guadalajara y Autlán muestre lo mismo que la tabla cruda.
 
+## Catastro, predial y protección civil (sesión 32)
+
+```bash
+python -m mapo_core.cli cngmd /crudos/municipales/cngmd2025
+```
+
+Con una carpeta, `cli cngmd` lee de sus zips (`cngmd.GOBIERNO`) y reemplaza
+`fuente_cngmd_gobierno`, una fila por municipio y variable: la cifra en `valor` o, si no
+hay, la respuesta en `respuesta`. Si en la carpeta está también el zip de planeación, lo
+carga igual. Crudos en `~/srv/mapo-crudos/municipales/cngmd2025/` de Pixilate, con
+`MANIFIESTO.tsv` y la lista de los 130 zips (`lista_datos_abiertos.json`, de la API de
+descarga masiva con `tipodocto=12`).
+
+| Variable | Tabla y columna | Qué es |
+|---|---|---|
+| `predios_padron` | m2s13p26 `totalca1` | predios inscritos en el padrón catastral o fiscal |
+| `actualizacion_masiva` | m2s13p30 `rensnn1` | si hizo actualización masiva del padrón |
+| `predios_actualizados_pct` | m2s13p32 `totalpo1` | % de predios actualizados en el año |
+| `predial_cobra` | m2s13p53 `autorimp_a` | quién cobró el predial: el municipio, el estado o nadie |
+| `predial_programado`, `predial_recaudado`, `predial_recaudacion_pct` | m2s13p55 | ley de ingresos, cobrado y % que declara |
+| `valor_catastral_pct` | m2s13p64 `totalpo1` | valor catastral como % del comercial, promedio |
+| `pc_personal`, `pc_personal_mujeres` | m4s9p2 | personal de la Unidad Municipal de Protección Civil |
+| `pc_eventos` | m4s13p1 `totalca1` | eventos atendidos por algún fenómeno perturbador |
+
+Estatus en lugar de cifra (readme de los datos abiertos): `NA` no aplica, `NSS` sin
+elementos para responder, `ND` información no disponible, `NP` no publicable. El predial
+trae además `NS` (155 municipios), que el readme no lista: se toma como "no se sabe", el
+código 9 de los catálogos. Nunca se vuelven cero; un texto que no es cifra ni estatus
+detiene la carga.
+
+**Validación (2026-12-02), contra los tabulados (`tabulados/` en los crudos):**
+
+- Predios en el padrón: 41,824,573 de 1,824 municipios, idéntico al cuadro 2.13.14.
+  Guadalajara 485,584; Zapopan 539,128.
+- Personal de protección civil: 27,579 contra 27,484 del cuadro 7. La diferencia, 95, es
+  exactamente Azcapotzalco (41) y Milpa Alta (51), que el tabulado marca `ND` y los datos
+  abiertos traen, y 25004 (3), en blanco en el tabulado.
+- Valor catastral contra comercial, % de recaudación: Guadalajara 77 % y 100 %, Zapopan
+  74 % y 92 %, Acatlán de Juárez 40 % y 56 %, iguales a los cuadros 2.13.31 y 2.13.27.
+- **El predial esperado trae errores de captura:** Santiago, N.L., declara 28,939 millones
+  (cobró 186) y Nicolás Romero 11,084 (cobró 106, y dice 96 % de recaudación). En 156
+  municipios lo cobrado entre lo esperado no cuadra con su propio porcentaje. Por eso no se
+  suma entre municipios y el perfil avisa cuando no cuadra (`cngmd.predial_no_cuadra`).
+
 ## Pendiente
 
-- Comparar los conteos por instrumento contra los tabulados del CNGMD 2025.
-- Catastro y predial (padrón, cuentas pagadas, actualización catastral) y protección civil
-  (personal), que pedía la 28: cada tabla con su cuestionario a la mano. Ya bajados
-  (2026-12-02) a `~/srv/mapo-crudos/municipales/cngmd2025/` de Pixilate, con su
-  `MANIFIESTO.tsv`: los 7 zips del módulo 2, sección XIII (`imp_predial`,
-  `proceso_padron`, `carto_inspeccion`, `valua_vincula`, `est_org_cap`,
-  `tics_resg_info` y su aplicabilidad), los 14 del módulo 4 (protección civil, entre
-  ellos `recu_huma`, `atlas_riesgos` y `evento_atendido`) y los tabulados de catastro,
-  gestión territorial y protección civil (`tabulados/`). La lista completa de los 130
-  zips, en `lista_datos_abiertos.json` (API de descarga masiva, `tipodocto=12`).
+- Comparar los conteos por instrumento contra los tabulados del CNGMD 2025 (cuadros de
+  `cngmd2025_gest_terr.xlsx`, ya bajado).

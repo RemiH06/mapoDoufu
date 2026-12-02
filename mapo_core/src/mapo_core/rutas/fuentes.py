@@ -16,6 +16,7 @@ TABLAS_CITABLES = {
     "denue": ("fuente_denue_negocios", True),
     "municipios": ("municipios", True),
     "eic2025": ("fuente_eic2025_vivienda", True),
+    "eic2025_movilidad": ("fuente_eic2025_movilidad", True),
     "sniiv": ("fuente_sniiv_financiamiento", True),
     "shf": ("fuente_shf_ipv", False),
     "envi": ("fuente_envi2020_entidad", False),
@@ -25,6 +26,7 @@ TABLAS_CITABLES = {
     "efipem": ("fuente_efipem_municipal", True),
     "rezago": ("fuente_rezago_social_ageb", True),
     "cngmd": ("fuente_cngmd_planeacion", True),
+    "cngmd_gobierno": ("fuente_cngmd_gobierno", True),
 }
 
 

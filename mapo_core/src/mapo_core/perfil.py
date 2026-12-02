@@ -18,7 +18,7 @@ import json
 
 from psycopg.rows import dict_row
 
-from mapo_core import accesibilidad, cngmd, consultas, efipem, imss_asegurados, rezago_social
+from mapo_core import accesibilidad, cngmd, consultas, efipem, eic2025, imss_asegurados, rezago_social
 from mapo_core import zona as zona_comun
 from mapo_core.enigh_resumen import DIAS_POR_TRIMESTRE, _percentil_ponderado, _promedio_ponderado
 
@@ -282,20 +282,6 @@ async def _precio_enteros(conn, muns: list[str]) -> dict | None:
     return await precio_oferta(conn, await filas_de(conn, f"""
         SELECT c.cvegeo AS clave, 'ageb' AS tipo, 1.0::float AS peso, {datos_sql('c.datos_json', ('TVIVPARHAB',))} AS d
         FROM fuente_censo_poblacion c WHERE c.nivel = 'ageb' AND {por_clave('c')}""", params_muns(muns)))
-
-
-async def tenencia(conn, municipios: list[dict]) -> list[dict]:
-    """Propias y rentadas por municipio (Intercensal 2025), hasta 12 municipios."""
-    if len(municipios) > 12:
-        return []
-    filas = await filas_de(conn, f"""
-        SELECT cve_ent || cve_mun AS mun, indicador, valor FROM fuente_eic2025_vivienda
-        WHERE nivel = 'municipio' AND {por_clave()} AND indicador IN ('PCN_VPH_PROPIA', 'PCN_VPH_ALQUI')""",
-        params_muns([m["cvegeo"] for m in municipios]))
-    valor = {(f["mun"], f["indicador"]): f["valor"] for f in filas}
-    return [{"nombre": m["nombre"], "propias": valor.get((m["cvegeo"], "PCN_VPH_PROPIA")),
-             "rentadas": valor.get((m["cvegeo"], "PCN_VPH_ALQUI"))}
-            for m in municipios if (m["cvegeo"], "PCN_VPH_PROPIA") in valor]
 
 
 def _primer_numero(texto: str) -> int:
@@ -640,7 +626,7 @@ async def perfil(pool, z: dict) -> dict | None:
         viv = vivienda(censo)
         if viv is not None:
             viv["precio"] = await _precio_enteros(conn, muns) if entera else await precio_oferta(conn, b["lugares"])
-            viv["tenencia"] = await tenencia(conn, resuelta["municipios"])
+            viv["tenencia"] = await eic2025.tenencia(conn, resuelta["municipios"])
         # Los delitos son de los municipios: su tasa va sobre la gente de los municipios.
         de_muns = b["lugares"] if entera else await lugares_enteros(conn, muns)
         salida = {
@@ -656,6 +642,8 @@ async def perfil(pool, z: dict) -> dict | None:
             "consumo": await consumo(conn, muns),
             "seguridad": await seguridad(conn, muns, Censo([(u["d"], 1.0) for u in de_muns]).total("POBTOT")),
             "plano": await plano(conn, z, resuelta, entera),
+            "movilidad": await eic2025.movilidad(conn, resuelta["municipios"]),
+            "gobierno": await cngmd.gobierno(conn, muns),
         }
         if uno is None:
             salida |= {"empleo_formal": await empleo(conn, muns),

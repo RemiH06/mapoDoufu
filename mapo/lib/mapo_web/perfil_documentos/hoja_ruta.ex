@@ -17,6 +17,7 @@ defmodule MapoWeb.PerfilDocumentos.HojaRuta do
 
     assigns =
       assign(assigns,
+        movilidad: assigns.perfil["movilidad"] || [],
         calculados: Enum.filter(servicios, & &1["calculado"]),
         sin: Enum.reject(servicios, & &1["calculado"])
       )
@@ -72,10 +73,44 @@ defmodule MapoWeb.PerfilDocumentos.HojaRuta do
       </p>
 
       <p class="fuente">CLUES, DENUE, GTFS y OSM · OSRM a pie, sobre el censo 2020</p>
+
+      <section :if={@movilidad != []} class="anexo" aria-labelledby="t-mov">
+        <h3 id="t-mov">Cómo llega la gente al trabajo, 2025</h3>
+        <.nivel perfil={@perfil} de="por_municipio" />
+        <table class="libro">
+          <thead>
+            <tr>
+              <th>Municipio</th>
+              <th class="n" title="Tarda más de una hora">+1 h</th>
+              <th class="n" title="Camión, autobús, combi o colectivo">Camión</th>
+              <th class="n" title="Automóvil o camioneta">Auto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={m <- @movilidad}>
+              <td>{m["nombre"]}</td>
+              <td class="n" title={poco_preciso(m["cv_mas_1h"])}>
+                {dato(m["trabajo_mas_1h"], 1)}{if poco_preciso(m["cv_mas_1h"]), do: "*"}
+              </td>
+              <td class="n">{dato(m["trabajo_camion"], 1)}</td>
+              <td class="n">{dato(m["trabajo_auto"], 1)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="falta">
+          Más de 1 h: de cada 100 personas ocupadas de 12 años y más. Camión (con autobús, combi y colectivo) y auto: de cada 100 que se trasladan; una persona puede usar más de un medio. Es muestra: * marca un coeficiente de variación mayor a 15 %.
+        </p>
+        <p class="fuente">INEGI · Encuesta Intercensal 2025</p>
+      </section>
       {render_slot(@inner_block)}
     </article>
     """
   end
+
+  defp poco_preciso(cv) when is_number(cv) and cv > 15,
+    do: "Poco preciso: coeficiente de variación de #{cifra(cv, 1)} %"
+
+  defp poco_preciso(_cv), do: nil
 
   defp titulo_servicio(%{"cerca_pct" => nil} = s), do: s["titulo"]
 

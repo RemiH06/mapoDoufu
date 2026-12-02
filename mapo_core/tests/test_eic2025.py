@@ -59,3 +59,13 @@ def test_muestra_insuficiente_es_nulo_con_nota_no_cero():
 def test_sin_los_32_estados_no_carga():
     with pytest.raises(eic2025.ArchivoInvalido, match="32 estados"):
         eic2025.leer(_zip(estados=31))
+
+
+def test_un_bloque_con_principio_y_fin_solo_trae_ese_tramo():
+    filas = eic2025.leer(_zip(), "POBTOT", "POBTOT")
+    assert {f["indicador"] for f in filas} == {"POBTOT"}
+
+
+def test_sin_la_columna_del_bloque_no_carga():
+    with pytest.raises(eic2025.ArchivoInvalido, match="PCN_POCUP_OMED"):
+        eic2025.leer(_zip(), *eic2025.BLOQUES["fuente_eic2025_movilidad"])

@@ -14,15 +14,23 @@ Guadalajara entero, no de la zona").
 |---|---|---|
 | Población | Censo 2020, rezago social de CONEVAL | la zona |
 | Vivienda | Censo 2020, precio de oferta del IIEG | la zona; propias y rentadas (Intercensal 2025), el municipio |
-| Servicios a pie | Minutos de [accesibilidad.md](accesibilidad.md) | la zona |
+| Servicios a pie | Minutos de [accesibilidad.md](accesibilidad.md); cómo llega la gente al trabajo (Intercensal 2025) | la zona; el traslado, el municipio |
 | Negocios | DENUE | la zona; Censos Económicos, el municipio |
 | Gasto de los hogares | ENIGH | el estado; la muestra del municipio, como referencia |
 | Incidencia delictiva | SESNSP | el municipio |
 | Empleo | IMSS; ENOE | el municipio; el estado |
-| Hacienda | EFIPEM, CNGMD | el municipio |
+| Hacienda | EFIPEM; CNGMD (planeación, catastro y predial, protección civil) | el municipio |
 
 - **Varios municipios se suman** (delitos, puestos, unidades). La hacienda va por municipio con
   su último año reportado, y la suma solo lleva a los que reportaron el último.
+- **Lo que va por municipio no se suma:** propias y rentadas y el traslado al trabajo (más de
+  una hora, en camión, en auto) son una tabla con un renglón por municipio, hasta 12, con la
+  etiqueta "Cada municipio por separado". El traslado marca con * un CV de más de 15 %.
+- **Catastro, predial y protección civil (CNGMD):** de un municipio, cada cifra como la
+  declaró o su respuesta ("no se sabe", "sin elementos para responder"); de varios, la suma
+  de predios, predial cobrado, personal y eventos de los que dieron cifra, diciendo cuántos.
+  El predial esperado no se suma (errores de captura de miles de millones) y, si el esperado
+  y el cobrado no cuadran con el porcentaje que el municipio declaró, se avisa.
 - **La ENOE no se suma entre estados:** si la zona toca varios, se dice.
 - **Un año de SESNSP incompleto** va rayado y sin tasa por habitante.
 - **Lo reservado por INEGI** no es cero: se dice en cuántos lugares. Las razones (viviendas con

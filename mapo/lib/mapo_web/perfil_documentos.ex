@@ -105,6 +105,12 @@ defmodule MapoWeb.PerfilDocumentos do
   defp texto_nivel(_zona, "zona"), do: %{frase: "De la zona", ajeno?: false}
   defp texto_nivel(_zona, "estado"), do: %{frase: "De todo el estado", ajeno?: true}
 
+  # Una tabla con un renglón por municipio no es una suma.
+  defp texto_nivel(%{"entera" => true, "municipios" => [_, _ | _]}, "por_municipio"),
+    do: %{frase: "Cada municipio por separado", ajeno?: false}
+
+  defp texto_nivel(zona, "por_municipio"), do: texto_nivel(zona, "municipios")
+
   defp texto_nivel(zona, "municipios") do
     nombres = Enum.map(zona["municipios"] || [], & &1["nombre"])
 

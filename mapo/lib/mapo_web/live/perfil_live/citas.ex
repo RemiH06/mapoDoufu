@@ -42,8 +42,10 @@ defmodule MapoWeb.PerfilLive.Citas do
       si(v["tenencia"] not in [nil, []], {"eic2025", "2025"})
   end
 
-  defp fuentes(_p, "servicios"),
-    do: [{"clues", nil}, {"denue", nil}, {"osm", nil}, {"censo", "2020"}]
+  defp fuentes(p, "servicios"),
+    do:
+      [{"clues", nil}, {"denue", nil}, {"osm", nil}, {"censo", "2020"}] ++
+        si(p["movilidad"] not in [nil, []], {"eic2025", "2025"})
 
   defp fuentes(p, "comercio") do
     e = p["economia"]
@@ -70,7 +72,7 @@ defmodule MapoWeb.PerfilLive.Citas do
     pl = p["planeacion"]
 
     si(h, {"efipem", h && texto(h["anio"])}) ++
-      si(pl, {"cngmd", pl && texto(pl["anio"] || 2024)})
+      si(pl || p["gobierno"], {"cngmd", "2024"})
   end
 
   defp fuentes(_p, _documento), do: []

@@ -1,7 +1,9 @@
 """Censo Nacional de Gobiernos Municipales y Demarcaciones Territoriales 2025 de
-INEGI (sesión 28): por ahora, los instrumentos de planeación territorial de cada
-municipio en 2024 (plan de desarrollo urbano, atlas de riesgos, programa de
-movilidad...), si existían, si se publicaron y su vigencia. Ver docs/fuentes/cngmd.md.
+INEGI: los instrumentos de planeación territorial de cada municipio en 2024 (sesión
+28: plan de desarrollo urbano, atlas de riesgos, programa de movilidad...), y desde
+la sesión 32 unas cuantas cifras de catastro, predial y protección civil (padrón,
+predial esperado y cobrado, predios actualizados, valor catastral contra comercial,
+personal y eventos atendidos). Ver docs/fuentes/cngmd.md.
 
 Cada respuesta se guarda como la da el municipio, con sus códigos de "no se sabe" o
 "información no disponible": nunca se vuelven "no".
@@ -22,6 +24,32 @@ RESPUESTAS = {"0": "no aplica", "1": "sí", "2": "no", "9": "no se sabe",
               "97": "sin elementos para responder", "98": "información no disponible"}
 # Los que se muestran siempre, aunque la respuesta sea "no".
 PRINCIPALES = (1, 9, 10, 8, 15)
+
+# Catastro, predial y protección civil: (zip, tabla, columna, variable, catálogo o None
+# si es cifra). Los zips son `conjunto_de_datos_<zip>_cngmd2025_csv.zip`.
+AUTORIDAD_PREDIAL = {**RESPUESTAS, "1": "el municipio", "2": "el estado", "3": "no se cobró"}
+GOBIERNO = (
+    ("proceso_padron", "m2s13p26", "totalca1", "predios_padron", None),
+    ("proceso_padron", "m2s13p30", "rensnn1", "actualizacion_masiva", RESPUESTAS),
+    ("proceso_padron", "m2s13p32", "totalpo1", "predios_actualizados_pct", None),
+    ("imp_predial", "m2s13p53", "autorimp_a", "predial_cobra", AUTORIDAD_PREDIAL),
+    ("imp_predial", "m2s13p55", "totalca1", "predial_programado", None),
+    ("imp_predial", "m2s13p55", "totalca2", "predial_recaudado", None),
+    ("imp_predial", "m2s13p55", "totalpo1", "predial_recaudacion_pct", None),
+    ("valua_vincula", "m2s13p64", "totalpo1", "valor_catastral_pct", None),
+    ("recu_huma", "m4s9p2", "sexostt", "pc_personal", None),
+    ("recu_huma", "m4s9p2", "sexos2", "pc_personal_mujeres", None),
+    ("evento_atendido", "m4s13p1", "totalca1", "pc_eventos", None),
+)
+# Las que se suman cuando la zona tiene varios municipios; los porcentajes no, ni el
+# predial esperado: trae errores de captura de miles de millones (Santiago, N.L., declara
+# 28,939 millones; docs/fuentes/cngmd.md) que se comerían cualquier suma.
+SUMABLES = ("predios_padron", "predial_recaudado", "pc_personal", "pc_eventos")
+# Lo que INEGI escribe en lugar de una cifra (readme de los datos abiertos). `NS` no
+# viene en el readme pero sí en el predial (155 municipios): es "no se sabe", como el
+# código 9 de los catálogos.
+ESTATUS = {"NA": "no aplica", "NSS": "sin elementos para responder", "NS": "no se sabe",
+           "ND": "información no disponible", "NP": "no publicable"}
 
 
 class ArchivoInvalido(Exception):
@@ -76,6 +104,106 @@ async def cargar(pool: AsyncConnectionPool, ruta: Path) -> dict:
     return {"municipios": len({(f["cve_ent"], f["cve_mun"]) for f in filas}), "renglones": len(filas),
             "con_plan_desarrollo_urbano": sum(f["existio"] == "sí" for f in pdu),
             "con_atlas_riesgos": sum(f["existio"] == "sí" for f in filas if f["instrumento"] == 9)}
+
+
+def _celda(texto: str | None, catalogo: dict | None) -> tuple[float | None, str | None]:
+    """(valor, respuesta): una cifra va en valor; un código o un estatus, en respuesta."""
+    texto = (texto or "").strip()
+    if texto in ("", "NULL"):
+        return None, None
+    if catalogo is not None:
+        return None, catalogo.get(texto, texto)
+    if texto in ESTATUS:
+        return None, ESTATUS[texto]
+    try:
+        return float(texto), None
+    except ValueError:
+        raise ArchivoInvalido(f"cifra ilegible: {texto!r}") from None
+
+
+def leer_gobierno(carpeta: Path) -> list[dict]:
+    """Una fila por municipio y variable de `GOBIERNO`, de los zips de `carpeta`."""
+    salida = []
+    for tema, tabla, columna, variable, catalogo in GOBIERNO:
+        ruta = carpeta / f"conjunto_de_datos_{tema}_cngmd2025_csv.zip"
+        if not ruta.exists():
+            raise ArchivoInvalido(f"falta {ruta.name}")
+        with zipfile.ZipFile(ruta) as z:
+            filas = list(csv.DictReader(io.StringIO(_texto(z, f"/{tabla}_cngmd2025.csv"))))
+        if filas and columna not in filas[0]:
+            raise ArchivoInvalido(f"{tabla} no trae la columna {columna}")
+        if len(filas) < 2_400:
+            raise ArchivoInvalido(f"{tabla}: solo {len(filas)} municipios")
+        for f in filas:
+            valor, respuesta = _celda(f[columna], catalogo)
+            salida.append({"cve_ent": f["cve_ent"].zfill(2), "cve_mun": f["cve_mun"].zfill(3),
+                           "variable": variable, "valor": valor, "respuesta": respuesta})
+    return salida
+
+
+async def cargar_gobierno(pool: AsyncConnectionPool, carpeta: Path) -> dict:
+    filas = leer_gobierno(carpeta)
+    columnas = ["cve_ent", "cve_mun", "variable", "valor", "respuesta"]
+    async with pool.connection() as conn:
+        async with conn.transaction():
+            await conn.execute("DELETE FROM fuente_cngmd_gobierno")
+            async with conn.cursor() as cur:
+                async with cur.copy(f"COPY fuente_cngmd_gobierno ({', '.join(columnas)}) FROM STDIN") as copia:
+                    for f in filas:
+                        await copia.write_row([f[c] for c in columnas])
+    resumen = {"municipios": len({(f["cve_ent"], f["cve_mun"]) for f in filas}), "renglones": len(filas)}
+    for v in SUMABLES:
+        con = [f["valor"] for f in filas if f["variable"] == v and f["valor"] is not None]
+        resumen[v] = {"reportaron": len(con), "suma": sum(con)}
+    return resumen
+
+
+async def cargar_ruta(pool: AsyncConnectionPool, ruta: Path) -> dict:
+    """Un zip: instrumentos de planeación. Una carpeta: catastro, predial y protección
+    civil, y si está en ella, también el zip de planeación."""
+    if not ruta.is_dir():
+        return await cargar(pool, ruta)
+    resumen = {"gobierno": await cargar_gobierno(pool, ruta)}
+    if (plan := ruta / Path(URL).name).exists():
+        resumen["planeacion"] = await cargar(pool, plan)
+    return resumen
+
+
+def predial_no_cuadra(datos: dict) -> bool:
+    """Si lo cobrado entre lo esperado se aleja más de 20 puntos del porcentaje que el
+    mismo municipio declaró (156 municipios: Nicolás Romero declara 96 % y sus cifras
+    dan 1 %). Las cifras se muestran igual, con el aviso."""
+    p, r, pct = (datos.get(v, {}).get("valor") for v in
+                 ("predial_programado", "predial_recaudado", "predial_recaudacion_pct"))
+    if not p or r is None or pct is None:
+        return False
+    return abs(100 * r / p - pct) > 20
+
+
+async def gobierno(conn, muns: list[str]) -> dict | None:
+    """Catastro, predial y protección civil de la zona. Un municipio: cada variable con
+    su cifra o su respuesta. Varios: la suma de las cifras sumables, diciendo cuántos
+    municipios dieron cifra, y quién cobra el predial en cuántos. None si la tabla
+    está vacía."""
+    cur = await conn.execute(
+        """SELECT cve_ent || cve_mun, variable, valor, respuesta FROM fuente_cngmd_gobierno
+           WHERE cve_ent || cve_mun = ANY(%s)""", (muns,))
+    filas = await cur.fetchall()
+    if not filas:
+        cur = await conn.execute("SELECT 1 FROM fuente_cngmd_gobierno LIMIT 1")
+        return {"anio": 2024, "sin_dato": True} if await cur.fetchone() else None
+    if len(muns) == 1:
+        datos = {v: {"valor": valor, "respuesta": r} for _, v, valor, r in filas}
+        return {"anio": 2024, "varios": False, "datos": datos, "predial_no_cuadra": predial_no_cuadra(datos)}
+    sumas = {}
+    for v in SUMABLES:
+        con = [valor for _, var, valor, _ in filas if var == v and valor is not None]
+        sumas[v] = {"valor": sum(con) if con else None, "reportaron": len(con)}
+    cobra: dict[str, int] = {}
+    for _, v, _, r in filas:
+        if v == "predial_cobra" and r:
+            cobra[r] = cobra.get(r, 0) + 1
+    return {"anio": 2024, "varios": True, "municipios": len(muns), "sumas": sumas, "predial_cobra": cobra}
 
 
 async def municipio(pool: AsyncConnectionPool, cve_ent: str, cve_mun: str) -> dict | None:

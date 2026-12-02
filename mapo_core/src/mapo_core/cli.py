@@ -157,10 +157,10 @@ async def _eic2025(args) -> None:
 
     await inicializar_esquema()
     try:
-        zonas = await eic2025.descargar(Path(args.archivo).read_bytes() if args.archivo else None)
+        resumen = await eic2025.descargar(Path(args.archivo).read_bytes() if args.archivo else None)
     except eic2025.ArchivoInvalido as exc:
         raise SystemExit(f"No se cargó nada: {exc}") from None
-    print(f"Intercensal 2025, vivienda: {zonas}")
+    print("\n".join(f"Intercensal 2025, {tabla}: {zonas}" for tabla, zonas in resumen.items()))
 
 
 async def _envi(args) -> None:
@@ -424,7 +424,7 @@ async def _cngmd(args) -> None:
 
     await inicializar_esquema()
     try:
-        resumen = await cngmd.cargar(await get_pool(), Path(args.archivo))
+        resumen = await cngmd.cargar_ruta(await get_pool(), Path(args.archivo))
     except (cngmd.ArchivoInvalido, OSError) as exc:
         raise SystemExit(f"No se cargó nada: {exc}") from None
     print(json.dumps(resumen, ensure_ascii=False))
@@ -551,7 +551,7 @@ async def _status(_args) -> None:
         "entidades", "municipios", "agebs", "localidades", "fuente_censo_poblacion",
         "fuente_denue_negocios", "fuente_enigh_concentradohogar", "fuente_sesnsp_delitos_municipal",
         "fuente_enoe_tasa_desocupacion", "fuente_shf_ipv", "fuente_sniiv_financiamiento",
-        "fuente_eic2025_vivienda", "fuente_envi2020_entidad", "fuente_precio_estimado",
+        "fuente_eic2025_vivienda", "fuente_eic2025_movilidad", "fuente_envi2020_entidad", "fuente_precio_estimado",
         "fuente_acuiferos", "fuente_acuiferos_ordenamientos", "fuente_piezometria", "fuente_renameca_sitios",
         "fuente_repda_descargas", "fuente_retc_establecimientos", "fuente_retc_emisiones", "fuente_siap_agricola",
         "fuente_firms_focos", "fuente_uso_suelo", "fuente_anp", "fuente_sequia_municipal",
@@ -639,7 +639,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_sniiv.set_defaults(fn=_sniiv)
 
     p_eic = subparsers.add_parser(
-        "eic2025", help="Bloque de vivienda de la Intercensal 2025 por municipio (reemplaza el de antes)"
+        "eic2025", help="Bloques de vivienda y movilidad de la Intercensal 2025 por municipio (reemplaza los de antes)"
     )
     p_eic.add_argument("--archivo", default=None, help="ZIP ya bajado (conjunto_de_datos_eic2025_105_csv.zip)")
     p_eic.set_defaults(fn=_eic2025)
@@ -738,9 +738,9 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_cp.set_defaults(fn=_codigos_postales)
 
     p_cngmd = subparsers.add_parser(
-        "cngmd", help="Instrumentos de planeación territorial del CNGMD 2025 (reemplaza todo)"
+        "cngmd", help="CNGMD 2025: instrumentos de planeación (un zip) o catastro, predial y protección civil (carpeta)"
     )
-    p_cngmd.add_argument("archivo", help="conjunto_de_datos_ins_plan_ord_jur_cngmd2025_csv.zip")
+    p_cngmd.add_argument("archivo", help="zip de instrumentos de planeación o la carpeta con los zips del CNGMD")
     p_cngmd.set_defaults(fn=_cngmd)
 
     p_precio = subparsers.add_parser(

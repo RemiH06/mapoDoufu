@@ -1,4 +1,4 @@
-"""Encuesta Intercensal 2025 (INEGI): bloque de vivienda por municipio.
+"""Encuesta Intercensal 2025 (INEGI): bloques de vivienda y de movilidad por municipio.
 
 Datos abiertos de "Principales resultados por localidad de 50 000 y más
 habitantes": total nacional, 32 estados, 2,478 municipios y 265 localidades
@@ -7,8 +7,10 @@ que cada indicador viene con cinco renglones: valor, error estándar, límites d
 intervalo y coeficiente de variación. Se guardan juntos, para que nadie lea el
 valor sin su precisión. Ver docs/fuentes/eic2025.md.
 
-Solo se carga el bloque de vivienda (de `VIVPARHAB` al final: tenencia,
-escrituras, materiales, servicios, bienes). `MI` (muestra insuficiente) y `NA`
+Se cargan dos bloques: vivienda (de `VIVPARHAB` al final: tenencia, escrituras,
+materiales, servicios, bienes) y movilidad cotidiana (de `PCN_PASIS_ENT` a
+`PCN_POCUP_OMED`: dónde, cuánto tarda y en qué se traslada a la escuela y al
+trabajo), cada uno en su tabla. `MI` (muestra insuficiente) y `NA`
 (no aplica) quedan como valor nulo con su nota, nunca como cero.
 """
 
@@ -26,6 +28,11 @@ from mapo_core.db import get_pool
 URL = "https://www.inegi.org.mx/contenidos/programas/eic/2025/datosabiertos/conjunto_de_datos_eic2025_105_csv.zip"
 CSV = "conjunto_de_datos/conjunto_datos_eic2025_105.csv"
 PRIMER_INDICADOR = "VIVPARHAB"
+# Tabla de cada bloque: (primer indicador, último o None para ir hasta el final).
+BLOQUES = {
+    "fuente_eic2025_vivienda": (PRIMER_INDICADOR, None),
+    "fuente_eic2025_movilidad": ("PCN_PASIS_ENT", "PCN_POCUP_OMED"),
+}
 FECHA_REFERENCIA = "2025-10-15"
 _ESTIMADORES = {
     "Valor": "valor",
@@ -67,16 +74,18 @@ def _numero(texto: str) -> float | None:
     return float(texto)
 
 
-def leer(zip_bytes: bytes) -> list[dict]:
-    """Una fila por zona e indicador, con los cinco estimadores juntos."""
+def leer(zip_bytes: bytes, desde: str = PRIMER_INDICADOR, hasta: str | None = None) -> list[dict]:
+    """Una fila por zona e indicador de `desde` a `hasta` (incluido), con los cinco
+    estimadores juntos."""
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
         texto = z.read(CSV).decode("latin-1")
     lector = csv.reader(io.StringIO(texto))
     encabezado = next(lector)
-    if PRIMER_INDICADOR not in encabezado or "ESTIMADOR" not in encabezado:
-        raise ArchivoInvalido("El CSV no trae las columnas esperadas (VIVPARHAB, ESTIMADOR).")
+    faltan = [c for c in (desde, hasta, "ESTIMADOR") if c and c not in encabezado]
+    if faltan:
+        raise ArchivoInvalido(f"El CSV no trae las columnas esperadas ({', '.join(faltan)}).")
     ix = {c: i for i, c in enumerate(encabezado)}
-    indicadores = encabezado[ix[PRIMER_INDICADOR]:]
+    indicadores = encabezado[ix[desde]:ix[hasta] + 1 if hasta else None]
 
     zonas: dict[str, dict] = {}
     for r in lector:
@@ -118,9 +127,9 @@ def leer(zip_bytes: bytes) -> list[dict]:
     return filas
 
 
-async def descargar(archivo: bytes | None = None) -> dict[str, int]:
-    """Baja el ZIP (o usa el dado) y reemplaza la tabla en una transacción.
-    Regresa cuántas zonas quedaron por nivel."""
+async def descargar(archivo: bytes | None = None) -> dict[str, dict[str, int]]:
+    """Baja el ZIP (o usa el dado) y reemplaza las dos tablas en una transacción.
+    Regresa, por tabla, cuántas zonas quedaron por nivel."""
     if archivo is None:
         async with httpx.AsyncClient(timeout=600.0, follow_redirects=True) as cliente:
             r = await cliente.get(URL)
@@ -128,20 +137,74 @@ async def descargar(archivo: bytes | None = None) -> dict[str, int]:
             if not r.headers.get("content-type", "").startswith("application/"):
                 raise ArchivoInvalido(f"{URL} no regresó un ZIP (INEGI responde 200 con HTML si no existe).")
             archivo = r.content
-    filas = leer(archivo)
+    bloques = {tabla: leer(archivo, desde, hasta) for tabla, (desde, hasta) in BLOQUES.items()}
 
     columnas = ["cvegeo", "nivel", "cve_ent", "cve_mun", "cve_loc", "nombre", "indicador",
                 "valor", "error_estandar", "lim_inf", "lim_sup", "cv", "nota"]
     pool = await get_pool()
     async with pool.connection() as conn, conn.transaction():
-        await conn.execute("DELETE FROM fuente_eic2025_vivienda")
-        async with conn.cursor().copy(
-            f"COPY fuente_eic2025_vivienda ({', '.join(columnas)}) FROM STDIN"
-        ) as copia:
-            for f in filas:
-                await copia.write_row([f[c] for c in columnas])
+        for tabla, filas in bloques.items():
+            await conn.execute(f"DELETE FROM {tabla}")
+            async with conn.cursor().copy(f"COPY {tabla} ({', '.join(columnas)}) FROM STDIN") as copia:
+                for f in filas:
+                    await copia.write_row([f[c] for c in columnas])
 
-    zonas: dict[str, set] = {}
-    for f in filas:
-        zonas.setdefault(f["nivel"], set()).add(f["cvegeo"])
-    return {nivel: len(c) for nivel, c in zonas.items()}
+    resumen: dict[str, dict[str, int]] = {}
+    for tabla, filas in bloques.items():
+        zonas: dict[str, set] = {}
+        for f in filas:
+            zonas.setdefault(f["nivel"], set()).add(f["cvegeo"])
+        resumen[tabla] = {nivel: len(c) for nivel, c in zonas.items()}
+    return resumen
+
+
+async def tenencia(conn, municipios: list[dict]) -> list[dict]:
+    """Para `/perfil`: propias y rentadas por municipio, hasta 12 municipios."""
+    if len(municipios) > 12:
+        return []
+    cur = await conn.execute(
+        """SELECT cve_ent || cve_mun, indicador, valor FROM fuente_eic2025_vivienda
+           WHERE nivel = 'municipio' AND cve_ent || cve_mun = ANY(%s)
+             AND indicador IN ('PCN_VPH_PROPIA', 'PCN_VPH_ALQUI')""",
+        ([m["cvegeo"] for m in municipios],))
+    valor = {(mun, ind): v for mun, ind, v in await cur.fetchall()}
+    return [{"nombre": m["nombre"], "propias": valor.get((m["cvegeo"], "PCN_VPH_PROPIA")),
+             "rentadas": valor.get((m["cvegeo"], "PCN_VPH_ALQUI"))}
+            for m in municipios if (m["cvegeo"], "PCN_VPH_PROPIA") in valor]
+
+
+# Movilidad de la Intercensal 2025: las columnas del perfil y los indicadores que suman.
+MOVILIDAD = {
+    "trabajo_mas_1h": ("PCN_POCUP_2HOR", "PCN_POCUP_2HYM"),
+    "trabajo_camion": ("PCN_POCUP_TROL",),
+    "trabajo_auto": ("PCN_POCUP_AUTO",),
+    "trabajo_pie": ("PCN_POCUP_CAM",),
+    "escuela_pie": ("PCN_PASIS_CAM",),
+}
+
+
+async def movilidad(conn, municipios: list[dict]) -> list[dict]:
+    """Para `/perfil`: cómo y en cuánto llega la gente al trabajo y a la escuela, por
+    municipio, hasta 12 municipios. Una suma con una parte sin dato (`MI`) es
+    sin dato, nunca la parte que sí hay."""
+    if len(municipios) > 12:
+        return []
+    indicadores = sorted({i for v in MOVILIDAD.values() for i in v})
+    cur = await conn.execute(
+        """SELECT cve_ent || cve_mun, indicador, valor, cv FROM fuente_eic2025_movilidad
+           WHERE nivel = 'municipio' AND cve_ent || cve_mun = ANY(%s) AND indicador = ANY(%s)""",
+        ([m["cvegeo"] for m in municipios], indicadores))
+    datos = {(mun, ind): {"valor": v, "cv": cv} for mun, ind, v, cv in await cur.fetchall()}
+    salida = []
+    for m in municipios:
+        if not any(k[0] == m["cvegeo"] for k in datos):
+            continue
+        fila = {"nombre": m["nombre"]}
+        for clave, partes in MOVILIDAD.items():
+            valores = [datos.get((m["cvegeo"], p), {}).get("valor") for p in partes]
+            fila[clave] = None if None in valores else round(sum(valores), 1)
+        # El CV más alto de las partes: avisa cuando la cifra es poco precisa.
+        cvs = [datos.get((m["cvegeo"], p), {}).get("cv") for p in MOVILIDAD["trabajo_mas_1h"]]
+        fila["cv_mas_1h"] = max((c for c in cvs if c is not None), default=None)
+        salida.append(fila)
+    return salida

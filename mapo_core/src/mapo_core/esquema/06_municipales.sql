@@ -56,3 +56,16 @@ CREATE TABLE IF NOT EXISTS fuente_cngmd_planeacion (
     actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (cve_ent, cve_mun, instrumento)
 );
+
+-- Sesión 32: catastro, predial y protección civil del mismo censo (cngmd.GOBIERNO).
+-- Una cifra va en `valor`; un código o un estatus de INEGI ("no se sabe", "no aplica",
+-- "información no disponible"), en `respuesta`. Nunca un estatus se vuelve cero.
+CREATE TABLE IF NOT EXISTS fuente_cngmd_gobierno (
+    cve_ent     TEXT NOT NULL,
+    cve_mun     TEXT NOT NULL,
+    variable    TEXT NOT NULL,
+    valor       DOUBLE PRECISION,
+    respuesta   TEXT,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (cve_ent, cve_mun, variable)
+);
