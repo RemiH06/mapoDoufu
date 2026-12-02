@@ -75,17 +75,30 @@ Por eso la tabla `colonias` no guarda el CP y el detalle de una colonia no lo mu
 ## Códigos postales de SEPOMEX
 
 Correos de México publica en datos.gob.mx "Códigos postales por entidad federativa": un
-shapefile por estado (`CP_14.zip` para Jalisco), que según quienes lo han usado trae
-solo `d_cp` y el polígono, con licencia CC BY 4.0 (confirmarla en la ficha al bajarlo).
+shapefile por estado con solo `d_cp` y el polígono. Se actualiza cada semestre; la versión
+cargada es la de **octubre de 2026** (32 estados, 35,616 CP), y esa fecha va en la fuente
+de cada zona de CP (`zona.FUENTE_CP`). Licencia CC BY 4.0 según quienes lo han usado:
+confirmarla en la ficha al bajarlo.
 
-- **No se puede bajar con un programa:** `repodatos.atdt.gob.mx` y la API de
-  datos.gob.mx responden 403 de Akamai (2026-11-22), y el Internet Archive no tiene copia
-  de `CP_14.zip`. Se baja a mano desde el navegador a `mapo_core/data/colonias/`.
-- Carga: `python -m mapo_core.cli codigos_postales /app/data/colonias/CP_14.zip [...]`.
-  Reemplaza el estado del nombre del archivo; un CP partido en varios polígonos se une;
-  acepta WGS84 o la Lambert ITRF 2008 y se niega con otra proyección; rellena el cero de
-  la izquierda. Al terminar dice cuántos negocios de DENUE del estado caen dentro del
-  polígono del CP que declaran: esa es la prueba con datos reales antes de dar la fuente
-  por buena.
-- Probado con un shapefile sintético (`tests/test_zona.py`); falta la prueba con el archivo
-  real.
+- **Se baja a mano:** `repodatos.atdt.gob.mx` y la API de datos.gob.mx responden 403 de
+  Akamai a los programas (2026-11-22 y 2026-12-01), y el Internet Archive no tiene copia.
+  Desde el navegador, los 32 zips a `~/srv/mapo-crudos/zonas/sepomex-AAAA-MM/` en
+  Pixilate. No entra en la revisión automática diaria: se carga a mano cada semestre.
+- **Cómo vienen (octubre de 2026):** nombre por abreviatura (`CP_Jal.zip`, `CP_CDMX.zip`,
+  `CP_Qroo.zip`), no por clave. Proyección Lambert con los parámetros de INEGI (paralelos
+  17.5 y 29.5, origen 12, meridiano -102, falso este 2,500,000) pero con datum
+  "D_unknown" sobre el elipsoide WGS84 en vez de ITRF 2008; con esos parámetros la
+  diferencia es de milímetros, así que se lee como EPSG:6372. Un polígono por CP.
+- Carga: `python -m mapo_core.cli codigos_postales /crudos/*.zip`. El estado sale del
+  nombre (clave o abreviatura; `sepomex.ABREVIATURAS_ESTADO`) y se reemplaza entero; un CP
+  partido en varios polígonos se une; acepta WGS84 o la Lambert de INEGI reconocida por
+  sus parámetros, y se niega con otra proyección; rellena el cero de la izquierda. Al
+  terminar dice cuántos negocios de DENUE del estado caen dentro del polígono del CP que
+  declaran.
+- **Validado con datos reales (2026-12-01):** los centroides de 06000, 44160, 45010,
+  64000 y 97000 caen en el Zócalo, el centro de Guadalajara, Zapopan, Monterrey y Mérida;
+  el 44160 en el plano sigue Vallarta, Federalismo, La Paz y Colonias. Ninguna geometría
+  inválida; ningún CP de Jalisco tiene su punto interior fuera de Jalisco. De 401,707
+  negocios de DENUE en Jalisco, el 76.6 % cae dentro de su CP; de los que no, 51,165
+  están a menos de 500 m (la orilla del CP es la calle donde se ubica el negocio), 14,847
+  a más de 2 km (CP mal declarado en DENUE) y 7,628 declaran un CP que no existe.

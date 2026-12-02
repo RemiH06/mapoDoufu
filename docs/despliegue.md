@@ -349,8 +349,8 @@ shapefile de colonias de CONAPO va en `~/srv/mapo-crudos/zonas/` (`fuentes/zonas
 ```bash
 $C run --rm mapo_core python -m mapo_core.cli metropolis
 $C run --rm -v "$HOME/srv/mapo-crudos/zonas:/crudos:ro" mapo_core python -m mapo_core.cli colonias /crudos/imc2020_shp.zip
-# cuando estén los polígonos de SEPOMEX, bajados a mano:
-$C run --rm -v "$HOME/srv/mapo-crudos/zonas:/crudos:ro" mapo_core python -m mapo_core.cli codigos_postales /crudos/CP_14.zip
+# los polígonos de SEPOMEX, bajados a mano cada semestre (los 32 estados):
+$C run --rm -v "$HOME/srv/mapo-crudos/zonas/sepomex-2026-10:/crudos:ro" mapo_core sh -c 'python -m mapo_core.cli codigos_postales /crudos/*.zip'
 ```
 
 ## Dibujo sin huecos (sesión 29e)

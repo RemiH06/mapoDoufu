@@ -66,7 +66,7 @@ nada del navegador se interpola en el SQL.
 | `ent:14` | Estado | Marco Geoestadístico de INEGI |
 | `mun:14039,14120` | Uno o varios municipios, de uno o varios estados (hasta 100) | Unión de los municipios del Marco |
 | `zm:14.1.01` | Metrópoli de *Metrópolis de México 2020* | Unión de sus municipios |
-| `cp:45615` | Código postal | Polígono de SEPOMEX (falta cargarlo, ver abajo) |
+| `cp:45615` | Código postal | Polígono de SEPOMEX, octubre de 2026, los 32 estados (ver abajo) |
 | `col:14098_0135` | Colonia | Cartografía de colonias de CONAPO 2020 |
 | `pol:-103.4,20.66;-103.33,20.66;...` | Polígono dibujado | El dibujo, vértices `lon,lat` con 5 decimales |
 | `cir:-103.35,20.67,2500` | Círculo (centro y radio en metros, de 100 a 25,000) | Buffer en metros |
@@ -128,12 +128,13 @@ la URL se reescribe con `zona=`.
 
 ## Código postal
 
-SEPOMEX (Correos de México) publica los polígonos de CP por estado en datos.gob.mx
-(`CP_14.zip` y uno por estado), pero el sitio les niega la descarga a los programas (403
-de Akamai, igual que su catálogo y su API) y el Internet Archive no los tiene. Se bajan a
-mano desde el navegador y se cargan con `cli codigos_postales`, que al cargar mide cuántos
-negocios de DENUE caen dentro del polígono del CP que declaran. Mientras no estén, el
-selector no ofrece CP y lo dice.
+SEPOMEX (Correos de México) publica los polígonos de CP por estado en datos.gob.mx, uno
+por estado, y los actualiza cada semestre. El sitio les niega la descarga a los programas
+(403 de Akamai, igual que su catálogo y su API) y el Internet Archive no los tiene: se
+bajan a mano desde el navegador y se cargan con `cli codigos_postales`, que al cargar mide
+cuántos negocios de DENUE caen dentro del polígono del CP que declaran. Desde el
+2026-12-01 están los 32 estados, versión de octubre de 2026 (35,616 CP), y la fuente de
+cada zona de CP dice esa fecha. Sin CP cargados, el selector no los ofrece y lo dice.
 
 No se usa el CP de CONAPO: un polígono de CONAPO junta varias colonias de SEPOMEX, y en
 Jalisco da 673 CP contra los 1,631 que declara DENUE. El detalle está en

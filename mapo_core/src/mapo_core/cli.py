@@ -406,12 +406,12 @@ async def _codigos_postales(args) -> None:
     import json
     from pathlib import Path
 
-    from mapo_core import zona
+    from mapo_core import sepomex, zona
 
     await inicializar_esquema()
     for archivo in args.archivos:
         try:
-            print(json.dumps(await zona.cargar_codigos_postales(await get_pool(), Path(archivo)), ensure_ascii=False))
+            print(json.dumps(await sepomex.cargar_codigos_postales(await get_pool(), Path(archivo)), ensure_ascii=False))
         except (zona.ZonaInvalida, OSError, KeyError) as exc:
             raise SystemExit(f"No se cargó {archivo}: {exc}") from None
 
@@ -732,7 +732,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_col.set_defaults(fn=_colonias)
 
     p_cp = subparsers.add_parser(
-        "codigos_postales", help="Polígonos de CP de SEPOMEX, un CP_XX.zip por estado (reemplaza ese estado)"
+        "codigos_postales", help="Polígonos de CP de SEPOMEX, un zip por estado (CP_14.zip o CP_Jal.zip; reemplaza ese estado)"
     )
     p_cp.add_argument("archivos", nargs="+", help="CP_14.zip ... de datos.gob.mx")
     p_cp.set_defaults(fn=_codigos_postales)

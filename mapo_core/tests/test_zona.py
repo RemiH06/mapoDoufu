@@ -1,12 +1,14 @@
 import io
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 import shapefile
 from fastapi.testclient import TestClient
 
 from mapo_core import consultas
+from mapo_core import sepomex
 from mapo_core import zona as z
 from mapo_core.db import get_pool
 from mapo_core.server import app
@@ -152,7 +154,7 @@ async def test_codigos_postales_de_sepomex_y_su_prueba_con_denue(conn, pool_de_u
         "INSERT INTO fuente_denue_negocios (id, nombre, clase_actividad, lat, lon, cve_ent, cve_mun, codigo_postal)"
         " VALUES ('a', 'dentro', 'x', 20.615, -103.385, '14', '039', '44160'),"
         "        ('b', 'fuera de su CP', 'x', 20.615, -103.355, '14', '039', '44160')")
-    resumen = await z.cargar_codigos_postales(pool_de_una_conexion, ruta)
+    resumen = await sepomex.cargar_codigos_postales(pool_de_una_conexion, ruta)
     assert resumen["poligonos"] == 3 and resumen["cps"] == 2
     assert (resumen["denue_negocios"], resumen["denue_en_su_cp"], resumen["denue_parte"]) == (2, 1, 0.5)
     cp = await z.resolver(conn, z.validar("cp:44160"))
@@ -162,7 +164,36 @@ async def test_codigos_postales_de_sepomex_y_su_prueba_con_denue(conn, pool_de_u
     otro = tmp_path / "CP_14b.zip"
     otro.write_bytes(_zip_cp([("44160", (-103.39, 20.61))], prj='PROJCS["UTM_13N",GEOGCS["x"]]'))
     with pytest.raises(z.ZonaInvalida, match="proyección"):
-        await z.cargar_codigos_postales(pool_de_una_conexion, otro)
+        await sepomex.cargar_codigos_postales(pool_de_una_conexion, otro)
+
+
+# El .prj de los archivos de SEPOMEX de 2026: la Lambert de INEGI con datum "D_unknown".
+PRJ_SEPOMEX = (
+    'PROJCS["Lambert_Conformal_Conic",GEOGCS["GCS_WGS_1984",DATUM["D_unknown",SPHEROID["WGS84",6378137,'
+    '298.257223563]],PRIMEM["Greenwich",0],UNIT["Degree",0.017453292519943295]],'
+    'PROJECTION["Lambert_Conformal_Conic"],PARAMETER["standard_parallel_1",17.5],'
+    'PARAMETER["standard_parallel_2",29.5],PARAMETER["latitude_of_origin",12],'
+    'PARAMETER["central_meridian",-102],PARAMETER["false_easting",2500000],'
+    'PARAMETER["false_northing",0],UNIT["Meter",1]]')
+
+
+def test_srid_reconoce_la_lambert_de_inegi_por_sus_parametros():
+    assert sepomex._srid(PRJ_SEPOMEX) == 6372
+    # Otra Lambert (otro meridiano central) no pasa.
+    with pytest.raises(z.ZonaInvalida, match="proyección"):
+        sepomex._srid(PRJ_SEPOMEX.replace('"central_meridian",-102', '"central_meridian",-100'))
+
+
+@pytest.mark.parametrize("nombre, clave", [
+    ("CP_14.zip", "14"), ("CP_Jal.zip", "14"), ("CP_CDMX.zip", "09"), ("CP_Qroo.zip", "23"),
+    ("CP_Qro.zip", "22"), ("CP_BCS.zip", "03"), ("CP_Zac.zip", "32")])
+def test_estado_del_archivo(nombre, clave):
+    assert sepomex._estado_del_archivo(Path(nombre)) == clave
+
+
+def test_estado_del_archivo_desconocido():
+    with pytest.raises(z.ZonaInvalida, match="CP_Jal.zip"):
+        sepomex._estado_del_archivo(Path("CP_Xyz.zip"))
 
 
 @pytest.mark.parametrize("escrito, quiere", [
