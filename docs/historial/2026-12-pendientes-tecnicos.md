@@ -161,3 +161,31 @@ al decimal (cuadros 11 y 13). Pruebas: `test_eic2025.py` (bloques) y
 predial que no cuadra); `mix precommit` con 627 pruebas. En el navegador
 (`scripts/capturas/perfil32.js`): Guadalajara, tres municipios de la ZMG y Nicolás
 Romero, en escritorio, celular y acostado, claro y oscuro, sin desplazamiento lateral.
+
+## Calidad del aire de SINAICA
+
+SINAICA no tiene descarga masiva: su sitio pide una estación, un parámetro y hasta dos
+años a la vez, y regresa los datos dentro de una página. `scripts/sinaica/bajar.py`
+hace esas consultas (las mismas que el paquete de R `rsinaica`), una por segundo y
+reanudable, y deja en los crudos el catálogo nacional y las horas de un estado. Corre en
+Pixilate como trabajo de Bakery (`job.ps1 start sinaica`): lanzado con `nohup` desde una
+sesión de SSH murió al cerrarse la sesión de WSL. `cli ambiental --fuente sinaica` guarda
+las estaciones con su punto y, por día, horas con valor, promedio, mínimo, máximo y
+cuántas horas fueron cero o negativas, cada fila con su unidad
+(`../fuentes/sinaica.md`). Datos crudos: los validados de INECC llegan con años de
+atraso. Sin pantalla todavía.
+
+**Bugs reales:**
+
+- La primera carga se detuvo por llave repetida: cada bloque de dos años trae también el
+  primer día del siguiente. Se juntan los bloques y se quitan las horas repetidas.
+- Los crudos traen horas imposibles (ozono de 2.16e35 ppm, PM2.5 de 985 por saturación,
+  negativos) con las mismas banderas que las buenas: un promedio de ozono de 2024 salió
+  de 10^31 ppm. Ahora cada parámetro tiene un rango físico (`sinaica.RANGOS`); lo de
+  fuera no entra al promedio y se cuenta en `horas_fuera`.
+
+**Validación:** el día de más PM10 de 2024 es Las Pintas, 2024-01-19, el mismo que da
+la numeralia IMECA de Jalisco como máximo del año (`../fuentes/sinaica.md`). Pruebas:
+`test_sinaica.py` (hora vacía, negativa e imposible fuera del promedio, 985 como
+saturación, día sin horas válidas sin promedio, día encimado entre bloques, parcial solo
+si falta el completo, estación fuera de México sin punto, carpeta sin catálogo).

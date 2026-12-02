@@ -191,3 +191,37 @@ CREATE TABLE IF NOT EXISTS fuente_defunciones_municipal (
     PRIMARY KEY (anio_registro, cve_ent, cve_mun, causa, sexo, edad_grupo)
 );
 CREATE INDEX IF NOT EXISTS idx_defun_mun ON fuente_defunciones_municipal (cve_ent, cve_mun);
+
+-- Sesión 32: calidad del aire de SINAICA (INECC), datos crudos sin validar
+-- (docs/fuentes/sinaica.md). El catálogo completo del país y, por día, el resumen de
+-- las horas de cada estación y parámetro, con su unidad. Nunca un índice.
+CREATE TABLE IF NOT EXISTS fuente_sinaica_estaciones (
+    id              INTEGER PRIMARY KEY,   -- id de estación de SINAICA
+    nombre          TEXT NOT NULL,
+    codigo          TEXT,
+    red_id          INTEGER,
+    cve_ent         TEXT,                  -- estadoId y municipioId que da SINAICA
+    cve_mun         TEXT,
+    elevacion       DOUBLE PRECISION,
+    fecha_ini_datos DATE,
+    fecha_fin_datos DATE,
+    parametros      TEXT[] NOT NULL,       -- lo que mide (O3, PM2.5, ...)
+    geom            geometry(Point, 4326), -- NULL si la coordenada cae fuera de México
+    actualizado     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_sinaica_estaciones_geom ON fuente_sinaica_estaciones USING gist (geom);
+
+CREATE TABLE IF NOT EXISTS fuente_sinaica_diario (
+    estacion_id        INTEGER NOT NULL,
+    parametro          TEXT NOT NULL,
+    fecha              DATE NOT NULL,
+    unidad             TEXT,
+    horas              INTEGER NOT NULL,   -- horas dentro de rango ese día (de 24)
+    promedio           DOUBLE PRECISION,   -- de esas horas; NULL si ninguna quedó
+    minimo             DOUBLE PRECISION,
+    maximo             DOUBLE PRECISION,
+    horas_cero         INTEGER NOT NULL,   -- dentro de rango pero en cero: no es aire limpio
+    horas_fuera        INTEGER NOT NULL,   -- fuera del rango físico (sinaica.RANGOS): no cuentan
+    actualizado        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (estacion_id, parametro, fecha)
+);

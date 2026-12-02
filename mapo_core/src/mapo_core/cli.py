@@ -517,6 +517,7 @@ AMBIENTALES = {
     "anp": ("ambiental_territorio", "cargar_anp"),
     "sequia": ("ambiental_municipal", "cargar_sequia"),
     "defunciones": ("ambiental_municipal", "cargar_defunciones"),
+    "sinaica": ("sinaica", "cargar"),
 }
 
 
@@ -548,14 +549,13 @@ async def _status(_args) -> None:
     await inicializar_esquema()
     pool = await get_pool()
     tablas = [
-        "entidades", "municipios", "agebs", "localidades", "fuente_censo_poblacion",
-        "fuente_denue_negocios", "fuente_enigh_concentradohogar", "fuente_sesnsp_delitos_municipal",
-        "fuente_enoe_tasa_desocupacion", "fuente_shf_ipv", "fuente_sniiv_financiamiento",
-        "fuente_eic2025_vivienda", "fuente_eic2025_movilidad", "fuente_envi2020_entidad", "fuente_precio_estimado",
-        "fuente_acuiferos", "fuente_acuiferos_ordenamientos", "fuente_piezometria", "fuente_renameca_sitios",
-        "fuente_repda_descargas", "fuente_retc_establecimientos", "fuente_retc_emisiones", "fuente_siap_agricola",
-        "fuente_firms_focos", "fuente_uso_suelo", "fuente_anp", "fuente_sequia_municipal",
-        "fuente_defunciones_municipal", "fuente_imss_asegurados",
+        "entidades", "municipios", "agebs", "localidades", "fuente_censo_poblacion", "fuente_denue_negocios",
+        "fuente_enigh_concentradohogar", "fuente_sesnsp_delitos_municipal", "fuente_enoe_tasa_desocupacion",
+        "fuente_shf_ipv", "fuente_sniiv_financiamiento", "fuente_eic2025_vivienda", "fuente_eic2025_movilidad",
+        "fuente_envi2020_entidad", "fuente_precio_estimado", "fuente_acuiferos", "fuente_acuiferos_ordenamientos",
+        "fuente_piezometria", "fuente_renameca_sitios", "fuente_repda_descargas", "fuente_retc_establecimientos",
+        "fuente_retc_emisiones", "fuente_siap_agricola", "fuente_firms_focos", "fuente_uso_suelo", "fuente_anp",
+        "fuente_sequia_municipal", "fuente_defunciones_municipal", "fuente_imss_asegurados", "fuente_sinaica_diario",
     ]
     async with pool.connection() as conn:
         for tabla in tablas:
