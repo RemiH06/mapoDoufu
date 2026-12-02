@@ -257,11 +257,17 @@ async def catalogo(pool: AsyncConnectionPool) -> dict[str, Fuente]:
 
 
 async def ultimas(pool: AsyncConnectionPool) -> dict[str, dict]:
-    """La última revisión de cada fuente."""
+    """La última revisión de cada fuente. Vacío si nunca hubo una: el servidor no crea
+    tablas, y `fuentes_revisiones` nace con la primera revisión (inicializar_esquema)."""
+    import psycopg
+
     async with pool.connection() as conn:
-        cursor = await conn.execute(
-            """SELECT DISTINCT ON (fuente) fuente, revisado_en, resultado
-               FROM fuentes_revisiones ORDER BY fuente, revisado_en DESC""")
+        try:
+            cursor = await conn.execute(
+                """SELECT DISTINCT ON (fuente) fuente, revisado_en, resultado
+                   FROM fuentes_revisiones ORDER BY fuente, revisado_en DESC""")
+        except psycopg.errors.UndefinedTable:
+            return {}
         return {f: {"revisado_en": r.isoformat(), "resultado": res} for f, r, res in await cursor.fetchall()}
 
 

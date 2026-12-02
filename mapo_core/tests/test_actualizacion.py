@@ -118,3 +118,10 @@ def test_una_recarga_vacia_la_memoria_del_buscador():
     zonas._guardados["x"] = ([], {})
     interno._olvidar_resultados()
     assert not patrones._guardados and not zonas._guardados
+
+
+@pytest.mark.asyncio
+async def test_sin_tabla_de_revisiones_no_truena(conn, pool_de_una_conexion):
+    # Recién desplegado, el servidor responde antes de que exista la tabla.
+    await conn.execute("DROP TABLE fuentes_revisiones")
+    assert await act.ultimas(pool_de_una_conexion) == {}
