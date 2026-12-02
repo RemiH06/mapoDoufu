@@ -46,9 +46,10 @@ están a horas de la escuela que tienen. Por eso las escuelas se calculan solo d
 AGEB urbanos, y la gente de las localidades sin AGEB se dice aparte ("viven en 500
 localidades sin AGEB: no se calculan"), nunca como lejos.
 
-Para cubrir el campo hace falta la escuela por localidad de la SEP: su consulta da
-escuelas por localidad (por nombre, sin clave) y por tipo educativo. Pendiente en
-`steps.md`.
+Para cubrir el campo hace falta la escuela por localidad de la SEP. El Catálogo de
+Centros de Trabajo (`cnct2026.csv` en `datos.gob.mx`) es la candidata; falta abrirlo y
+ver si trae localidad y coordenadas. Solo se baja en navegador (el servidor bloquea a
+los programas). Pendiente en `steps.md`.
 
 ## Cómo se calcula
 

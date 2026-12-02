@@ -252,7 +252,9 @@ se urbanizó sigue como agrícola.
 - **Red hidrográfica 1:50 000 y aguas subterráneas 1:250 000 (INEGI):** sin
   liga fija. La red de OSM que ya usa OSRM puede servir para los ríos.
 - **Calidad del aire (SINAICA):** sin descarga masiva encontrada.
-- **Escuelas:** DENUE ya las trae. El catálogo de la SEP no tiene descarga.
+- **Escuelas:** DENUE ya las trae, casi solo en lo urbano. El Catálogo de Centros de
+  Trabajo de la SEP sí se descarga (CSV nacional 2026 en `datos.gob.mx`), pero solo
+  en navegador (`../producto/pipeline-datos.md`).
 
 ## Antes de cargar
 

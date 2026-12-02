@@ -32,4 +32,11 @@ Guadalajara y Autlán muestre lo mismo que la tabla cruda.
 
 - Comparar los conteos por instrumento contra los tabulados del CNGMD 2025.
 - Catastro y predial (padrón, cuentas pagadas, actualización catastral) y protección civil
-  (personal), que pedía la 28: cada tabla con su cuestionario a la mano.
+  (personal), que pedía la 28: cada tabla con su cuestionario a la mano. Ya bajados
+  (2026-12-02) a `~/srv/mapo-crudos/municipales/cngmd2025/` de Pixilate, con su
+  `MANIFIESTO.tsv`: los 7 zips del módulo 2, sección XIII (`imp_predial`,
+  `proceso_padron`, `carto_inspeccion`, `valua_vincula`, `est_org_cap`,
+  `tics_resg_info` y su aplicabilidad), los 14 del módulo 4 (protección civil, entre
+  ellos `recu_huma`, `atlas_riesgos` y `evento_atendido`) y los tabulados de catastro,
+  gestión territorial y protección civil (`tabulados/`). La lista completa de los 130
+  zips, en `lista_datos_abiertos.json` (API de descarga masiva, `tipodocto=12`).
