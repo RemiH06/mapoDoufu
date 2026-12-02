@@ -138,6 +138,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Modularidad: un módulo por acetato, un router por dominio y avisos de tamaño, diciembre 2026](historial/2026-12-modularidad.md)
 - [Última pasada de seguridad: topes de memoria, tiempo y consultas por cuenta, diciembre 2026](historial/2026-12-seguridad.md)
 - [`/mapa` sin cuenta, con tope de consultas por IP, diciembre 2026](historial/2026-12-mapa-sin-cuenta.md)
+- [Códigos postales de SEPOMEX de los 32 estados, octubre de 2026, diciembre 2026](historial/2026-12-sepomex.md)
 
 ## Gaiarda
 
