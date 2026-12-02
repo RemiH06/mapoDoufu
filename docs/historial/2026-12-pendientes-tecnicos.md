@@ -90,3 +90,13 @@ habitantes, con tres cifras significativas: con dos decimales, 2 renglones entre
 población de Guadalajara salían 0.0. Validado contra la base de pruebas: Guadalajara da
 1,385,629 personas, 73,785 con discapacidad, 408,824 sin afiliación, 396,574 viviendas
 con agua dentro y 70.4 negocios por 1,000 habitantes.
+
+## Más apodos de municipios
+
+18 apodos nuevos en `municipios_alias.csv`: cinco de Jalisco (Atotonilco, Encarnación,
+Jalos, Ojuelos, San Juan) y los primeros de otros estados (Neza, Tlalne, Tlalnepantla,
+Ecatepec, Naucalpan, Izcalli, GAM, San Pedro, Escobedo, San Nicolás, San Miguel,
+Dolores). Cada clave se comprobó contra `municipios` de la base de pruebas; Tijuana y
+Juárez (Chihuahua) quedaron fuera porque su municipio no salió en esa consulta y no se
+comprobó la clave. Prueba: los apodos de otro estado no se cuelan y el nombre completo
+gana al apodo.

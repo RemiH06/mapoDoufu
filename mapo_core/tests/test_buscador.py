@@ -50,6 +50,17 @@ def test_preguntas_de_la_especificacion():
             assert plantilla[clave] == valor, (texto, clave)
 
 
+def test_apodos_de_municipios_de_otros_estados_y_el_nombre_completo_gana():
+    edomex = [("058", "Nezahualcóyotl"), ("104", "Tlalnepantla de Baz"), ("033", "Ecatepec de Morelos")]
+    plantilla = buscador.interpretar("¿Cuántas farmacias hay en Neza y Tlalne?", "15", edomex)["plantilla"]
+    assert plantilla["municipios"] == ["058", "104"]
+    # Un apodo de otro estado no se cuela.
+    assert buscador.interpretar("farmacias en neza", "14", MUNICIPIOS)["plantilla"]["municipios"] == []
+    # "San Juan de los Lagos" entero gana a "san juan" y a "lagos".
+    assert _entender("farmacias en San Juan de los Lagos")["plantilla"]["municipios"] == ["073"]
+    assert _entender("farmacias en San Juan")["plantilla"]["municipios"] == ["073"]
+
+
 def test_lo_que_falta_se_pide():
     assert _entender("¿Cuántas farmacias hay a 10 minutos de aquí?")["faltan"] == ["punto"]
     assert _entender("¿Dónde faltan servicios públicos?")["faltan"] == ["rubro", "municipios"]

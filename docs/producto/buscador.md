@@ -375,7 +375,12 @@ no se genera en vivo:
   cada una con su sector, rubro, `sector_publico` y `origen` (de dónde salió
   la asignación).
 - `municipios_alias.csv`: cómo le dice la gente a municipios de nombre
-  largo ("Tlaquepaque", "Ciudad Guzmán", "Vallarta"). Por estado.
+  largo ("Tlaquepaque", "Ciudad Guzmán", "Vallarta"). Por estado: un apodo solo
+  vale en su estado. Desde la sesión 32 trae también los de nombre largo de la
+  Ciudad de México, Estado de México, Nuevo León y Guanajuato ("Neza", "Tlalne",
+  "Izcalli", "GAM", "San Pedro", "Escobedo", "San Miguel", "Dolores"), con cada
+  clave comprobada contra el marco. Se busca por palabra entera y el nombre más
+  largo gana: "San Juan de los Lagos" no se lee como "San Juan" más "Lagos".
 
 La llave es el nombre exacto de la clase, porque `BuscarEntidad` de
 DENUE no trae el código SCIAN.
