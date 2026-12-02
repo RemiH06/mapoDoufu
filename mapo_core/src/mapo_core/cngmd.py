@@ -40,11 +40,31 @@ GOBIERNO = (
     ("recu_huma", "m4s9p2", "sexostt", "pc_personal", None),
     ("recu_huma", "m4s9p2", "sexos2", "pc_personal_mujeres", None),
     ("evento_atendido", "m4s13p1", "totalca1", "pc_eventos", None),
+    ("servicio_agua_red_publica", "servagua", "pobl_prc", "agua_cobertura_pct", None),
+    ("servicio_agua_red_publica", "servagua", "tot_pres", "agua_prestadores", None),
+    ("rec_rsu", "servicio", "porc_pbl", "basura_cobertura_pct", None),
+    ("rec_rsu", "servicio", "basu_ton", "basura_ton_dia", None),
+    ("rec_rsu", "servicio", "vehi_tot", "basura_vehiculos", None),
+)
+# Tablas con varias filas por municipio (una por planta, punto de descarga, sitio o tipo
+# de toma): (zip, tabla, columna, variable, "suma" o "conteo", filtro (columna, valor)).
+# Un municipio que no aparece en la tabla no tiene fila: no se dice cero sin saberlo.
+AGREGADOS = (
+    ("administracion", "servmedi", "num_tom", "tomas_servicio_medido", "suma", None),
+    ("administracion", "cuotafij", "num_toma", "tomas_cuota_fija", "suma", None),
+    ("tratamiento_aguas_residuales", "plnttrat", "id_tra", "plantas_tratamiento_operando", "conteo", ("tra_oper", "1")),
+    # El diccionario dice "gasto potabilizado": es el caudal tratado, en l/s.
+    ("tratamiento_aguas_residuales", "plnttrat", "cau_trat", "tratamiento_ls", "suma", ("tra_oper", "1")),
+    ("aguas_residuales_sin_tratamiento", "aguaresd", "id_resd", "descargas_sin_tratar", "conteo", None),
+    ("aguas_residuales_sin_tratamiento", "aguaresd", "res_caud", "descargas_sin_tratar_ls", "suma", None),
+    ("disp_final_rsu", "sdfn", "id_sdfn", "sitios_disposicion_final", "conteo", None),
 )
 # Las que se suman cuando la zona tiene varios municipios; los porcentajes no, ni el
 # predial esperado: trae errores de captura de miles de millones (Santiago, N.L., declara
 # 28,939 millones; docs/fuentes/cngmd.md) que se comerían cualquier suma.
-SUMABLES = ("predios_padron", "predial_recaudado", "pc_personal", "pc_eventos")
+SUMABLES = ("predios_padron", "predial_recaudado", "pc_personal", "pc_eventos", "basura_ton_dia",
+            "tomas_servicio_medido", "tomas_cuota_fija", "plantas_tratamiento_operando", "tratamiento_ls",
+            "descargas_sin_tratar", "descargas_sin_tratar_ls", "sitios_disposicion_final")
 # Lo que INEGI escribe en lugar de una cifra (readme de los datos abiertos). `NS` no
 # viene en el readme pero sí en el predial (155 municipios): es "no se sabe", como el
 # código 9 de los catálogos.
@@ -121,17 +141,48 @@ def _celda(texto: str | None, catalogo: dict | None) -> tuple[float | None, str 
         raise ArchivoInvalido(f"cifra ilegible: {texto!r}") from None
 
 
-def leer_gobierno(carpeta: Path) -> list[dict]:
-    """Una fila por municipio y variable de `GOBIERNO`, de los zips de `carpeta`."""
+def _tabla(carpeta: Path, tema: str, tabla: str, columnas: tuple[str, ...]) -> list[dict]:
+    ruta = carpeta / f"conjunto_de_datos_{tema}_cngmd2025_csv.zip"
+    if not ruta.exists():
+        raise ArchivoInvalido(f"falta {ruta.name}")
+    with zipfile.ZipFile(ruta) as z:
+        filas = list(csv.DictReader(io.StringIO(_texto(z, f"/{tabla}_cngmd2025.csv"))))
+    faltan = [col for col in columnas if filas and col not in filas[0]]
+    if faltan:
+        raise ArchivoInvalido(f"{tabla} no trae la columna {', '.join(faltan)}")
+    return filas
+
+
+def _agregar(filas: list[dict], columna: str, variable: str, operacion: str, filtro) -> list[dict]:
+    """Suma o cuenta por municipio. Una suma sin ninguna cifra queda con la respuesta de
+    la primera fila (`no se sabe`...), no en cero."""
+    por: dict[tuple[str, str], list] = {}
+    for f in filas:
+        if filtro and f.get(filtro[0], "").strip() != filtro[1]:
+            continue
+        por.setdefault((f["cve_ent"].zfill(2), f["cve_mun"].zfill(3)), []).append(f[columna])
     salida = []
+    for (ent, mun), celdas in por.items():
+        if operacion == "conteo":
+            valor, respuesta = float(len(celdas)), None
+        else:
+            leidas = [_celda(t, None) for t in celdas]
+            cifras = [v for v, _ in leidas if v is not None]
+            valor = sum(cifras) if cifras else None
+            respuesta = None if cifras else next((r for _, r in leidas if r), None)
+        salida.append({"cve_ent": ent, "cve_mun": mun, "variable": variable, "valor": valor, "respuesta": respuesta})
+    return salida
+
+
+def leer_gobierno(carpeta: Path) -> list[dict]:
+    """Una fila por municipio y variable de `GOBIERNO` y de `AGREGADOS`, de los zips de
+    `carpeta`."""
+    salida = []
+    for tema, tabla, columna, variable, operacion, filtro in AGREGADOS:
+        salida += _agregar(_tabla(carpeta, tema, tabla, (columna, *(filtro[:1] if filtro else ()))),
+                           columna, variable, operacion, filtro)
     for tema, tabla, columna, variable, catalogo in GOBIERNO:
-        ruta = carpeta / f"conjunto_de_datos_{tema}_cngmd2025_csv.zip"
-        if not ruta.exists():
-            raise ArchivoInvalido(f"falta {ruta.name}")
-        with zipfile.ZipFile(ruta) as z:
-            filas = list(csv.DictReader(io.StringIO(_texto(z, f"/{tabla}_cngmd2025.csv"))))
-        if filas and columna not in filas[0]:
-            raise ArchivoInvalido(f"{tabla} no trae la columna {columna}")
+        filas = _tabla(carpeta, tema, tabla, (columna,))
         if len(filas) < 2_400:
             raise ArchivoInvalido(f"{tabla}: solo {len(filas)} municipios")
         for f in filas:

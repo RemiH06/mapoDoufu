@@ -223,3 +223,17 @@ ciclones del SINA, que es una lista sin trayectoria.
 en Jalisco como categoría 4), Roslyn 2022 y Gilberto 1988 como en el registro histórico.
 Los toques en tierra caen sobre la costa y a veces fuera del polígono del estado: se
 busca por distancia. Pruebas: `test_ciclones.py`.
+
+## Agua y basura del CNGMD
+
+Con los 130 zips del CNGMD 2025 ya bajados, el cargador de gobierno suma cifras de agua
+potable, drenaje y residuos: cobertura de agua y de recolección, tomas con medidor y de
+cuota fija, plantas de tratamiento en operación y su caudal, descargas sin tratar,
+toneladas de basura al día y sitios de disposición final. Las tablas con una fila por
+planta, punto o tipo de toma se suman o cuentan por municipio (`cngmd.AGREGADOS`); un
+municipio que no aparece no queda en cero. En el perfil, anexo "Agua y basura" de la
+cuenta pública.
+
+**Validación:** plantas en operación (2,353) y descargas sin tratar (6,079) idénticas a los
+tabulados de INEGI. Pruebas: `test_cngmd_gobierno.py` (suma con estatus sin cifra, conteo
+con filtro). Capturas `perfil32d` en escritorio y celular, sin desplazamiento lateral.

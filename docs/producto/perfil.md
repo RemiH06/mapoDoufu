@@ -26,7 +26,7 @@ Guadalajara entero, no de la zona").
 - **Lo que va por municipio no se suma:** propias y rentadas y el traslado al trabajo (más de
   una hora, en camión, en auto) son una tabla con un renglón por municipio, hasta 12, con la
   etiqueta "Cada municipio por separado". El traslado marca con * un CV de más de 15 %.
-- **Catastro, predial y protección civil (CNGMD):** de un municipio, cada cifra como la
+- **Catastro, predial, protección civil, agua y basura (CNGMD):** de un municipio, cada cifra como la
   declaró o su respuesta ("no se sabe", "sin elementos para responder"); de varios, la suma
   de predios, predial cobrado, personal y eventos de los que dieron cifra, diciendo cuántos.
   El predial esperado no se suma (errores de captura de miles de millones) y, si el esperado

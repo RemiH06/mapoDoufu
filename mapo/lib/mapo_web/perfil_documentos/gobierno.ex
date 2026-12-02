@@ -39,6 +39,22 @@ defmodule MapoWeb.PerfilDocumentos.Gobierno do
       <p class="falta">Suma de los municipios que dieron cifra; entre paréntesis, cuántos fueron.</p>
       <p class="fuente">INEGI · Censo Nacional de Gobiernos Municipales 2025</p>
     </section>
+    <section class="anexo" aria-labelledby="t-agua">
+      <h3 id="t-agua">Agua y basura, {@g["anio"]}</h3>
+      <dl>
+        <dt>Tomas con medidor que se cobra</dt>
+        <dd>{suma(@g, "tomas_servicio_medido", 0)}</dd>
+        <dt>Tomas con cuota fija</dt>
+        <dd>{suma(@g, "tomas_cuota_fija", 0)}</dd>
+        <dt>Plantas de tratamiento operando</dt>
+        <dd>{suma(@g, "plantas_tratamiento_operando", 0)}</dd>
+        <dt>Descargas de drenaje sin tratar</dt>
+        <dd>{suma(@g, "descargas_sin_tratar", 0)}</dd>
+        <dt>Basura recolectada, toneladas al día</dt>
+        <dd>{suma(@g, "basura_ton_dia", 0)}</dd>
+      </dl>
+      <p class="fuente">INEGI · Censo Nacional de Gobiernos Municipales 2025</p>
+    </section>
     """
   end
 
@@ -82,6 +98,31 @@ defmodule MapoWeb.PerfilDocumentos.Gobierno do
       </dl>
       <p class="fuente">INEGI · Censo Nacional de Gobiernos Municipales 2025</p>
     </section>
+    <section class="anexo" aria-labelledby="t-agua">
+      <h3 id="t-agua">Agua y basura, {@g["anio"]}</h3>
+      <dl>
+        <dt>Población con agua de la red</dt>
+        <dd>{uno(@g, "agua_cobertura_pct", :pct)}</dd>
+        <dt>Prestadores del servicio de agua</dt>
+        <dd>{uno(@g, "agua_prestadores", 0)}</dd>
+        <dt>Tomas con medidor que se cobra</dt>
+        <dd>{uno(@g, "tomas_servicio_medido", 0)}</dd>
+        <dt>Tomas con cuota fija</dt>
+        <dd>{uno(@g, "tomas_cuota_fija", 0)}</dd>
+        <dt>Plantas de tratamiento operando</dt>
+        <dd>{uno(@g, "plantas_tratamiento_operando", 0)}{litros(@g, "tratamiento_ls")}</dd>
+        <dt>Descargas de drenaje sin tratar</dt>
+        <dd>{uno(@g, "descargas_sin_tratar", 0)}{litros(@g, "descargas_sin_tratar_ls")}</dd>
+        <dt>Población con recolección de basura</dt>
+        <dd>{uno(@g, "basura_cobertura_pct", :pct)}</dd>
+        <dt>Basura recolectada, toneladas al día</dt>
+        <dd>{uno(@g, "basura_ton_dia", 1)}</dd>
+      </dl>
+      <p class="falta">
+        Lo que declaró el municipio. "Sin dato" en plantas o descargas: el municipio no reportó ninguna, que no es lo mismo que decir cero.
+      </p>
+      <p class="fuente">INEGI · Censo Nacional de Gobiernos Municipales 2025</p>
+    </section>
     """
   end
 
@@ -111,6 +152,13 @@ defmodule MapoWeb.PerfilDocumentos.Gobierno do
     if is_number(v),
       do: "#{formatear(v, decimales)} (#{n} de #{g["municipios"]} municipios)",
       else: "ningún municipio dio cifra"
+  end
+
+  defp litros(g, variable) do
+    case g["datos"][variable] do
+      %{"valor" => v} when is_number(v) -> ", #{dato(v, 0)} l/s"
+      _ -> ""
+    end
   end
 
   defp mujeres(g) do

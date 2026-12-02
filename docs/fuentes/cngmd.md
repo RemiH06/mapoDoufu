@@ -1,8 +1,8 @@
 # Censo Nacional de Gobiernos Municipales 2025 (INEGI)
 
 Lo que cada municipio declara de su propio gobierno en 2024. De sus 130 tablas, Mapo carga
-los instrumentos de planeación territorial y, desde la sesión 32, once cifras de catastro,
-predial y protección civil. En `/perfil`, al pie del papel "Hacienda municipal".
+los instrumentos de planeación territorial y, desde la sesión 32, cifras de catastro y
+predial, protección civil, agua potable, drenaje y basura. En `/perfil`, al pie del papel "Hacienda municipal".
 
 - **Dónde:** datos abiertos por tema; la tabla de instrumentos de planeación es
   `https://www.inegi.org.mx/contenidos/programas/cngmd/2025/datosabiertos/conjunto_de_datos_ins_plan_ord_jur_cngmd2025_csv.zip`
@@ -51,6 +51,19 @@ descarga masiva con `tipodocto=12`).
 | `valor_catastral_pct` | m2s13p64 `totalpo1` | valor catastral como % del comercial, promedio |
 | `pc_personal`, `pc_personal_mujeres` | m4s9p2 | personal de la Unidad Municipal de Protección Civil |
 | `pc_eventos` | m4s13p1 `totalca1` | eventos atendidos por algún fenómeno perturbador |
+| `agua_cobertura_pct`, `agua_prestadores` | servagua `pobl_prc`, `tot_pres` | % de población con agua de la red; cuántos prestadores |
+| `basura_cobertura_pct`, `basura_ton_dia`, `basura_vehiculos` | servicio (rec_rsu) `porc_pbl`, `basu_ton`, `vehi_tot` | % con recolección; toneladas diarias recolectadas; vehículos |
+
+Y de tablas con varias filas por municipio, sumadas o contadas (`cngmd.AGREGADOS`); un
+municipio que no aparece en la tabla no tiene fila, porque no reportar ninguna planta no
+es decir cero:
+
+| Variable | Tabla | Qué es |
+|---|---|---|
+| `tomas_servicio_medido`, `tomas_cuota_fija` | servmedi, cuotafij | tomas cobradas por medidor o por cuota fija, todos los tipos |
+| `plantas_tratamiento_operando`, `tratamiento_ls` | plnttrat (`tra_oper` = 1) | plantas de aguas residuales en operación y su caudal tratado (l/s; el diccionario dice "potabilizado", copiado de la tabla de potabilizadoras) |
+| `descargas_sin_tratar`, `descargas_sin_tratar_ls` | aguaresd | puntos de descarga de drenaje sin tratamiento y su caudal |
+| `sitios_disposicion_final` | sdfn | rellenos y tiraderos reportados |
 
 Estatus en lugar de cifra (readme de los datos abiertos): `NA` no aplica, `NSS` sin
 elementos para responder, `ND` información no disponible, `NP` no publicable. El predial
@@ -71,6 +84,12 @@ detiene la carga.
   (cobró 186) y Nicolás Romero 11,084 (cobró 106, y dice 96 % de recaudación). En 156
   municipios lo cobrado entre lo esperado no cuadra con su propio porcentaje. Por eso no se
   suma entre municipios y el perfil avisa cuando no cuadra (`cngmd.predial_no_cuadra`).
+
+- Agua y basura (2026-12-02), contra `tabulados/cngmd2025_agua_saneam.xlsx`: 2,353
+  plantas de tratamiento en operación (cuadro 38) y 6,079 puntos de descarga sin tratar
+  (cuadro 43), idénticos. Basura recolectada: 114,185 toneladas diarias de 1,940
+  municipios; Guadalajara 1,278.8. Guadalajara: 98 % con agua de la red, 929,594 tomas
+  con medidor y 190,408 de cuota fija, 8 plantas (159 l/s), 13 descargas sin tratar.
 
 ## Pendiente
 
