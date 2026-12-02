@@ -136,6 +136,21 @@ defmodule Mapo.Sesiones do
     Phoenix.PubSub.unsubscribe(Mapo.PubSub, topico_sesion(sesion_id))
   end
 
+  @doc """
+  Manda a quienes ven la sesión la vista de `/mapa` de alguien (sesión 32): la
+  ruta con sus acetatos, que arma el servidor desde sus assigns
+  (`MapoWeb.MapaLive.Url`). Nadie recibe una ruta escrita a mano, y quien la abre
+  la valida como cualquier enlace. Solo miembros del equipo.
+  """
+  def compartir_vista(%Scope{} = scope, %Sesion{} = sesion, "/mapa" <> _ = ruta) do
+    if Teams.role_in_team(scope, sesion.team_id) do
+      vista = %{de: scope.user.email, user_id: scope.user.id, ruta: ruta}
+      broadcast_sesion(sesion.id, {:vista_compartida, vista})
+    else
+      {:error, :sin_permiso}
+    end
+  end
+
   defp broadcast_sesion(sesion_id, mensaje) do
     Phoenix.PubSub.broadcast(Mapo.PubSub, topico_sesion(sesion_id), mensaje)
   end

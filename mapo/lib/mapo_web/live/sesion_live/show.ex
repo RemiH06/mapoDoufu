@@ -48,6 +48,7 @@ defmodule MapoWeb.SesionLive.Show do
 
         <Presentes.presentes presentes={@presentes} />
       </section>
+      <Marcas.vista_ofrecida vista={@vista_ofrecida} sesion={@sesion} />
     </Layouts.app>
     """
   end
@@ -77,6 +78,7 @@ defmodule MapoWeb.SesionLive.Show do
        topico: topico,
        lapiz: lapiz,
        herramienta: "punto",
+       vista_ofrecida: nil,
        presentes: Presentes.lista(topico, scope.user.id),
        anotaciones_json: Enum.map(anotaciones, &Anotacion.a_mapa/1)
      )}

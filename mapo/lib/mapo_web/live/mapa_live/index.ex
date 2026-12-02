@@ -81,6 +81,7 @@ defmodule MapoWeb.MapaLive.Index do
         marcas={@marcas}
         presentes={@presentes}
         yo={@cuenta? && @current_scope.user.email}
+        vista={@vista_ofrecida}
       />
 
       <section
@@ -348,6 +349,7 @@ defmodule MapoWeb.MapaLive.Index do
        presentes: [],
        rubros_catalogo: nil,
        herramienta: "punto",
+       vista_ofrecida: nil,
        marcas: %{},
        url_params: [],
        reconstruida?: false,
@@ -397,7 +399,7 @@ defmodule MapoWeb.MapaLive.Index do
 
   # Marcas, sesiones y la descarga son de quien tiene cuenta.
   def handle_event(evento, _params, %{assigns: %{cuenta?: false}} = socket)
-      when evento in ~w(elegir_sesion lamina) or Marcas.evento_de_marca(evento),
+      when evento in ~w(elegir_sesion lamina compartir_vista) or Marcas.evento_de_marca(evento),
       do: {:noreply, socket}
 
   def handle_event("elegir_sesion", %{"sesion" => id}, socket) do
@@ -447,6 +449,9 @@ defmodule MapoWeb.MapaLive.Index do
        fuentes_por_capa: por_capa
      }, socket}
   end
+
+  def handle_event("compartir_vista", _params, socket),
+    do: {:noreply, Marcas.compartir(socket, ruta_mapa(params_url(socket.assigns)))}
 
   def handle_event(evento, params, socket) when Marcas.evento_de_marca(evento) do
     {:noreply, Marcas.evento(evento, params, socket)}
@@ -559,9 +564,14 @@ defmodule MapoWeb.MapaLive.Index do
 
       is_nil(previa) and is_nil(nueva) ->
         cond do
-          is_nil(id) -> socket
-          socket.assigns.cuenta? -> put_flash(socket, :error, "Esa sesión no es de tus equipos.")
-          true -> put_flash(socket, :error, "Entra con tu cuenta para ver las marcas de tu equipo.")
+          is_nil(id) ->
+            socket
+
+          socket.assigns.cuenta? ->
+            put_flash(socket, :error, "Esa sesión no es de tus equipos.")
+
+          true ->
+            put_flash(socket, :error, "Entra con tu cuenta para ver las marcas de tu equipo.")
         end
 
       true ->

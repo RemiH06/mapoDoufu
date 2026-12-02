@@ -63,6 +63,11 @@ srv/mapo-pruebas/scripts/pruebas/dc.sh exec -T mapo mix precommit"` (las
 variables se pasan con `-- env MAPO_CORREO=... bash ...`). Sin `--cd ~`, `wsl`
 arranca en la carpeta de Windows.
 
+Las pruebas de `mapo` corren de cuatro en cuatro (`test/test_helper.exs`; `MAX_CASES`
+lo cambia): comparten la VM de WSL con producción, y con una por núcleo la VM se trabó
+el 2026-12-02 (producción dio 530 hasta `wsl --shutdown` y `schtasks /run /tn
+bakery-wsl-debian`). Si se va a correr algo pesado, mirar antes `free -g` en WSL.
+
 `capturas.sh` corre los scripts de `scripts/capturas/` en la imagen de
 Playwright de la misma versión que `package.json` (trae Chromium; no hace
 falta Node en WSL), en la red del contenedor de `mapo` y por

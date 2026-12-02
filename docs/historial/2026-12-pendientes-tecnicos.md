@@ -101,3 +101,23 @@ Juárez (Chihuahua) quedaron fuera: el marco de municipios tiene diez estados (0
 13, 14, 15, 19, 21, 26, 29 y 31) y Baja California y Chihuahua no están, así que su
 clave no se pudo comprobar ni el buscador las usaría. Prueba: los apodos de otro estado no se cuelan y el nombre completo
 gana al apodo.
+
+## Compartir la vista de `/mapa` en una sesión
+
+"Compartir mi vista" en la cinta "Tus marcas" manda por el PubSub de la sesión la ruta de
+lo que se ve (la misma del enlace permanente, armada por el servidor). A los demás no se
+les cambia el mapa: les sale un aviso para abrirla, en `/mapa` y en `/sesiones/:id`
+(`MapoWeb.Marcas.vista_ofrecida/1`). Se descartó aplicar la vista sola en todos: dos
+personas moviendo acetatos a la vez se pelearían el mapa. Detalle en
+`../producto/marcas.md`.
+
+**Validación:** `compartir_test.exs` (llega a las dos vistas de la otra persona, no a la
+propia, "Ahora no" lo quita, solo miembros y solo rutas de `/mapa`). En el navegador, con
+dos cuentas del mismo equipo: la compañera vio el aviso en `/mapa` y en la sesión y al
+abrirlo quedó en `/mapa?zona=mun:14039&municipios=1&sesion=2`, la misma vista. El aviso
+tapaba las pestañas de los acetatos y se subió.
+
+**Incidente:** al correr las pruebas, la VM de WSL de Pixilate se trabó (12 GB tomados y
+2 GB libres en Windows) y producción dio 530 un rato. Se recuperó con `wsl --shutdown` y la
+tarea `bakery-wsl-debian`; los contenedores volvieron solos. Desde entonces las pruebas de
+`mapo` corren con `--max-cases 4` (`docs/desarrollo.md`).

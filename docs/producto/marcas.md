@@ -59,6 +59,20 @@ seis personas se repite. Las marcas de quien ya no está en el equipo salen en g
   cianotipia. Distancia entre cualquier par (CIE76): 29 con visión normal, 19 con
   deuteranopía y 18 con protanopía en claro; 36, 22 y 22 en oscuro.
 
+## Compartir la vista
+
+En la cinta "Tus marcas" de `/mapa`, con una sesión elegida, "Compartir mi vista" manda a
+quien tenga abierta esa sesión (en `/mapa` o en `/sesiones/:id`) la vista de quien la
+comparte: zona, acetatos, escalas y lo demás que guarda el enlace permanente
+(`citar.md`, "Qué guarda la URL"; sin los datos propios, que no van en la URL). La ruta la
+arma el servidor desde lo que se está viendo (`MapoWeb.MapaLive.Url`) y viaja por el
+PubSub de la sesión (`Sesiones.compartir_vista/3`), solo entre miembros del equipo.
+
+A quien la recibe no se le cambia nada solo: le sale un aviso abajo al centro, "X compartió
+su vista del mapa", con "Verla" (abre `/mapa` con esa ruta y la misma sesión, y se valida
+como cualquier enlace) y "Ahora no". Así dos personas no se pelean el mapa. Quien comparte
+no recibe su propio aviso. Treinta por hora por cuenta.
+
 ## Límites
 
 - Con el trazo elegido, el plano no se arrastra con el ratón: se acerca con la rueda y se

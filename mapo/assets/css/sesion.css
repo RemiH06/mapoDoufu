@@ -318,4 +318,23 @@
       border-bottom: 1.5px solid var(--text);
     }
   }
+
+  /* Vista compartida en la sesión (MapoWeb.Marcas.vista_ofrecida): abajo al
+     centro, sobre el plano, en /mapa y en /sesiones/:id; por encima de las
+     pestañas de los acetatos de /mapa, que van pegadas abajo. */
+  .vista-ofrecida {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 1001;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    max-width: min(36rem, calc(100vw - 24px));
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1.5px solid var(--text);
+  }
 }

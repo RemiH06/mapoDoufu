@@ -116,4 +116,4 @@ function carpeta(nombre) {
   return dir;
 }
 
-module.exports = { BASE, conectado, quieto, iniciar, iniciarSinIds, entrar, porCadaVista, carpeta };
+module.exports = { BASE, conectado, quieto, iniciar, iniciarSinIds, entrar, descubrir, porCadaVista, carpeta };

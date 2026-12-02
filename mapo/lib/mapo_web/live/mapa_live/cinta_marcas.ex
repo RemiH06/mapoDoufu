@@ -17,6 +17,7 @@ defmodule MapoWeb.MapaLive.CintaMarcas do
   attr :marcas, :map, required: true
   attr :presentes, :list, required: true
   attr :yo, :any, required: true, doc: "el correo de quien ve; false sin cuenta"
+  attr :vista, :map, default: nil, doc: "vista compartida por otra persona de la sesión"
 
   def cinta_marcas(assigns) do
     ~H"""
@@ -34,10 +35,12 @@ defmodule MapoWeb.MapaLive.CintaMarcas do
       </div>
 
       <p :if={!@yo} class="cinta-texto">
-        Las marcas se guardan en una sesión de equipo. <.link
+        Las marcas se guardan en una sesión de equipo.
+        <.link
           navigate={~p"/users/log-in"}
           class="enlace"
-        >Entra</.link> o <.link navigate={~p"/users/register"} class="enlace">crea una cuenta</.link>.
+        >Entra</.link>
+        o <.link navigate={~p"/users/register"} class="enlace">crea una cuenta</.link>.
       </p>
 
       <p :if={@yo && @sesiones == []} class="cinta-texto">
@@ -78,9 +81,16 @@ defmodule MapoWeb.MapaLive.CintaMarcas do
           Abrir la sesión
         </.link>
       </p>
+      <p :if={@sesion} class="cinta-texto">
+        <button type="button" id="compartir-vista" phx-click="compartir_vista" class="enlace">
+          Compartir mi vista
+        </button>
+        con quien tenga abierta la sesión: las mismas capas, zona y escalas.
+      </p>
       <Marcas.lapices :if={@sesion} marcas={@marcas} yo={@yo} />
       <Presentes.presentes :if={@sesion} presentes={@presentes} />
     </section>
+    <Marcas.vista_ofrecida vista={@vista} sesion={@sesion} />
     """
   end
 

@@ -15,6 +15,7 @@ defmodule MapoWeb.Marcas do
 
   import Phoenix.LiveView, only: [push_event: 3, put_flash: 3]
 
+  alias Mapo.Limite
   alias Mapo.Sesiones
   alias Mapo.Sesiones.Anotacion
 
@@ -30,13 +31,35 @@ defmodule MapoWeb.Marcas do
      "Toca cada vértice; el primero cierra."}
   ]
   @claves Enum.map(@herramientas, &elem(&1, 0))
-  @eventos ~w(crear_anotacion editar_anotacion borrar_anotacion elegir_herramienta)
-  @mensajes [:anotacion_creada, :anotacion_actualizada, :anotacion_borrada]
+  @eventos ~w(crear_anotacion editar_anotacion borrar_anotacion elegir_herramienta ignorar_vista)
+  @mensajes [:anotacion_creada, :anotacion_actualizada, :anotacion_borrada, :vista_compartida]
+  @max_compartidas 30
 
   defguard evento_de_marca(evento) when evento in @eventos
 
   defguard mensaje_de_marca(mensaje)
            when is_tuple(mensaje) and tuple_size(mensaje) == 2 and elem(mensaje, 0) in @mensajes
+
+  attr :vista, :map, default: nil, doc: "la última vista compartida por otra persona"
+  attr :sesion, :any, required: true
+
+  @doc """
+  Aviso de una vista compartida en la sesión, en `/mapa` y en `/sesiones/:id`.
+  "Verla" abre `/mapa` con esa ruta y la misma sesión; se navega (no se parcha)
+  porque `/mapa` lee la URL al montar.
+  """
+  def vista_ofrecida(assigns) do
+    ~H"""
+    <div :if={@vista && @sesion} id="vista-ofrecida" class="vista-ofrecida pegado" role="status">
+      <span><b>{@vista.de}</b> compartió su vista del mapa.</span>
+      <.link navigate={con_sesion(@vista.ruta, @sesion)} class="boton chico-doc">Verla</.link>
+      <button type="button" phx-click="ignorar_vista" class="enlace">Ahora no</button>
+    </div>
+    """
+  end
+
+  defp con_sesion(ruta, sesion),
+    do: ruta <> if(String.contains?(ruta, "?"), do: "&", else: "?") <> "sesion=#{sesion.id}"
 
   attr :herramienta, :string, required: true
 
@@ -144,11 +167,38 @@ defmodule MapoWeb.Marcas do
 
   def evento("elegir_herramienta", _params, socket), do: socket
 
+  def evento("ignorar_vista", _params, socket), do: assign(socket, :vista_ofrecida, nil)
+
+  @doc """
+  Comparte con la sesión la vista de `/mapa` de quien la pide (`ruta`, la que
+  arma `MapoWeb.MapaLive.Url`). A quien la recibe no se le cambia nada: le sale
+  un aviso para abrirla (`vista_ofrecida/1`). Treinta por hora por cuenta.
+  """
+  def compartir(%{assigns: %{sesion: nil}} = socket, _ruta), do: socket
+
+  def compartir(socket, ruta) do
+    %{current_scope: scope, sesion: sesion} = socket.assigns
+
+    if Limite.permitir?({:compartir_vista, scope.user.id}, @max_compartidas, 3600) do
+      Sesiones.compartir_vista(scope, sesion, ruta)
+      put_flash(socket, :info, "Tu vista le llegó a quien tenga abierta la sesión.")
+    else
+      put_flash(socket, :error, "Ya compartiste #{@max_compartidas} vistas en una hora.")
+    end
+  end
+
   @doc "Reenvia al hook lo que llega por el PubSub de la sesion."
   def mensaje({:anotacion_creada, anotacion}, socket) do
     socket
     |> update(:marcas, &Map.put(&1, anotacion.id, de_quien(anotacion)))
     |> push_event("nueva_anotacion", Anotacion.a_mapa(anotacion))
+  end
+
+  # La propia no se ofrece: ya se está viendo.
+  def mensaje({:vista_compartida, vista}, socket) do
+    if vista.user_id == socket.assigns.current_scope.user.id,
+      do: socket,
+      else: assign(socket, :vista_ofrecida, vista)
   end
 
   def mensaje({:anotacion_actualizada, anotacion}, socket),
