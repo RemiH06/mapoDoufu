@@ -132,7 +132,8 @@ nada ahí. El tope son 10,000 zonas.
 |---|---|---|
 | Renglones | Siempre | `renglones` |
 | Columna numérica de la capa | Suma, promedio o mediana, a elección. Las celdas vacías no cuentan | `ventas_suma` |
-| Censo 2020 | Tal como lo publica INEGI para ese nivel. A nivel municipio, su renglón propio, con población rural. Lo reservado queda vacío | `pobtot` |
+| Censo 2020 | Tal como lo publica INEGI para ese nivel. A nivel municipio, su renglón propio, con población rural. Lo reservado queda vacío. Además de los indicadores del mapa, cuatro del renglón completo: agua entubada dentro de la vivienda, drenaje, población con discapacidad y sin afiliación a servicios de salud | `pobtot`, `vph_aguadv`, `vph_drenaj`, `pcon_disc`, `psinder` |
+| Tasa por 1,000 habitantes | Solo si se pidió `pobtot`: renglones y negocios de DENUE entre la población de la zona, por 1,000, con tres cifras significativas (una tasa chica no sale como cero). Sin población, vacía | `renglones_por_mil`, `negocios_taqueria_por_mil` |
 | Negocios de DENUE | Todos o de un rubro, por la clave que trae cada negocio. Quien no empata con un AGEB cuenta solo para el municipio | `negocios_denue`, `negocios_taqueria` |
 | Minutos al negocio del rubro más cercano | La matriz de las zonas candidatas. Solo por AGEB, con un rubro y hasta 2,000 AGEB. Sin OSRM, línea recta, y se avisa | `minutos_taqueria` |
 

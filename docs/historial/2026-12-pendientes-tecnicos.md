@@ -79,3 +79,14 @@ la revisión diaria se quitó por sobrar. El índice `idx_denue_cve_ent` pasó a
 pruebas, copia de producción) y también sirve al borrado de lo viejo al recargar. El
 esquema lo aplica el CLI o la revisión diaria; en producción se aplicó al desplegar.
 Prueba: `test_recargar_denue_por_fuera_no_deja_minutos_viejos`.
+
+## Cruce: tasa por 1,000 y cuatro columnas del censo
+
+El cruce de datos propios ya ofrece agua entubada dentro de la vivienda, drenaje,
+población con discapacidad y sin afiliación a servicios de salud (`EXTRA_CRUCE` en
+`consultas.py`, del renglón completo de INEGI; lo reservado con `*` queda vacío). Con
+`pobtot` pedido, cada conteo (renglones y negocios de DENUE) trae su tasa por 1,000
+habitantes, con tres cifras significativas: con dos decimales, 2 renglones entre la
+población de Guadalajara salían 0.0. Validado contra la base de pruebas: Guadalajara da
+1,385,629 personas, 73,785 con discapacidad, 408,824 sin afiliación, 396,574 viviendas
+con agua dentro y 70.4 negocios por 1,000 habitantes.

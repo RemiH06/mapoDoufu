@@ -9,6 +9,20 @@ defmodule Mapo.MapoCore do
   """
 
   @doc """
+  Lo que acepta el cruce de datos propios: los de `indicadores_censo/0` y cuatro
+  columnas del renglón completo (`EXTRA_CRUCE` de `consultas.py`, sesión 32).
+  """
+  def indicadores_cruce do
+    indicadores_censo() ++
+      [
+        {"pcon_disc", "Población con discapacidad"},
+        {"psinder", "Población sin afiliación a servicios de salud"},
+        {"vph_aguadv", "Viviendas con agua entubada dentro"},
+        {"vph_drenaj", "Viviendas con drenaje"}
+      ]
+  end
+
+  @doc """
   Los indicadores validos para `coropleta_censo_poblacion/3`, con
   etiqueta en espanol para mostrar en un selector. Debe mantenerse
   igual al `INDICADORES_CHOROPLETH` de `mapo_core/src/mapo_core/consultas.py`.

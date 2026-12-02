@@ -72,11 +72,12 @@ async def _universo(pool: AsyncConnectionPool, nivel: str, tocadas: set[str]) ->
 async def _censo(pool: AsyncConnectionPool, nivel: str, claves: list[str], columnas: list[str]) -> dict[str, tuple]:
     """Valores tal como los publica INEGI. A nivel municipio se lee su renglón
     propio: sumar sus AGEB dejaría fuera a la población rural."""
-    llave = "cvegeo" if nivel == "ageb" else "cve_ent || cve_mun"
+    llave = "c.cvegeo" if nivel == "ageb" else "c.cve_ent || c.cve_mun"
+    leidas = ", ".join(consultas._columna_censo(x) for x in columnas)
     async with pool.connection() as conn:
         cursor = await conn.execute(
-            f"""SELECT {llave}, {", ".join(columnas)} FROM fuente_censo_poblacion
-                WHERE nivel = %(nivel)s AND {llave} = ANY(%(claves)s)""",
+            f"""SELECT {llave}, {leidas} FROM fuente_censo_poblacion c
+                WHERE c.nivel = %(nivel)s AND {llave} = ANY(%(claves)s)""",
             {"nivel": nivel, "claves": claves},
         )
         return {fila[0]: fila[1:] for fila in await cursor.fetchall()}
@@ -146,7 +147,7 @@ def _validar(tipo: str, nivel: str, filas: list[dict], censo: list[str], denue: 
         raise CruceInvalido("Hay renglones sin clave.")
     if tipo == "puntos" and any(f.get("lat") is None or f.get("lon") is None for f in filas):
         raise CruceInvalido("Hay renglones sin coordenadas.")
-    if invalidos := set(censo) - consultas.INDICADORES_CHOROPLETH:
+    if invalidos := set(censo) - consultas.INDICADORES_CHOROPLETH - consultas.EXTRA_CRUCE.keys():
         raise CruceInvalido(f"Indicador desconocido: {sorted(invalidos)[0]}.")
     if denue not in (None, TODOS) and denue not in rubros.rubros():
         raise CruceInvalido("Ese rubro no existe.")
@@ -227,6 +228,24 @@ async def calcular(
         numericas.append(nombre)
         cuales = "todos los negocios" if clases is None else f"negocios del rubro {rubros.rubros()[denue].nombre}"
         metodo.append(f"{nombre}: {cuales} de DENUE en la zona, según la clave que trae cada negocio.")
+
+    # Tasa de los conteos por 1,000 habitantes, si se pidió la población: es lo
+    # que se compara entre zonas de distinto tamaño. Sin población, sin tasa.
+    if "pobtot" in censo:
+        conteos = ["renglones"] + [c for c in numericas if c.startswith("negocios_")]
+        for columna in conteos:
+            nombre = f"{columna}_por_mil"
+            for clave in ordenadas:
+                fila = resultado[clave]
+                # Tres cifras significativas: con dos decimales, 2 entre 1.4 millones
+                # salía 0.0, que se lee como cero.
+                tasa = fila[columna] / fila["pobtot"] * 1000 if fila["pobtot"] else None
+                fila[nombre] = float(f"{tasa:.3g}") if tasa is not None else None
+            numericas.append(nombre)
+        metodo.append(
+            f"{', '.join(f'{c}_por_mil' for c in conteos)}: el conteo entre pobtot, por 1,000 habitantes. "
+            "Sin población (o cero) queda vacío."
+        )
 
     if minutos:
         nombre = f"minutos_{denue}"

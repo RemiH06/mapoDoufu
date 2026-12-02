@@ -90,16 +90,18 @@ async def test_puntos_por_ageb_incluye_las_zonas_vacias_del_municipio(conn, pedi
         "renglones": 3,
         "ventas_suma": 30,
         "pobtot": 100,
+        "renglones_por_mil": 30.0,
     }
     vacia = zonas[ZAPOPAN_B]
     assert vacia["renglones"] == 0
     assert vacia["ventas_suma"] is None, "una suma de nada no es cero"
     assert vacia["pobtot"] is None, "censo reservado sigue sin dato"
+    assert vacia["renglones_por_mil"] is None, "sin población no hay tasa"
     assert any(a.startswith("pobtot: 1 ") for a in datos["avisos"])
     assert datos["filas"][0]["datos"]["renglones"] == 3
     assert datos["zonas_con_renglones"] == 2
-    assert datos["columnas"] == ["municipio", "ageb", "renglones", "ventas_suma", "pobtot"]
-    assert datos["numericas"] == ["renglones", "ventas_suma", "pobtot"]
+    assert datos["columnas"] == ["municipio", "ageb", "renglones", "ventas_suma", "pobtot", "renglones_por_mil"]
+    assert datos["numericas"] == ["renglones", "ventas_suma", "pobtot", "renglones_por_mil"]
     assert any(m.startswith("ventas_suma:") for m in datos["metodo"])
 
 
@@ -163,6 +165,28 @@ async def test_negocios_de_denue_por_ageb_y_municipio(conn, pedir):
     assert por_ageb[TONALA]["negocios_denue"] == 0
     por_mun = _por_clave(pedir(tipo="puntos", nivel="municipio", filas=PUNTOS, denue="todos").json())
     assert por_mun["14120"]["negocios_denue"] == 3
+
+
+async def test_columnas_del_renglon_completo_y_tasa_de_negocios(conn, pedir):
+    await _marco(conn)
+    await conn.execute(
+        """UPDATE fuente_censo_poblacion SET datos_json = '{"PCON_DISC": "250", "PSINDER": "*",
+           "VPH_AGUADV": "1200", "VPH_DRENAJ": "1190"}'::jsonb WHERE nivel = 'municipio'"""
+    )
+    censo = ["pobtot", "pcon_disc", "psinder", "vph_aguadv", "vph_drenaj"]
+    datos = pedir(tipo="puntos", nivel="municipio", filas=PUNTOS, censo=censo, denue="todos").json()
+    zapopan = _por_clave(datos)["14120"]
+    assert zapopan["pcon_disc"] == 250
+    assert zapopan["psinder"] is None, "lo reservado (*) queda vacío, no cero"
+    assert zapopan["vph_aguadv"] == 1200 and zapopan["vph_drenaj"] == 1190
+    assert zapopan["negocios_denue_por_mil"] == 0.6
+    assert zapopan["renglones_por_mil"] == 0.6
+    assert any(m.startswith("renglones_por_mil, negocios_denue_por_mil:") for m in datos["metodo"])
+    # Una tasa chica no se redondea a cero: tres cifras significativas.
+    await conn.execute("UPDATE fuente_censo_poblacion SET pobtot = 1385629 WHERE cvegeo = '141200000'")
+    datos = pedir(tipo="puntos", nivel="municipio", filas=PUNTOS[:1], censo=["pobtot"]).json()
+    assert _por_clave(datos)["14120"]["renglones_por_mil"] == 0.000722
+    assert _por_clave(datos)["14101"]["renglones_por_mil"] == 0.0, "cero renglones sí es cero"
 
 
 async def test_rechaza_lo_que_no_esta_en_las_listas(conn, pedir):

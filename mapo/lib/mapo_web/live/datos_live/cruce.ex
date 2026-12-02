@@ -34,7 +34,7 @@ defmodule MapoWeb.DatosLive.Cruce do
     assigns =
       assign(assigns,
         agregaciones: @agregaciones,
-        indicadores: MapoCore.indicadores_censo(),
+        indicadores: MapoCore.indicadores_cruce(),
         a_la_vista: @filas_a_la_vista
       )
 

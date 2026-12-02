@@ -55,11 +55,18 @@ DENOMINADORES_CENSO = {
 }
 MAX_EXTRAS = 4
 
+# Columnas del renglón completo que solo pide el cruce de datos propios
+# (sesión 32): servicios de la vivienda y dos grupos de población.
+EXTRA_CRUCE = {
+    "vph_aguadv": "VPH_AGUADV", "vph_drenaj": "VPH_DRENAJ",
+    "pcon_disc": "PCON_DISC", "psinder": "PSINDER",
+}
+
 
 def _columna_censo(nombre: str) -> str:
     if nombre in INDICADORES_CHOROPLETH:
         return f"c.{nombre}"
-    clave = DENOMINADORES_CENSO[nombre]
+    clave = DENOMINADORES_CENSO.get(nombre) or EXTRA_CRUCE[nombre]
     return (f"CASE WHEN c.datos_json->>'{clave}' ~ '^[0-9]+([.][0-9]+)?$' "
             f"THEN (c.datos_json->>'{clave}')::float8 END")
 

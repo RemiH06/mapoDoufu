@@ -131,6 +131,18 @@ defmodule MapoWeb.DatosLive.CruceTest do
     assert html =~ "suma de ventas"
   end
 
+  test "ofrece agua, drenaje, discapacidad y sin derechohabiencia, y los manda",
+       %{conn: conn, team: team, capa: capa} do
+    stub()
+    {:ok, lv, html} = live(conn, ~p"/teams/#{team}/datos/#{capa}/cruce")
+
+    for clave <- ~w(pcon_disc psinder vph_aguadv vph_drenaj),
+        do: assert(html =~ ~s(value="#{clave}"))
+
+    cruzar(lv, %{censo: ["", "pobtot", "psinder", "vph_drenaj"]})
+    assert_received {:cruce, %{"censo" => ["pobtot", "psinder", "vph_drenaj"]}}
+  end
+
   test "los minutos solo aparecen con AGEB y un rubro", %{conn: conn, team: team, capa: capa} do
     stub()
     {:ok, lv, _} = live(conn, ~p"/teams/#{team}/datos/#{capa}/cruce")
