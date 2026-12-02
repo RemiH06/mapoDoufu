@@ -101,6 +101,7 @@ defmodule MapoWeb.Router do
       live "/users/settings/confirm-email/:token", ConfigLive.Index, :confirm_email
 
       live "/teams", TeamLive.Index, :index
+      live "/reportes", ReportesLive.Index, :index
       live "/teams/new", TeamLive.New, :new
       live "/teams/:id", TeamLive.Show, :show
       live "/teams/:id/datos", DatosLive.Index, :index
@@ -138,6 +139,7 @@ defmodule MapoWeb.Router do
     end
 
     post "/users/log-in", UserSessionController, :create
+    get "/invitaciones/:token/entrar", InvitacionController, :entrar
     get "/users/segundo-paso", UserSessionController, :segundo_paso
     post "/users/segundo-paso", UserSessionController, :verificar
     get "/users/passkey/reto", UserSessionController, :reto_passkey

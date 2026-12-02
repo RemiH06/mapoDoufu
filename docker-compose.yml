@@ -39,6 +39,8 @@ services:
     environment:
       DATABASE_HOST: db
       MAPO_CORE_URL: http://mapo_core:8010
+      # Quién ve /reportes en dev o pruebas: MAPO_ADMINS=correo dc.sh up -d mapo
+      MAPO_ADMINS: ${MAPO_ADMINS:-}
     depends_on:
       - db
       - mapo_core

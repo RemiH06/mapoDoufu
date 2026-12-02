@@ -30,3 +30,39 @@ dice qué se hizo, por qué así y cómo se validó. Lo que sigue abierto está 
 pruebas: la cédula de Guadalajara cita el censo y CONEVAL; "¿Cuántas farmacias hay en
 Guadalajara?" deja la URL con `zona=mun:14039&que=cuantos&rubro=farmacia` y cita DENUE y
 el IMSS (diciembre de 2024).
+
+## Lasso empata, no gana
+
+`../producto/precio-estimado.md` decía que Lasso "sigue primero". Con 20 particiones por
+bloques empata con Ridge y el bosque (diferencias de 0.002 contra 0.045 de variación entre
+particiones); quedó escrito ahí, con por qué igual conviene Lasso.
+
+## Invitaciones: volver a ellas al entrar
+
+Quien abría una invitación sin cuenta tenía que entrar o registrarse y luego buscar el
+enlace otra vez. Ahora "Entrar" y "Crear cuenta" pasan por
+`/invitaciones/:token/entrar`, que guarda la invitación en `:user_return_to` (lo que ya
+leía `UserAuth.log_in_user/3`) y el correo en el flash; el alta y el inicio de sesión
+salen con ese correo. No va en la URL para no dejarlo en el historial ni en los
+registros. Pruebas: `invitacion_controller_test.exs` (entrar con contraseña regresa a la
+invitación, el alta sale con el correo, una invitación aceptada o inexistente no guarda
+nada). Detalle en `../producto/configuracion.md`, "Equipos".
+
+## Roles en un equipo y pantalla de reportes
+
+- **Roles:** `Teams.cambiar_rol/4` y un selector en cada fila de `/teams/:id` para quien es
+  titular. Solo un titular cambia roles; el único titular no tiene selector y el equipo
+  nunca se queda sin titular. Los titulares se leen con `FOR UPDATE` dentro de la
+  transacción: dos titulares que se bajan a la vez no lo dejan sin ninguno. Quien cambia
+  de rol se reconecta, como al quitarlo. Para que `teams.ex` no pasara del aviso de tamaño
+  se quitaron los ejemplos de boilerplate del generador en las funciones de membresía.
+- **Reportes:** `/reportes` para las cuentas confirmadas cuyo correo está en
+  `MAPO_ADMINS` (nueva, en `.env.example`, `docker-compose.prod.yml` y
+  `../despliegue.md`); para las demás da 404 y el menú de cuenta no la ofrece. Lista,
+  filtra por estado (nuevo, en revisión, corregido, descartado) y lo cambia; quien
+  reportó ve el estado en "Datos y cuenta".
+
+**Validación:** pruebas de contexto y de pantalla (`teams_test.exs`, `show_test.exs`,
+`reportes_live_test.exs`). En el navegador de pruebas, con la cuenta de capturas en
+`MAPO_ADMINS` y dos reportes de la cuenta compañera: la lista, el filtro marcado en claro
+y oscuro y en celular, y el selector de rol solo en la fila de la compañera.

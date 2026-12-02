@@ -147,7 +147,9 @@ defmodule MapoWeb.ConfigLive.Cuenta do
       <ul class="lista-doc">
         <li :for={r <- @reportes} class="lista-fila">
           <span>{r.fuente}<span :if={r.zona} class="secundario"> · {r.zona}</span></span>
-          <span class="lista-fin secundario">{fecha(r.inserted_at)}</span>
+          <span class="lista-fin secundario">
+            {MapoWeb.ReportesLive.Index.nombre_estado(r.estado)} · {fecha(r.inserted_at)}
+          </span>
         </li>
       </ul>
     </div>

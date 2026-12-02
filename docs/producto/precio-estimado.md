@@ -173,6 +173,18 @@ con el bosque en 0.403 y 0.820 y la red en 0.459 y 0.764. El rango conformal con
 Lasso y ancho lineal cubre 82 % con alto entre bajo de 2.8, igual que el bosque:
 con este objetivo, Lasso puede reemplazarlo.
 
+**"Lasso sigue primero" no aguanta otra validación (2026-11-24).** Con 20
+particiones 80/20 por bloques de 3 km, en vez de los cinco grupos fijos de bloques
+de arriba, Lasso queda en 0.402 de RMSE log, Ridge en 0.400 y el bosque en 0.400.
+Le gana a Ridge en 10 de 20 particiones y al bosque en 8 de 20: las diferencias
+(0.002) son mucho menores que lo que cambia de una partición a otra (0.045 para
+Lasso). Hay que decir que **empata** con Ridge y el bosque, no que es el mejor; sí
+le gana a la OLS completa (14 de 20) y a la selección por pasos (15 de 20). La razón
+para preferirlo no es el error sino que se lee y sobreajusta menos (0.34 en
+entrenamiento contra 0.40 en prueba; el bosque, 0.19 contra 0.40). Al azar, sin
+bloques, el bosque baja a 0.365 porque ve zonas vecinas: para una zona nueva, la
+cifra buena es la de bloques.
+
 **Extrapolación.** La cobertura se mide en AGEB con anuncios; las que reciben
 rango son las que no tienen, muchas en la periferia. Ahí Lasso y el ancho lineal
 extrapolaban: 8 AGEB salían con rangos de $0 a infinito y 45 con piso menor a

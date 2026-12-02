@@ -14,6 +14,18 @@ defmodule Mapo.Reportes.Reporte do
     timestamps(type: :utc_datetime)
   end
 
+  @estados ~w(nuevo revisando corregido descartado)
+
+  @doc "Los estados de un reporte, en el orden en que se atienden."
+  def estados, do: @estados
+
+  @doc "Lo único que cambia quien administra: el estado."
+  def estado_changeset(reporte, estado) do
+    reporte
+    |> change(estado: estado)
+    |> validate_inclusion(:estado, @estados)
+  end
+
   def changeset(reporte, attrs) do
     reporte
     |> cast(attrs, [:fuente, :zona, :descripcion])

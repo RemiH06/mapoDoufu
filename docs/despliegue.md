@@ -45,6 +45,7 @@ En `.env` junto al compose, con `chmod 600`. Plantilla: `.env.example`.
 | `PHX_HOST` | el nombre con que se entra, sin `https://` |
 | `PHX_PORT` | el puerto HTTPS con que se entra; vacío es 443 |
 | `MAPO_CONTACTO` | el correo que sale en `/privacidad` |
+| `MAPO_ADMINS` | opcional: correos separados por coma de quien administra la instalación; ven y atienden los reportes de datos en `/reportes` (`producto/configuracion.md`). Vacío, nadie |
 | `MAPO_AVISOS_CORREO` | opcional: a dónde va el resumen de la revisión diaria de fuentes (`producto/actualizacion.md`); vacío, a `MAPO_CONTACTO` |
 | `MAPO_OSRM_DATOS` | carpeta con `mexico-latest.osrm.*` |
 | `MAPO_OSRM_PIE_DATOS` | carpeta con `pie.osrm.*` (`scripts/osrm/pie.sh`); solo para `--profile calculo` |

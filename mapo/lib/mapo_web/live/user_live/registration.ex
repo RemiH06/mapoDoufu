@@ -58,8 +58,10 @@ defmodule MapoWeb.UserLive.Registration do
     {:ok, redirect(socket, to: MapoWeb.UserAuth.signed_in_path(socket))}
   end
 
+  # El correo de una invitación llega en el flash (`MapoWeb.InvitacionController`).
   def mount(_params, _session, socket) do
-    changeset = Accounts.change_user_email(%User{}, %{}, validate_unique: false)
+    inicial = %{"email" => Phoenix.Flash.get(socket.assigns.flash, :email)}
+    changeset = Accounts.change_user_email(%User{}, inicial, validate_unique: false)
 
     {:ok, assign_form(socket, changeset), temporary_assigns: [form: nil]}
   end

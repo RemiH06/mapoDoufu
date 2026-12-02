@@ -26,6 +26,17 @@ config :mapo, MapoWeb.Endpoint, http: [port: String.to_integer(System.get_env("P
 # /privacidad. Sin él, el aviso dice que falta.
 config :mapo, :contacto_privacidad, System.get_env("MAPO_CONTACTO")
 
+# Quién administra la instalación (sesión 32): ve y atiende los reportes de datos
+# en /reportes. Correos separados por coma; sin ninguno, la pantalla no existe.
+# Test pone el suyo en config/test.exs.
+if config_env() != :test do
+  config :mapo,
+         :administradores,
+         System.get_env("MAPO_ADMINS", "")
+         |> String.split(",", trim: true)
+         |> Enum.map(&(&1 |> String.trim() |> String.downcase()))
+end
+
 # Misma variable que lee mapo_core. Con OSRM propio, /privacidad deja de
 # decir que los puntos van al servidor público de demostración.
 config :mapo, :osrm_propio, System.get_env("MAPO_OSRM_URL") not in [nil, ""]

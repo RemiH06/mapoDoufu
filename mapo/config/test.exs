@@ -56,3 +56,5 @@ config :phoenix,
   sort_verified_routes_query_params: true
 
 config :mapo, :passkeys, rp_id: "localhost", origen: "http://localhost:4000"
+
+config :mapo, :administradores, ["admin@mapo.test"]

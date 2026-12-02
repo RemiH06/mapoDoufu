@@ -33,6 +33,35 @@ defmodule MapoWeb.TeamLive.ShowTest do
     refute html =~ "Agregar miembro"
   end
 
+  test "un titular cambia el rol de alguien; el único titular no se ofrece", %{
+    conn: conn,
+    scope: scope
+  } do
+    team = team_fixture(scope)
+    [propia] = Teams.list_team_memberships(team.id)
+    member = user_fixture()
+    {:ok, m} = Teams.create_membership(%{team_id: team.id, user_id: member.id, role: :member})
+
+    {:ok, lv, _html} = live(conn, ~p"/teams/#{team}")
+    refute has_element?(lv, "#rol-#{propia.id}")
+
+    html = lv |> form("#rol-#{m.id}", %{membresia: m.id, rol: "owner"}) |> render_change()
+    assert html =~ "#{member.email} ahora es Titular."
+    assert Teams.role_in_team(Mapo.Accounts.Scope.for_user(member), team.id) == :owner
+
+    # Con dos titulares, el propio ya se puede cambiar.
+    assert has_element?(lv, "#rol-#{propia.id}")
+  end
+
+  test "un admin no ve el selector de rol", %{conn: conn} do
+    team = team_fixture(user_scope_fixture())
+    admin = user_fixture()
+    {:ok, _} = Teams.create_membership(%{team_id: team.id, user_id: admin.id, role: :admin})
+
+    {:ok, lv, _html} = live(log_in_user(conn, admin), ~p"/teams/#{team}")
+    refute has_element?(lv, "form[phx-change=cambiar_rol]")
+  end
+
   test "raises for a user who is not a member of the team", %{conn: conn} do
     team = team_fixture(user_scope_fixture())
 

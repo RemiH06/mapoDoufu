@@ -246,6 +246,36 @@ defmodule Mapo.Teams do
 
   def puede_quitar?(_rol, _membership, _scope), do: false
 
+  @doc """
+  Cambia el rol de alguien del equipo (sesión 32). Solo un titular, a
+  cualquiera (también a sí mismo), y sin dejar el equipo sin titular. Los
+  titulares se bloquean en la transacción: dos que se bajan a la vez no lo
+  dejan sin ninguno.
+  """
+  def cambiar_rol(%Scope{} = scope, %Team{} = team, %Membership{} = membership, rol)
+      when rol in [:owner, :admin, :member] do
+    Repo.transact(fn ->
+      titulares =
+        Repo.all(
+          from m in Membership,
+            where: m.team_id == ^team.id and m.role == :owner,
+            lock: "FOR UPDATE",
+            select: m.user_id
+        )
+
+      cond do
+        membership.team_id != team.id or scope.user.id not in titulares ->
+          {:error, :sin_permiso}
+
+        membership.role == :owner and rol != :owner and length(titulares) <= 1 ->
+          {:error, :last_owner}
+
+        true ->
+          membership |> Ecto.Changeset.change(role: rol) |> Repo.update()
+      end
+    end)
+  end
+
   defp count_owners(team_id) do
     Repo.aggregate(
       from(m in Membership, where: m.team_id == ^team_id and m.role == :owner),
@@ -253,34 +283,10 @@ defmodule Mapo.Teams do
     )
   end
 
-  @doc """
-  Gets a single membership.
-
-  Raises `Ecto.NoResultsError` if the Membership does not exist.
-
-  ## Examples
-
-      iex> get_membership!(123)
-      %Membership{}
-
-      iex> get_membership!(456)
-      ** (Ecto.NoResultsError)
-
-  """
+  @doc "Gets a single membership. Raises `Ecto.NoResultsError` if it does not exist."
   def get_membership!(id), do: Repo.get!(Membership, id)
 
-  @doc """
-  Creates a membership.
-
-  ## Examples
-
-      iex> create_membership(%{field: value})
-      {:ok, %Membership{}}
-
-      iex> create_membership(%{field: bad_value})
-      {:error, %Ecto.Changeset{}}
-
-  """
+  @doc "Creates a membership."
   def create_membership(attrs) do
     %Membership{}
     |> Membership.changeset(attrs)
@@ -316,49 +322,19 @@ defmodule Mapo.Teams do
     ) || 0
   end
 
-  @doc """
-  Updates a membership.
-
-  ## Examples
-
-      iex> update_membership(membership, %{field: new_value})
-      {:ok, %Membership{}}
-
-      iex> update_membership(membership, %{field: bad_value})
-      {:error, %Ecto.Changeset{}}
-
-  """
+  @doc "Updates a membership."
   def update_membership(%Membership{} = membership, attrs) do
     membership
     |> Membership.changeset(attrs)
     |> Repo.update()
   end
 
-  @doc """
-  Deletes a membership.
-
-  ## Examples
-
-      iex> delete_membership(membership)
-      {:ok, %Membership{}}
-
-      iex> delete_membership(membership)
-      {:error, %Ecto.Changeset{}}
-
-  """
+  @doc "Deletes a membership."
   def delete_membership(%Membership{} = membership) do
     Repo.delete(membership)
   end
 
-  @doc """
-  Returns an `%Ecto.Changeset{}` for tracking membership changes.
-
-  ## Examples
-
-      iex> change_membership(membership)
-      %Ecto.Changeset{data: %Membership{}}
-
-  """
+  @doc "Returns an `%Ecto.Changeset{}` for tracking membership changes."
   def change_membership(%Membership{} = membership, attrs \\ %{}) do
     Membership.changeset(membership, attrs)
   end

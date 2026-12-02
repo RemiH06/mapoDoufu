@@ -24,7 +24,22 @@ defmodule MapoWeb.TeamLive.Show do
               <li :for={m <- @memberships} class="lista-fila">
                 <span>{m.user.email}</span>
                 <span class="lista-fin">
-                  <span class={["sello-rol", m.role == :owner && "dueno"]}>{@role_labels[m.role]}</span>
+                  <form
+                    :if={rol_editable?(@current_role, m, @owner_count)}
+                    id={"rol-#{m.id}"}
+                    phx-change="cambiar_rol"
+                  >
+                    <input type="hidden" name="membresia" value={m.id} />
+                    <select name="rol" class="membrete-select" aria-label={"Rol de #{m.user.email}"}>
+                      {Phoenix.HTML.Form.options_for_select(@opciones_rol, to_string(m.role))}
+                    </select>
+                  </form>
+                  <span
+                    :if={not rol_editable?(@current_role, m, @owner_count)}
+                    class={["sello-rol", m.role == :owner && "dueno"]}
+                  >
+                    {@role_labels[m.role]}
+                  </span>
                   <.button
                     :if={
                       Teams.puede_quitar?(@current_role, m, @current_scope) and
@@ -123,29 +138,70 @@ defmodule MapoWeb.TeamLive.Show do
     """
   end
 
+  # Solo un titular cambia roles; el único titular no se puede bajar
+  # (`Teams.cambiar_rol/4`), así que su fila no ofrece el cambio.
+  defp rol_editable?(:owner, m, owner_count), do: not (m.role == :owner and owner_count <= 1)
+  defp rol_editable?(_rol, _m, _owner_count), do: false
+
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     scope = socket.assigns.current_scope
     team = Teams.get_team!(scope, id)
-    role = Teams.role_in_team(scope, team.id)
-    memberships = Teams.list_team_memberships(team.id)
 
     {:ok,
-     assign(socket,
+     socket
+     |> assign(
        team: team,
-       current_role: role,
-       can_manage?: role in [:owner, :admin],
-       memberships: memberships,
-       owner_count: Enum.count(memberships, &(&1.role == :owner)),
        add_form: to_form(%{"email" => "", "role" => "member"}, as: "member"),
        role_labels: @role_labels,
+       opciones_rol: Enum.map(~w(owner admin member)a, &{@role_labels[&1], to_string(&1)}),
        invitaciones_pendientes: Teams.list_invitaciones_pendientes(scope, team),
        sesiones: Sesiones.list_sesiones(scope, team.id),
        sesion_form: to_form(%{"nombre" => ""}, as: "sesion")
-     )}
+     )
+     |> recargar_miembros()}
+  end
+
+  # Miembros, cuántos titulares hay y el rol propio, que también puede cambiar.
+  defp recargar_miembros(socket) do
+    %{current_scope: scope, team: team} = socket.assigns
+    memberships = Teams.list_team_memberships(team.id)
+    role = Teams.role_in_team(scope, team.id)
+
+    assign(socket,
+      memberships: memberships,
+      owner_count: Enum.count(memberships, &(&1.role == :owner)),
+      current_role: role,
+      can_manage?: role in [:owner, :admin]
+    )
   end
 
   @impl true
+  def handle_event("cambiar_rol", %{"membresia" => id, "rol" => rol}, socket)
+      when rol in ~w(owner admin member) do
+    %{current_scope: scope, team: team, memberships: memberships} = socket.assigns
+    membership = Enum.find(memberships, &(to_string(&1.id) == id))
+
+    case membership && Teams.cambiar_rol(scope, team, membership, String.to_existing_atom(rol)) do
+      {:ok, cambiada} ->
+        MapoWeb.UserAuth.reconectar_cuenta(cambiada.user_id)
+
+        {:noreply,
+         socket
+         |> put_flash(:info, "#{membership.user.email} ahora es #{@role_labels[cambiada.role]}.")
+         |> recargar_miembros()}
+
+      {:error, :last_owner} ->
+        {:noreply,
+         socket
+         |> put_flash(:error, "El equipo necesita al menos una persona titular.")
+         |> recargar_miembros()}
+
+      _ ->
+        {:noreply, recargar_miembros(socket)}
+    end
+  end
+
   def handle_event("add_member", %{"member" => %{"email" => email, "role" => role}}, socket) do
     scope = socket.assigns.current_scope
     team = socket.assigns.team
@@ -205,15 +261,9 @@ defmodule MapoWeb.TeamLive.Show do
     case Teams.remove_member(scope, team, membership) do
       {:ok, quitada} ->
         MapoWeb.UserAuth.reconectar_cuenta(quitada.user_id)
-        memberships = Teams.list_team_memberships(team.id)
 
         {:noreply,
-         socket
-         |> put_flash(:info, "Miembro quitado del equipo.")
-         |> assign(
-           memberships: memberships,
-           owner_count: Enum.count(memberships, &(&1.role == :owner))
-         )}
+         socket |> put_flash(:info, "Miembro quitado del equipo.") |> recargar_miembros()}
 
       {:error, :last_owner} ->
         {:noreply, put_flash(socket, :error, "El equipo necesita al menos una persona titular.")}

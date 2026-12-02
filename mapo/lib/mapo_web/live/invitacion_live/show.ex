@@ -38,8 +38,11 @@ defmodule MapoWeb.InvitacionLive.Show do
               </p>
 
               <div class="doc-botones">
-                <.button variant="primary" navigate={~p"/users/log-in"}>Entrar</.button>
-                <.button navigate={~p"/users/register"}>Crear cuenta</.button>
+                <%!-- Pasan por InvitacionController: al entrar se vuelve aquí. --%>
+                <.button variant="primary" href={~p"/invitaciones/#{@token}/entrar"}>
+                  Entrar
+                </.button>
+                <.button href={~p"/invitaciones/#{@token}/entrar?a=crear"}>Crear cuenta</.button>
               </div>
             <% not correo_coincide?(@invitacion, @current_scope) -> %>
               <p>
@@ -67,7 +70,11 @@ defmodule MapoWeb.InvitacionLive.Show do
   @impl true
   def mount(%{"token" => token}, _session, socket) do
     {:ok,
-     assign(socket, invitacion: Teams.get_invitacion_por_token(token), role_labels: @role_labels)}
+     assign(socket,
+       token: token,
+       invitacion: Teams.get_invitacion_por_token(token),
+       role_labels: @role_labels
+     )}
   end
 
   @impl true

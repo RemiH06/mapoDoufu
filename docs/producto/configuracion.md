@@ -202,8 +202,8 @@ va antes, en el proceso que llama.
   la cuenta y lo que cuelga de ella (sesiones, registro, marcas, notas, membresías, por
   cascada); las capas que subió se quedan con su equipo; un equipo donde era la única
   persona se borra completo; uno donde era la única titular pasa a la persona admin más
-  antigua o, si no hay, al miembro más antiguo (todavía no hay forma de cambiar roles en
-  la interfaz, así que no se le pide nombrar a alguien antes).
+  antigua o, si no hay, al miembro más antiguo (no se le pide nombrar a alguien antes:
+  si quiere elegir, puede hacer titular a otra persona en `/teams/:id`).
 
 ## Equipos
 
@@ -213,10 +213,32 @@ activa a la menos, con cuántas marcas tiene cada una y la fecha de su última a
 y sus datos propios con enlace directo a `/mapa?capa=`. Si solo hay un equipo, va
 abierto. Miembros e invitaciones siguen en `/teams/:id`.
 
+**Roles** (`/teams/:id`, `Teams.cambiar_rol/4`): titular, admin o miembro. Solo un
+titular cambia roles, con un selector en la fila de cada persona, también la suya. El
+único titular no tiene selector: el equipo nunca se queda sin titular (los titulares se
+bloquean en la transacción, así que dos que se bajan a la vez tampoco lo dejan sin
+ninguno). Quien cambia de rol se reconecta para que sus pantallas abiertas tomen el
+nuevo. Admin agrega e invita, y quita miembros; quitar a un admin o a un titular, y
+cambiar roles, es de titulares.
+
+**Abrir una invitación sin cuenta** (`/invitaciones/:token`): "Entrar" y "Crear cuenta"
+pasan por `/invitaciones/:token/entrar` (`MapoWeb.InvitacionController`), que guarda la
+invitación como destino al entrar (`:user_return_to`) y deja el correo invitado en el
+formulario. Al entrar con contraseña, enlace del correo, passkey o segundo factor se
+vuelve a la invitación para aceptarla. El enlace del correo regresa solo si se abre en el
+mismo navegador (la sesión es la misma). El correo no viaja en la URL: va en el flash.
+Una invitación que no existe o ya se aceptó no guarda nada.
+
 ## Reportar un dato
 
 En "Ayuda y fuentes" (`Mapo.Reportes`, tabla `reportes_datos`): fuente (las 13 citables o
 "Otra o no sé"), zona y qué dice Mapo contra qué debería decir. Se guarda con estado
 `nuevo` y, si la instalación tiene contacto (`MAPO_CONTACTO`), le llega un correo. Diez
-al día por cuenta. Si la cuenta se borra, el reporte se queda sin autor. Todavía no hay
-pantalla para administrarlos: se ven en la base.
+al día por cuenta. Si la cuenta se borra, el reporte se queda sin autor.
+
+**Atenderlos** (`/reportes`, `MapoWeb.ReportesLive.Index`): solo para las cuentas
+confirmadas cuyo correo está en `MAPO_ADMINS` (`../despliegue.md`); para las demás la
+ruta da 404 y el menú de cuenta no la ofrece. Lista todos los reportes, del más reciente
+al más viejo, con fuente, zona, texto, quién lo mandó ("Cuenta borrada" si ya no existe)
+y su estado: nuevo, en revisión, corregido o descartado, con filtro por estado y cuántos
+hay en cada uno. Quien reportó ve el estado de los suyos en "Datos y cuenta".

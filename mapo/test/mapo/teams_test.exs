@@ -184,6 +184,29 @@ defmodule Mapo.TeamsTest do
       assert {:ok, _} = Teams.remove_member(scope_admin, team, admin)
       assert {:ok, _} = Teams.remove_member(titular, team, otro_admin)
     end
+
+    test "cambiar_rol/4: solo un titular, y el equipo nunca se queda sin titular" do
+      titular = user_scope_fixture()
+      team = team_fixture(titular)
+      [propia] = Teams.list_team_memberships(team.id)
+      admin = membership_fixture(team_id: team.id, role: :admin)
+      miembro = membership_fixture(team_id: team.id)
+      scope_admin = Mapo.Accounts.Scope.for_user(Mapo.Accounts.get_user!(admin.user_id))
+
+      assert {:error, :sin_permiso} = Teams.cambiar_rol(scope_admin, team, miembro, :admin)
+      assert {:error, :last_owner} = Teams.cambiar_rol(titular, team, propia, :member)
+
+      assert {:ok, %{role: :admin}} = Teams.cambiar_rol(titular, team, miembro, :admin)
+      assert {:ok, %{role: :owner}} = Teams.cambiar_rol(titular, team, admin, :owner)
+      # Con otro titular ya puede bajarse a sí mismo; y ya no cambia roles.
+      assert {:ok, %{role: :member}} = Teams.cambiar_rol(titular, team, propia, :member)
+      assert {:error, :sin_permiso} = Teams.cambiar_rol(titular, team, miembro, :member)
+
+      # Una membresía de otro equipo no se toca desde este.
+      otro = team_fixture(user_scope_fixture())
+      [de_otro] = Teams.list_team_memberships(otro.id)
+      assert {:error, :sin_permiso} = Teams.cambiar_rol(scope_admin, team, de_otro, :member)
+    end
   end
 
   describe "invitaciones" do

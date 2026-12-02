@@ -9,7 +9,11 @@ defmodule MapoWeb.BasuraTest do
 
   import Phoenix.LiveViewTest
 
-  setup :register_and_log_in_user
+  # Con la cuenta que administra (config/test.exs): así también entra a /reportes.
+  setup %{conn: conn} do
+    user = Mapo.AccountsFixtures.user_fixture(%{email: "admin@mapo.test"})
+    %{conn: log_in_user(conn, user)}
+  end
 
   # El marcador: si sale tal cual en el HTML, algo se pintó sin escapar.
   @marcador ~s(zqa"zqb'<zqx>)
@@ -34,7 +38,7 @@ defmodule MapoWeb.BasuraTest do
                  como2 peligro peligros cerca cerca_m servicio servicios minutos umbral
                  lat lon radio_km punto transporte rubro sector municipios intencion
                  riesgos_capa servicios_capa vivienda_capa coropleta_capa d n sim
-                 parecidas margen donde orden sentido edad)
+                 parecidas margen donde orden sentido edad estado que publicos)
 
   defp pantallas do
     for %{verb: :get, path: path, plug: plug} <- MapoWeb.Router.__routes__(),
@@ -62,8 +66,13 @@ defmodule MapoWeb.BasuraTest do
 
   test "un id de la ruta que no cabe en bigint, o que no es número, es 404", %{conn: conn} do
     for id <- [String.duplicate("9", 40), "abc", "-1"],
-        ruta <- ["/teams/#{id}", "/teams/#{id}/datos", "/sesiones/#{id}", "/fotos/#{id}",
-                 "/capas/#{id}/cruce.csv"] do
+        ruta <- [
+          "/teams/#{id}",
+          "/teams/#{id}/datos",
+          "/sesiones/#{id}",
+          "/fotos/#{id}",
+          "/capas/#{id}/cruce.csv"
+        ] do
       assert get(conn, ruta).status == 404, ruta
     end
   end
