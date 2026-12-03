@@ -281,3 +281,19 @@ todas junto al límite con Nayarit. Cuatro servicios y dos modos tardaron 80 s c
 Pruebas: `test_sep_escuelas.py`; `test_accesibilidad.py` y `test_metas.py` ajustadas (la
 ranchería del escenario ya se calcula). Sin cambio de pantalla: `/accesibilidad` ya
 trataba igual a los servicios calculados desde todos los lugares.
+
+## Declaratorias de emergencia y de desastre
+
+`cli ambiental --fuente declaratorias` carga los dos CSV de Protección Civil (bajados a mano
+de datos.gob.mx) y separa los municipios de cada declaratoria, que vienen por nombre en una
+celda, empatándolos contra el catálogo nacional del CNGMD (`../fuentes/declaratorias.md`).
+
+**Bugs reales:** la emergencia 183 trae un municipio en la columna del año; el catálogo
+tiene dos San Pedro Mixtepec y dos San Juan Mixtepec (uno pisaba al otro); municipios
+renombrados (Solidaridad, hoy Playa del Carmen); errores de captura ("Puerta Vallarta").
+El empate pasó de 110 sin empatar a 22 (0.7 %) con empate parcial, aproximado (revisado
+uno por uno) y una tabla corta de equivalencias comprobadas. Pruebas:
+`test_declaratorias.py`.
+
+**Corrección:** el CSV de desastres no trae los acentos rotos, como se anotó antes en
+`steps.md`: era la consola de Windows al imprimirlo.

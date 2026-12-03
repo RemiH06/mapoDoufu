@@ -509,7 +509,7 @@ async def _taxonomia(args) -> None:
 AMBIENTALES = {
     "acuiferos": ("ambiental_agua", "cargar_acuiferos"),
     "renameca": ("ambiental_agua", "cargar_renameca"),
-    "repda": ("ambiental_agua", "cargar_repda"),
+    "repda": ("ambiental_agua", "cargar_repda"), "declaratorias": ("declaratorias", "cargar"),
     "retc": ("ambiental_emisiones", "cargar_retc"),
     "siap": ("ambiental_municipal", "cargar_siap"),
     "firms": ("ambiental_emisiones", "cargar_firms"),

@@ -285,3 +285,30 @@ CREATE TABLE IF NOT EXISTS fuente_morbilidad_estatal (
     actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (anio, clave, cve_ent, grupo_edad)
 );
+
+-- Sesión 32: declaratorias de emergencia y de desastre de Protección Civil
+-- (docs/fuentes/declaratorias.md), con los municipios que cubre cada una.
+CREATE TABLE IF NOT EXISTS fuente_declaratorias (
+    id                    TEXT PRIMARY KEY,     -- emergencia-12, desastre-7 (el número del CSV)
+    tipo                  TEXT NOT NULL,        -- emergencia | desastre
+    cve_ent               TEXT NOT NULL,
+    anio                  INTEGER NOT NULL,
+    fenomeno              TEXT,                 -- hidrometeorológico, geológico, ...
+    evento                TEXT,
+    municipios_texto      TEXT,                 -- la celda tal cual
+    municipios_declarados DOUBLE PRECISION,     -- el número que da el CSV
+    fecha_dof             DATE,
+    dof                   TEXT,                 -- liga a la publicación
+    poblacion_afectada    DOUBLE PRECISION,     -- solo emergencias
+    costo_total           DOUBLE PRECISION,     -- solo emergencias, pesos
+    actualizado           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS fuente_declaratorias_municipios (
+    id          TEXT NOT NULL,
+    cve_ent     TEXT NOT NULL,
+    cve_mun     TEXT,                           -- NULL si el nombre no empató con el catálogo
+    nombre      TEXT NOT NULL,
+    empate      TEXT,                           -- exacto | parcial | aproximado | NULL (sin empatar)
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_declaratorias_mun ON fuente_declaratorias_municipios (cve_ent, cve_mun);
