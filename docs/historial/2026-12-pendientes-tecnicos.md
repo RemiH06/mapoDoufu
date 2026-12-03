@@ -319,3 +319,12 @@ magnitud 2.5 o más en el recuadro de México desde 1900, un CSV por año, y `cl
 --fuente sismos_usgs` los carga como capa `sismo_usgs` de la misma tabla. Cada carga
 reemplaza solo sus capas. 54,975 sismos (861 voladuras y explosiones fuera); Tehuantepec y
 Puebla 2017 y Michoacán 2022 con su magnitud (`../fuentes/riesgo-geologico.md`).
+
+## Climas y fisiografía de INEGI
+
+`cli ambiental --fuente inegi_tematico` carga las capas 1:1 000 000 de climas y
+fisiografía (10,270 objetos; `../fuentes/inegi-tematico.md`). **Bugs reales:** en las
+unidades climáticas la fórmula de Köppen está en `CLAVE` y el nombre en `TIPO_C` (al
+revés de lo que sugieren los nombres de campo); las isoyetas traen su valor en `CLAVE`;
+"P/E" y "S/It" no son provincias. Validación: las 15 provincias oficiales y Guadalajara
+con clima (A)C(w1)(w) en el Eje Neovolcánico. Pruebas: `test_inegi_tematico.py`.

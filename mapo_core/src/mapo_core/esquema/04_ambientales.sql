@@ -328,3 +328,17 @@ CREATE TABLE IF NOT EXISTS fuente_fenomenos_geologicos (
 );
 CREATE INDEX IF NOT EXISTS idx_fenomenos_geom ON fuente_fenomenos_geologicos USING gist (geom);
 CREATE INDEX IF NOT EXISTS idx_fenomenos_capa ON fuente_fenomenos_geologicos (capa);
+
+-- Sesión 32: capas temáticas 1:1 000 000 de INEGI, climas y fisiografía
+-- (docs/fuentes/inegi-tematico.md). Polígonos (clase) e isolíneas (valor).
+CREATE TABLE IF NOT EXISTS fuente_inegi_tematico (
+    capa        TEXT NOT NULL,            -- clima | humedad_suelo | canicula | isoterma | isoyeta | evapotranspiracion | provincia_fisiografica | subprovincia_fisiografica | topoforma
+    clave       TEXT,                     -- clave del clima (Köppen modificado por García), de la provincia...
+    nombre      TEXT,
+    valor       DOUBLE PRECISION,         -- grados de la isoterma, mm de evapotranspiración
+    atributos   JSONB NOT NULL,
+    geom        geometry(Geometry, 4326) NOT NULL,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_inegi_tematico_geom ON fuente_inegi_tematico USING gist (geom);
+CREATE INDEX IF NOT EXISTS idx_inegi_tematico_capa ON fuente_inegi_tematico (capa);

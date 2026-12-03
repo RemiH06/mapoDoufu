@@ -61,6 +61,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [declaratorias.md](fuentes/declaratorias.md): declaratorias de emergencia y desastre de Protección Civil desde 2018, con los municipios de cada una empatados contra el catálogo nacional (exacto, parcial, aproximado).
 - [riesgo-geologico.md](fuentes/riesgo-geologico.md): inventario de INEGI de sismos, movimientos en masa, volcanes, inundaciones, subsidencia y erosión de playas: lo observado, no la susceptibilidad.
 - [ciclones.md](fuentes/ciclones.md): trayectorias de los ciclones del Atlántico y del Pacífico (HURDAT2 de NOAA) cada 6 horas, con categoría y toque en tierra.
+- [inegi-tematico.md](fuentes/inegi-tematico.md): climas (Köppen-García, humedad del suelo, isotermas, isoyetas) y fisiografía (provincias, subprovincias, topoformas) de INEGI a 1:1 000 000.
 - [era5.md](fuentes/era5.md): temperatura, lluvia y viento de ERA5 (Copernicus) por estado y municipio, mes a mes desde 1995 y por hora del día, con su sesgo medido contra el SINA.
 - [sinaica.md](fuentes/sinaica.md): calidad del aire de las estaciones de SINAICA, datos horarios crudos resumidos por día, con su unidad y sin índice; cómo se bajan sin descarga masiva.
 - [sep.md](fuentes/sep.md): escuelas del Catálogo de Centros de Trabajo de la SEP con su punto, nivel y turnos, también las del campo; destino de las escuelas en `/accesibilidad`, validado contra Principales cifras.
