@@ -143,12 +143,13 @@ async def test_evaluar_una_zona_de_punta_a_punta(conn, pool_de_una_conexion):
     datos = r.json()
     por_id = {c["id"]: c for c in datos["criterios"]}
     k = {f["properties"]["c"]: f["properties"]["k"] for f in datos["plano"]["features"]}
-    # Primaria lejos: solo el AGEB a 25 min; la ranchería no se calcula (solo AGEB): sin dato.
+    # Primaria lejos: el AGEB a 25 min y la ranchería, que desde la sesión 32 sí se calcula
+    # (catálogo de la SEP; aquí a 50 min, el valor del OSRM falso).
     assert k["141200001"]["escuela"] is False and k["141200002"]["escuela"] is True
-    assert k["141200099"]["escuela"] is None
-    assert por_id["escuela"]["si"] == {"lugares": 1, "personas": 1000, "reservados": 0, "grupo": 0}
+    assert k["141200099"]["escuela"] is True
+    assert por_id["escuela"]["si"] == {"lugares": 2, "personas": 1040, "reservados": 0, "grupo": 8}
     assert por_id["escuela"]["grupo_etiqueta"] == "personas de 6 a 11 años"
-    assert por_id["escuela"]["sin_dato"]["personas"] == 40
+    assert por_id["escuela"]["sin_dato"]["personas"] == 0
     # El AGEB de 0.01° mide unos 1.2 km²: 800 personas por km²; la ranchería no tiene área.
     assert k["141200001"]["densos"] is True and k["141200099"]["densos"] is None
     # Todo el municipio está a más de 30 min en línea recta a 110 km/h: no se le pregunta a OSRM.

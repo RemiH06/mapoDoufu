@@ -253,9 +253,8 @@ se urbanizó sigue como agrícola.
   liga fija. La red de OSM que ya usa OSRM puede servir para los ríos.
 - **Calidad del aire (SINAICA):** sin descarga masiva; desde la sesión 32 se baja por
   estación y parámetro con `scripts/sinaica/bajar.py` (`sinaica.md`).
-- **Escuelas:** DENUE ya las trae, casi solo en lo urbano. El Catálogo de Centros de
-  Trabajo de la SEP sí se descarga (CSV nacional 2026 en `datos.gob.mx`), pero solo
-  en navegador (`../producto/pipeline-datos.md`).
+- **Escuelas:** del Catálogo de Centros de Trabajo de la SEP desde la sesión 32
+  (`sep.md`); DENUE casi solo trae las urbanas.
 
 ## Antes de cargar
 

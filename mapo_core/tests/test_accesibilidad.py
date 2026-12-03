@@ -124,9 +124,13 @@ async def _estado(conn):
         " VALUES ('141200099', '14', '120', '0099', 'Rancho', 40, %s, ST_SetSRID(ST_MakePoint(0.005, 7), 4326))",
         (json.dumps({"POBTOT": 40, "P_6A11": 8}),))
     await conn.execute(
-        "INSERT INTO fuente_denue_negocios (id, nombre, clase_actividad, lat, lon, cve_ent, cve_mun)"
-        " VALUES ('p1', 'Primaria Uno', %s, 5.0, 0.005, '14', '120'),"
-        "        ('p2', 'Primaria Fuera', %s, 50.0, 0.005, '14', '120')", (PRIMARIA, PRIMARIA))
+        "INSERT INTO fuente_sep_escuelas (cct, nombre, cve_ent, sostenimiento, tipo, nivel, turnos, geom)"
+        " VALUES ('14DPR0001X', 'Primaria Uno', '14', 'público', 'escuela', 'primaria', 1,"
+        "         ST_SetSRID(ST_MakePoint(0.005, 5.0), 4326)),"
+        "        ('14DPR0002X', 'Primaria Fuera', '14', 'público', 'escuela', 'primaria', 1,"
+        "         ST_SetSRID(ST_MakePoint(0.005, 50.0), 4326)),"
+        "        ('14PPR0003X', 'Primaria Privada', '14', 'privado', 'escuela', 'primaria', 1,"
+        "         ST_SetSRID(ST_MakePoint(0.005, 5.0), 4326))")
 
 
 @pytest.mark.asyncio
@@ -137,13 +141,15 @@ async def test_carga_y_consulta_de_un_municipio(conn, pool_de_una_conexion):
     resumen = await acc.cargar_estado(pool_de_una_conexion, "14", {"pie": osrm}, servicios=["primaria_publica"],
                                       avisar=avisos.append)
 
-    # Primaria: solo desde los AGEB (DENUE casi no tiene escuelas del campo).
+    # Primaria del catálogo de la SEP: también desde la ranchería (sin ruta aquí), solo
+    # públicas y sin la que cae fuera del estado.
+    uno = "s5.0000,0.0050"
     assert [(r["servicio"], r["modo"], r["origenes"], r["destinos"], r["sin_ruta"]) for r in resumen] == [
-        ("primaria_publica", "pie", 2, 1, 0)]
-    assert resumen[0]["avisos"] == ["1 con la coordenada fuera de su lugar, descartados: p2"]
+        ("primaria_publica", "pie", 3, 1, 1)]
+    assert resumen[0]["avisos"] == ["1 con la coordenada fuera de su lugar, descartados: s50.0000,0.0050"]
     assert all(o == {"acercamiento_kmh": acc.ACERCAMIENTO_KMH} for o in osrm.opciones)
     cur = await conn.execute("SELECT clave, minutos, destino FROM accesibilidad_minutos ORDER BY clave")
-    assert await cur.fetchall() == [("141200001", 4.0, "p1"), ("141200002", 25.0, "p1")]
+    assert await cur.fetchall() == [("141200001", 4.0, uno), ("141200002", 25.0, uno), ("141200099", None, None)]
     # Un servicio de todos los lugares sí sale de la ranchería, y sin ruta se queda en null.
     await conn.execute(
         "INSERT INTO fuente_denue_negocios (id, nombre, clase_actividad, lat, lon, cve_ent, cve_mun)"
@@ -165,14 +171,14 @@ async def test_carga_y_consulta_de_un_municipio(conn, pool_de_una_conexion):
     assert nada.status_code == 404
     datos = r.json()
     primaria = next(s for s in datos["servicios"] if s["clave"] == "primaria_publica")
-    # 300 niños a 4 min; el AGEB con '*' no cuenta como cero; la ranchería no se calcula y se dice.
-    assert (primaria["total"], primaria["reservados"], primaria["sin_ruta"]) == (300, 1, 0)
-    assert (primaria["sin_calcular"], primaria["sin_calcular_lugares"]) == (8, 1)
+    # 300 niños a 4 min; el AGEB con '*' no cuenta como cero; los 8 de la ranchería, sin ruta.
+    assert (primaria["total"], primaria["reservados"], primaria["sin_ruta"]) == (308, 1, 8)
+    assert (primaria["sin_calcular"], primaria["sin_calcular_lugares"]) == (0, 0)
     super_ = next(s for s in datos["servicios"] if s["clave"] == "supermercado")
     assert (super_["total"], super_["sin_ruta"], super_["sin_calcular"]) == (2040, 40, 0)
     assert primaria["dentro"][3] == 0 and primaria["dentro"][4] == 300
     assert primaria["destinos_zona"] == 1
-    assert "DENUE" in primaria["fuente"] and "foot.lua" in primaria["red"]
+    assert "SEP" in primaria["fuente"] and "foot.lua" in primaria["red"]
     # Lo que no se calculó lo dice, no sale en cero.
     assert next(s for s in datos["servicios"] if s["clave"] == "centro_salud")["calculado"] is False
     # En auto no hay estación de transporte masivo.
@@ -180,7 +186,8 @@ async def test_carga_y_consulta_de_un_municipio(conn, pool_de_una_conexion):
     props = {f["properties"]["c"]: f["properties"] for f in datos["plano"]["features"]}
     assert props["141200001"]["m"] == {"primaria_publica": 4.0, "supermercado": 4.0}
     assert props["141200099"]["t"] == "localidad"
-    assert sorted(f["properties"]["n"] for f in datos["destinos"]["features"]) == ["Primaria Uno", "Súper"]
+    assert sorted(f["properties"]["n"] for f in datos["destinos"]["features"]) == [
+        "Primaria Uno (14DPR0001X)", "Súper"]
 
 
 @pytest.mark.asyncio

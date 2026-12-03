@@ -28,7 +28,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from scipy.spatial import cKDTree
 
-from mapo_core import rubros, transporte
+from mapo_core import rubros, sep_escuelas, transporte
 from mapo_core import zona as zona_comun
 from mapo_core.osrm_client import OSRMClient
 from mapo_core.zonas import minutos_por_calle, plano
@@ -52,7 +52,7 @@ class Servicio:
     titulo: str
     grupo: str  # variable del censo y del ITER
     grupo_etiqueta: str
-    fuente: str  # clues | denue | estaciones | gtfs
+    fuente: str  # clues | denue | sep | estaciones | gtfs
     filtro: dict = field(default_factory=dict)
     modos: tuple[str, ...] = ("pie", "auto")
     # Solo desde AGEB urbanos: la fuente no registra el servicio fuera de ellos.
@@ -76,18 +76,16 @@ SERVICIOS = {s.clave: s for s in (
              {"tipo": "DE CONSULTA EXTERNA", "instituciones": ("IMS",)}),
     Servicio("hospital_publico", "Hospital público", "POBTOT", "personas", "clues",
              {"tipo": "DE HOSPITALIZACIÓN", "instituciones": ("SSA", "IMB", "IMO", "SME", "SMM", "IMS", "IST")}),
-    # DENUE trae casi todas las escuelas públicas de las ciudades y casi ninguna
-    # del campo (Mezquitic: 5 de las 218 de básica que cuenta la SEP en 2025-2026;
-    # Guadalajara: 801 de 873). Fuera de los AGEB no se calcula: se diría que una
-    # ranchería está a horas de la escuela que tiene. Ver docs/producto/accesibilidad.md.
-    Servicio("preescolar_publico", "Preescolar pública", "P_3A5", "personas de 3 a 5 años", "denue",
-             {"rubros": ("preescolar",)}, solo_agebs=True),
-    Servicio("primaria_publica", "Primaria pública", "P_6A11", "personas de 6 a 11 años", "denue",
-             {"rubros": ("primaria",)}, solo_agebs=True),
-    Servicio("secundaria_publica", "Secundaria pública", "P_12A14", "personas de 12 a 14 años", "denue",
-             {"rubros": ("secundaria",)}, solo_agebs=True),
-    Servicio("media_superior_publica", "Bachillerato público", "P_15A17", "personas de 15 a 17 años", "denue",
-             {"rubros": ("preparatoria",)}, solo_agebs=True),
+    # Sesión 32: del catálogo de la SEP, que sí trae las escuelas del campo (DENUE solo las
+    # de las ciudades); antes solo se calculaban desde AGEB. Ver docs/fuentes/sep.md.
+    Servicio("preescolar_publico", "Preescolar pública", "P_3A5", "personas de 3 a 5 años", "sep",
+             {"nivel": "preescolar"}),
+    Servicio("primaria_publica", "Primaria pública", "P_6A11", "personas de 6 a 11 años", "sep",
+             {"nivel": "primaria"}),
+    Servicio("secundaria_publica", "Secundaria pública", "P_12A14", "personas de 12 a 14 años", "sep",
+             {"nivel": "secundaria"}),
+    Servicio("media_superior_publica", "Bachillerato público", "P_15A17", "personas de 15 a 17 años", "sep",
+             {"nivel": "media superior"}),
     Servicio("supermercado", "Supermercado", "POBTOT", "personas", "denue",
              {"clases": ("Comercio al por menor en supermercados",)}),
     # A una estación se llega a pie: en auto no dice nada que sirva.
@@ -179,6 +177,8 @@ async def destinos(pool: AsyncConnectionPool, cve_ent: str, s: Servicio,
                 {"e": cve_ent, "clases": clases})
             filas = await cur.fetchall()
             fuente = f"DENUE de INEGI, cargado el {filas[0]['cargado'] if filas else 'sin cargar'}"
+        elif s.fuente == "sep":
+            filas, fuente = await sep_escuelas.destinos(cur, cve_ent, s.filtro["nivel"])
         elif s.fuente == "gtfs":
             # Los feeds que dan una parada por ruta repiten el punto: se juntan a ~10 m.
             await cur.execute(

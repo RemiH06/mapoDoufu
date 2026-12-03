@@ -14,7 +14,7 @@ servicio va por separado, con su grupo de población, su fuente y su método.
 | Centro de salud | CLUES: consulta externa en operación, fija, de Secretaría de Salud, IMSS-Bienestar (`IMB`, `IMO`), servicios estatales o municipales; sin UNEME | Personas (`POBTOT`) | pie, auto |
 | Clínica del IMSS | CLUES: consulta externa del IMSS ordinario (`IMS`) | Personas afiliadas al IMSS (`PDER_IMSS`) | pie, auto |
 | Hospital público | CLUES: hospitalización de las instituciones anteriores, IMSS e ISSSTE | Personas | pie, auto |
-| Preescolar, primaria, secundaria y bachillerato públicos | DENUE: escuelas del sector público de cada nivel (secundaria general y técnica; media superior y técnica terminal) | Personas de 3 a 5, 6 a 11, 12 a 14 y 15 a 17 años | pie, auto; solo AGEB |
+| Preescolar, primaria, secundaria y bachillerato públicos | Catálogo de Centros de Trabajo de la SEP: escuelas y planteles públicos de cada nivel (`../fuentes/sep.md`) | Personas de 3 a 5, 6 a 11, 12 a 14 y 15 a 17 años | pie, auto |
 | Supermercado | DENUE: "Comercio al por menor en supermercados" | Personas | pie, auto |
 | Estación de transporte masivo | OSM: Mi Tren y Mi Macro (`transporte_masivo_zmg.csv`, de `scripts/vivienda/transporte_masivo.py`) | Personas | solo a pie |
 | Parada de transporte público | GTFS: toda parada con rutas (sesión 27, `transporte.md`) | Personas | solo a pie; solo municipios con GTFS |
@@ -24,32 +24,25 @@ La clínica del IMSS cuenta solo a sus afiliados porque solo a ellos atiende; el
 salud cuenta a todos porque atiende a quien llegue. Sedena, Marina, Pemex, forenses y la
 consulta privada no entran (`docs/fuentes/clues.md`).
 
-## Escuelas: solo desde AGEB urbanos
+## Escuelas: del catálogo de la SEP, también en el campo
 
-DENUE trae casi todas las escuelas públicas de las ciudades y casi ninguna del campo.
+Hasta la sesión 31 las escuelas salían de DENUE, que trae casi todas las públicas de las
+ciudades y casi ninguna del campo, y por eso solo se calculaban desde los AGEB urbanos.
 Contra "Principales cifras" de la SEP (ciclo 2025-2026, escuelas públicas de básica,
-escolarizada; `scripts/vivienda/sep_cifras.py`) y las de DENUE con el mismo filtro:
+escolarizada; `scripts/vivienda/sep_cifras.py`):
 
-| Municipio | SEP | DENUE |
-|---|---|---|
-| Guadalajara | 873 | 801 |
-| Zapopan | 779 | 649 |
-| Puerto Vallarta | 246 | 217 |
-| Arandas | 171 | 46 |
-| Bolaños | 80 | 3 |
-| Mezquitic | 218 | 5 |
+| Municipio | SEP | DENUE | Catálogo de la SEP, por turno |
+|---|---|---|---|
+| Guadalajara | 873 | 801 | 857 |
+| Zapopan | 779 | 649 | 764 |
+| Puerto Vallarta | 246 | 217 | 246 |
+| Arandas | 171 | 46 | 171 |
+| Bolaños | 80 | 3 | 79 |
+| Mezquitic | 218 | 5 | 218 |
 
-La SEP cuenta centros de trabajo (dos turnos en un edificio son dos escuelas), así que en
-las ciudades la diferencia es en parte eso. En Mezquitic no: la SEP registra escuelas en
-94 localidades y DENUE en 3. Calcular desde las rancherías diría que sus niñas y niños
-están a horas de la escuela que tienen. Por eso las escuelas se calculan solo desde los
-AGEB urbanos, y la gente de las localidades sin AGEB se dice aparte ("viven en 500
-localidades sin AGEB: no se calculan"), nunca como lejos.
-
-Para cubrir el campo hace falta la escuela por localidad de la SEP. El Catálogo de
-Centros de Trabajo (`cnct2026.csv` en `datos.gob.mx`) es la candidata; falta abrirlo y
-ver si trae localidad y coordenadas. Solo se baja en navegador (el servidor bloquea a
-los programas). Pendiente en `steps.md`.
+Desde la sesión 32 los destinos salen del Catálogo de Centros de Trabajo de la SEP, que
+trae las del campo con su punto, y las escuelas se calculan desde todos los lugares,
+también las localidades sin AGEB (`../fuentes/sep.md`).
 
 ## Cómo se calcula
 
@@ -155,7 +148,6 @@ México), más de los 16 GB del WSL de Pixilate: por estado sí cabe, nacional n
 
 ## Pendiente
 
-- Escuelas del campo con la SEP por localidad (arriba).
 - Otros estados: necesitan su OSRM a pie (`scripts/osrm/pie.sh` con otra caja), y DENUE,
   censo y AGEB cargados.
 - Transporte: las paradas del GTFS ya entran (sesión 27, `transporte.md`), solo donde

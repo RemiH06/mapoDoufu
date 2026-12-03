@@ -135,3 +135,22 @@ CREATE TABLE IF NOT EXISTS transporte_paradas (
     PRIMARY KEY (feed, stop_id)
 );
 CREATE INDEX IF NOT EXISTS idx_transporte_paradas_mun ON transporte_paradas (cve_ent, cve_mun);
+
+-- Sesión 32: Catálogo de Centros de Trabajo de la SEP (docs/fuentes/sep.md). Todas las
+-- claves del catálogo; las escuelas son tipo 'escuela' o 'plantel (media superior)'.
+CREATE TABLE IF NOT EXISTS fuente_sep_escuelas (
+    cct           TEXT PRIMARY KEY,
+    nombre        TEXT NOT NULL,
+    cve_ent       TEXT NOT NULL,            -- los dos primeros caracteres de la clave
+    municipio     TEXT,                     -- nombre, como lo da la SEP (sin clave)
+    localidad     TEXT,
+    ambito        TEXT,                     -- urbano | rural
+    sostenimiento TEXT,                     -- público | privado
+    tipo          TEXT,
+    nivel         TEXT,                     -- preescolar, primaria, secundaria, media superior, ...
+    subnivel      TEXT,
+    turnos        INTEGER NOT NULL,         -- la SEP cuenta una escuela por turno
+    geom          geometry(Point, 4326),    -- NULL si la coordenada cae fuera de México
+    actualizado   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_sep_escuelas ON fuente_sep_escuelas (cve_ent, nivel);
