@@ -1,0 +1,2116 @@
+codigo,nivel,nombre,trilateral
+11,sector,"Agricultura, cría y explotación de animales, aprovechamiento forestal, pesca y caza",si
+111,subsector,Agricultura,si
+1111,rama,"Cultivo de semillas oleaginosas, leguminosas y cereales",si
+11111,subrama,Cultivo de soya,si
+111110,clase,Cultivo de soya,no
+11112,subrama,"Cultivo de semillas oleaginosas, excepto soya",si
+111121,clase,Cultivo de cártamo,no
+111122,clase,Cultivo de girasol,no
+111129,clase,Cultivo anual de otras semillas oleaginosas,no
+11113,subrama,Cultivo de leguminosas,si
+111131,clase,Cultivo de frijol grano,no
+111132,clase,Cultivo de garbanzo grano,no
+111139,clase,Cultivo de otras leguminosas,no
+11114,subrama,Cultivo de trigo,si
+111140,clase,Cultivo de trigo,no
+11115,subrama,Cultivo de maíz,si
+111151,clase,Cultivo de maíz grano,no
+111152,clase,Cultivo de maíz forrajero,no
+11116,subrama,Cultivo de arroz,si
+111160,clase,Cultivo de arroz,no
+11119,subrama,Cultivo de otros cereales,si
+111191,clase,Cultivo de sorgo grano,no
+111192,clase,Cultivo de avena grano,no
+111193,clase,Cultivo de cebada grano,no
+111194,clase,Cultivo de sorgo forrajero,no
+111195,clase,Cultivo de avena forrajera,no
+111199,clase,Cultivo de otros cereales,no
+1112,rama,Cultivo de hortalizas,si
+11121,subrama,Cultivo de hortalizas,si
+111211,clase,Cultivo de jitomate o tomate rojo,no
+111212,clase,Cultivo de chile,no
+111213,clase,Cultivo de cebolla,no
+111214,clase,Cultivo de melón,no
+111215,clase,Cultivo de tomate verde,no
+111216,clase,Cultivo de papa,no
+111217,clase,Cultivo de calabaza,no
+111218,clase,Cultivo de sandía,no
+111219,clase,Cultivo de otras hortalizas,no
+1113,rama,Cultivo de frutales y nueces,si
+11131,subrama,Cultivo de naranja,si
+111310,clase,"Cultivo de naranja .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+11132,subrama,Cultivo de otros cítricos,si
+111321,clase,Cultivo de limón,no
+111329,clase,Cultivo de otros cítricos,no
+11133,subrama,Cultivo de frutales no cítricos y de nueces,si
+111331,clase,Cultivo de café,no
+111332,clase,Cultivo de plátano,no
+111333,clase,Cultivo de mango,no
+111334,clase,Cultivo de aguacate,no
+111335,clase,Cultivo de uva,no
+111336,clase,Cultivo de manzana,no
+111337,clase,Cultivo de cacao,no
+111338,clase,Cultivo de coco,no
+111339,clase,Cultivo de otros frutales no cítricos y de nueces,no
+1114,rama,"Cultivo en invernaderos y otras estructuras agrícolas protegidas, y floricultura",si
+11141,subrama,Cultivo de productos alimenticios en invernaderos y otras estructuras agrícolas protegidas,si
+111411,clase,Cultivo de jitomate en invernaderos y otras estructuras agrícolas protegidas,no
+111412,clase,Cultivo de fresa en invernaderos y otras estructuras agrícolas protegidas,no
+111413,clase,"Cultivo de bayas (berries) en invernaderos y otras estructuras agrícolas protegidas, excepto fresas",no
+111414,clase,Cultivo de chile en invernaderos y otras estructuras agrícolas protegidas,no
+111415,clase,Cultivo de manzana en invernaderos y otras estructuras agrícolas protegidas,no
+111416,clase,Cultivo de pepino en invernaderos y otras estructuras agrícolas protegidas,no
+111419,clase,Cultivo de otros productos alimenticios en invernaderos y otras estructuras agrícolas protegidas,no
+11142,subrama,"Floricultura, y otros cultivos de productos no alimenticios en invernaderos y otras estructuras agrícolas protegidas",si
+111421,clase,Floricultura a cielo abierto,no
+111422,clase,Floricultura en invernaderos y otras estructuras agrícolas protegidas,no
+111423,clase,Cultivo de árboles de ciclo productivo de 10 años o menos,no
+111429,clase,Otros cultivos no alimenticios en invernaderos y otras estructuras agrícolas protegidas,no
+1119,rama,Otros cultivos,si
+11191,subrama,Cultivo de tabaco,si
+111910,clase,Cultivo de tabaco,no
+11192,subrama,Cultivo de algodón,si
+111920,clase,Cultivo de algodón,no
+11193,subrama,Cultivo de caña de azúcar,si
+111930,clase,Cultivo de caña de azúcar,no
+11194,subrama,Cultivo de alfalfa y pastos,si
+111941,clase,Cultivo de alfalfa,no
+111942,clase,Cultivo de pastos,no
+11199,subrama,Otros cultivos,si
+111991,clase,"Cultivo de agaves alcoholeros .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+111992,clase,Cultivo de cacahuate,no
+111993,clase,Actividades agrícolas combinadas con explotación de animales,no
+111994,clase,Actividades agrícolas combinadas con aprovechamiento forestal,no
+111995,clase,Actividades agrícolas combinadas con explotación de animales y aprovechamiento forestal,no
+111999,clase,Otros cultivos,no
+112,subsector,Cría y explotación de animales,si
+1121,rama,Explotación de bovinos,si
+11211,subrama,Explotación de bovinos para la producción de carne,si
+112110,clase,Explotación de bovinos para la producción de carne,no
+11212,subrama,Explotación de bovinos para la producción de leche,si
+112120,clase,Explotación de bovinos para la producción de leche,no
+11213,subrama,Explotación de bovinos sin especialización y para otros propósitos,si
+112131,clase,Explotación de bovinos para la producción conjunta de leche y carne,no
+112139,clase,Explotación de bovinos para otros propósitos,no
+1122,rama,Explotación de porcinos,si
+11221,subrama,Explotación de porcinos,si
+112211,clase,Explotación de porcinos en granja,no
+112212,clase,Explotación de porcinos en traspatio,no
+1123,rama,Explotación avícola,si
+11231,subrama,Explotación de gallinas para la producción de huevo,si
+112311,clase,Explotación de gallinas para la producción de huevo fértil,no
+112312,clase,Explotación de gallinas para la producción de huevo para plato,no
+11232,subrama,Explotación de pollos para la producción de carne,si
+112320,clase,Explotación de pollos para la producción de carne,no
+11233,subrama,Explotación de guajolotes o pavos,si
+112330,clase,Explotación de guajolotes o pavos,no
+11234,subrama,Producción de aves en incubadora,si
+112340,clase,Producción de aves en incubadora,no
+11239,subrama,Explotación de otras aves para producción de carne y huevo,si
+112390,clase,Explotación de otras aves para producción de carne y huevo,no
+1124,rama,Explotación de ovinos y caprinos,si
+11241,subrama,Explotación de ovinos,si
+112410,clase,Explotación de ovinos,no
+11242,subrama,Explotación de caprinos,si
+112420,clase,Explotación de caprinos,no
+1125,rama,Acuicultura,si
+11251,subrama,Acuicultura,si
+112513,clase,Camaronicultura y acuicultura de otros crustáceos en agua salada,no
+112514,clase,Camaronicultura y acuicultura de otros crustáceos en agua dulce,no
+112515,clase,"Piscicultura en agua dulce .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+112516,clase,Piscicultura en agua salada,no
+112519,clase,Otra acuicultura,no
+1129,rama,Explotación de otros animales,si
+11291,subrama,Apicultura,si
+112910,clase,Apicultura,no
+11292,subrama,Explotación de équidos,si
+112920,clase,Explotación de équidos,no
+11293,subrama,Cunicultura y explotación de animales con pelaje fino,si
+112930,clase,Cunicultura y explotación de animales con pelaje fino,no
+11299,subrama,Explotación de otros animales,si
+112991,clase,Explotación de animales combinada con aprovechamiento forestal,no
+112999,clase,Explotación de otros animales,no
+113,subsector,Aprovechamiento forestal,si
+1131,rama,Silvicultura,si
+11311,subrama,Silvicultura,si
+113110,clase,Silvicultura,no
+1132,rama,Viveros forestales y recolección de productos forestales,si
+11321,subrama,Viveros forestales y recolección de productos forestales,si
+113211,clase,Viveros forestales,no
+113212,clase,Recolección de productos forestales,no
+1133,rama,Aprovechamiento de árboles,si
+11331,subrama,Aprovechamiento de árboles,si
+113310,clase,Aprovechamiento de árboles,no
+114,subsector,"Pesca, caza y captura",si
+1141,rama,Pesca,si
+11411,subrama,Pesca,si
+114111,clase,Pesca de camarón,no
+114112,clase,Pesca de túnidos,no
+114113,clase,Pesca de sardina y anchoveta,no
+114119,clase,"Pesca y captura de otros peces, crustáceos, moluscos y otras especies",no
+1142,rama,Caza y captura,si
+11421,subrama,Caza y captura,si
+114210,clase,Caza y captura,no
+115,subsector,Servicios relacionados con las actividades agropecuarias y forestales,si
+1151,rama,Servicios relacionados con la agricultura,si
+11511,subrama,Servicios relacionados con la agricultura,si
+115111,clase,Servicios de fumigación agrícola,no
+115112,clase,"Despepite de algodón .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+115113,clase,Beneficio de productos agrícolas,no
+115119,clase,Otros servicios relacionados con la agricultura,no
+1152,rama,Servicios relacionados con la cría y explotación de animales,si
+11521,subrama,Servicios relacionados con la cría y explotación de animales,si
+115210,clase,Servicios relacionados con la cría y explotación de animales,no
+1153,rama,Servicios relacionados con el aprovechamiento forestal,si
+11531,subrama,Servicios relacionados con el aprovechamiento forestal,si
+115310,clase,Servicios relacionados con el aprovechamiento forestal,no
+21,sector,Minería,si
+211,subsector,Extracción de petróleo y gas,si
+2111,rama,Extracción de petróleo y gas,si
+21111,subrama,Extracción de petróleo y gas,no
+211111,clase,Extracción de petróleo y gas natural asociado,no
+211112,clase,Extracción de gas natural no asociado,no
+212,subsector,"Minería de minerales metálicos y no metálicos, excepto petróleo y gas",si
+2121,rama,Minería de carbón mineral,si
+21211,subrama,Minería de carbón mineral,si
+212110,clase,Minería de carbón mineral,no
+2122,rama,Minería de minerales metálicos,si
+21221,subrama,Minería de hierro,si
+212210,clase,Minería de hierro,no
+21222,subrama,Minería de oro y plata,si
+212221,clase,Minería de oro,no
+212222,clase,Minería de plata,no
+21223,subrama,"Minería de cobre, plomo y zinc",si
+212231,clase,Minería de cobre,no
+212232,clase,Minería de plomo y zinc,no
+21229,subrama,Minería de otros minerales metálicos,si
+212291,clase,Minería de manganeso,no
+212292,clase,Minería de mercurio y antimonio,no
+212293,clase,Minería de uranio y minerales radiactivos,no
+212299,clase,Minería de otros minerales metálicos,no
+2123,rama,Minería de minerales no metálicos,si
+21231,subrama,"Minería de piedra caliza, mármol y otras piedras dimensionadas",si
+212311,clase,Minería de piedra caliza,no
+212312,clase,Minería de mármol,no
+212319,clase,Minería de otras piedras dimensionadas,no
+21232,subrama,"Minería de arena, grava, tezontle, tepetate, arcillas y de otros minerales refractarios",si
+212321,clase,"Minería de arena y grava para la construcción .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+212322,clase,Minería de tezontle y tepetate,no
+212323,clase,Minería de feldespato,no
+212324,clase,Minería de sílice,no
+212325,clase,Minería de caolín,no
+212329,clase,Minería de otras arcillas y de otros minerales refractarios,no
+21239,subrama,Minería de otros minerales no metálicos,si
+212391,clase,Minería de sal,no
+212392,clase,Minería de piedra de yeso,no
+212393,clase,Minería de barita,no
+212394,clase,Minería de roca fosfórica,no
+212395,clase,Minería de fluorita,no
+212396,clase,Minería de grafito,no
+212397,clase,Minería de azufre,no
+212398,clase,Minería de minerales no metálicos para productos químicos,no
+212399,clase,Minería de otros minerales no metálicos,no
+213,subsector,Servicios relacionados con la minería,si
+2131,rama,Servicios relacionados con la minería,si
+21311,subrama,Servicios relacionados con la minería,si
+213111,clase,Perforación de pozos petroleros y de gas,no
+213119,clase,Otros servicios relacionados con la minería,no
+22,sector,"Generación, transmisión, distribución y comercialización de energía eléctrica, suministro de agua y de gas natural por ductos al consumidor final",si
+221,subsector,"Generación, transmisión, distribución y comercialización de energía eléctrica, suministro de agua y de gas natural por ductos al consumidor final",si
+2211,rama,"Generación, transmisión, distribución y comercialización de energía eléctrica",si
+22111,subrama,Generación de energía eléctrica,si
+221111,clase,Generación de electricidad a partir de combustibles fósiles,no
+221112,clase,Generación de electricidad a partir de energía hidráulica,no
+221113,clase,Generación de electricidad a partir de energía solar,no
+221114,clase,Generación de electricidad a partir de energía eólica,no
+221119,clase,Generación de electricidad a partir de otro tipo de energía,no
+22112,subrama,"Transmisión, distribución y comercialización de energía eléctrica",si
+221121,clase,Transmisión de energía eléctrica,no
+221122,clase,Distribución de energía eléctrica,no
+221123,clase,Comercialización de energía eléctrica,no
+2212,rama,Suministro de gas natural por ductos al consumidor final,si
+22121,subrama,Suministro de gas natural por ductos al consumidor final,si
+221210,clase,"Suministro de gas natural por ductos al consumidor final .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+2213,rama,"Captación, tratamiento y suministro de agua",si
+22131,subrama,"Captación, tratamiento y suministro de agua",no
+221311,clase,"Captación, tratamiento y suministro de agua realizados por el sector privado",no
+221312,clase,"Captación, tratamiento y suministro de agua realizados por el sector público",no
+23,sector,Construcción,si
+236,subsector,Edificación,si
+2361,rama,Edificación residencial,si
+23611,subrama,Edificación residencialT T,no
+236111,clase,Edificación de vivienda unifamiliar,no
+236112,clase,Edificación de vivienda multifamiliar,no
+236113,clase,Supervisión de edificación residencial,no
+2362,rama,Edificación no residencial,si
+23621,subrama,Edificación de naves y plantas industriales,si
+236211,clase,"Edificación de naves y plantas industriales, excepto la supervisión",no
+236212,clase,Supervisión de edificación de naves y plantas industriales,no
+23622,subrama,"Edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales",si
+236221,clase,"Edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales, excepto la supervisión",no
+236222,clase,"Supervisión de edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales",no
+237,subsector,Construcción de obras de ingeniería civil,si
+2371,rama,"Construcción de obras para el suministro de agua, petróleo, gas, energía eléctrica y telecomunicaciones",si
+23711,subrama,"Construcción de obras para el tratamiento, distribución y suministro de agua, drenaje y riego",si
+237111,clase,"Construcción de obras para el tratamiento, distribución y suministro de agua y drenaje",no
+237112,clase,Construcción de sistemas de riego agrícola,no
+237113,clase,"Supervisión de construcción de obras para el tratamiento, distribución y suministro de agua, drenaje y riego",no
+23712,subrama,Construcción de obras para petróleo y gas,si
+237121,clase,Construcción de sistemas de distribución de petróleo y gas,no
+237122,clase,Construcción de plantas de refinería y petroquímica,no
+237123,clase,Supervisión de construcción de obras para petróleo y gas,no
+23713,subrama,Construcción de obras de generación y conducción de energía eléctrica y de obras para telecomunicaciones,si
+237131,clase,Construcción de obras de generación y conducción de energía eléctrica,no
+237132,clase,Construcción de obras para telecomunicaciones,no
+237133,clase,Supervisión de construcción de obras de generación y conducción de energía eléctrica y de obras para telecomunicaciones,no
+2372,rama,División de terrenos y construcción de obras de urbanización,si
+23721,subrama,"División de terrenos y construcción de obras de urbanizaciónT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+237211,clase,División de terrenos,no
+237212,clase,Construcción de obras de urbanización,no
+237213,clase,Supervisión de división de terrenos y de construcción de obras de urbanización,no
+2373,rama,Construcción de vías de comunicación,si
+23731,subrama,Construcción de vías de comunicación,si
+237311,clase,Instalación de señalamientos y protecciones en obras viales,no
+237312,clase,"Construcción de carreteras, puentes y similares",no
+237313,clase,Supervisión de construcción de vías de comunicación,no
+2379,rama,Otras construcciones de ingeniería civil,si
+23799,subrama,Otras construcciones de ingeniería civil,si
+237991,clase,Construcción de presas y represas,no
+237992,clase,"Construcción de obras marítimas, fluviales y subacuáticas",no
+237993,clase,Construcción de obras para transporte eléctrico y ferroviario,no
+237994,clase,Supervisión de construcción de otras obras de ingeniería civil,no
+237999,clase,Otras construcciones de ingeniería civil,no
+238,subsector,Trabajos especializados para la construcción,si
+2381,rama,"Cimentaciones, montaje de estructuras prefabricadas y trabajos en exteriores",si
+23811,subrama,Trabajos de cimentaciones,no
+238110,clase,Trabajos de cimentaciones,no
+23812,subrama,Montaje de estructuras prefabricadas,no
+238121,clase,Montaje de estructuras de concreto prefabricadas,no
+238122,clase,Montaje de estructuras de acero prefabricadas,no
+23813,subrama,Trabajos de albañilería,no
+238130,clase,Trabajos de albañilería,no
+23819,subrama,Otros trabajos en exteriores,no
+238190,clase,Otros trabajos en exteriores,no
+2382,rama,Instalaciones y equipamiento en construcciones,si
+23821,subrama,Instalaciones eléctricas en construcciones,si
+238210,clase,Instalaciones eléctricas en construcciones,no
+23822,subrama,"Instalaciones hidrosanitarias, de gas, sistemas centrales de aire acondicionado y calefacción",si
+238221,clase,Instalaciones hidrosanitarias y de gas,no
+238222,clase,Instalaciones de sistemas centrales de aire acondicionado y calefacción,no
+23829,subrama,Otras instalaciones y equipamiento en construcciones,si
+238290,clase,Otras instalaciones y equipamiento en construcciones,no
+2383,rama,Trabajos de acabados en edificaciones,si
+23831,subrama,"Colocación de muros falsos, aislamiento y enyesado",si
+238311,clase,Colocación de muros falsos y aislamiento,no
+238312,clase,"Trabajos de enyesado, empastado y tiroleado",no
+23832,subrama,Trabajos de pintura y otros cubrimientos de paredes,si
+238320,clase,"Trabajos de pintura y otros cubrimientos de paredes .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+23833,subrama,Colocación de pisos flexibles y de madera,si
+238330,clase,Colocación de pisos flexibles y de madera,no
+23834,subrama,Colocación de pisos cerámicos y azulejos,si
+238340,clase,Colocación de pisos cerámicos y azulejos,no
+23835,subrama,Realización de trabajos de carpintería en el lugar de la construcción,si
+238350,clase,Realización de trabajos de carpintería en el lugar de la construcción,no
+23839,subrama,Otros trabajos de acabados en edificaciones,si
+238390,clase,Otros trabajos de acabados en edificaciones,no
+2389,rama,Otros trabajos especializados para la construcción,si
+23891,subrama,Preparación de terrenos para la construcción,si
+238910,clase,Preparación de terrenos para la construcción,no
+23899,subrama,Otros trabajos especializados para la construcción,si
+238990,clase,Otros trabajos especializados para la construcción,no
+31-33,sector,Industrias manufactureras,si
+311,subsector,Industria alimentaria,si
+3111,rama,Elaboración de alimentos balanceados para animales,si
+31111,subrama,Elaboración de alimentos balanceados para animales,si
+311110,clase,Elaboración de alimentos balanceados para animales,no
+3112,rama,Molienda de granos y de semillas y obtención de aceites y grasas,si
+31121,subrama,"Beneficio del arroz, elaboración de productos de molinería, y de malta",si
+311211,clase,Beneficio del arroz,no
+311212,clase,Elaboración de harina de trigo,no
+311213,clase,Elaboración de harina de maíz,no
+311214,clase,Elaboración de harina de otros productos agrícolas,no
+311215,clase,Elaboración de malta,no
+31122,subrama,"Elaboración de almidones, aceites y grasas vegetales comestibles",si
+311221,clase,Elaboración de féculas y otros almidones y sus derivados,no
+311222,clase,Elaboración de aceites y grasas vegetales comestibles,no
+31123,subrama,Elaboración de cereales para el desayuno,si
+311230,clase,Elaboración de cereales para el desayuno,no
+3113,rama,"Elaboración de azúcares, chocolates, dulces y similares",si
+31131,subrama,Elaboración de azúcares,si
+311311,clase,Elaboración de azúcar de caña,no
+311319,clase,Elaboración de otros azúcares,no
+31134,subrama,"Elaboración de dulces, chicles y productos de confitería que no sean de chocolate",si
+311340,clase,"Elaboración de dulces, chicles y productos de confitería que no sean de chocolate",no
+31135,subrama,Elaboración de chocolate y productos de chocolate,si
+311350,clase,"Elaboración de chocolate y productos de chocolate .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3114,rama,"Conservación de frutas, verduras, guisos y otros alimentos preparados",si
+31141,subrama,"Congelación de frutas, verduras, guisos y otros alimentos preparados",si
+311411,clase,Congelación de frutas y verduras,no
+311412,clase,Congelación de guisos y otros alimentos preparados,no
+31142,subrama,"Conservación de frutas, verduras, guisos y otros alimentos preparados por procesos distintos a la congelación",si
+311421,clase,Deshidratación de frutas y verduras,no
+311422,clase,Conservación de frutas y verduras por procesos distintos a la congelación y la deshidratación,no
+311423,clase,Conservación de guisos y otros alimentos preparados por procesos distintos a la congelación,no
+3115,rama,Elaboración de productos lácteos,si
+31151,subrama,Elaboración de leche y derivados lácteos,si
+311511,clase,Elaboración de leche líquida,no
+311512,clase,"Elaboración de leche en polvo, condensada y evaporada",no
+311513,clase,Elaboración de derivados y fermentos lácteos,no
+31152,subrama,Elaboración de helados y paletas,si
+311520,clase,Elaboración de helados y paletas,no
+3116,rama,"Matanza, empacado y procesamiento de carne de ganado, aves y otros animales comestibles",si
+31161,subrama,"Matanza, empacado y procesamiento de carne de ganado, aves y otros animales comestibles",si
+311611,clase,"Matanza de ganado, aves y otros animales comestibles",no
+311612,clase,"Corte y empacado de carne de ganado, aves y otros animales comestibles",no
+311613,clase,"Elaboración de embutidos y otras conservas de carne de ganado, aves y otros animales comestibles",no
+311614,clase,Elaboración de manteca y otras grasas animales comestibles,no
+3117,rama,Preparación y envasado de pescados y mariscos,si
+31171,subrama,Preparación y envasado de pescados y mariscos,si
+311710,clase,Preparación y envasado de pescados y mariscos,no
+3118,rama,Elaboración de productos de panadería y tortillas,si
+31181,subrama,Elaboración de pan y otros productos de panadería,si
+311811,clase,Panificación industrial,no
+311812,clase,Panificación tradicional,no
+311813,clase,Elaboración de tortillas de harina de trigo de forma tradicional,no
+31182,subrama,Elaboración de galletas y pastas para sopa,si
+311820,clase,Elaboración de galletas y pastas para sopa,no
+31183,subrama,Elaboración de tortillas de maíz y molienda de nixtamal,si
+311830,clase,Elaboración de tortillas de maíz y molienda de nixtamal,no
+3119,rama,Otras industrias alimentarias,si
+31191,subrama,Elaboración de botanas,si
+311910,clase,Elaboración de botanas,no
+31192,subrama,Industrias del café y del té,si
+311921,clase,Beneficio del café,no
+311922,clase,"Elaboración de café tostado y molido destinado a unidades que lo comercializan .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+311923,clase,Elaboración de café instantáneo,no
+311924,clase,Preparación y envasado de té,no
+31193,subrama,"Elaboración de concentrados, polvos, jarabes y esencias de sabor para bebidas",si
+311930,clase,"Elaboración de concentrados, polvos, jarabes y esencias de sabor para bebidas",no
+31194,subrama,Elaboración de condimentos y aderezos,si
+311940,clase,Elaboración de condimentos y aderezos,no
+31199,subrama,Elaboración de otros alimentos,si
+311991,clase,Elaboración de gelatinas y otros postres en polvo,no
+311992,clase,Elaboración de levadura,no
+311993,clase,Elaboración de alimentos frescos para consumo inmediato,no
+311999,clase,Elaboración de otros alimentos procesados y envasados,no
+312,subsector,Industria de las bebidas y del tabaco,si
+3121,rama,Industria de las bebidas,si
+31211,subrama,"Elaboración de refrescos, hielo y otras bebidas no alcohólicas, y purificación y embotellado de agua",si
+312111,clase,Elaboración de refrescos y otras bebidas no alcohólicas,no
+312112,clase,Purificación y embotellado de agua,no
+312113,clase,Elaboración de hielo,no
+31212,subrama,Elaboración de cerveza,si
+312120,clase,Elaboración de cerveza,no
+31213,subrama,"Elaboración de bebidas alcohólicas a base de uva y bebidas fermentadas, excepto cerveza",si
+312131,clase,Elaboración de bebidas alcohólicas a base de uva,no
+312132,clase,Elaboración de pulque,no
+312139,clase,Elaboración de sidra y otras bebidas fermentadas,no
+31214,subrama,"Elaboración de bebidas destiladas, excepto de uva",si
+312141,clase,Elaboración de ron y otras bebidas destiladas de caña,no
+312143,clase,Obtención de alcohol etílico potable,no
+312144,clase,Elaboración de tequila,no
+312145,clase,Elaboración de mezcal,no
+312149,clase,Elaboración de otras bebidas destiladas,no
+3122,rama,Industria del tabaco,si
+31221,subrama,Beneficio del tabaco,no
+312210,clase,Beneficio del tabaco,no
+31222,subrama,Elaboración de productos de tabaco,no
+312221,clase,Elaboración de cigarros,no
+312222,clase,Elaboración de puros y otros productos de tabaco,no
+313,subsector,Fabricación de insumos textiles y acabado de textiles,si
+3131,rama,"Preparación e hilado de fibras textiles, y fabricación de hilos",si
+31311,subrama,"Preparación e hilado de fibras textiles, y fabricación de hilosT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+313111,clase,Preparación e hilado de fibras duras naturales,no
+313112,clase,Preparación e hilado de fibras blandas naturales,no
+313113,clase,Fabricación de hilos para coser y bordar,no
+3132,rama,Fabricación de telas,si
+31321,subrama,Fabricación de telas anchas de tejido de trama,si
+313210,clase,Fabricación de telas anchas de tejido de trama,no
+31322,subrama,Fabricación de telas angostas de tejido de trama y pasamanería,si
+313220,clase,Fabricación de telas angostas de tejido de trama y pasamanería,no
+31323,subrama,Fabricación de telas no tejidas (comprimidas),si
+313230,clase,Fabricación de telas no tejidas (comprimidas),no
+31324,subrama,Fabricación de telas de tejido de punto,si
+313240,clase,Fabricación de telas de tejido de punto,no
+3133,rama,Acabado de productos textiles y fabricación de telas recubiertas,si
+31331,subrama,Acabado de productos textiles,si
+313310,clase,Acabado de productos textiles,no
+31332,subrama,Fabricación de telas recubiertas,si
+313320,clase,Fabricación de telas recubiertas,no
+314,subsector,"Fabricación de productos textiles, excepto prendas de vestir",si
+3141,rama,"Confección de alfombras, blancos y similares",si
+31411,subrama,Fabricación de alfombras y tapetes,si
+314110,clase,Fabricación de alfombras y tapetes,no
+31412,subrama,"Confección de cortinas, blancos y similares",si
+314120,clase,"Confección de cortinas, blancos y similares",no
+3149,rama,"Fabricación de otros productos textiles, excepto prendas de vestir",si
+31491,subrama,Confección de costales y productos de textiles recubiertos y de materiales sucedáneos,si
+314911,clase,Confección de costales,no
+314912,clase,Confección de productos de textiles recubiertos y de materiales sucedáneos,no
+31499,subrama,Fabricación de otros productos textiles no clasificados en otra parte,si
+314991,clase,"Confección, bordado y deshilado de productos textiles",no
+314992,clase,Fabricación de redes y otros productos de cordelería,no
+314993,clase,Fabricación de borras y estopas,no
+314999,clase,Fabricación de banderas y otros productos textiles no clasificados en otra parte,no
+315,subsector,Fabricación de prendas de vestir,si
+3151,rama,Fabricación de prendas de vestir de tejido de punto,si
+31512,subrama,Fabricación de prendas de vestir de tejido de punto,si
+315121,clase,Fabricación de calcetines y medias de tejido de punto,no
+315122,clase,Fabricación de ropa interior de tejido de punto,no
+315123,clase,"Fabricación de ropa exterior de tejido de punto .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3152,rama,Confección de prendas de vestir,si
+31521,subrama,"Confección de prendas de vestir de cuero, piel y materiales sucedáneos",no
+315210,clase,"Confección de prendas de vestir de cuero, piel y materiales sucedáneos",no
+31522,subrama,Confección de prendas de vestir de materiales textiles,no
+315221,clase,Confección en serie de ropa interior y de dormir,no
+315222,clase,Confección en serie de camisas,no
+315223,clase,Confección en serie de uniformes,no
+315224,clase,Confección en serie de disfraces y trajes típicos,no
+315225,clase,Confección de prendas de vestir sobre medida,no
+315229,clase,Confección en serie de otra ropa exterior de materiales textiles,no
+3159,rama,Confección de accesorios de vestir y otras prendas de vestir no clasificados en otra parte,si
+31599,subrama,Confección de accesorios de vestir y otras prendas de vestir no clasificados en otra parte,si
+315991,clase,Confección de sombreros y gorras,no
+315999,clase,Confección de otros accesorios y prendas de vestir no clasificados en otra parte,no
+316,subsector,"Curtido y acabado de cuero y piel, y fabricación de productos de cuero, piel y materiales sucedáneos",si
+3161,rama,Curtido y acabado de cuero y piel,si
+31611,subrama,Curtido y acabado de cuero y piel,si
+316110,clase,Curtido y acabado de cuero y piel,no
+3162,rama,Fabricación de calzado,si
+31621,subrama,Fabricación de calzado,si
+316211,clase,Fabricación de calzado con corte de piel y cuero,no
+316212,clase,Fabricación de calzado con corte de tela,no
+316213,clase,Fabricación de calzado de plástico,no
+316214,clase,Fabricación de calzado de hule,no
+316219,clase,Fabricación de huaraches y calzado de otro tipo de materiales,no
+3169,rama,"Fabricación de otros productos de cuero, piel y materiales sucedáneos",si
+31699,subrama,"Fabricación de otros productos de cuero, piel y materiales sucedáneos",si
+316991,clase,"Fabricación de bolsos de mano, maletas y similares",no
+316999,clase,"Fabricación de otros productos de cuero, piel y materiales sucedáneos",no
+321,subsector,Industria de la madera,si
+3211,rama,Aserrado y conservación de la madera,si
+32111,subrama,Aserrado y conservación de la madera,si
+321111,clase,Aserraderos integrados,no
+321112,clase,Aserrado de tablas y tablones,no
+321113,clase,Tratamiento de la madera y fabricación de postes y durmientes,no
+3212,rama,Fabricación de laminados y aglutinados de madera,si
+32121,subrama,Fabricación de laminados y aglutinados de madera,si
+321210,clase,"Fabricación de laminados y aglutinados de madera .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3219,rama,Fabricación de otros productos de madera,si
+32191,subrama,Fabricación de productos de madera para la construcción,si
+321910,clase,Fabricación de productos de madera para la construcción,no
+32192,subrama,Fabricación de productos para embalaje y envases de madera,si
+321920,clase,Fabricación de productos para embalaje y envases de madera,no
+32199,subrama,"Fabricación de otros productos de madera y de materiales trenzables, excepto palma",si
+321991,clase,"Fabricación de productos de materiales trenzables, excepto palma",no
+321992,clase,Fabricación de artículos y utensilios de madera para el hogar,no
+321993,clase,Fabricación de productos de madera de uso industrial,no
+321999,clase,Fabricación de otros productos de madera,no
+322,subsector,Industria del papel,si
+3221,rama,"Fabricación de pulpa, papel y cartón",si
+32211,subrama,Fabricación de pulpa,si
+322110,clase,Fabricación de pulpa,no
+32212,subrama,Fabricación de papel,si
+322121,clase,Fabricación de papel en plantas integradas,no
+322122,clase,Fabricación de papel a partir de pulpa,no
+32213,subrama,Fabricación de cartón,si
+322131,clase,Fabricación de cartón en plantas integradas,no
+322132,clase,Fabricación de cartón y cartoncillo a partir de pulpa,no
+3222,rama,Fabricación de productos de cartón y papel,si
+32221,subrama,Fabricación de envases de cartón,si
+322210,clase,Fabricación de envases de cartón,no
+32222,subrama,Fabricación de bolsas de papel y productos celulósicos recubiertos y tratados,si
+322220,clase,Fabricación de bolsas de papel y productos celulósicos recubiertos y tratados,no
+32223,subrama,Fabricación de productos de papelería,si
+322230,clase,Fabricación de productos de papelería,no
+32229,subrama,Fabricación de otros productos de cartón y papel,si
+322291,clase,Fabricación de pañales desechables y productos sanitarios,no
+322299,clase,Fabricación de otros productos de cartón y papel,no
+323,subsector,Impresión e industrias conexas,si
+3231,rama,Impresión e industrias conexas,si
+32311,subrama,Impresión,si
+323111,clase,"Impresión de libros, periódicos y revistas",no
+323119,clase,Impresión de formas continuas y otros impresos,no
+32312,subrama,Industrias conexas a la impresión,si
+323120,clase,Industrias conexas a la impresión,no
+324,subsector,Fabricación de productos derivados del petróleo y del carbón,si
+3241,rama,"Fabricación de productos derivados del petróleo y del carbónT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+32411,subrama,Refinación de petróleo,si
+324110,clase,Refinación de petróleo,no
+32412,subrama,Fabricación de productos de asfalto,si
+324120,clase,Fabricación de productos de asfalto,no
+32419,subrama,Fabricación de otros productos derivados del petróleo refinado y del carbón mineral,si
+324191,clase,Fabricación de aceites y grasas lubricantes,no
+324199,clase,Fabricación de coque y otros productos derivados del petróleo refinado y del carbón mineral,no
+325,subsector,Industria química,si
+3251,rama,Fabricación de productos químicos básicos,si
+32511,subrama,Fabricación de petroquímicos básicos del gas natural y del petróleo refinado,si
+325110,clase,Fabricación de petroquímicos básicos del gas natural y del petróleo refinado,no
+32512,subrama,Fabricación de gases industriales,si
+325120,clase,Fabricación de gases industriales,no
+32513,subrama,Fabricación de pigmentos y colorantes sintéticos,si
+325130,clase,Fabricación de pigmentos y colorantes sintéticos,no
+32518,subrama,Fabricación de otros productos químicos básicos inorgánicos,si
+325180,clase,Fabricación de otros productos químicos básicos inorgánicos,no
+32519,subrama,Fabricación de otros productos químicos básicos orgánicos,si
+325190,clase,Fabricación de otros productos químicos básicos orgánicos,no
+3252,rama,"Fabricación de resinas y hules sintéticos, y fibras químicas",si
+32521,subrama,Fabricación de resinas y hules sintéticos,si
+325211,clase,Fabricación de resinas sintéticas,no
+325212,clase,Fabricación de hules sintéticos,no
+32522,subrama,Fabricación de fibras químicas,si
+325220,clase,Fabricación de fibras químicas,no
+3253,rama,"Fabricación de fertilizantes, plaguicidas y otros agroquímicos",si
+32531,subrama,Fabricación de fertilizantes y composta,si
+325310,clase,Fabricación de fertilizantes y composta,no
+32532,subrama,"Fabricación de plaguicidas y otros agroquímicos, excepto fertilizantes y composta",si
+325320,clase,"Fabricación de plaguicidas y otros agroquímicos, excepto fertilizantes y composta",no
+3254,rama,Fabricación de productos farmacéuticos,si
+32541,subrama,Fabricación de productos farmacéuticos,si
+325411,clase,Fabricación de materias primas para la industria farmacéutica,no
+325412,clase,Fabricación de preparaciones farmacéuticas,no
+3255,rama,"Fabricación de pinturas, recubrimientos y adhesivos",si
+32551,subrama,Fabricación de pinturas y recubrimientos,si
+325510,clase,Fabricación de pinturas y recubrimientos,no
+32552,subrama,Fabricación de adhesivos,si
+325520,clase,"Fabricación de adhesivos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3256,rama,"Fabricación de jabones, limpiadores y preparaciones de tocador",si
+32561,subrama,"Fabricación de jabones, limpiadores y dentífricos",si
+325610,clase,"Fabricación de jabones, limpiadores y dentífricos",no
+32562,subrama,"Fabricación de cosméticos, perfumes y otras preparaciones de tocador",si
+325620,clase,"Fabricación de cosméticos, perfumes y otras preparaciones de tocador",no
+3259,rama,Fabricación de otros productos químicos,si
+32591,subrama,Fabricación de tintas para impresión,si
+325910,clase,Fabricación de tintas para impresión,no
+32592,subrama,Fabricación de explosivos,si
+325920,clase,Fabricación de explosivos,no
+32599,subrama,Fabricación de otros productos químicos,si
+325991,clase,Fabricación de cerillos,no
+325992,clase,"Fabricación de películas, placas y papel fotosensible para fotografía",no
+325993,clase,Fabricación de resinas de plásticos reciclados,no
+325999,clase,Fabricación de otros productos químicos,no
+326,subsector,Industria del plástico y del hule,si
+3261,rama,Fabricación de productos de plástico,si
+32611,subrama,Fabricación de bolsas y películas de plástico,si
+326110,clase,Fabricación de bolsas y películas de plástico,no
+32612,subrama,"Fabricación de tubería y conexiones, y tubos para embalaje",si
+326120,clase,"Fabricación de tubería y conexiones, y tubos para embalaje",no
+32613,subrama,Fabricación de laminados de plástico,si
+326130,clase,Fabricación de laminados de plástico,no
+32614,subrama,Fabricación de espumas y productos de poliestireno,si
+326140,clase,Fabricación de espumas y productos de poliestireno,no
+32615,subrama,Fabricación de espumas y productos de uretano,si
+326150,clase,Fabricación de espumas y productos de uretano,no
+32616,subrama,Fabricación de botellas de plástico,si
+326160,clase,Fabricación de botellas de plástico,no
+32619,subrama,Fabricación de otros productos de plástico,si
+326191,clase,Fabricación de productos de plástico para el hogar con y sin reforzamiento,no
+326192,clase,Fabricación de autopartes de plástico con y sin reforzamiento,no
+326193,clase,Fabricación de envases y contenedores de plástico para embalaje con y sin reforzamiento,no
+326194,clase,Fabricación de otros productos de plástico de uso industrial sin reforzamiento,no
+326198,clase,Fabricación de otros productos de plástico con reforzamiento,no
+326199,clase,Fabricación de otros productos de plástico sin reforzamiento,no
+3262,rama,Fabricación de productos de hule,si
+32621,subrama,Fabricación y revitalización de llantas,si
+326211,clase,Fabricación de llantas y cámaras,no
+326212,clase,"Revitalización de llantas .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+32622,subrama,Fabricación de bandas y mangueras de hule y de plástico,si
+326220,clase,Fabricación de bandas y mangueras de hule y de plástico,no
+32629,subrama,Fabricación de otros productos de hule,si
+326290,clase,Fabricación de otros productos de hule,no
+327,subsector,Fabricación de productos a base de minerales no metálicos,si
+3271,rama,Fabricación de productos a base de arcillas y minerales refractarios,si
+32711,subrama,"Fabricación de artículos de alfarería, porcelana, loza y muebles de baño",si
+327111,clase,"Fabricación de artículos de alfarería, porcelana y loza",no
+327112,clase,Fabricación de muebles de baño,no
+32712,subrama,Fabricación de productos a base de arcilla para la construcción,si
+327121,clase,Fabricación de ladrillos no refractarios,no
+327122,clase,Fabricación de azulejos y losetas no refractarias,no
+327123,clase,Fabricación de productos refractarios,no
+3272,rama,Fabricación de vidrio y productos de vidrio,si
+32721,subrama,Fabricación de vidrio y productos de vidrio,si
+327211,clase,Fabricación de vidrio,no
+327212,clase,Fabricación de espejos,no
+327213,clase,Fabricación de envases y ampolletas de vidrio,no
+327214,clase,Fabricación de fibra de vidrio,no
+327215,clase,Fabricación de artículos de vidrio de uso doméstico,no
+327216,clase,Fabricación de artículos de vidrio de uso industrial y comercial,no
+327219,clase,Fabricación de otros productos de vidrio,no
+3273,rama,"Fabricación de cemento, concreto y sus productos",si
+32731,subrama,Fabricación de cemento y productos a base de cemento en plantas integradas,si
+327310,clase,Fabricación de cemento y productos a base de cemento en plantas integradas,no
+32732,subrama,Fabricación de concreto,si
+327320,clase,Fabricación de concreto,no
+32733,subrama,Fabricación de tubos y bloques de cemento y concreto,si
+327330,clase,Fabricación de tubos y bloques de cemento y concreto,no
+32739,subrama,Fabricación de otros productos de cemento y concreto,si
+327391,clase,Fabricación de productos preesforzados de concreto,no
+327399,clase,Fabricación de otros productos de cemento y concreto,no
+3274,rama,"Fabricación de cal, yeso y productos de yeso",si
+32741,subrama,Fabricación de cal,si
+327410,clase,Fabricación de cal,no
+32742,subrama,Fabricación de yeso y productos de yeso,si
+327420,clase,Fabricación de yeso y productos de yeso,no
+3279,rama,Fabricación de otros productos a base de minerales no metálicos,si
+32791,subrama,Fabricación de productos abrasivos,si
+327910,clase,"Fabricación de productos abrasivos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+32799,subrama,Fabricación de otros productos a base de minerales no metálicos,si
+327991,clase,Fabricación de productos a base de piedras de cantera,no
+327999,clase,Fabricación de otros productos a base de minerales no metálicos,no
+331,subsector,Industrias metálicas básicas,si
+3311,rama,Industria básica del hierro y del acero,si
+33111,subrama,Industria básica del hierro y del acero,si
+331111,clase,Complejos siderúrgicos,no
+331112,clase,Fabricación de desbastes primarios y ferroaleaciones,no
+3312,rama,Fabricación de productos de hierro y acero,si
+33121,subrama,Fabricación de tubos y postes de hierro y acero,si
+331210,clase,Fabricación de tubos y postes de hierro y acero,no
+33122,subrama,Fabricación de otros productos de hierro y acero,si
+331220,clase,Fabricación de otros productos de hierro y acero,no
+3313,rama,Industria básica del aluminio,si
+33131,subrama,Industria básica del aluminio,si
+331310,clase,Industria básica del aluminio,no
+3314,rama,"Industrias de metales no ferrosos, excepto aluminio",si
+33141,subrama,"Fundición y refinación de cobre, metales preciosos y de otros metales no ferrosos",si
+331411,clase,Fundición y refinación de cobre,no
+331412,clase,Fundición y refinación de metales preciosos,no
+331419,clase,Fundición y refinación de otros metales no ferrosos,no
+33142,subrama,Laminación secundaria de cobre,si
+331420,clase,Laminación secundaria de cobre,no
+33149,subrama,Laminación secundaria de otros metales no ferrosos,si
+331490,clase,Laminación secundaria de otros metales no ferrosos,no
+3315,rama,Moldeo por fundición de piezas metálicas,si
+33151,subrama,Moldeo por fundición de piezas de hierro y acero,si
+331510,clase,Moldeo por fundición de piezas de hierro y acero,no
+33152,subrama,Moldeo por fundición de piezas metálicas no ferrosas,si
+331520,clase,Moldeo por fundición de piezas metálicas no ferrosas,no
+332,subsector,Fabricación de productos metálicos,si
+3321,rama,Fabricación de productos metálicos forjados y troquelados,si
+33211,subrama,Fabricación de productos metálicos forjados y troquelados,si
+332110,clase,Fabricación de productos metálicos forjados y troquelados,no
+3322,rama,Fabricación de herramientas de mano sin motor y utensilios de cocina metálicos,si
+33221,subrama,Fabricación de herramientas de mano sin motor y utensilios de cocina metálicos,si
+332211,clase,Fabricación de herramientas de mano metálicas sin motor,no
+332212,clase,Fabricación de utensilios de cocina metálicos,no
+3323,rama,"Fabricación de estructuras metálicas y productos de herreríaT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+33231,subrama,Fabricación de estructuras metálicas,si
+332310,clase,Fabricación de estructuras metálicas,no
+33232,subrama,Fabricación de productos de herrería,si
+332320,clase,Fabricación de productos de herrería,no
+3324,rama,"Fabricación de calderas, tanques y envases metálicos",si
+33241,subrama,Fabricación de calderas industriales,si
+332410,clase,Fabricación de calderas industriales,no
+33242,subrama,Fabricación de tanques metálicos de calibre grueso,si
+332420,clase,Fabricación de tanques metálicos de calibre grueso,no
+33243,subrama,Fabricación de envases metálicos de calibre ligero,si
+332430,clase,Fabricación de envases metálicos de calibre ligero,no
+3325,rama,Fabricación de herrajes y cerraduras,si
+33251,subrama,Fabricación de herrajes y cerraduras,si
+332510,clase,Fabricación de herrajes y cerraduras,no
+3326,rama,"Fabricación de alambre, productos de alambre y resortes",si
+33261,subrama,"Fabricación de alambre, productos de alambre y resortes",si
+332610,clase,"Fabricación de alambre, productos de alambre y resortes",no
+3327,rama,Maquinado de piezas y fabricación de tornillos,si
+33271,subrama,Maquinado de piezas para maquinaria y equipo en general,si
+332710,clase,Maquinado de piezas para maquinaria y equipo en general,no
+33272,subrama,"Fabricación de tornillos, tuercas, remaches y similares",si
+332720,clase,"Fabricación de tornillos, tuercas, remaches y similares",no
+3328,rama,Recubrimientos y terminados metálicos,si
+33281,subrama,Recubrimientos y terminados metálicos,si
+332810,clase,Recubrimientos y terminados metálicos,no
+3329,rama,Fabricación de otros productos metálicos,si
+33291,subrama,Fabricación de válvulas metálicas,si
+332910,clase,Fabricación de válvulas metálicas,no
+33299,subrama,Fabricación de otros productos metálicos,si
+332991,clase,Fabricación de baleros o rodamientos,no
+332999,clase,Fabricación de otros productos metálicos,no
+333,subsector,Fabricación de maquinaria y equipo,si
+3331,rama,"Fabricación de maquinaria y equipo agropecuario, para la construcción y para la industria extractiva",si
+33311,subrama,Fabricación de maquinaria y equipo agropecuario,si
+333111,clase,Fabricación de maquinaria y equipo agrícola,no
+333112,clase,Fabricación de maquinaria y equipo pecuario,no
+33312,subrama,Fabricación de maquinaria y equipo para la construcción,si
+333120,clase,Fabricación de maquinaria y equipo para la construcción,no
+33313,subrama,Fabricación de maquinaria y equipo para la industria extractiva,si
+333130,clase,"Fabricación de maquinaria y equipo para la industria extractiva .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3332,rama,"Fabricación de maquinaria y equipo para las industrias manufactureras, excepto la metalmecánica",si
+33324,subrama,"Fabricación de maquinaria y equipo para las industrias manufactureras, excepto la metalmecánica",si
+333241,clase,Fabricación de maquinaria y equipo para la industria de la madera,no
+333242,clase,Fabricación de maquinaria y equipo para la industria del hule y del plástico,no
+333243,clase,Fabricación de maquinaria y equipo para la industria alimentaria y de las bebidas,no
+333244,clase,Fabricación de maquinaria y equipo para la industria textil,no
+333245,clase,Fabricación de maquinaria y equipo para la industria de la impresión,no
+333246,clase,Fabricación de maquinaria y equipo para la industria del vidrio y otros minerales no metálicos,no
+333249,clase,Fabricación de maquinaria y equipo para otras industrias manufactureras,no
+3333,rama,Fabricación de maquinaria y equipo para el comercio y los servicios,si
+33331,subrama,Fabricación de maquinaria y equipo para el comercio y los servicios,si
+333311,clase,Fabricación de aparatos fotográficos,no
+333312,clase,Fabricación de máquinas fotocopiadoras,no
+333319,clase,Fabricación de otra maquinaria y equipo para el comercio y los servicios,no
+3334,rama,"Fabricación de equipo de aire acondicionado, calefacción, y de refrigeración industrial y comercial",si
+33341,subrama,"Fabricación de equipo de aire acondicionado, calefacción, y de refrigeración industrial y comercial",si
+333411,clase,Fabricación de equipo de aire acondicionado y calefacción,no
+333412,clase,Fabricación de equipo de refrigeración industrial y comercial,no
+3335,rama,Fabricación de maquinaria y equipo para la industria metalmecánica,si
+33351,subrama,Fabricación de maquinaria y equipo para la industria metalmecánica,si
+333510,clase,Fabricación de maquinaria y equipo para la industria metalmecánica,no
+3336,rama,"Fabricación de motores de combustión interna, turbinas y transmisiones",si
+33361,subrama,"Fabricación de motores de combustión interna, turbinas y transmisiones",si
+333610,clase,"Fabricación de motores de combustión interna, turbinas y transmisiones",no
+3339,rama,Fabricación de otra maquinaria y equipo para la industria en general,si
+33391,subrama,Fabricación de bombas y sistemas de bombeo,si
+333910,clase,Fabricación de bombas y sistemas de bombeo,no
+33392,subrama,Fabricación de maquinaria y equipo para levantar y trasladar,si
+333920,clase,Fabricación de maquinaria y equipo para levantar y trasladar,no
+33399,subrama,Fabricación de otra maquinaria y equipo para la industria en general,si
+333991,clase,Fabricación de equipo para soldar y soldaduras,no
+333992,clase,Fabricación de maquinaria y equipo para envasar y empacar,no
+333993,clase,Fabricación de aparatos e instrumentos para pesar,no
+333999,clase,Fabricación de otra maquinaria y equipo para la industria en general,no
+334,subsector,"Fabricación de equipo de computación, comunicación, medición y de otros equipos, componentes y accesorios electrónicos",si
+3341,rama,Fabricación de computadoras y equipo periférico,si
+33411,subrama,Fabricación de computadoras y equipo periférico,si
+334110,clase,"Fabricación de computadoras y equipo periférico .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3342,rama,Fabricación de equipo de comunicación,si
+33421,subrama,Fabricación de equipo telefónico,si
+334210,clase,Fabricación de equipo telefónico,no
+33422,subrama,"Fabricación de equipo de transmisión y recepción de señales de radio y televisión, y equipo de comunicación inalámbrico",si
+334220,clase,"Fabricación de equipo de transmisión y recepción de señales de radio y televisión, y equipo de comunicación inalámbrico",no
+33429,subrama,Fabricación de otros equipos de comunicación,si
+334290,clase,Fabricación de otros equipos de comunicación,no
+3343,rama,Fabricación de equipo de audio y de video,si
+33431,subrama,Fabricación de equipo de audio y de video,si
+334310,clase,Fabricación de equipo de audio y de video,no
+3344,rama,Fabricación de componentes electrónicos,si
+33441,subrama,Fabricación de componentes electrónicos,si
+334410,clase,Fabricación de componentes electrónicos,no
+3345,rama,"Fabricación de instrumentos de medición, control, navegación, y equipo médico electrónico",si
+33451,subrama,"Fabricación de instrumentos de medición, control, navegación, y equipo médico electrónico",si
+334511,clase,Fabricación de relojes,no
+334519,clase,"Fabricación de otros instrumentos de medición, control, navegación, y equipo médico electrónico",no
+3346,rama,Fabricación y reproducción de medios magnéticos y ópticos,si
+33461,subrama,Fabricación y reproducción de medios magnéticos y ópticos,si
+334610,clase,Fabricación y reproducción de medios magnéticos y ópticos,no
+335,subsector,"Fabricación de accesorios, aparatos eléctricos y equipo de generación de energía eléctrica",si
+3351,rama,Fabricación de accesorios de iluminación,si
+33513,subrama,Fabricación de accesorios de iluminación,si
+335131,clase,Fabricación de focos,no
+335132,clase,Fabricación de lámparas ornamentales,no
+3352,rama,Fabricación de aparatos eléctricos de uso doméstico,si
+33521,subrama,Fabricación de enseres electrodomésticos menores,si
+335210,clase,Fabricación de enseres electrodomésticos menores,no
+33522,subrama,Fabricación de aparatos de línea blanca,si
+335220,clase,Fabricación de aparatos de línea blanca,no
+3353,rama,Fabricación de equipo de generación y distribución de energía eléctrica,si
+33531,subrama,Fabricación de equipo de generación y distribución de energía eléctrica,si
+335311,clase,Fabricación de motores y generadores eléctricos,no
+335312,clase,Fabricación de equipo y aparatos de distribución de energía eléctrica,no
+3359,rama,Fabricación de otros equipos y accesorios eléctricos,si
+33591,subrama,Fabricación de acumuladores y pilas,si
+335910,clase,"Fabricación de acumuladores y pilas .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+33592,subrama,Fabricación de cables de conducción eléctrica,si
+335920,clase,Fabricación de cables de conducción eléctrica,no
+33593,subrama,"Fabricación de enchufes, contactos, fusibles y otros accesorios para instalaciones eléctricas",si
+335930,clase,"Fabricación de enchufes, contactos, fusibles y otros accesorios para instalaciones eléctricas",no
+33599,subrama,Fabricación de otros productos eléctricos,si
+335991,clase,Fabricación de productos eléctricos de carbón y grafito,no
+335999,clase,Fabricación de otros productos eléctricos,no
+336,subsector,Fabricación de equipo de transporte,si
+3361,rama,Fabricación de automóviles y camiones,si
+33611,subrama,Fabricación de automóviles y camionetas,si
+336110,clase,Fabricación de automóviles y camionetas,no
+33612,subrama,Fabricación de camiones y tractocamiones,si
+336120,clase,Fabricación de camiones y tractocamiones,no
+3362,rama,Fabricación de carrocerías y remolques,si
+33621,subrama,Fabricación de carrocerías y remolques,si
+336210,clase,Fabricación de carrocerías y remolques,no
+3363,rama,Fabricación de partes para vehículos automotores,si
+33631,subrama,Fabricación de motores y sus partes para vehículos automotrices,si
+336310,clase,Fabricación de motores y sus partes para vehículos automotrices,no
+33632,subrama,Fabricación de equipo eléctrico y electrónico y sus partes para vehículos automotores,si
+336320,clase,Fabricación de equipo eléctrico y electrónico y sus partes para vehículos automotores,no
+33633,subrama,Fabricación de partes de sistemas de dirección y de suspensión para vehículos automotrices,si
+336330,clase,Fabricación de partes de sistemas de dirección y de suspensión para vehículos automotrices,no
+33634,subrama,Fabricación de partes de sistemas de frenos para vehículos automotrices,si
+336340,clase,Fabricación de partes de sistemas de frenos para vehículos automotrices,no
+33635,subrama,Fabricación de partes de sistemas de transmisión para vehículos automotores,si
+336350,clase,Fabricación de partes de sistemas de transmisión para vehículos automotores,no
+33636,subrama,Fabricación de asientos y accesorios interiores para vehículos automotores,si
+336360,clase,Fabricación de asientos y accesorios interiores para vehículos automotores,no
+33637,subrama,Fabricación de piezas metálicas troqueladas para vehículos automotrices,si
+336370,clase,Fabricación de piezas metálicas troqueladas para vehículos automotrices,no
+33639,subrama,Fabricación de otras partes para vehículos automotrices,si
+336390,clase,Fabricación de otras partes para vehículos automotrices,no
+3364,rama,Fabricación de equipo aeroespacial,si
+33641,subrama,Fabricación de equipo aeroespacial,si
+336410,clase,"Fabricación de equipo aeroespacial .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3365,rama,Fabricación de equipo ferroviario,si
+33651,subrama,Fabricación de equipo ferroviario,si
+336510,clase,Fabricación de equipo ferroviario,no
+3366,rama,Fabricación de embarcaciones,si
+33661,subrama,Fabricación de embarcaciones,si
+336610,clase,Fabricación de embarcaciones,no
+3369,rama,Fabricación de otro equipo de transporte,si
+33699,subrama,Fabricación de otro equipo de transporte,si
+336991,clase,Fabricación de motocicletas,no
+336992,clase,Fabricación de bicicletas y triciclos,no
+336999,clase,Fabricación de otro equipo de transporte,no
+337,subsector,"Fabricación de muebles, colchones y persianas",si
+3371,rama,"Fabricación de muebles, excepto de oficina y estantería",si
+33711,subrama,Fabricación de cocinas integrales y muebles modulares de baño,si
+337110,clase,Fabricación de cocinas integrales y muebles modulares de baño,no
+33712,subrama,"Fabricación de muebles, excepto cocinas integrales, muebles modulares de baño y muebles de oficina y estantería",si
+337120,clase,"Fabricación de muebles, excepto cocinas integrales, muebles modulares de baño y muebles de oficina y estantería",no
+3372,rama,Fabricación de muebles de oficina y estantería,si
+33721,subrama,Fabricación de muebles de oficina y estantería,si
+337210,clase,Fabricación de muebles de oficina y estantería,no
+3379,rama,"Fabricación de colchones, persianas y cortineros",si
+33791,subrama,Fabricación de colchones,si
+337910,clase,Fabricación de colchones,no
+33792,subrama,Fabricación de persianas y cortineros,si
+337920,clase,Fabricación de persianas y cortineros,no
+339,subsector,Otras industrias manufactureras,si
+3391,rama,"Fabricación de equipo no electrónico y material desechable de uso médico, dental y para laboratorio, y artículos oftálmicos",si
+33911,subrama,"Fabricación de equipo no electrónico y material desechable de uso médico, dental y para laboratorio, y artículos oftálmicos",si
+339111,clase,"Fabricación de equipo no electrónico para uso médico, dental y para laboratorio",no
+339112,clase,Fabricación de material desechable de uso médico,no
+339113,clase,Fabricación de artículos oftálmicos,no
+3399,rama,Otras industrias manufactureras,si
+33991,subrama,Metalistería y joyería,si
+339911,clase,Acuñación e impresión de monedas,no
+339912,clase,Orfebrería y joyería de metales y piedras preciosos,no
+339913,clase,Joyería de metales y piedras no preciosos y de otros materiales,no
+339914,clase,"Metalistería de metales no preciosos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+33992,subrama,Fabricación de artículos deportivos,si
+339920,clase,Fabricación de artículos deportivos,no
+33993,subrama,Fabricación de juguetes,si
+339930,clase,Fabricación de juguetes,no
+33994,subrama,"Fabricación de artículos y accesorios para escritura, pintura, dibujo y actividades de oficina",si
+339940,clase,"Fabricación de artículos y accesorios para escritura, pintura, dibujo y actividades de oficina",no
+33995,subrama,Fabricación de anuncios y señalamientos,si
+339950,clase,Fabricación de anuncios y señalamientos,no
+33999,subrama,Otras industrias manufactureras,si
+339991,clase,Fabricación de instrumentos musicales,no
+339992,clase,"Fabricación de cierres, botones y agujas",no
+339993,clase,"Fabricación de escobas, cepillos y similares",no
+339994,clase,Fabricación de velas y veladoras,no
+339995,clase,Fabricación de ataúdes,no
+339999,clase,Otras industrias manufactureras,no
+43,sector,Comercio al por mayor,si
+431,subsector,"Comercio al por mayor de abarrotes, alimentos, bebidas, hielo y tabaco",no
+4311,rama,Comercio al por mayor de abarrotes y alimentos,no
+43111,subrama,Comercio al por mayor de abarrotes,no
+431110,clase,Comercio al por mayor de abarrotes,no
+43112,subrama,Comercio al por mayor de carnes,no
+431121,clase,Comercio al por mayor de carnes rojas,no
+431122,clase,Comercio al por mayor de carne de aves,no
+431123,clase,Comercio al por mayor de pescados y mariscos,no
+43113,subrama,Comercio al por mayor de frutas y verduras frescas,no
+431130,clase,Comercio al por mayor de frutas y verduras frescas,no
+43114,subrama,Comercio al por mayor de huevo,no
+431140,clase,Comercio al por mayor de huevo,no
+43115,subrama,"Comercio al por mayor de semillas y granos alimenticios, especias y chiles secos",no
+431150,clase,"Comercio al por mayor de semillas y granos alimenticios, especias y chiles secos",no
+43116,subrama,Comercio al por mayor de leche y otros productos lácteos,no
+431160,clase,Comercio al por mayor de leche y otros productos lácteos,no
+43117,subrama,Comercio al por mayor de embutidos,no
+431170,clase,Comercio al por mayor de embutidos,no
+43118,subrama,Comercio al por mayor de dulces y materias primas para repostería,no
+431180,clase,Comercio al por mayor de dulces y materias primas para repostería,no
+43119,subrama,Comercio al por mayor de otros alimentos,no
+431191,clase,"Comercio al por mayor de pan y pasteles .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+431192,clase,Comercio al por mayor de botanas y frituras,no
+431193,clase,Comercio al por mayor de conservas alimenticias,no
+431194,clase,Comercio al por mayor de miel,no
+431199,clase,Comercio al por mayor de otros alimentos,no
+4312,rama,"Comercio al por mayor de bebidas, hielo y tabaco",no
+43121,subrama,Comercio al por mayor de bebidas y hielo,no
+431211,clase,Comercio al por mayor de bebidas no alcohólicas y hielo,no
+431212,clase,Comercio al por mayor de vinos y licores,no
+431213,clase,Comercio al por mayor de cerveza,no
+43122,subrama,"Comercio al por mayor de cigarros, puros y tabaco",no
+431220,clase,"Comercio al por mayor de cigarros, puros y tabaco",no
+432,subsector,Comercio al por mayor de productos textiles y calzado,no
+4321,rama,Comercio al por mayor de productos textiles y calzado,no
+43211,subrama,"Comercio al por mayor de productos textiles, excepto ropa",no
+432111,clase,"Comercio al por mayor de fibras, hilos y telas",no
+432112,clase,Comercio al por mayor de blancos,no
+432113,clase,Comercio al por mayor de cueros y pieles,no
+432119,clase,Comercio al por mayor de otros productos textiles,no
+43212,subrama,"Comercio al por mayor de ropa, bisutería y accesorios de vestir",no
+432120,clase,"Comercio al por mayor de ropa, bisutería y accesorios de vestir",no
+43213,subrama,Comercio al por mayor de calzado,no
+432130,clase,Comercio al por mayor de calzado,no
+433,subsector,"Comercio al por mayor de productos farmacéuticos, de perfumería, artículos para el esparcimiento, electrodomésticos menores y aparatos de línea blanca",no
+4331,rama,Comercio al por mayor de productos farmacéuticos,no
+43311,subrama,Comercio al por mayor de productos farmacéuticos,no
+433110,clase,Comercio al por mayor de productos farmacéuticos,no
+4332,rama,"Comercio al por mayor de artículos de perfumería, cosméticos y joyería",no
+43321,subrama,Comercio al por mayor de artículos de perfumería y cosméticos,no
+433210,clase,Comercio al por mayor de artículos de perfumería y cosméticos,no
+43322,subrama,Comercio al por mayor de artículos de joyería y relojes,no
+433220,clase,Comercio al por mayor de artículos de joyería y relojes,no
+4333,rama,"Comercio al por mayor de grabaciones de audio y video en medios físicos, juguetes y artículos deportivos",no
+43331,subrama,"Comercio al por mayor de grabaciones de audio y video en medios físicos, juguetes y artículos deportivos",no
+433311,clase,Comercio al por mayor de grabaciones de audio y video en medios físicos,no
+433312,clase,Comercio al por mayor de juguetes y bicicletas,no
+433313,clase,Comercio al por mayor de artículos y aparatos deportivos,no
+4334,rama,"Comercio al por mayor de artículos de papelería, libros, revistas y periódicos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+43341,subrama,Comercio al por mayor de artículos de papelería,no
+433410,clase,Comercio al por mayor de artículos de papelería,no
+43342,subrama,Comercio al por mayor de libros,no
+433420,clase,Comercio al por mayor de libros,no
+43343,subrama,Comercio al por mayor de revistas y periódicos,no
+433430,clase,Comercio al por mayor de revistas y periódicos,no
+4335,rama,Comercio al por mayor de electrodomésticos menores y aparatos de línea blanca,no
+43351,subrama,Comercio al por mayor de electrodomésticos menores y aparatos de línea blanca,no
+433510,clase,Comercio al por mayor de electrodomésticos menores y aparatos de línea blanca,no
+434,subsector,"Comercio al por mayor de materias primas agropecuarias y forestales, para la industria, y materiales de desecho",no
+4341,rama,Comercio al por mayor de materias primas agropecuarias y forestales,no
+43411,subrama,Comercio al por mayor de materias primas agropecuarias y forestales,no
+434111,clase,"Comercio al por mayor de fertilizantes, plaguicidas y semillas para siembra",no
+434112,clase,"Comercio al por mayor de medicamentos veterinarios y alimentos para animales, excepto mascotas",no
+4342,rama,Comercio al por mayor de materias primas para la industria,no
+43421,subrama,"Comercio al por mayor de materiales para la construcción, excepto de madera y metálicos",no
+434211,clase,"Comercio al por mayor de cemento, tabique y grava",no
+434219,clase,"Comercio al por mayor de otros materiales para la construcción, excepto de madera y metálicos",no
+43422,subrama,Comercio al por mayor de otros materiales para la construcción y materias primas para otras industrias,no
+434221,clase,Comercio al por mayor de materiales metálicos para la construcción y la manufactura,no
+434222,clase,Comercio al por mayor de productos químicos para la industria farmacéutica y para otro uso industrial,no
+434223,clase,"Comercio al por mayor de envases en general, papel y cartón para la industria",no
+434224,clase,Comercio al por mayor de madera para la construcción y la industria,no
+434225,clase,Comercio al por mayor de equipo y material eléctrico,no
+434226,clase,Comercio al por mayor de pintura,no
+434227,clase,Comercio al por mayor de vidrios y espejos,no
+434228,clase,Comercio al por mayor de ganado y aves en pie,no
+434229,clase,Comercio al por mayor de otras materias primas para otras industrias,no
+43423,subrama,Comercio al por mayor de combustibles,no
+434230,clase,Comercio al por mayor de combustibles,no
+43424,subrama,Comercio al por mayor de artículos desechables,no
+434240,clase,Comercio al por mayor de artículos desechables,no
+4343,rama,Comercio al por mayor de materiales de desecho,no
+43431,subrama,Comercio al por mayor de materiales de desecho,no
+434311,clase,Comercio al por mayor de desechos metálicos,no
+434312,clase,"Comercio al por mayor de desechos de papel y de cartón .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+434313,clase,Comercio al por mayor de desechos de vidrio,no
+434314,clase,Comercio al por mayor de desechos de plástico,no
+434319,clase,Comercio al por mayor de otros materiales de desecho,no
+435,subsector,"Comercio al por mayor de maquinaria, equipo y mobiliario para actividades agropecuarias, industriales, de servicios y comerciales, y de otra maquinaria y equipo de uso general",no
+4351,rama,"Comercio al por mayor de maquinaria y equipo agropecuario, forestal y para la pesca",no
+43511,subrama,"Comercio al por mayor de maquinaria y equipo agropecuario, forestal y para la pesca",no
+435110,clase,"Comercio al por mayor de maquinaria y equipo agropecuario, forestal y para la pesca",no
+4352,rama,Comercio al por mayor de maquinaria y equipo para la industria,no
+43521,subrama,Comercio al por mayor de maquinaria y equipo para la construcción y la minería,no
+435210,clase,Comercio al por mayor de maquinaria y equipo para la construcción y la minería,no
+43522,subrama,Comercio al por mayor de maquinaria y equipo para la industria manufacturera,no
+435220,clase,Comercio al por mayor de maquinaria y equipo para la industria manufacturera,no
+4353,rama,Comercio al por mayor de maquinaria y equipo para los servicios y para actividades comerciales,no
+43531,subrama,Comercio al por mayor de maquinaria y equipo para los servicios y para actividades comerciales,no
+435311,clase,"Comercio al por mayor de equipo de telecomunicaciones, fotografía y cinematografía",no
+435312,clase,Comercio al por mayor de artículos y accesorios para diseño y pintura artística,no
+435313,clase,"Comercio al por mayor de mobiliario, equipo e instrumental médico y de laboratorio",no
+435319,clase,Comercio al por mayor de maquinaria y equipo para otros servicios y para actividades comerciales,no
+4354,rama,"Comercio al por mayor de mobiliario y equipo de cómputo y de oficina, y de otra maquinaria y equipo de uso general",no
+43541,subrama,"Comercio al por mayor de mobiliario y equipo de cómputo y de oficina, y de otra maquinaria y equipo de uso general",no
+435411,clase,"Comercio al por mayor de mobiliario, equipo, y accesorios de cómputo",no
+435412,clase,Comercio al por mayor de mobiliario y equipo de oficina,no
+435419,clase,Comercio al por mayor de otra maquinaria y equipo de uso general,no
+436,subsector,"Comercio al por mayor de camiones y de partes y refacciones nuevas para automóviles, camionetas y camiones",no
+4361,rama,"Comercio al por mayor de camiones y de partes y refacciones nuevas para automóviles, camionetas y camiones",no
+43611,subrama,"Comercio al por mayor de camiones y de partes y refacciones nuevas para automóviles, camionetas y camiones",no
+436111,clase,Comercio al por mayor de camiones,no
+436112,clase,"Comercio al por mayor de partes y refacciones nuevas para automóviles, camionetas y camiones",no
+437,subsector,Intermediación de comercio al por mayor,no
+4373,rama,"Intermediación de comercio al por mayor .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+43731,subrama,Intermediación de comercio al por mayor,no
+437311,clase,Intermediación de comercio al por mayor de productos agropecuarios,no
+437312,clase,"Intermediación de comercio al por mayor de productos para la industria, el comercio y los servicios",no
+437313,clase,Intermediación de comercio al por mayor de productos de uso doméstico y personal,no
+46,sector,Comercio al por menor,si
+461,subsector,"Comercio al por menor de abarrotes, alimentos, bebidas, hielo y tabaco",no
+4611,rama,Comercio al por menor de abarrotes y alimentos,no
+46111,subrama,"Comercio al por menor en tiendas de abarrotes, ultramarinos y misceláneas",no
+461110,clase,"Comercio al por menor en tiendas de abarrotes, ultramarinos y misceláneas",no
+46112,subrama,Comercio al por menor de carnes,no
+461121,clase,Comercio al por menor de carnes rojas,no
+461122,clase,Comercio al por menor de carne de aves,no
+461123,clase,Comercio al por menor de pescados y mariscos,no
+46113,subrama,Comercio al por menor de frutas y verduras frescas,no
+461130,clase,Comercio al por menor de frutas y verduras frescas,no
+46114,subrama,"Comercio al por menor de semillas y granos alimenticios, especias y chiles secos",no
+461140,clase,"Comercio al por menor de semillas y granos alimenticios, especias y chiles secos",no
+46115,subrama,"Comercio al por menor de leche, otros productos lácteos y embutidos",no
+461150,clase,"Comercio al por menor de leche, otros productos lácteos y embutidos",no
+46116,subrama,Comercio al por menor de dulces y materias primas para repostería,no
+461160,clase,Comercio al por menor de dulces y materias primas para repostería,no
+46117,subrama,Comercio al por menor de paletas de hielo y helados,no
+461170,clase,Comercio al por menor de paletas de hielo y helados,no
+46119,subrama,Comercio al por menor de otros alimentos,no
+461190,clase,Comercio al por menor de otros alimentos,no
+4612,rama,"Comercio al por menor de bebidas, hielo y tabaco",no
+46121,subrama,Comercio al por menor de bebidas y hielo,no
+461211,clase,Comercio al por menor de vinos y licores,no
+461212,clase,Comercio al por menor de cerveza,no
+461213,clase,Comercio al por menor de bebidas no alcohólicas y hielo,no
+46122,subrama,"Comercio al por menor de cigarros, puros y tabaco",no
+461220,clase,"Comercio al por menor de cigarros, puros y tabaco",no
+462,subsector,Comercio al por menor en tiendas de autoservicio y departamentales,no
+4621,rama,Comercio al por menor en tiendas de autoservicio,no
+46211,subrama,Comercio al por menor en tiendas de autoservicio,no
+462111,clase,Comercio al por menor en supermercados,no
+462112,clase,"Comercio al por menor en minisupers .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+4622,rama,Comercio al por menor en tiendas departamentales,no
+46221,subrama,Comercio al por menor en tiendas departamentales,no
+462210,clase,Comercio al por menor en tiendas departamentales,no
+463,subsector,"Comercio al por menor de productos textiles, bisutería, accesorios de vestir y calzado",no
+4631,rama,"Comercio al por menor de productos textiles, excepto ropa",no
+46311,subrama,"Comercio al por menor de productos textiles, excepto ropa",no
+463111,clase,Comercio al por menor de telas,no
+463112,clase,Comercio al por menor de blancos,no
+463113,clase,Comercio al por menor de artículos de mercería y bonetería,no
+4632,rama,"Comercio al por menor de ropa, bisutería y accesorios de vestir",no
+46321,subrama,"Comercio al por menor de ropa, bisutería y accesorios de vestir",no
+463211,clase,"Comercio al por menor de ropa, excepto de bebé y lencería",no
+463212,clase,Comercio al por menor de ropa de bebé,no
+463213,clase,Comercio al por menor de lencería,no
+463214,clase,"Comercio al por menor de disfraces, trajes típicos y vestidos de novia",no
+463215,clase,Comercio al por menor de bisutería y accesorios de vestir,no
+463216,clase,Comercio al por menor de ropa de cuero y piel y de otros artículos de estos materiales,no
+463217,clase,Comercio al por menor de pañales desechables,no
+463218,clase,Comercio al por menor de sombreros,no
+4633,rama,Comercio al por menor de calzado,no
+46331,subrama,Comercio al por menor de calzado,no
+463310,clase,Comercio al por menor de calzado,no
+464,subsector,Comercio al por menor de artículos para el cuidado de la salud,no
+4641,rama,Comercio al por menor de artículos para el cuidado de la salud,no
+46411,subrama,Comercio al por menor de productos farmacéuticos y naturistas,no
+464111,clase,Farmacias sin minisúper,no
+464112,clase,Farmacias con minisúper,no
+464113,clase,"Comercio al por menor de productos naturistas, medicamentos homeopáticos y de complementos alimenticios",no
+46412,subrama,Comercio al por menor de lentes y artículos ortopédicos,no
+464121,clase,Comercio al por menor de lentes,no
+464122,clase,Comercio al por menor de artículos ortopédicos,no
+465,subsector,"Comercio al por menor de artículos de papelería, para el esparcimiento y otros artículos de uso personal",no
+4651,rama,Comercio al por menor de artículos de perfumería y joyería,no
+46511,subrama,Comercio al por menor de artículos de perfumería y joyería,no
+465111,clase,Comercio al por menor de artículos de perfumería y cosméticos,no
+465112,clase,"Comercio al por menor de artículos de joyería y relojes .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+4652,rama,Comercio al por menor de artículos para el esparcimiento,no
+46521,subrama,Comercio al por menor de artículos para el esparcimiento,no
+465211,clase,Comercio al por menor de grabaciones de audio y video en medios físicos,no
+465212,clase,Comercio al por menor de juguetes,no
+465213,clase,Comercio al por menor de bicicletas y triciclos,no
+465214,clase,Comercio al por menor de equipo y material fotográfico,no
+465215,clase,Comercio al por menor de artículos y aparatos deportivos,no
+465216,clase,Comercio al por menor de instrumentos musicales,no
+4653,rama,"Comercio al por menor de artículos de papelería, libros, revistas y periódicos",no
+46531,subrama,"Comercio al por menor de artículos de papelería, libros, revistas y periódicos",no
+465311,clase,Comercio al por menor de artículos de papelería,no
+465312,clase,Comercio al por menor de libros,no
+465313,clase,Comercio al por menor de revistas y periódicos,no
+4659,rama,"Comercio al por menor de mascotas y sus accesorios, regalos, artículos religiosos, desechables, artesanías y otros artículos de uso personal",no
+46591,subrama,"Comercio al por menor de mascotas y sus accesorios, regalos, artículos religiosos, desechables, artesanías y otros artículos de uso personal",no
+465911,clase,Comercio al por menor de mascotas y sus accesorios,no
+465912,clase,Comercio al por menor de regalos,no
+465913,clase,Comercio al por menor de artículos religiosos,no
+465914,clase,Comercio al por menor de artículos desechables,no
+465915,clase,Comercio al por menor en tiendas de artesanías,no
+465919,clase,Comercio al por menor de otros artículos de uso personal,no
+466,subsector,"Comercio al por menor de enseres domésticos, computadoras, artículos para la decoración de interiores y artículos usados",no
+4661,rama,Comercio al por menor de muebles para el hogar y otros enseres domésticos,no
+46611,subrama,Comercio al por menor de muebles para el hogar y otros enseres domésticos,no
+466111,clase,Comercio al por menor de muebles para el hogar,no
+466112,clase,Comercio al por menor de electrodomésticos menores y aparatos de línea blanca,no
+466113,clase,Comercio al por menor de muebles para jardín,no
+466114,clase,"Comercio al por menor de cristalería, loza y utensilios de cocina",no
+4662,rama,"Comercio al por menor de mobiliario, equipo y accesorios de cómputo, teléfonos y otros aparatos de comunicación",no
+46621,subrama,"Comercio al por menor de mobiliario, equipo y accesorios de cómputo, teléfonos y otros aparatos de comunicación",no
+466211,clase,"Comercio al por menor de mobiliario, equipo y accesorios de cómputo",no
+466212,clase,Comercio al por menor de teléfonos y otros aparatos de comunicación,no
+4663,rama,Comercio al por menor de artículos para la decoración de interiores,no
+46631,subrama,Comercio al por menor de artículos para la decoración de interiores,no
+466311,clase,"Comercio al por menor de alfombras, cortinas, tapices y similares",no
+466312,clase,Comercio al por menor de plantas y flores naturales,no
+466313,clase,"Comercio al por menor de antigüedades y obras de arte .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+466314,clase,Comercio al por menor de lámparas ornamentales y candiles,no
+466319,clase,Comercio al por menor de otros artículos para la decoración de interiores,no
+4664,rama,Comercio al por menor de artículos usados,no
+46641,subrama,Comercio al por menor de artículos usados,no
+466410,clase,Comercio al por menor de artículos usados,no
+467,subsector,"Comercio al por menor de artículos de ferretería, tlapalería y vidrios",no
+4671,rama,"Comercio al por menor de artículos de ferretería, tlapalería y vidrios",no
+46711,subrama,"Comercio al por menor de artículos de ferretería, tlapalería y vidrios",no
+467111,clase,Comercio al por menor en ferreterías y tlapalerías,no
+467112,clase,Comercio al por menor de pisos y recubrimientos cerámicos,no
+467113,clase,Comercio al por menor de pintura,no
+467114,clase,Comercio al por menor de vidrios y espejos,no
+467115,clase,Comercio al por menor de artículos para la limpieza,no
+467116,clase,Comercio al por menor de materiales para la construcción en tiendas de autoservicio especializadas,no
+467117,clase,Comercio al por menor de artículos para albercas y otros artículos,no
+468,subsector,"Comercio al por menor de vehículos de motor, refacciones, combustibles y lubricantes",no
+4681,rama,Comercio al por menor de automóviles y camionetas,no
+46811,subrama,Comercio al por menor de automóviles y camionetas,no
+468111,clase,Comercio al por menor de automóviles y camionetas nuevos,no
+468112,clase,Comercio al por menor de automóviles y camionetas usados,no
+4682,rama,"Comercio al por menor de partes y refacciones para automóviles, camionetas y camiones",no
+46821,subrama,"Comercio al por menor de partes y refacciones para automóviles, camionetas y camiones",no
+468211,clase,"Comercio al por menor de partes y refacciones nuevas para automóviles, camionetas y camiones",no
+468212,clase,"Comercio al por menor de partes y refacciones usadas para automóviles, camionetas y camiones",no
+468213,clase,"Comercio al por menor de llantas y cámaras para automóviles, camionetas y camiones",no
+4683,rama,Comercio al por menor de motocicletas y otros vehículos de motor,no
+46831,subrama,Comercio al por menor de motocicletas y otros vehículos de motor,no
+468311,clase,Comercio al por menor de motocicletas,no
+468319,clase,Comercio al por menor de otros vehículos de motor,no
+4684,rama,"Comercio al por menor de combustibles, aceites y grasas lubricantes",no
+46841,subrama,Comercio al por menor de combustibles,no
+468411,clase,Comercio al por menor de gasolina y diésel,no
+468412,clase,Comercio al por menor de gas LP en cilindros y para tanques estacionarios,no
+468413,clase,Comercio al por menor de gas LP en estaciones de carburación,no
+468414,clase,Comercio al por menor en estaciones de gas natural vehicular,no
+468419,clase,"Comercio al por menor de otros combustibles .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+46842,subrama,"Comercio al por menor de aceites y grasas lubricantes, aditivos y similares para vehículos de motor",no
+468420,clase,"Comercio al por menor de aceites y grasas lubricantes, aditivos y similares para vehículos de motor",no
+469,subsector,"Intermediación de comercio al por menor, y comercio al por menor a través de catálogos impresos, televisión y similares",no
+4691,rama,"Intermediación de comercio al por menor, y comercio al por menor a través de catálogos impresos, televisión y similares",no
+46911,subrama,"Intermediación de comercio al por menor, y comercio al por menor a través de catálogos impresos, televisión y similares",no
+469110,clase,"Intermediación de comercio al por menor, y comercio al por menor a través de catálogos impresos, televisión y similares",no
+48-49,sector,"Transportes, correos y almacenamiento",si
+481,subsector,Transporte aéreo,si
+4811,rama,Transporte aéreo regular,si
+48111,subrama,Transporte aéreo regular,si
+481111,clase,Transporte aéreo regular en líneas aéreas nacionales,no
+481112,clase,Transporte aéreo regular en líneas aéreas extranjeras,no
+4812,rama,Transporte aéreo no regular,si
+48121,subrama,Transporte aéreo no regular,si
+481210,clase,Transporte aéreo no regular,no
+482,subsector,Transporte por ferrocarril,si
+4821,rama,Transporte por ferrocarril,si
+48211,subrama,Transporte por ferrocarril,si
+482110,clase,Transporte por ferrocarril,no
+483,subsector,Transporte por agua,si
+4831,rama,Transporte marítimo,si
+48311,subrama,Transporte marítimo,si
+483111,clase,"Transporte marítimo de altura, excepto de petróleo y gas natural",no
+483112,clase,"Transporte marítimo de cabotaje, excepto de petróleo y gas natural",no
+483113,clase,Transporte marítimo de petróleo y gas natural,no
+4832,rama,Transporte por aguas interiores,si
+48321,subrama,Transporte por aguas interiores,si
+483210,clase,Transporte por aguas interiores,no
+484,subsector,Autotransporte de carga,si
+4841,rama,Autotransporte de carga general,si
+48411,subrama,"Autotransporte local de carga generalT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+484111,clase,Autotransporte local de productos agrícolas sin refrigeración,no
+484119,clase,Otro autotransporte local de carga general,no
+48412,subrama,Autotransporte foráneo de carga general,si
+484121,clase,Autotransporte foráneo de productos agrícolas sin refrigeración,no
+484129,clase,Otro autotransporte foráneo de carga general,no
+4842,rama,Autotransporte de carga especializado,si
+48421,subrama,Servicios de mudanzas,si
+484210,clase,Servicios de mudanzas,no
+48422,subrama,"Autotransporte local de carga especializado, excepto mudanzas",si
+484221,clase,Autotransporte local de materiales para la construcción,no
+484222,clase,Autotransporte local de materiales y residuos peligrosos,no
+484223,clase,Autotransporte local con refrigeración,no
+484224,clase,Autotransporte local de madera,no
+484229,clase,Otro autotransporte local de carga especializado,no
+48423,subrama,"Autotransporte foráneo de carga especializado, excepto mudanzas",si
+484231,clase,Autotransporte foráneo de materiales para la construcción,no
+484232,clase,Autotransporte foráneo de materiales y residuos peligrosos,no
+484233,clase,Autotransporte foráneo con refrigeración,no
+484234,clase,Autotransporte foráneo de madera,no
+484239,clase,Otro autotransporte foráneo de carga especializado,no
+485,subsector,"Transporte terrestre de pasajeros, excepto por ferrocarril",si
+4851,rama,Transporte colectivo urbano y suburbano de pasajeros de ruta fija,si
+48511,subrama,Transporte colectivo urbano y suburbano de pasajeros de ruta fija,si
+485111,clase,Transporte colectivo urbano y suburbano de pasajeros en autobuses de ruta fija,no
+485112,clase,Transporte colectivo urbano y suburbano de pasajeros en automóviles de ruta fija,no
+485113,clase,Transporte colectivo urbano y suburbano de pasajeros en trolebuses y trenes ligeros,no
+485114,clase,Transporte colectivo urbano y suburbano de pasajeros en metro,no
+485115,clase,Transporte colectivo urbano y suburbano de pasajeros en autobuses que transitan en carril exclusivo,no
+4852,rama,Transporte colectivo foráneo de pasajeros de ruta fija,si
+48521,subrama,Transporte colectivo foráneo de pasajeros de ruta fija,si
+485210,clase,Transporte colectivo foráneo de pasajeros de ruta fija,no
+4853,rama,Servicio de taxis y limusinas,si
+48531,subrama,Servicio de taxis,si
+485311,clase,Transporte de pasajeros en taxis de sitio,no
+485312,clase,Transporte de pasajeros en taxis de ruleteo,no
+48532,subrama,Alquiler de automóviles con chofer,si
+485320,clase,"Alquiler de automóviles con chofer .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+4854,rama,Transporte escolar y de personal,si
+48541,subrama,Transporte escolar y de personal,si
+485410,clase,Transporte escolar y de personal,no
+4855,rama,Alquiler de autobuses con chofer,si
+48551,subrama,Alquiler de autobuses con chofer,si
+485510,clase,Alquiler de autobuses con chofer,no
+4859,rama,Otro transporte terrestre de pasajeros,si
+48599,subrama,Otro transporte terrestre de pasajeros,si
+485990,clase,Otro transporte terrestre de pasajeros,no
+486,subsector,Transporte por ductos,si
+4861,rama,Transporte de petróleo crudo por ductos,si
+48611,subrama,Transporte de petróleo crudo por ductos,si
+486110,clase,Transporte de petróleo crudo por ductos,no
+4862,rama,Transporte de gas natural por ductos,si
+48621,subrama,Transporte de gas natural por ductos,si
+486210,clase,Transporte de gas natural por ductos,no
+4869,rama,Transporte por ductos de otros productos,si
+48691,subrama,Transporte por ductos de productos refinados del petróleo,si
+486910,clase,Transporte por ductos de productos refinados del petróleo,no
+48699,subrama,"Transporte por ductos de otros productos, excepto de productos refinados del petróleo",si
+486990,clase,"Transporte por ductos de otros productos, excepto de productos refinados del petróleo",no
+487,subsector,Transporte turístico,si
+4871,rama,Transporte turístico por tierra,si
+48711,subrama,Transporte turístico por tierra,si
+487110,clase,Transporte turístico por tierra,no
+4872,rama,Transporte turístico por agua,si
+48721,subrama,Transporte turístico por agua,si
+487210,clase,Transporte turístico por agua,no
+4879,rama,Otro transporte turístico,si
+48799,subrama,Otro transporte turístico,si
+487990,clase,Otro transporte turístico,no
+488,subsector,Servicios relacionados con el transporte,si
+4881,rama,Servicios relacionados con el transporte aéreo,si
+48811,subrama,Operaciones aeroportuarias,si
+488111,clase,Servicios a la navegación aérea,no
+488112,clase,Administración de aeropuertos y helipuertos,no
+48819,subrama,Otros servicios relacionados con el transporte aéreo,si
+488190,clase,"Otros servicios relacionados con el transporte aéreo .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+4882,rama,Servicios relacionados con el transporte por ferrocarril,si
+48821,subrama,Servicios relacionados con el transporte por ferrocarril,si
+488210,clase,Servicios relacionados con el transporte por ferrocarril,no
+4883,rama,Servicios relacionados con el transporte por agua,si
+48831,subrama,Administración de puertos y muelles,si
+488310,clase,Administración de puertos y muelles,no
+48832,subrama,Servicios de carga y descarga para el transporte por agua,si
+488320,clase,Servicios de carga y descarga para el transporte por agua,no
+48833,subrama,Servicios para la navegación por agua,si
+488330,clase,Servicios para la navegación por agua,no
+48839,subrama,Otros servicios relacionados con el transporte por agua,si
+488390,clase,Otros servicios relacionados con el transporte por agua,no
+4884,rama,Servicios relacionados con el transporte por carretera,si
+48841,subrama,Servicios de grúa,si
+488410,clase,Servicios de grúa,no
+48849,subrama,Otros servicios relacionados con el transporte por carretera,si
+488491,clase,Servicios de administración de centrales camioneras,no
+488492,clase,"Servicios de administración de carreteras, puentes y servicios auxiliares",no
+488493,clase,Servicios de báscula para el transporte y otros servicios relacionados con el transporte por carretera,no
+4885,rama,Servicios de intermediación para el transporte de carga,si
+48851,subrama,Servicios de intermediación para el transporte de carga,si
+488511,clase,Servicios de agencias aduanales,no
+488519,clase,Otros servicios de intermediación para el transporte de carga,no
+4889,rama,Otros servicios relacionados con el transporte,si
+48899,subrama,Otros servicios relacionados con el transporte,si
+488990,clase,Otros servicios relacionados con el transporte,no
+491,subsector,Servicios postales,si
+4911,rama,Servicios postales,si
+49111,subrama,Servicios postales,si
+491110,clase,Servicios postales,no
+492,subsector,Servicios de mensajería y paquetería,si
+4921,rama,Servicios de mensajería y paquetería foránea,si
+49211,subrama,Servicios de mensajería y paquetería foránea,si
+492110,clase,Servicios de mensajería y paquetería foránea,no
+4922,rama,Servicios de mensajería y paquetería local,si
+49221,subrama,Servicios de mensajería y paquetería local,si
+492210,clase,"Servicios de mensajería y paquetería local .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+493,subsector,Servicios de almacenamiento,si
+4931,rama,Servicios de almacenamiento,si
+49311,subrama,Almacenes generales de depósito y otros servicios de almacenamiento general sin instalaciones especializadas,si
+493111,clase,Almacenes generales de depósito,no
+493119,clase,Otros servicios de almacenamiento general sin instalaciones especializadas,no
+49312,subrama,Almacenamiento con refrigeración,si
+493120,clase,Almacenamiento con refrigeración,no
+49313,subrama,Almacenamiento de productos agrícolas que no requieren refrigeración,si
+493130,clase,Almacenamiento de productos agrícolas que no requieren refrigeración,no
+49319,subrama,Otros servicios de almacenamiento con instalaciones especializadas,si
+493190,clase,Otros servicios de almacenamiento con instalaciones especializadas,no
+51,sector,Información en medios masivos,si
+512,subsector,"Industria fílmica y del video, e industria del sonido",si
+5121,rama,Industria fílmica y del video,si
+51211,subrama,"Producción de películas, programas para la televisión y otros materiales audiovisuales",si
+512111,clase,Producción de películas,no
+512112,clase,Producción de programas para la televisión,no
+512113,clase,"Producción de videoclips, comerciales y otros materiales audiovisuales",no
+51212,subrama,Distribución de películas y de otros materiales audiovisuales,si
+512120,clase,Distribución de películas y de otros materiales audiovisuales,no
+51213,subrama,Exhibición de películas y otros materiales audiovisuales,si
+512130,clase,Exhibición de películas y otros materiales audiovisuales,no
+51219,subrama,Servicios de postproducción y otros servicios para la industria fílmica y del video,si
+512190,clase,Servicios de postproducción y otros servicios para la industria fílmica y del video,no
+5122,rama,Industria del sonido,si
+51223,subrama,Editoras de música,si
+512230,clase,Editoras de música,no
+51224,subrama,Grabación de discos compactos (CD) y de video digital (DVD) o casetes musicales,si
+512240,clase,Grabación de discos compactos (CD) y de video digital (DVD) o casetes musicales,no
+51225,subrama,Productoras y distribuidoras discográficas,si
+512250,clase,Productoras y distribuidoras discográficas,no
+51229,subrama,Otros servicios de grabación del sonido,si
+512290,clase,Otros servicios de grabación del sonido,no
+513,subsector,"Edición de periódicos, revistas, libros, directorios, software y otros materiales",si
+5131,rama,"Edición de periódicos, revistas, libros, directorios y otros materiales",si
+51311,subrama,"Edición de periódicosT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+513111,clase,Edición de periódicos en formato electrónico,no
+513112,clase,Edición de periódicos integrada con la impresión,no
+51312,subrama,Edición de revistas y otras publicaciones periódicas,si
+513121,clase,Edición de revistas y otras publicaciones periódicas en formato electrónico,no
+513122,clase,Edición de revistas y otras publicaciones periódicas integrada con la impresión,no
+51313,subrama,Edición de libros,si
+513131,clase,Edición de libros en formato electrónico,no
+513132,clase,Edición de libros integrada con la impresión,no
+51314,subrama,Edición de directorios y listas de correo,si
+513141,clase,Edición de directorios y listas de correo en formato electrónico,no
+513142,clase,Edición de directorios y listas de correo integrada con la impresión,no
+51319,subrama,Edición de otros materiales,si
+513191,clase,Edición de otros materiales en formato electrónico,no
+513192,clase,Edición de otros materiales integrada con la impresión,no
+5132,rama,Edición de software,si
+51321,subrama,Edición de software,si
+513210,clase,Edición de software,no
+516,subsector,Radio y televisión y provisión de contenido,si
+5161,rama,Estaciones de transmisión de programas de radio y televisión,si
+51611,subrama,Estaciones de transmisión de programas de radio,si
+516110,clase,Estaciones de transmisión de programas de radio,no
+51612,subrama,Estaciones de transmisión de programas de televisión,si
+516120,clase,Estaciones de transmisión de programas de televisión,no
+5162,rama,"Servicios de distribución de audio y video en tiempo real (streaming), redes sociales, cadenas de radio y televisión y otros proveedores de contenido",si
+51621,subrama,"Servicios de distribución de audio y video en tiempo real (streaming), redes sociales, cadenas de radio y televisión y otros proveedores de contenido",si
+516210,clase,"Servicios de distribución de audio y video en tiempo real (streaming), redes sociales, cadenas de radio y televisión y otros proveedores de contenido",no
+517,subsector,Telecomunicaciones,si
+5173,rama,Operadores de servicios de telecomunicaciones alámbricas e inalámbricas,no
+51731,subrama,Operadores de servicios de telecomunicaciones alámbricas e inalámbricas,no
+517311,clase,Operadores de servicios de telecomunicaciones alámbricas,no
+517312,clase,Operadores de servicios de telecomunicaciones inalámbricas,no
+5174,rama,Operadores de servicios de telecomunicaciones vía satélite,si
+51741,subrama,Operadores de servicios de telecomunicaciones vía satélite,si
+517410,clase,Operadores de servicios de telecomunicaciones vía satélite,no
+5179,rama,Otros servicios de telecomunicaciones,no
+51791,subrama,Otros servicios de telecomunicaciones,no
+517910,clase,"Otros servicios de telecomunicaciones .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+518,subsector,"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",si
+5182,rama,"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",si
+51821,subrama,"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",si
+518210,clase,"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",no
+519,subsector,"Bibliotecas, archivos, portales de búsqueda en la red y otros servicios de suministro de información",si
+5192,rama,"Bibliotecas, archivos, portales de búsqueda en la red y otros servicios de suministro de información",si
+51921,subrama,Bibliotecas y archivos,si
+519211,clase,Bibliotecas y archivos del sector privado,no
+519212,clase,Bibliotecas y archivos del sector público,no
+51929,subrama,Portales de búsqueda en la red y otros servicios de suministro de información,si
+519290,clase,Portales de búsqueda en la red y otros servicios de suministro de información,no
+52,sector,Servicios financieros y de seguros,si
+521,subsector,Banca central,si
+5211,rama,Banca central,si
+52111,subrama,Banca central,si
+521110,clase,Banca central,no
+522,subsector,Instituciones de intermediación crediticia y financiera no bursátil,si
+5221,rama,Banca múltiple,no
+52211,subrama,Banca múltiple,no
+522110,clase,Banca múltiple,no
+5222,rama,Instituciones financieras de fomento económico,no
+52221,subrama,Banca de desarrollo,no
+522210,clase,Banca de desarrollo,no
+52222,subrama,Fondos y fideicomisos financieros,no
+522220,clase,Fondos y fideicomisos financieros,no
+5223,rama,Uniones de crédito e instituciones de ahorro,no
+52231,subrama,Uniones de crédito,no
+522310,clase,Uniones de crédito,no
+52232,subrama,"Cajas, cooperativas y sociedades financieras de ahorro y préstamo popular",no
+522320,clase,"Cajas, cooperativas y sociedades financieras de ahorro y préstamo popular",no
+52239,subrama,Otras instituciones de ahorro y préstamo,no
+522390,clase,Otras instituciones de ahorro y préstamo,no
+5224,rama,Otras instituciones de intermediación crediticia y financiera no bursátil,no
+52244,subrama,Compañías de autofinanciamiento,no
+522440,clase,"Compañías de autofinanciamiento .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+52245,subrama,Montepíos y casas de empeño,no
+522451,clase,Montepíos,no
+522452,clase,Casas de empeño,no
+52246,subrama,Sociedades financieras de objeto múltiple,no
+522460,clase,Sociedades financieras de objeto múltiple,no
+52249,subrama,Otras instituciones de intermediación crediticia y financiera no bursátil,no
+522490,clase,Otras instituciones de intermediación crediticia y financiera no bursátil,no
+5225,rama,Servicios relacionados con la intermediación crediticia no bursátil,no
+52251,subrama,Servicios relacionados con la intermediación crediticia no bursátil,no
+522510,clase,Servicios relacionados con la intermediación crediticia no bursátil,no
+523,subsector,"Actividades bursátiles, cambiarias y de inversión financiera",si
+5231,rama,"Casas de bolsa, casas de cambio y centros cambiarios",si
+52311,subrama,Casas de bolsa,no
+523110,clase,Casas de bolsa,no
+52312,subrama,Casas de cambio y centros cambiarios,no
+523121,clase,Casas de cambio,no
+523122,clase,Centros cambiarios,no
+5232,rama,Bolsa de valores,si
+52321,subrama,Bolsa de valores,si
+523210,clase,Bolsa de valores,no
+5239,rama,Asesoría en inversiones y otros servicios relacionados con la intermediación bursátil,si
+52391,subrama,Asesoría en inversiones,no
+523910,clase,Asesoría en inversiones,no
+52399,subrama,Otros servicios relacionados con la intermediación bursátil,no
+523990,clase,Otros servicios relacionados con la intermediación bursátil,no
+524,subsector,"Compañías de seguros, fianzas, y administración de fondos para el retiro",si
+5241,rama,Compañías de seguros y fianzas,si
+52411,subrama,Compañías de seguros,no
+524110,clase,Compañías de seguros,no
+52412,subrama,Fondos de aseguramiento campesino,no
+524120,clase,Fondos de aseguramiento campesino,no
+52413,subrama,Compañías afianzadoras,no
+524130,clase,Compañías afianzadoras,no
+5242,rama,"Servicios relacionados con los seguros y las fianzas, y administración de fondos para el retiro",si
+52421,subrama,"Agentes, ajustadores y gestores de seguros y fianzas",no
+524210,clase,"Agentes, ajustadores y gestores de seguros y fianzas",no
+52422,subrama,Administración de fondos para el retiro,no
+524220,clase,"Administración de fondos para el retiro .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+525,subsector,Sociedades de inversión especializadas en fondos para el retiro y fondos de inversión,no
+5251,rama,Sociedades de inversión especializadas en fondos para el retiro,no
+52511,subrama,Sociedades de inversión especializadas en fondos para el retiro,no
+525110,clase,Sociedades de inversión especializadas en fondos para el retiro,no
+5252,rama,Fondos de inversión,no
+52521,subrama,Fondos de inversión,no
+525210,clase,Fondos de inversión,no
+53,sector,Servicios inmobiliarios y de alquiler de bienes muebles e intangibles,si
+531,subsector,Servicios inmobiliarios,si
+5311,rama,Alquiler sin intermediación de bienes raíces,si
+53111,subrama,Alquiler sin intermediación de bienes raíces,no
+531111,clase,Alquiler sin intermediación de viviendas amuebladas,no
+531112,clase,Alquiler sin intermediación de viviendas no amuebladas,no
+531113,clase,Alquiler sin intermediación de salones para fiestas y convenciones,no
+531114,clase,Alquiler sin intermediación de oficinas y locales comerciales,no
+531115,clase,"Alquiler sin intermediación de teatros, estadios, auditorios y similares",no
+531116,clase,Alquiler sin intermediación de edificios industriales dentro de un parque industrial,no
+531119,clase,Alquiler sin intermediación de otros bienes raíces,no
+5312,rama,Inmobiliarias y corredores de bienes raíces,si
+53121,subrama,Inmobiliarias y corredores de bienes raíces,si
+531210,clase,Inmobiliarias y corredores de bienes raíces,no
+5313,rama,Servicios relacionados con los servicios inmobiliarios,si
+53131,subrama,Servicios relacionados con los servicios inmobiliarios,no
+531311,clase,Servicios de administración de bienes raíces,no
+531319,clase,Otros servicios relacionados con los servicios inmobiliarios,no
+532,subsector,Servicios de alquiler de bienes muebles,si
+5321,rama,"Alquiler de automóviles, camiones y otros transportes terrestres",si
+53211,subrama,Alquiler de automóviles sin chofer,si
+532110,clase,Alquiler de automóviles sin chofer,no
+53212,subrama,"Alquiler de camiones de carga, autobuses, minibuses y remolques sin chofer",si
+532121,clase,Alquiler de camiones de carga sin chofer,no
+532122,clase,"Alquiler de autobuses, minibuses y remolques sin chofer",no
+5322,rama,Alquiler de artículos para el hogar y personales,si
+53221,subrama,Alquiler de aparatos eléctricos y electrónicos para el hogar y personales,si
+532210,clase,Alquiler de aparatos eléctricos y electrónicos para el hogar y personales,no
+53228,subrama,Alquiler de otros artículos para el hogar y personales,si
+532281,clase,"Alquiler de prendas de vestir .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+532282,clase,"Alquiler de mesas, sillas, vajillas y similares",no
+532289,clase,Alquiler de otros artículos para el hogar y personales,no
+5323,rama,Centros generales de alquiler,si
+53231,subrama,Centros generales de alquiler,si
+532310,clase,Centros generales de alquiler,no
+5324,rama,"Alquiler de maquinaria y equipo agropecuario, pesquero, industrial, comercial y de servicios",si
+53241,subrama,"Alquiler de maquinaria y equipo para construcción, minería, actividades forestales y transporte, excepto terrestre",si
+532411,clase,"Alquiler de maquinaria y equipo para construcción, minería y actividades forestales",no
+532412,clase,"Alquiler de equipo de transporte, excepto terrestre",no
+53242,subrama,Alquiler de equipo de cómputo y de otras máquinas y mobiliario de oficina,si
+532420,clase,Alquiler de equipo de cómputo y de otras máquinas y mobiliario de oficina,no
+53249,subrama,"Alquiler de otra maquinaria y equipo agropecuario, pesquero, para la industria manufacturera, comercial y de servicios",si
+532491,clase,"Alquiler de maquinaria y equipo agropecuario, pesquero y para la industria manufacturera",no
+532492,clase,"Alquiler de maquinaria y equipo para mover, levantar y acomodar materiales",no
+532493,clase,Alquiler de maquinaria y equipo comercial y de servicios,no
+533,subsector,"Servicios de alquiler de marcas registradas, patentes y franquicias",si
+5331,rama,"Servicios de alquiler de marcas registradas, patentes y franquicias",si
+53311,subrama,"Servicios de alquiler de marcas registradas, patentes y franquicias",si
+533110,clase,"Servicios de alquiler de marcas registradas, patentes y franquicias",no
+54,sector,"Servicios profesionales, científicos y técnicos",si
+541,subsector,"Servicios profesionales, científicos y técnicos",si
+5411,rama,Servicios legales,si
+54111,subrama,Bufetes jurídicos,si
+541110,clase,Bufetes jurídicos,no
+54112,subrama,Notarías públicas,si
+541120,clase,Notarías públicas,no
+54119,subrama,Servicios de apoyo para efectuar trámites legales,si
+541190,clase,Servicios de apoyo para efectuar trámites legales,no
+5412,rama,"Servicios de contabilidad, auditoría y servicios relacionados",si
+54121,subrama,"Servicios de contabilidad, auditoría y servicios relacionados",si
+541211,clase,Servicios de contabilidad y auditoría,no
+541219,clase,Otros servicios técnicos relacionados con la contabilidad,no
+5413,rama,"Servicios de arquitectura, ingeniería y actividades relacionadas",si
+54131,subrama,Servicios de arquitectura,si
+541310,clase,"Servicios de arquitectura .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+54132,subrama,Servicios de arquitectura de paisaje y urbanismo,si
+541320,clase,Servicios de arquitectura de paisaje y urbanismo,no
+54133,subrama,Servicios de ingeniería,si
+541330,clase,Servicios de ingeniería,no
+54134,subrama,Servicios de dibujo,si
+541340,clase,Servicios de dibujo,no
+54135,subrama,Servicios de inspección de edificios,si
+541350,clase,Servicios de inspección de edificios,no
+54136,subrama,Servicios de levantamiento geofísico,si
+541360,clase,Servicios de levantamiento geofísico,no
+54137,subrama,Servicios de elaboración de mapas,si
+541370,clase,Servicios de elaboración de mapas,no
+54138,subrama,Servicios de laboratorios de pruebas,si
+541380,clase,Servicios de laboratorios de pruebas,no
+5414,rama,Diseño especializado,si
+54141,subrama,Diseño y decoración de interiores,si
+541410,clase,Diseño y decoración de interiores,no
+54142,subrama,Diseño industrial,si
+541420,clase,Diseño industrial,no
+54143,subrama,Diseño gráfico,si
+541430,clase,Diseño gráfico,no
+54149,subrama,Diseño de modas y otros diseños especializados,si
+541490,clase,Diseño de modas y otros diseños especializados,no
+5415,rama,Servicios de diseño de sistemas de cómputo y servicios relacionados,si
+54151,subrama,Servicios de diseño de sistemas de cómputo y servicios relacionados,si
+541510,clase,Servicios de diseño de sistemas de cómputo y servicios relacionados,no
+5416,rama,"Servicios de consultoría administrativa, científica y técnica",si
+54161,subrama,Servicios de consultoría en administración,si
+541610,clase,Servicios de consultoría en administración,no
+54162,subrama,Servicios de consultoría en medio ambiente,si
+541620,clase,Servicios de consultoría en medio ambiente,no
+54169,subrama,Otros servicios de consultoría científica y técnica,si
+541690,clase,Otros servicios de consultoría científica y técnica,no
+5417,rama,Servicios de investigación científica y desarrollo,si
+54171,subrama,"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida",si
+541711,clase,"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida, prestados por el sector privado",no
+541712,clase,"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida, prestados por el sector público .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+54172,subrama,Servicios de investigación científica y desarrollo en ciencias sociales y humanidades,si
+541721,clase,"Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector privado",no
+541722,clase,"Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector público",no
+5418,rama,Servicios de publicidad y actividades relacionadas,si
+54181,subrama,Agencias de publicidad,si
+541810,clase,Agencias de publicidad,no
+54182,subrama,Agencias de relaciones públicas,si
+541820,clase,Agencias de relaciones públicas,no
+54183,subrama,Agencias de compra de medios a petición del cliente,si
+541830,clase,Agencias de compra de medios a petición del cliente,no
+54184,subrama,Agencias de representación de medios,si
+541840,clase,Agencias de representación de medios,no
+54185,subrama,Agencias de anuncios publicitarios,si
+541850,clase,Agencias de anuncios publicitarios,no
+54186,subrama,Agencias de correo directo,si
+541860,clase,Agencias de correo directo,no
+54187,subrama,Distribución de material publicitario,si
+541870,clase,Distribución de material publicitario,no
+54189,subrama,Servicios de rotulación y otros servicios de publicidad,si
+541890,clase,Servicios de rotulación y otros servicios de publicidad,no
+5419,rama,"Otros servicios profesionales, científicos y técnicos",si
+54191,subrama,Servicios de investigación de mercados y encuestas de opinión pública,si
+541910,clase,Servicios de investigación de mercados y encuestas de opinión pública,no
+54192,subrama,Servicios de fotografía y videograbación,si
+541920,clase,Servicios de fotografía y videograbación,no
+54193,subrama,Servicios de traducción e interpretación,si
+541930,clase,Servicios de traducción e interpretación,no
+54194,subrama,Servicios veterinarios,si
+541941,clase,Servicios veterinarios para mascotas prestados por el sector privado,no
+541942,clase,Servicios veterinarios para mascotas prestados por el sector público,no
+541943,clase,Servicios veterinarios para la ganadería prestados por el sector privado,no
+541944,clase,Servicios veterinarios para la ganadería prestados por el sector público,no
+54199,subrama,"Otros servicios profesionales, científicos y técnicos",si
+541990,clase,"Otros servicios profesionales, científicos y técnicos",no
+55,sector,Dirección y administración de grupos empresariales o corporativos,si
+551,subsector,Dirección y administración de grupos empresariales o corporativos,si
+5511,rama,"Dirección y administración de grupos empresariales o corporativosT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+55111,subrama,Dirección y administración de grupos empresariales o corporativos,si
+551111,clase,Dirección y administración de grupos empresariales o corporativos,no
+551112,clase,Tenedoras de acciones,no
+56,sector,"Servicios de apoyo a los negocios y manejo de residuos, y servicios de remediación",si
+561,subsector,Servicios de apoyo a los negocios,si
+5611,rama,Servicios de administración de negocios,si
+56111,subrama,Servicios de administración de negocios,si
+561110,clase,Servicios de administración de negocios,no
+5612,rama,Servicios integrales de apoyo a los negocios en instalaciones,si
+56121,subrama,Servicios integrales de apoyo a los negocios en instalaciones,si
+561210,clase,Servicios integrales de apoyo a los negocios en instalaciones,no
+5613,rama,Servicios de empleo,si
+56131,subrama,Agencias de colocación,si
+561310,clase,Agencias de colocación,no
+56132,subrama,Agencias de empleo temporal,si
+561320,clase,Agencias de empleo temporal,no
+56133,subrama,Suministro de personal permanente,si
+561330,clase,Suministro de personal permanente,no
+5614,rama,"Servicios de apoyo secretarial, fotocopiado, cobranza, investigación crediticia y similares",si
+56141,subrama,Servicios de preparación de documentos,si
+561410,clase,Servicios de preparación de documentos,no
+56142,subrama,"Servicios de casetas telefónicas, recepción de llamadas y promoción por teléfono",si
+561421,clase,Servicios de casetas telefónicas,no
+561422,clase,Servicios de recepción de llamadas telefónicas y promoción por teléfono,no
+56143,subrama,"Servicios de fotocopiado, fax, acceso a computadoras y afines",si
+561431,clase,"Servicios de fotocopiado, fax y afines",no
+561432,clase,Servicios de acceso a computadoras,no
+56144,subrama,Agencias de cobranza,si
+561440,clase,Agencias de cobranza,no
+56145,subrama,Despachos de investigación de solvencia financiera,si
+561450,clase,Despachos de investigación de solvencia financiera,no
+56149,subrama,Otros servicios de apoyo secretarial y similares,si
+561490,clase,Otros servicios de apoyo secretarial y similares,no
+5615,rama,Agencias de viajes y servicios de reservaciones,si
+56151,subrama,Agencias de viajes,si
+561510,clase,Agencias de viajes,no
+56152,subrama,Organización de excursiones y paquetes turísticos para agencias de viajes (Operadores de tours),si
+561520,clase,"Organización de excursiones y paquetes turísticos para agencias de viajes (Operadores de tours) .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+56159,subrama,Otros servicios de reservaciones,si
+561590,clase,Otros servicios de reservaciones,no
+5616,rama,"Servicios de investigación, protección y seguridad",si
+56161,subrama,"Servicios de investigación y de protección y custodia, excepto mediante monitoreo",si
+561610,clase,"Servicios de investigación y de protección y custodia, excepto mediante monitoreo",no
+56162,subrama,Servicios de protección y custodia mediante el monitoreo de sistemas de seguridad,si
+561620,clase,Servicios de protección y custodia mediante el monitoreo de sistemas de seguridad,no
+5617,rama,Servicios de limpieza,si
+56171,subrama,Servicios de control y exterminación de plagas,si
+561710,clase,Servicios de control y exterminación de plagas,no
+56172,subrama,Servicios de limpieza de inmuebles,si
+561720,clase,Servicios de limpieza de inmuebles,no
+56173,subrama,Servicios de instalación y mantenimiento de áreas verdes,si
+561730,clase,Servicios de instalación y mantenimiento de áreas verdes,no
+56174,subrama,"Servicios de limpieza de tapicería, alfombras y muebles",si
+561740,clase,"Servicios de limpieza de tapicería, alfombras y muebles",no
+56179,subrama,Otros servicios de limpieza,si
+561790,clase,Otros servicios de limpieza,no
+5619,rama,Otros servicios de apoyo a los negocios,si
+56191,subrama,Servicios de empacado y etiquetado,si
+561910,clase,Servicios de empacado y etiquetado,no
+56192,subrama,Organizadores de convenciones y ferias comerciales e industriales,si
+561920,clase,Organizadores de convenciones y ferias comerciales e industriales,no
+56199,subrama,Otros servicios de apoyo a los negocios,si
+561990,clase,Otros servicios de apoyo a los negocios,no
+562,subsector,Manejo de residuos y servicios de remediación,si
+5621,rama,Recolección de residuos,no
+56211,subrama,Recolección de residuos peligrosos,no
+562111,clase,Recolección de residuos peligrosos por el sector privado,no
+562112,clase,Recolección de residuos peligrosos por el sector público,no
+56212,subrama,Recolección de residuos no peligrosos,no
+562121,clase,Recolección de residuos no peligrosos por el sector privado,no
+562122,clase,Recolección de residuos no peligrosos por el sector público,no
+5622,rama,Tratamiento y disposición final de residuos,no
+56221,subrama,Tratamiento y disposición final de residuos peligrosos,no
+562211,clase,Tratamiento y disposición final de residuos peligrosos por el sector privado,no
+562212,clase,"Tratamiento y disposición final de residuos peligrosos por el sector público .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+56222,subrama,Tratamiento y disposición final de residuos no peligrosos,no
+562221,clase,Tratamiento y disposición final de residuos no peligrosos por el sector privado,no
+562222,clase,Tratamiento y disposición final de residuos no peligrosos por el sector público,no
+5629,rama,"Servicios de remediación, recuperación, y otros servicios de manejo de residuos",no
+56291,subrama,Servicios de remediación,no
+562911,clase,Servicios de remediación por el sector privado,no
+562912,clase,Servicios de remediación por el sector público,no
+56292,subrama,Recuperación de residuos,no
+562921,clase,Recuperación de residuos por el sector privado,no
+562922,clase,Recuperación de residuos por el sector público,no
+56299,subrama,Otros servicios de manejo de residuos,no
+562998,clase,Otros servicios de manejo de residuos por el sector privado,no
+562999,clase,Otros servicios de manejo de residuos por el sector público,no
+61,sector,Servicios educativos,si
+611,subsector,Servicios educativos,si
+6111,rama,"Escuelas de educación básica, media y para necesidades especiales",si
+61111,subrama,Escuelas de educación preescolar y centros de estimulación temprana,no
+611111,clase,Escuelas de educación preescolar y centros de estimulación temprana del sector privado,no
+611112,clase,Escuelas de educación preescolar y centros de estimulación temprana del sector público,no
+61112,subrama,Escuelas de educación primaria,no
+611121,clase,Escuelas de educación primaria del sector privado,no
+611122,clase,Escuelas de educación primaria del sector público,no
+61113,subrama,Escuelas de educación secundaria general,no
+611131,clase,Escuelas de educación secundaria general del sector privado,no
+611132,clase,Escuelas de educación secundaria general del sector público,no
+61114,subrama,Escuelas de educación secundaria técnica,no
+611141,clase,Escuelas de educación secundaria técnica del sector privado,no
+611142,clase,Escuelas de educación secundaria técnica del sector público,no
+61115,subrama,Escuelas de educación media técnica terminal,no
+611151,clase,Escuelas de educación media técnica terminal del sector privado,no
+611152,clase,Escuelas de educación media técnica terminal del sector público,no
+61116,subrama,Escuelas de educación media superior,no
+611161,clase,Escuelas de educación media superior del sector privado,no
+611162,clase,Escuelas de educación media superior del sector público,no
+61117,subrama,Escuelas que combinan diversos niveles de educación,no
+611171,clase,Escuelas del sector privado que combinan diversos niveles de educación,no
+611172,clase,"Escuelas del sector público que combinan diversos niveles de educación .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+61118,subrama,Escuelas de educación para necesidades especiales,no
+611181,clase,Escuelas del sector privado de educación para necesidades especiales,no
+611182,clase,Escuelas del sector público de educación para necesidades especiales,no
+6112,rama,Escuelas de educación técnica superior,si
+61121,subrama,Escuelas de educación técnica superior,si
+611211,clase,Escuelas de educación técnica superior del sector privado,no
+611212,clase,Escuelas de educación técnica superior del sector público,no
+6113,rama,Escuelas de educación superior,si
+61131,subrama,Escuelas de educación superior,si
+611311,clase,Escuelas de educación superior del sector privado,no
+611312,clase,Escuelas de educación superior del sector público,no
+6114,rama,"Escuelas comerciales, de computación y de capacitación para ejecutivos",si
+61141,subrama,Escuelas comerciales y secretariales,si
+611411,clase,Escuelas comerciales y secretariales del sector privado,no
+611412,clase,Escuelas comerciales y secretariales del sector público,no
+61142,subrama,Escuelas de computación,si
+611421,clase,Escuelas de computación del sector privado,no
+611422,clase,Escuelas de computación del sector público,no
+61143,subrama,Escuelas para la capacitación de ejecutivos,si
+611431,clase,Escuelas para la capacitación de ejecutivos del sector privado,no
+611432,clase,Escuelas para la capacitación de ejecutivos del sector público,no
+6115,rama,Escuelas de oficios,si
+61151,subrama,Escuelas de oficios,si
+611511,clase,Escuelas del sector privado dedicadas a la enseñanza de oficios,no
+611512,clase,Escuelas del sector público dedicadas a la enseñanza de oficios,no
+6116,rama,Otros servicios educativos,si
+61161,subrama,Escuelas de arte,si
+611611,clase,Escuelas de arte del sector privado,no
+611612,clase,Escuelas de arte del sector público,no
+61162,subrama,Escuelas de deporte,si
+611621,clase,Escuelas de deporte del sector privado,no
+611622,clase,Escuelas de deporte del sector público,no
+61163,subrama,Escuelas de idiomas,si
+611631,clase,Escuelas de idiomas del sector privado,no
+611632,clase,Escuelas de idiomas del sector público,no
+61169,subrama,Otros servicios educativos,si
+611691,clase,Servicios de profesores particulares,no
+611698,clase,Otros servicios educativos proporcionados por el sector privado,no
+611699,clase,Otros servicios educativos proporcionados por el sector público,no
+6117,rama,Servicios de apoyo a la educación,si
+61171,subrama,Servicios de apoyo a la educación,si
+611710,clase,"Servicios de apoyo a la educación .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+62,sector,Servicios de salud y de asistencia social,si
+621,subsector,Servicios médicos de consulta externa y servicios relacionados,si
+6211,rama,Consultorios médicos,si
+62111,subrama,Consultorios médicos,si
+621111,clase,Consultorios de medicina general del sector privado,no
+621112,clase,Consultorios de medicina general del sector público,no
+621113,clase,Consultorios de medicina especializada del sector privado,no
+621114,clase,Consultorios de medicina especializada del sector público,no
+621115,clase,Clínicas de consultorios médicos del sector privado,no
+621116,clase,Clínicas de consultorios médicos del sector público,no
+6212,rama,Consultorios dentales,si
+62121,subrama,Consultorios dentales,si
+621211,clase,Consultorios dentales del sector privado,no
+621212,clase,Consultorios dentales del sector público,no
+6213,rama,Otros consultorios para el cuidado de la salud,si
+62131,subrama,Consultorios de quiropráctica,si
+621311,clase,Consultorios de quiropráctica del sector privado,no
+621312,clase,Consultorios de quiropráctica del sector público,no
+62132,subrama,Consultorios de optometría,si
+621320,clase,Consultorios de optometría,no
+62133,subrama,Consultorios de psicología,si
+621331,clase,Consultorios de psicología del sector privado,no
+621332,clase,Consultorios de psicología del sector público,no
+62134,subrama,"Consultorios de audiología y de terapia ocupacional, física y del lenguaje",si
+621341,clase,"Consultorios del sector privado de audiología y de terapia ocupacional, física y del lenguaje",no
+621342,clase,"Consultorios del sector público de audiología y de terapia ocupacional, física y del lenguaje",no
+62139,subrama,Otros consultorios para el cuidado de la salud,si
+621391,clase,Consultorios de nutriólogos y dietistas del sector privado,no
+621392,clase,Consultorios de nutriólogos y dietistas del sector público,no
+621398,clase,Otros consultorios del sector privado para el cuidado de la salud,no
+621399,clase,Otros consultorios del sector público para el cuidado de la salud,no
+6214,rama,Centros para la atención de pacientes que no requieren hospitalización,si
+62141,subrama,Centros de planificación familiar,si
+621411,clase,Centros de planificación familiar del sector privado,no
+621412,clase,Centros de planificación familiar del sector público,no
+62142,subrama,Centros de atención médica externa para enfermos mentales y adictos,si
+621421,clase,Centros del sector privado de atención médica externa para enfermos mentales y adictos,no
+621422,clase,"Centros del sector público de atención médica externa para enfermos mentales y adictos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+62149,subrama,Otros centros para la atención de pacientes que no requieren hospitalización,si
+621491,clase,Otros centros del sector privado para la atención de pacientes que no requieren hospitalización,no
+621492,clase,Otros centros del sector público para la atención de pacientes que no requieren hospitalización,no
+6215,rama,Laboratorios médicos y de diagnóstico,si
+62151,subrama,Laboratorios médicos y de diagnóstico,si
+621511,clase,Laboratorios médicos y de diagnóstico del sector privado,no
+621512,clase,Laboratorios médicos y de diagnóstico del sector público,no
+6216,rama,Servicios de enfermería a domicilio,si
+62161,subrama,Servicios de enfermería a domicilio,si
+621610,clase,Servicios de enfermería a domicilio,no
+6219,rama,"Servicios de ambulancias, de bancos de órganos y otros servicios auxiliares al tratamiento médico",si
+62191,subrama,Servicios de ambulancias,si
+621910,clase,Servicios de ambulancias,no
+62199,subrama,"Servicios de bancos de órganos, bancos de sangre y otros servicios auxiliares al tratamiento médico",si
+621991,clase,"Servicios de bancos de órganos, bancos de sangre y otros servicios auxiliares al tratamiento médico prestados por el sector privado",no
+621992,clase,"Servicios de bancos de órganos, bancos de sangre y otros servicios auxiliares al tratamiento médico prestados por el sector público",no
+622,subsector,Hospitales,si
+6221,rama,Hospitales generales,si
+62211,subrama,Hospitales generales,si
+622111,clase,Hospitales generales del sector privado,no
+622112,clase,Hospitales generales del sector público,no
+6222,rama,Hospitales psiquiátricos y para el tratamiento por adicción,si
+62221,subrama,Hospitales psiquiátricos y para el tratamiento por adicción,si
+622211,clase,Hospitales psiquiátricos y para el tratamiento por adicción del sector privado,no
+622212,clase,Hospitales psiquiátricos y para el tratamiento por adicción del sector público,no
+6223,rama,Hospitales de otras especialidades médicas,si
+62231,subrama,Hospitales de otras especialidades médicas,si
+622311,clase,Hospitales del sector privado de otras especialidades médicas,no
+622312,clase,Hospitales del sector público de otras especialidades médicas,no
+623,subsector,Residencias de asistencia social y para el cuidado de la salud,si
+6231,rama,"Residencias con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",si
+62311,subrama,"Residencias con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",si
+623111,clase,"Residencias del sector privado con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",no
+623112,clase,"Residencias del sector público con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+6232,rama,"Residencias para el cuidado de personas con problemas de retardo mental, trastorno mental y adicciones",si
+62321,subrama,Residencias para el cuidado de personas con problemas de retardo mental,si
+623211,clase,Residencias del sector privado para el cuidado de personas con problemas de retardo mental,no
+623212,clase,Residencias del sector público para el cuidado de personas con problemas de retardo mental,no
+62322,subrama,Residencias para el cuidado de personas con problemas de trastorno mental y adicción,si
+623221,clase,Residencias del sector privado para el cuidado de personas con problemas de trastorno mental y adicción,no
+623222,clase,Residencias del sector público para el cuidado de personas con problemas de trastorno mental y adicción,no
+6233,rama,Asilos y otras residencias para el cuidado de ancianos,si
+62331,subrama,Asilos y otras residencias para el cuidado de ancianos,si
+623311,clase,Asilos y otras residencias del sector privado para el cuidado de ancianos,no
+623312,clase,Asilos y otras residencias del sector público para el cuidado de ancianos,no
+6239,rama,Orfanatos y otras residencias de asistencia social,si
+62399,subrama,Orfanatos y otras residencias de asistencia social,si
+623991,clase,Orfanatos y otras residencias de asistencia social del sector privado,no
+623992,clase,Orfanatos y otras residencias de asistencia social del sector público,no
+624,subsector,Otros servicios de asistencia social,si
+6241,rama,Servicios de orientación y trabajo social,si
+62411,subrama,Servicios de orientación y trabajo social para la niñez y la juventud,si
+624111,clase,Servicios de orientación y trabajo social para la niñez y la juventud prestados por el sector privado,no
+624112,clase,Servicios de orientación y trabajo social para la niñez y la juventud prestados por el sector público,no
+62412,subrama,Centros de atención y cuidado diurno de ancianos y personas con discapacidad,si
+624121,clase,Centros del sector privado dedicados a la atención y cuidado diurno de ancianos y personas con discapacidad,no
+624122,clase,Centros del sector público dedicados a la atención y cuidado diurno de ancianos y personas con discapacidad,no
+62419,subrama,Otros servicios de orientación y trabajo social,si
+624191,clase,Agrupaciones de autoayuda para alcohólicos y personas con otras adicciones,no
+624198,clase,Otros servicios de orientación y trabajo social prestados por el sector privado,no
+624199,clase,Otros servicios de orientación y trabajo social prestados por el sector público,no
+6242,rama,"Servicios comunitarios de alimentación, refugio y emergencia",si
+62421,subrama,Servicios de alimentación comunitarios,si
+624211,clase,Servicios de alimentación comunitarios prestados por el sector privado,no
+624212,clase,Servicios de alimentación comunitarios prestados por el sector público,no
+62422,subrama,Refugios temporales comunitarios,si
+624221,clase,Refugios temporales comunitarios del sector privado,no
+624222,clase,"Refugios temporales comunitarios del sector público .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+62423,subrama,Servicios de emergencia comunitarios,si
+624231,clase,Servicios de emergencia comunitarios prestados por el sector privado,no
+624232,clase,Servicios de emergencia comunitarios prestados por el sector público,no
+6243,rama,"Servicios de capacitación para el trabajo para personas desempleadas, subempleadas o con discapacidad",si
+62431,subrama,"Servicios de capacitación para el trabajo para personas desempleadas, subempleadas o con discapacidad",si
+624311,clase,"Servicios de capacitación para el trabajo prestados por el sector privado para personas desempleadas, subempleadas o con discapacidad",no
+624312,clase,"Servicios de capacitación para el trabajo prestados por el sector público para personas desempleadas, subempleadas o con discapacidad",no
+6244,rama,Guarderías,si
+62441,subrama,Guarderías,si
+624411,clase,Guarderías del sector privado,no
+624412,clase,Guarderías del sector público,no
+71,sector,"Servicios de esparcimiento culturales y deportivos, y otros servicios recreativos",si
+711,subsector,"Servicios artísticos, culturales y deportivos, y otros servicios relacionados",si
+7111,rama,Compañías y grupos de espectáculos artísticos y culturales,si
+71111,subrama,Compañías de teatro,si
+711111,clase,Compañías de teatro del sector privado,no
+711112,clase,Compañías de teatro del sector público,no
+71112,subrama,Compañías de danza,si
+711121,clase,Compañías de danza del sector privado,no
+711122,clase,Compañías de danza del sector público,no
+71113,subrama,Cantantes y grupos musicales,si
+711131,clase,Cantantes y grupos musicales del sector privado,no
+711132,clase,Grupos musicales del sector público,no
+71119,subrama,Otras compañías y grupos de espectáculos artísticos,si
+711191,clase,Otras compañías y grupos de espectáculos artísticos del sector privado,no
+711192,clase,Otras compañías y grupos de espectáculos artísticos del sector público,no
+7112,rama,Deportistas y equipos deportivos profesionales,si
+71121,subrama,Deportistas y equipos deportivos profesionales,si
+711211,clase,Deportistas profesionales,no
+711212,clase,Equipos deportivos profesionales,no
+7113,rama,"Promotores de espectáculos artísticos, culturales, deportivos y similares",si
+71131,subrama,"Promotores de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos",si
+711311,clase,"Promotores del sector privado de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos",no
+711312,clase,"Promotores del sector público de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+71132,subrama,"Promotores de espectáculos artísticos, culturales, deportivos y similares que no cuentan con instalaciones para presentarlos",si
+711320,clase,"Promotores de espectáculos artísticos, culturales, deportivos y similares que no cuentan con instalaciones para presentarlos",no
+7114,rama,"Agentes y representantes de artistas, deportistas y similares",si
+71141,subrama,"Agentes y representantes de artistas, deportistas y similares",si
+711410,clase,"Agentes y representantes de artistas, deportistas y similares",no
+7115,rama,"Artistas, escritores y técnicos independientes",si
+71151,subrama,"Artistas, escritores y técnicos independientes",si
+711510,clase,"Artistas, escritores y técnicos independientes",no
+712,subsector,"Museos, sitios históricos, zoológicos y similares",si
+7121,rama,"Museos, sitios históricos, zoológicos y similares",si
+71211,subrama,Museos,si
+712111,clase,Museos del sector privado,no
+712112,clase,Museos del sector público,no
+71212,subrama,Sitios históricos,si
+712120,clase,Sitios históricos,no
+71213,subrama,Jardines botánicos y zoológicos,si
+712131,clase,Jardines botánicos y zoológicos del sector privado,no
+712132,clase,Jardines botánicos y zoológicos del sector público,no
+71219,subrama,"Grutas, parques naturales y otros sitios del patrimonio cultural de la nación",si
+712190,clase,"Grutas, parques naturales y otros sitios del patrimonio cultural de la nación",no
+713,subsector,Servicios de entretenimiento en instalaciones recreativas y otros servicios recreativos,si
+7131,rama,Parques con instalaciones recreativas y casas de juegos electrónicos,si
+71311,subrama,Parques con instalaciones recreativas,si
+713111,clase,Parques de diversiones y temáticos del sector privado,no
+713112,clase,Parques de diversiones y temáticos del sector público,no
+713113,clase,Parques acuáticos y balnearios del sector privado,no
+713114,clase,Parques acuáticos y balnearios del sector público,no
+71312,subrama,Casas de juegos electrónicos,si
+713120,clase,Casas de juegos electrónicos,no
+7132,rama,"Casinos, loterías y otros juegos de azar",si
+71321,subrama,Casinos,si
+713210,clase,Casinos,no
+71329,subrama,Loterías y otros juegos de azar,si
+713291,clase,"Venta de billetes de lotería, pronósticos deportivos y otros boletos de sorteo",no
+713299,clase,Otros juegos de azar,no
+7139,rama,Otros servicios recreativos,si
+71391,subrama,Campos de golf,si
+713910,clase,"Campos de golf .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+71392,subrama,Pistas para esquiar,si
+713920,clase,Pistas para esquiar,no
+71393,subrama,Marinas turísticas,si
+713930,clase,Marinas turísticas,no
+71394,subrama,Clubes deportivos y centros de acondicionamiento físico,si
+713941,clase,Clubes deportivos del sector privado,no
+713942,clase,Clubes deportivos del sector público,no
+713943,clase,Centros de acondicionamiento físico del sector privado,no
+713944,clase,Centros de acondicionamiento físico del sector público,no
+71395,subrama,Boliches,si
+713950,clase,Boliches,no
+71399,subrama,Otros servicios recreativos,si
+713991,clase,Billares,no
+713992,clase,Clubes o ligas de aficionados,no
+713998,clase,Otros servicios recreativos prestados por el sector privado,no
+713999,clase,Otros servicios recreativos prestados por el sector público,no
+72,sector,Servicios de alojamiento temporal y de preparación de alimentos y bebidas,si
+721,subsector,Servicios de alojamiento temporal,si
+7211,rama,"Hoteles, moteles y similares",si
+72111,subrama,"Hoteles y moteles, excepto hoteles con casino",si
+721111,clase,Hoteles con otros servicios integrados,no
+721112,clase,Hoteles sin otros servicios integrados,no
+721113,clase,Moteles,no
+72112,subrama,Hoteles con casino,si
+721120,clase,Hoteles con casino,no
+72119,subrama,"Cabañas, villas y similares",si
+721190,clase,"Cabañas, villas y similares",no
+7212,rama,Campamentos y albergues recreativos,si
+72121,subrama,Campamentos y albergues recreativos,si
+721210,clase,Campamentos y albergues recreativos,no
+7213,rama,"Pensiones y casas de huéspedes, y departamentos y casas amueblados con servicios de hotelería",si
+72131,subrama,"Pensiones y casas de huéspedes, y departamentos y casas amueblados con servicios de hotelería",si
+721311,clase,Pensiones y casas de huéspedes,no
+721312,clase,Departamentos y casas amueblados con servicios de hotelería,no
+722,subsector,Servicios de preparación de alimentos y bebidas,si
+7223,rama,Servicios de preparación de alimentos por encargo,si
+72231,subrama,Servicios de comedor para empresas e instituciones,si
+722310,clase,"Servicios de comedor para empresas e instituciones .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+72232,subrama,Servicios de preparación de alimentos para ocasiones especiales,si
+722320,clase,Servicios de preparación de alimentos para ocasiones especiales,no
+72233,subrama,Servicios de preparación de alimentos en unidades móviles,si
+722330,clase,Servicios de preparación de alimentos en unidades móviles,no
+7224,rama,"Centros nocturnos, bares, cantinas y similares",si
+72241,subrama,"Centros nocturnos, bares, cantinas y similares",si
+722411,clase,"Centros nocturnos, discotecas y similares",no
+722412,clase,"Bares, cantinas y similares",no
+7225,rama,Servicios de preparación de alimentos y bebidas alcohólicas y no alcohólicas,si
+72251,subrama,Servicios de preparación de alimentos y bebidas alcohólicas y no alcohólicas,si
+722511,clase,Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida,no
+722512,clase,Restaurantes con servicio de preparación de pescados y mariscos,no
+722513,clase,Restaurantes con servicio de preparación de antojitos,no
+722514,clase,Restaurantes con servicio de preparación de tacos y tortas,no
+722515,clase,"Cafeterías, fuentes de sodas, neverías, refresquerías y similares",no
+722516,clase,Restaurantes de autoservicio,no
+722517,clase,"Restaurantes con servicio de preparación de pizzas, hamburguesas, hot dogs y pollos rostizados para llevar",no
+722518,clase,Restaurantes que preparan otro tipo de alimentos para llevar,no
+722519,clase,Servicios de preparación de otros alimentos para consumo inmediato,no
+81,sector,Otros servicios excepto actividades gubernamentales,si
+811,subsector,Servicios de reparación y mantenimiento,si
+8111,rama,Reparación y mantenimiento de automóviles y camiones,si
+81111,subrama,Reparación mecánica y eléctrica de automóviles y camiones,si
+811111,clase,Reparación mecánica en general de automóviles y camiones,no
+811112,clase,Reparación del sistema eléctrico y electrónico de automóviles y camiones,no
+811113,clase,Rectificación de partes de motor de automóviles y camiones,no
+811114,clase,Reparación de transmisiones de automóviles y camiones,no
+811115,clase,Reparación de suspensiones de automóviles y camiones,no
+811116,clase,Alineación y balanceo de automóviles y camiones,no
+811119,clase,Otras reparaciones mecánicas de automóviles y camiones,no
+81112,subrama,"Hojalatería, tapicería y otras reparaciones a la carrocería de automóviles y camiones",si
+811121,clase,Hojalatería y pintura de automóviles y camiones,no
+811122,clase,Tapicería de automóviles y camiones,no
+811123,clase,Servicios de blindaje y de adaptación de automóviles y camiones,no
+811129,clase,Instalación de cristales y otras reparaciones a la carrocería de automóviles y camiones,no
+81119,subrama,Otros servicios de reparación y mantenimiento de automóviles y camiones,si
+811191,clase,"Reparación menor de llantas .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+811192,clase,Lavado y lubricado de automóviles y camiones,no
+811199,clase,Otros servicios de reparación y mantenimiento de automóviles y camiones,no
+8112,rama,Reparación y mantenimiento de equipo electrónico y de equipo de precisión,si
+81121,subrama,Reparación y mantenimiento de equipo electrónico y de equipo de precisión,si
+811211,clase,Reparación y mantenimiento de equipo electrónico de uso doméstico,no
+811219,clase,Reparación y mantenimiento de otro equipo electrónico y de equipo de precisión,no
+8113,rama,"Reparación y mantenimiento de maquinaria y equipo agropecuario, industrial, comercial y de servicios",si
+81131,subrama,"Reparación y mantenimiento de maquinaria y equipo agropecuario, industrial, comercial y de servicios",si
+811311,clase,Reparación y mantenimiento de maquinaria y equipo agropecuario y forestal,no
+811312,clase,Reparación y mantenimiento de maquinaria y equipo industrial,no
+811313,clase,"Reparación y mantenimiento de maquinaria y equipo para mover, levantar y acomodar materiales",no
+811314,clase,Reparación y mantenimiento de maquinaria y equipo comercial y de servicios,no
+8114,rama,Reparación y mantenimiento de artículos para el hogar y personales,si
+81141,subrama,Reparación y mantenimiento de aparatos eléctricos para el hogar y personales,si
+811410,clase,Reparación y mantenimiento de aparatos eléctricos para el hogar y personales,no
+81142,subrama,Reparación de tapicería de muebles para el hogar,si
+811420,clase,Reparación de tapicería de muebles para el hogar,no
+81143,subrama,Reparación de calzado y otros artículos de piel y cuero,si
+811430,clase,Reparación de calzado y otros artículos de piel y cuero,no
+81149,subrama,Reparación y mantenimiento de otros artículos para el hogar y personales,si
+811491,clase,Cerrajerías,no
+811492,clase,Reparación y mantenimiento de motocicletas,no
+811493,clase,Reparación y mantenimiento de bicicletas,no
+811499,clase,Reparación y mantenimiento de otros artículos para el hogar y personales,no
+812,subsector,Servicios personales,si
+8121,rama,"Salones y clínicas de belleza, baños públicos y bolerías",no
+81211,subrama,Salones y clínicas de belleza y peluquerías,no
+812110,clase,Salones y clínicas de belleza y peluquerías,no
+81212,subrama,Baños públicos,no
+812120,clase,Baños públicos,no
+81213,subrama,Sanitarios públicos y bolerías,no
+812130,clase,Sanitarios públicos y bolerías,no
+8122,rama,Lavanderías y tintorerías,no
+81221,subrama,Lavanderías y tintorerías,no
+812210,clase,Lavanderías y tintorerías,no
+8123,rama,Servicios funerarios y administración de cementerios,no
+81231,subrama,Servicios funerarios,no
+812310,clase,"Servicios funerarios .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+81232,subrama,Administración de cementerios,no
+812321,clase,Administración de cementerios pertenecientes al sector privado,no
+812322,clase,Administración de cementerios pertenecientes al sector público,no
+8124,rama,Estacionamientos y pensiones para vehículos automotores,no
+81241,subrama,Estacionamientos y pensiones para vehículos automotores,no
+812410,clase,Estacionamientos y pensiones para vehículos automotores,no
+8129,rama,Servicios de revelado e impresión de fotografías y otros servicios personales,no
+81291,subrama,Servicios de revelado e impresión de fotografías,no
+812910,clase,Servicios de revelado e impresión de fotografías,no
+81299,subrama,Otros servicios personales,no
+812990,clase,Otros servicios personales,no
+813,subsector,Asociaciones y organizaciones,si
+8131,rama,"Asociaciones y organizaciones comerciales, laborales, profesionales y recreativas",no
+81311,subrama,"Asociaciones, organizaciones y cámaras de productores, comerciantes y prestadores de servicios",no
+813110,clase,"Asociaciones, organizaciones y cámaras de productores, comerciantes y prestadores de servicios",no
+81312,subrama,Asociaciones y organizaciones laborales y sindicales,no
+813120,clase,Asociaciones y organizaciones laborales y sindicales,no
+81313,subrama,Asociaciones y organizaciones de profesionistas,no
+813130,clase,Asociaciones y organizaciones de profesionistas,no
+81314,subrama,Asociaciones regulatorias de actividades recreativas,no
+813140,clase,Asociaciones regulatorias de actividades recreativas,no
+8132,rama,"Asociaciones y organizaciones religiosas, políticas y civiles",no
+81321,subrama,Asociaciones y organizaciones religiosas,no
+813210,clase,Asociaciones y organizaciones religiosas,no
+81322,subrama,Asociaciones y organizaciones políticas,no
+813220,clase,Asociaciones y organizaciones políticas,no
+81323,subrama,Asociaciones y organizaciones civiles,no
+813230,clase,Asociaciones y organizaciones civiles,no
+814,subsector,Hogares con empleados domésticos,si
+8141,rama,Hogares con empleados domésticos,si
+81411,subrama,Hogares con empleados domésticos,si
+814110,clase,Hogares con empleados domésticos,no
+93,sector,"Actividades legislativas, gubernamentales, de impartición de justicia y de organismos internacionales y extraterritoriales",si
+931,subsector,"Actividades legislativas, gubernamentales y de impartición de justicia",no
+9311,rama,"Órganos legislativos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+93111,subrama,Órganos legislativos,no
+931110,clase,Órganos legislativos,no
+9312,rama,Administración pública en general,no
+93121,subrama,Administración pública en general,no
+931210,clase,Administración pública en general,no
+9313,rama,Regulación y fomento del desarrollo económico,no
+93131,subrama,Regulación y fomento del desarrollo económico,no
+931310,clase,Regulación y fomento del desarrollo económico,no
+9314,rama,Impartición de justicia y mantenimiento de la seguridad y el orden público,no
+93141,subrama,Impartición de justicia y mantenimiento de la seguridad y el orden público,no
+931411,clase,Impartición de justicia,no
+931412,clase,Mantenimiento de la seguridad y el orden público,no
+9315,rama,Regulación y fomento de actividades para mejorar y preservar el medio ambiente,no
+93151,subrama,Regulación y fomento de actividades para mejorar y preservar el medio ambiente,no
+931510,clase,Regulación y fomento de actividades para mejorar y preservar el medio ambiente,no
+9316,rama,Actividades administrativas de instituciones de bienestar social,no
+93161,subrama,Actividades administrativas de instituciones de bienestar social,no
+931610,clase,Actividades administrativas de instituciones de bienestar social,no
+9317,rama,Relaciones exteriores,no
+93171,subrama,Relaciones exteriores,no
+931710,clase,Relaciones exteriores,no
+9318,rama,Actividades de seguridad nacional,no
+93181,subrama,Actividades de seguridad nacional,no
+931810,clase,Actividades de seguridad nacional,no
+932,subsector,Organismos internacionales y extraterritoriales,no
+9321,rama,Organismos internacionales y extraterritoriales,no
+93211,subrama,Organismos internacionales,no
+932110,clase,Organismos internacionales,no
+93212,subrama,Sedes diplomáticas y otras unidades extraterritoriales,no
+932120,clase,"Sedes diplomáticas y otras unidades extraterritoriales .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI Instituto Nacional de Estadística y Geografía Estructura del Sistema de Clasificación Industrial de América del Norte, México SCIAN 2023 Versión en Inglés",no

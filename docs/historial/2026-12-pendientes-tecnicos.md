@@ -349,3 +349,13 @@ resultados de 7,906 sitios, 2012-2025 (`../fuentes/renameca.md`). Los resultados
 límite de detección (2 millones) y sobre el máximo del método guardan el límite con su
 signo, no como medición. Hallazgo: la red pasó de unos 4,600 sitios y 17 mil muestreos al
 año (2013-2018) a entre mil y 2,300 sitios desde 2021. Pruebas: `test_renameca_historico.py`.
+
+## SCIAN 2023 completo
+
+INEGI arma su catálogo con JavaScript y solo publica la estructura en PDF.
+`scripts/scian/estructura_a_csv.py` la pasa a `mapo_core/rubros/scian2023.csv`: 20
+sectores, 94 subsectores, 305 ramas, 610 subramas y 1,086 clases, las cifras oficiales. 877
+de las 963 clases de la tabla de rubros empatan exacto; las 86 que no son nombres del SCIAN
+2018 y quedan pendientes de la tabla de equivalencias oficial, porque el empate por
+parecido confunde público con privado y preescolar con primaria
+(`../producto/buscador.md`).

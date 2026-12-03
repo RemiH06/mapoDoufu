@@ -374,6 +374,15 @@ no se genera en vivo:
   nuevos de la edición 11_2026 (`origen = scian2023`, `../fuentes/denue.md`),
   cada una con su sector, rubro, `sector_publico` y `origen` (de dónde salió
   la asignación).
+- `scian2023.csv` (sesión 32): el SCIAN 2023 completo de INEGI (20 sectores, 94
+  subsectores, 305 ramas, 610 subramas, 1,086 clases), con código, nivel y nombre,
+  sacado de `estructura2023.pdf` con `scripts/scian/estructura_a_csv.py` (INEGI no
+  publica tabla). 877 de las 963 clases de `clases.csv` empatan exacto por nombre; las 86
+  restantes son nombres del SCIAN 2018 que usa DENUE. No se empatan por parecido: a 0.90
+  o más confunde "sector público" con "privado", "preescolar" con "primaria" y "con chofer"
+  con "sin chofer". Pendiente: pasarlas con la tabla de equivalencias 2018-2023 de INEGI
+  (`tablaxvi.pdf`, en `municipales/scian2023/` de los crudos) y asignar sector a las 210
+  clases 2023 que no hay en Jalisco.
 - `municipios_alias.csv`: cómo le dice la gente a municipios de nombre
   largo ("Tlaquepaque", "Ciudad Guzmán", "Vallarta"). Por estado: un apodo solo
   vale en su estado. Desde la sesión 32 trae también los de nombre largo de la
