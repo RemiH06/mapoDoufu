@@ -297,3 +297,16 @@ uno por uno) y una tabla corta de equivalencias comprobadas. Pruebas:
 
 **Corrección:** el CSV de desastres no trae los acentos rotos, como se anotó antes en
 `steps.md`: era la consola de Windows al imprimirlo.
+
+## Fenómenos geológicos de INEGI
+
+`cli ambiental --fuente geologia` carga el Inventario Nacional de Fenómenos Geológicos
+(tercera edición, subsidencia de 2023) y la tasa de erosión de playas: 217,065 registros de
+sismos, movimientos en masa, volcanes, inundaciones, subsidencia y erosión
+(`../fuentes/riesgo-geologico.md`). Los zips que se llaman "susceptibilidad" resultaron
+inventarios de puntos y líneas, no polígonos de susceptibilidad.
+
+**Hallazgos:** los sismos de 2014 en adelante vienen sin magnitud en la propia fuente
+(también los de septiembre de 2017); la tasa de erosión es superficie (m² por año), no
+retroceso. Validación con los sismos históricos (1932, 1985, 1995). Pruebas:
+`test_riesgo_geologico.py`.

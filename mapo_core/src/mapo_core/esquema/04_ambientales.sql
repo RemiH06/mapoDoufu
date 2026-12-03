@@ -312,3 +312,19 @@ CREATE TABLE IF NOT EXISTS fuente_declaratorias_municipios (
     actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_declaratorias_mun ON fuente_declaratorias_municipios (cve_ent, cve_mun);
+
+-- Sesión 32: fenómenos geológicos registrados por INEGI (docs/fuentes/riesgo-geologico.md):
+-- movimientos en masa, sismos, volcanes, inundaciones, subsidencia y erosión de playas.
+-- Lo observado, no la susceptibilidad.
+CREATE TABLE IF NOT EXISTS fuente_fenomenos_geologicos (
+    capa        TEXT NOT NULL,            -- movimiento_masa | sismo | volcan | inundacion | subsidencia_linea | subsidencia_punto | erosion_playa
+    tipo        TEXT,                     -- deslizamiento, flujo, caído; tipo de volcán; causa de la subsidencia...
+    clase       TEXT,                     -- subtipo, condición o intensidad, según la capa
+    magnitud    DOUBLE PRECISION,         -- magnitud del sismo; tasa de erosión de la playa
+    anio        INTEGER,
+    atributos   JSONB NOT NULL,           -- todos los campos originales con dato
+    geom        geometry(Geometry, 4326) NOT NULL,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_fenomenos_geom ON fuente_fenomenos_geologicos USING gist (geom);
+CREATE INDEX IF NOT EXISTS idx_fenomenos_capa ON fuente_fenomenos_geologicos (capa);
