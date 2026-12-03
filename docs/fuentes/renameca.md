@@ -51,10 +51,40 @@ y hierro.
   sitios superficiales en rojo); este archivo resume 2012 a 2025 y no se compara
   con un año.
 
+## Todos los monitoreos, año por año (sesión 32)
+
+```bash
+uv run scripts/renameca/xlsb_a_csv.py TODOS_LOS_MONITOREOS.xlsb ~/srv/mapo-crudos/ambiental/agua/renameca_monitoreos
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente renameca_historico
+```
+
+Remi bajó de Conagua `TODOS LOS MONITOREOS.xlsb` (108 MB), con cada muestreo de 2012 a
+2025: hojas SITIOS (7,906), RESULTADOS (126,070 muestreos, una columna por parámetro) y
+SIMBOLOGÍA (487 parámetros con nombre y unidad). El script lo pasa a CSV en formato largo
+(un renglón por muestreo y parámetro con valor) y `renameca_historico.py` lo carga en
+`fuente_renameca_historico_sitios`, `fuente_renameca_parametros` y
+`fuente_renameca_resultados` (5,726,843 resultados).
+
+Un resultado es un número, un límite o un texto. "<0.0002" (bajo el límite de detección,
+2 millones de resultados) y ">24196" (más bacterias de las que el método cuenta) guardan
+el límite en `valor` y el signo en `censura`: no son mediciones y no se promedian como si
+lo fueran. "AUSENTE", "PRESENTE" o un color van en `texto`.
+
+**El monitoreo se desplomó desde 2019:**
+
+| Años | Sitios por año | Muestreos por año |
+|---|---|---|
+| 2013-2018 | 4,563 a 4,680 | 16,295 a 18,475 |
+| 2019-2020 | 3,818 y 4,284 | 4,453 y 4,285 |
+| 2021-2025 | 1,005 a 2,269 | 1,202 a 2,682 |
+
+Comparar un sitio entre años sirve; comparar el país entre 2015 y 2023 compara redes
+distintas.
+
 ## Límites
 
-- **No es serie de tiempo.** Para ver cambio hacen falta los cortes por año
-  (`calidad_5000_sitios_*` trae 2021).
+- **La tabla resumida no es serie de tiempo** (cada fila resume 2012-2025); la serie está
+  en `fuente_renameca_resultados` (arriba).
 - **No mide plaguicidas.** Ninguna fuente abierta los mide; entran como datos
   propios de un equipo.
 - Un sitio en rojo dice que algún parámetro incumple, no cuál: para eso está

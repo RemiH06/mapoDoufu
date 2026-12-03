@@ -356,3 +356,38 @@ CREATE TABLE IF NOT EXISTS fuente_sina (
     actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_sina ON fuente_sina (tema, nivel, clave);
+
+-- Sesión 32: RENAMECA, todos los monitoreos 2012-2025 (docs/fuentes/renameca.md).
+CREATE TABLE IF NOT EXISTS fuente_renameca_historico_sitios (
+    clave          TEXT PRIMARY KEY,
+    nombre         TEXT,
+    cuenca         TEXT,
+    clave_acuifero TEXT,
+    acuifero       TEXT,
+    estado         TEXT,
+    municipio      TEXT,
+    cuerpo_agua    TEXT,
+    tipo           TEXT,                 -- lótico, léntico, subterráneo, costero...
+    subtipo        TEXT,
+    geom           geometry(Point, 4326),
+    actualizado    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_renameca_hist_geom ON fuente_renameca_historico_sitios USING gist (geom);
+CREATE TABLE IF NOT EXISTS fuente_renameca_parametros (
+    clave       TEXT PRIMARY KEY,        -- COLI_FEC, DBO_TOT, N_NO3...
+    nombre      TEXT,
+    unidad      TEXT,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS fuente_renameca_resultados (
+    clave_sitio     TEXT NOT NULL,
+    clave_monitoreo TEXT NOT NULL,
+    fecha           DATE,
+    anio            INTEGER,
+    parametro       TEXT NOT NULL,
+    valor           DOUBLE PRECISION,    -- la medición, o el límite si hay censura
+    censura         TEXT,                -- '<' bajo el límite de detección, '>' sobre el máximo del método
+    texto           TEXT,                -- resultados que no son número (AUSENTE, color)
+    actualizado     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_renameca_resultados ON fuente_renameca_resultados (clave_sitio, parametro, anio);

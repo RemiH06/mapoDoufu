@@ -340,3 +340,12 @@ hm³/año, grado de presión del Valle de México de 128.7 %.
 **Incidente menor:** tres contenedores `run` de consultas de prueba se quedaron vivos
 horas, porque el script terminaba sin cerrar el pool de conexiones; se quitaron. Las
 consultas sueltas ahora cierran el pool al final.
+
+## RENAMECA año por año
+
+Con el `.xlsb` de todos los monitoreos que bajó Remi, `scripts/renameca/xlsb_a_csv.py` lo
+pasa a formato largo y `cli ambiental --fuente renameca_historico` carga 5,726,843
+resultados de 7,906 sitios, 2012-2025 (`../fuentes/renameca.md`). Los resultados bajo el
+límite de detección (2 millones) y sobre el máximo del método guardan el límite con su
+signo, no como medición. Hallazgo: la red pasó de unos 4,600 sitios y 17 mil muestreos al
+año (2013-2018) a entre mil y 2,300 sitios desde 2021. Pruebas: `test_renameca_historico.py`.
