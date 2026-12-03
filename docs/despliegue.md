@@ -282,8 +282,9 @@ servidor y su llave no obtiene una terminal en la otra máquina ni
 puede leer o borrar respaldos anteriores. El `ssh` va con `-T`: sin
 terminal no hay nada que pedir, y así el log no lleva el aviso de
 "Pseudo-terminal will not be allocated". El receptor de la Pi tiene tope
-de 2 GiB por respaldo; con 1.4 GB, revisarlo antes de que la base crezca
-otro 40 %.
+de 4 GiB por respaldo desde el 2026-12-02 (antes 2 GiB; el original quedó en
+`recibir-respaldo-mapo.antes-4gib`). Con los 7 que conserva son hasta 28 GiB, de 90 GB
+libres en la microSD; cada respaldo pesaba 1.59 GB antes de las cargas de la sesión 32.
 
 Restaurar en un contenedor aparte para comprobar un respaldo (probado
 el 2026-10-31: mismos conteos en las nueve tablas de fuentes y las
