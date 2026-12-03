@@ -12,6 +12,7 @@ el inventario de 2023 los incluye y actualiza.
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import re
 from pathlib import Path
@@ -31,6 +32,10 @@ CAPAS = (
     (EROSION, "erosion_playa", "erosion_playa", "CONDICION", "CALIF_P", "TASA", None),
 )
 SIN_DATO = {"", "N", "N/A", "N/D", "NA", "ND"}
+# Sismos de USGS (scripts/sismos/bajar_usgs.py): completan las magnitudes que el inventario
+# no trae de 2014 en adelante. Capa aparte; cada carga reemplaza solo sus capas.
+USGS = "riesgo/sismos"
+CAPA_USGS = "sismo_usgs"
 
 
 def _texto(valor) -> str | None:
@@ -56,9 +61,35 @@ def leer(crudos: Path):
                    c.jsonb({k: v for k, v in a.items() if _texto(v) is not None}), c.ewkb(g)]
 
 
+def leer_usgs(crudos: Path):
+    archivos = sorted((crudos / USGS).glob("usgs_*.csv"))
+    if not archivos:
+        raise c.CrudoFaltante(f"No hay CSV de USGS en {USGS}: correr scripts/sismos/bajar_usgs.py")
+    for archivo in archivos:
+        with open(archivo, encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                lon, lat = c.numero(r["longitude"]), c.numero(r["latitude"])
+                if lon is None or lat is None or r["type"] != "earthquake":
+                    continue
+                atributos = {k: r[k] for k in ("id", "time", "depth", "mag", "magType", "place", "net", "status")
+                             if r.get(k)}
+                yield [CAPA_USGS, c.texto(r["magType"]), c.texto(r["status"]), c.numero(r["mag"]),
+                       anio(r["time"]), c.jsonb(atributos), c.punto_ewkb(lon, lat)]
+
+
+async def cargar_usgs(crudos: Path) -> dict:
+    n = await c.reemplazar("fuente_fenomenos_geologicos", [
+        "capa", "tipo", "clase", "magnitud", "anio", "atributos", "geom"], leer_usgs(crudos),
+        "capa = %s", (CAPA_USGS,))
+    por = await c.consulta("""SELECT anio >= 2014, count(*), max(magnitud) FROM fuente_fenomenos_geologicos
+                              WHERE capa = %s GROUP BY 1""", (CAPA_USGS,))
+    return {"sismos": n, "desde_2014": {str(k): {"n": m, "magnitud_max": x} for k, m, x in por}}
+
+
 async def cargar(crudos: Path) -> dict:
     n = await c.reemplazar("fuente_fenomenos_geologicos", [
-        "capa", "tipo", "clase", "magnitud", "anio", "atributos", "geom"], leer(crudos))
+        "capa", "tipo", "clase", "magnitud", "anio", "atributos", "geom"], leer(crudos),
+        "capa <> %s", (CAPA_USGS,))
     por = await c.consulta("""SELECT capa, count(*), min(anio), max(anio), max(magnitud)
                               FROM fuente_fenomenos_geologicos GROUP BY 1 ORDER BY 2 DESC""")
     return {"registros": n, "por_capa": {k: {"n": m, "desde": a, "hasta": b, "magnitud_max": x}

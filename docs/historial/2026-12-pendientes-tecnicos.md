@@ -310,3 +310,12 @@ inventarios de puntos y líneas, no polígonos de susceptibilidad.
 (también los de septiembre de 2017); la tasa de erosión es superficie (m² por año), no
 retroceso. Validación con los sismos históricos (1932, 1985, 1995). Pruebas:
 `test_riesgo_geologico.py`.
+
+## Sismos de USGS
+
+Para cubrir las magnitudes que el inventario de INEGI no trae de 2014 en adelante,
+`scripts/sismos/bajar_usgs.py` baja el catálogo de USGS (API FDSN, dominio público) de
+magnitud 2.5 o más en el recuadro de México desde 1900, un CSV por año, y `cli ambiental
+--fuente sismos_usgs` los carga como capa `sismo_usgs` de la misma tabla. Cada carga
+reemplaza solo sus capas. 54,975 sismos (861 voladuras y explosiones fuera); Tehuantepec y
+Puebla 2017 y Michoacán 2022 con su magnitud (`../fuentes/riesgo-geologico.md`).

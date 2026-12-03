@@ -7,6 +7,8 @@ susceptibilidad ni un índice de riesgo.
 
 ```bash
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente geologia
+python3 scripts/sismos/bajar_usgs.py ~/srv/mapo-crudos/ambiental/riesgo/sismos
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sismos_usgs
 ```
 
 ## De dónde sale
@@ -25,6 +27,11 @@ grados. No se cargan el conjunto de movimientos en masa 2012-2022 ni la subsiden
 2012 (el inventario de 2023 los incluye) ni los de infraestructura, geomorfología y
 transectos costeros.
 
+- **Sismos de USGS** (ComCat, API FDSN, dominio público), magnitud 2.5 o más en el
+  recuadro de México (14° a 33.5° N, 119° a 86° O), desde 1900, un CSV por año en
+  `ambiental/riesgo/sismos/` (`scripts/sismos/bajar_usgs.py`). Completan las magnitudes
+  que el inventario de INEGI no trae de 2014 en adelante.
+
 ## Qué se guarda
 
 `fuente_fenomenos_geologicos`, un renglón por registro, con su capa, tipo, clase,
@@ -39,6 +46,11 @@ magnitud, año y todos sus atributos originales (`atributos`, sin los "N/D"):
 | `subsidencia_linea` | 3,049 | causa / intensidad | — | 1945-2021 |
 | `subsidencia_punto` | 2,100 | causa / intensidad | — | 1945-2018 |
 | `inundacion` | 374 | factor / magnitud | — | 1629-2018 |
+| `sismo_usgs` | 54,975 | tipo de magnitud (mww, mb...) / revisado o automático | magnitud | 1900-2026 |
+
+Cada carga reemplaza solo sus capas: recargar el inventario no borra los de USGS ni al
+revés. De los 55,836 eventos que da USGS, 861 no son sismos (voladuras de cantera,
+explosiones) y no se cargan.
 
 ## Validación (2026-12-02)
 
@@ -47,14 +59,17 @@ magnitud, año y todos sus atributos originales (`atributos`, sin los "N/D"):
 - La tasa de erosión es superficie, no retroceso: el diccionario de INEGI la define en
   m² por año (mediana 1, percentil 90 de 2,465, máximo 503,892 en Punta La Disciplina,
   Campeche, condición "intensa").
+- USGS: Michoacán 1985-09-19 (8.0; el SSN lo da en 8.1), Tehuantepec 2017-09-08 (8.2),
+  Puebla 2017-09-19 (7.1), Michoacán 2022-09-19 (7.6); 12,662 sismos de 2014 en adelante.
 - 1,777 epicentros caen fuera de México (en el mar o en Centroamérica): son del catálogo
   y se quedan.
 
 ## Límites
 
-- **Los sismos de 2014 en adelante no traen magnitud:** INEGI los tomó del Servicio
-  Sismológico Nacional sin ella ("N/D" en los 56,556 de 2017 y 2018, también los de
-  septiembre de 2017). Para magnitudes recientes hace falta el catálogo del SSN o el de
-  USGS.
+- **Los sismos del inventario de 2014 en adelante no traen magnitud:** INEGI los tomó del
+  Servicio Sismológico Nacional sin ella ("N/D" en los 56,556 de 2017 y 2018). Para
+  magnitudes recientes, la capa `sismo_usgs`. USGS solo registra desde 2.5 y su magnitud
+  puede diferir unas décimas de la del SSN; los dos catálogos no se suman (el mismo
+  sismo está en los dos).
 - Un inventario registra lo que alguien reportó: donde nadie midió, no hay registro, y
   eso no quiere decir que no pase.
