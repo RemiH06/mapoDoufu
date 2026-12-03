@@ -78,6 +78,22 @@ estación y parámetro. Fuera de rango, poco: 3,532 de 865,440 horas de ozono y 
   Centro 23.6 la más baja. Ozono: promedios de 0.02 a 0.035 ppm, máximos horarios de
   0.08 a 0.2 ppm.
 
+### Todo el país (2026-12-02)
+
+La descarga de las 363 estaciones terminó en 4 horas: 92.8 millones de horas en 11,128
+archivos (624 MB); 175 estaciones traen datos. Cargadas: 4,719,933 días por estación y
+parámetro, en 7 minutos. PM2.5 de 2024, promedios anuales más altos (con 200 días o más de
+18 horas): Las Pintas (Jalisco) 47.3, La Mesa (Tijuana) 44.6, UABC (Mexicali) 42.3,
+Velódromo (Puebla) 41.6, ITD (Durango) 35.9 µg/m³.
+
+**La calidad de los crudos cambia mucho por estado:** de PM2.5 queda fuera de rango el 3 %
+de las horas en Jalisco, el 13 % en Hidalgo, el 17 % en Baja California, el 27 % en Durango
+y el 59 % en Sonora. Leer `horas_fuera` antes de comparar estaciones.
+
+**Ciudad de México incompleta:** el ozono máximo horario de 2024 en SINAICA es 0.134 ppm,
+por debajo de los picos que activaron contingencias ese año. Para la Ciudad de México la
+fuente es la red de la propia ciudad (SIMAT), no SINAICA.
+
 ## Límites
 
 - Promedio de las horas que hubo: un día con 3 horas no es un día con 24. Leer `horas`

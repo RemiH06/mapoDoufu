@@ -359,3 +359,12 @@ de las 963 clases de la tabla de rubros empatan exacto; las 86 que no son nombre
 2018 y quedan pendientes de la tabla de equivalencias oficial, porque el empate por
 parecido confunde público con privado y preescolar con primaria
 (`../producto/buscador.md`).
+
+## SINAICA de todo el país
+
+La descarga de las 363 estaciones (trabajo de Bakery, relanzado tras el reinicio de WSL)
+terminó: 92.8 millones de horas, 175 estaciones con datos, 4.7 millones de días cargados en
+producción en 7 minutos. Las PM2.5 más altas de 2024 son las ciudades conocidas
+(Guadalajara, Tijuana, Mexicali, Puebla, Durango). Hallazgos: los crudos fuera de rango van
+del 3 % (Jalisco) al 59 % (Sonora) de las horas de PM2.5, y la Ciudad de México en SINAICA no
+llega a sus picos de ozono de 2024 (para la CDMX, SIMAT) (`../fuentes/sinaica.md`).
