@@ -1,0 +1,51 @@
+/* Lo que ha pasado cerca en /riesgos y en el acetato "Riesgos" de /mapa
+   (MapoWeb.Eventos, assets/js/eventos.js). Cada tinta medida contra los fondos
+   de las pieles: 4.5:1 o más en claro y en oscuro, salvo depresión o tormenta en
+   claro (4:1), que es línea y no texto. La figura basta sin color. */
+
+:root {
+  --e-sismo: #A0265B;
+  --e-masa: #7A5A12;
+  --e-subsidencia: #3F5468;
+  --e-volcan: #9B1C1C;
+  --e-declaratoria: #0F766E;
+  /* Ciclones por categoría: depresión o tormenta, huracán 1 y 2, 3, 4 y 5. */
+  --e-ciclon-0: #5F7896;
+  --e-ciclon-1: #2F6FB0;
+  --e-ciclon-3: #7B3FB0;
+  --e-ciclon-4: #B0225A;
+}
+[data-theme="dark"] {
+  --e-sismo: #F28DB7;
+  --e-masa: #D9B65E;
+  --e-subsidencia: #A9BCD0;
+  --e-volcan: #F4877E;
+  --e-declaratoria: #5FD3C6;
+  --e-ciclon-0: #9FB3CC;
+  --e-ciclon-1: #7DB3F0;
+  --e-ciclon-3: #C3A0F2;
+  --e-ciclon-4: #F59CC0;
+}
+
+@layer components {
+  .eventos-lista {
+    margin-top: 0.5rem;
+    font-size: 14px;
+  }
+  .eventos-lista summary {
+    cursor: pointer;
+  }
+  .eventos-lista ol {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+    list-style: decimal;
+  }
+  .eventos-lista li {
+    margin-bottom: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+  .eventos-lista a {
+    margin-left: 0.25rem;
+    white-space: nowrap;
+  }
+}

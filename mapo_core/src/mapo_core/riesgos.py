@@ -14,264 +14,20 @@ CP, colonia, polígono dibujado o círculo). Todo lo que manda el navegador pasa
 from __future__ import annotations
 
 import json
-import math
-import re
-from decimal import Decimal
 
-import numpy as np
-from psycopg.rows import dict_row
-from scipy.spatial import cKDTree
-
+from mapo_core import riesgos_eventos as eventos
 from mapo_core import zona as zona_comun
 from mapo_core.db import get_pool
+from mapo_core.riesgos_base import (  # noqa: F401 (también los usan metas.py y las pruebas)
+    ALREDEDORES_KM, CERCAS_M, FICHAS, GRUPOS, MAX_PUNTOS_CAPA, RADIO_MAX_M, VIVIENDAS, ZonaInvalida, _bloque, _capa, _cerca,
+    _contar, _cuenta, _ecef, _ficha, _EN_CERCA, _ex, _grupos, _masa, _n, _partida, _personas, _poblacion, _poligonos,
+    _PUNTO, _unidades, _zona_sql, alrededor_valido, cerca_de, cerca_valido, medida_gente, preparar, zona_valida)
 
-RADIO_MAX_M = zona_comun.RADIO_MAX_M
-CERCAS_M = (250, 500, 1_000, 2_000, 5_000)
-MAX_PUNTOS_CAPA = 2_000
 
 # Calificaciones que Conagua cuenta como incumplimiento (calidad_generalidades_2025.pdf).
 INCUMPLE_SUPERFICIAL = ("Contaminada", "Fuertemente contaminada", "Toxicidad alta")
 INCUMPLE_SUBTERRANEA = ("No apta como FAAP", "Indeseable como FAAP", "Puede afectar la salud", "Contaminada",
                         "Fuertemente contaminada", "Indeseable")
-
-# Grupos de población: variables de INEGI que vienen igual en el censo por AGEB y en el ITER.
-GRUPOS = (
-    ("POBTOT", "personas"),
-    ("P_0A2", "de 0 a 2 años"),
-    ("P_3A5", "de 3 a 5 años"),
-    ("P_60YMAS", "de 60 años o más"),
-    ("PCON_DISC", "con discapacidad"),
-    ("PSINDER", "sin afiliación a servicios de salud"),
-    ("P3YM_HLI", "de 3 años o más que hablan una lengua indígena"),
-)
-VIVIENDAS = (
-    ("TVIVPARHAB", "viviendas particulares habitadas"),
-    ("VPH_AGUAFV", "sin agua entubada en la vivienda o el terreno"),
-    ("VPH_NODREN", "sin drenaje"),
-)
-
-
-class ZonaInvalida(ValueError):
-    pass
-
-
-def zona_valida(cve_ent=None, cve_mun=None, lon=None, lat=None, radio_m=None, clave=None) -> dict:
-    """La zona como la entiende zona.py. Acepta la clave de zona común (`clave`) o,
-    como antes de la 29b, un municipio (`cve_ent` y `cve_mun`) o un círculo."""
-    if clave is None:
-        if cve_ent is not None or cve_mun is not None:
-            if not (isinstance(cve_ent, str) and re.fullmatch(r"\d{2}", cve_ent)
-                    and isinstance(cve_mun, str) and re.fullmatch(r"\d{3}", cve_mun)):
-                raise ZonaInvalida("cve_ent de 2 dígitos y cve_mun de 3")
-            clave = f"mun:{cve_ent}{cve_mun}"
-        elif None in (lon, lat, radio_m):
-            raise ZonaInvalida("hace falta una zona, un municipio o lon, lat y radio_m")
-        else:
-            clave = f"cir:{lon},{lat},{radio_m}"
-    try:
-        return zona_comun.validar(clave)
-    except zona_comun.ZonaInvalida as exc:
-        raise ZonaInvalida(str(exc)) from None
-
-
-def cerca_valido(cerca_m) -> int:
-    try:
-        cerca = int(cerca_m)
-    except (TypeError, ValueError):
-        raise ZonaInvalida(f"cerca_m es uno de {CERCAS_M}") from None
-    if cerca not in CERCAS_M:
-        raise ZonaInvalida(f"cerca_m es uno de {CERCAS_M}")
-    return cerca
-
-
-async def preparar(conn, zona: dict, cerca_m: int) -> dict | None:
-    """La zona y la zona ampliada `cerca_m` metros se calculan una vez (el buffer en
-    geography de un municipio tarda) y viajan como parámetros a todas las consultas:
-    "dentro o cerca" queda como punto en polígono, que el índice resuelve rápido."""
-    sql, params = zona_comun.geom_sql(zona)
-    cur = await _ex(conn,
-        "SELECT encode(ST_AsEWKB(geom), 'hex') AS z,"
-        " encode(ST_AsEWKB(ST_Buffer(geom::geography, %(cerca_m)s)::geometry), 'hex') AS zc"
-        f" FROM ({sql}) q", {**params, "cerca_m": cerca_m})
-    fila = await cur.fetchone()
-    if fila is None or fila["z"] is None:
-        return None
-    return {**zona, "cerca_m": cerca_m, "z_wkb": fila["z"], "zc_wkb": fila["zc"]}
-
-
-def _zona_sql(zona: dict) -> str:
-    return ("SELECT ST_GeomFromEWKB(decode(%(z_wkb)s, 'hex')) AS geom,"
-            " ST_GeomFromEWKB(decode(%(zc_wkb)s, 'hex')) AS cerca")
-
-
-def _partida(zona: dict) -> str:
-    """Los CTE `zona`, `zs` (la zona en pedazos chicos, el nombre que usa zona.dentro) y
-    `cs` (la zona ampliada, igual): punto en polígono contra pedazos, no contra el
-    contorno entero."""
-    return (f"zona AS MATERIALIZED ({_zona_sql(zona)}),"
-            " zs AS MATERIALIZED (SELECT ST_Subdivide(geom, 128) AS g FROM zona),"
-            " cs AS MATERIALIZED (SELECT ST_Subdivide(cerca, 128) AS g FROM zona)")
-
-
-_EN_CERCA = "EXISTS (SELECT 1 FROM cs WHERE cs.g && {g} AND ST_Intersects(cs.g, {g}))"
-_PUNTO = "ST_X({g}) AS lon, ST_Y({g}) AS lat"
-
-
-async def _ex(conn, sql: str, params: dict):
-    # Cursor propio con dict_row: la conexión vuelve al pool y los demás esperan tuplas.
-    cur = conn.cursor(row_factory=dict_row)
-    await cur.execute(sql, params)
-    return cur
-
-
-_CLAVES = tuple(k for k, _ in GRUPOS + VIVIENDAS)
-
-# Dónde vive la gente de la zona: el AGEB urbano (con su censo) si está cargado, y si
-# no, el punto de la localidad del ITER. Una localidad dentro de un AGEB cargado ya
-# está contada en el AGEB. Se lee una vez por consulta: antes cada peligro la volvía a
-# sumar en SQL contra el contorno entero, y la ZMG tardaba 76 s.
-_UNIDADES_SQL = """
-SELECT a.cve_ent || a.cve_mun AS mun, 'ageb' AS tipo, c.datos_json AS d,
-       ST_X(pt.p) AS lon, ST_Y(pt.p) AS lat
-FROM agebs a JOIN fuente_censo_poblacion c ON c.cvegeo = a.cvegeo
-     -- OFFSET 0: sin él, el punto se calculaba otra vez contra cada pedazo de la zona.
-     CROSS JOIN LATERAL (SELECT ST_PointOnSurface(a.geom) AS p OFFSET 0) pt
-WHERE a.geom && (SELECT geom FROM zona) AND {ageb}
-UNION ALL
-SELECT l.cve_ent || l.cve_mun, 'localidad', l.datos, ST_X(l.geom), ST_Y(l.geom)
-FROM localidades l
-WHERE l.geom && (SELECT geom FROM zona) AND {loc}
-  AND NOT EXISTS (SELECT 1 FROM agebs a WHERE a.geom && l.geom AND ST_Covers(a.geom, l.geom))
-"""
-
-
-async def _unidades(conn, zona: dict) -> list[dict]:
-    sql = f"WITH {_partida(zona)} " + _UNIDADES_SQL.format(
-        ageb=zona_comun.dentro("pt.p"), loc=zona_comun.dentro("l.geom"))
-    cur = await _ex(conn, sql, zona)
-    return await cur.fetchall()
-
-
-def _ecef(puntos: list[dict]) -> np.ndarray:
-    """Metros en el elipsoide WGS84: la cuerda entre dos puntos a 5 km o menos difiere de
-    la distancia sobre el terreno en menos de un milímetro."""
-    lon = np.radians(np.array([p["lon"] for p in puntos], dtype=float))
-    lat = np.radians(np.array([p["lat"] for p in puntos], dtype=float))
-    a, e2 = 6378137.0, 6.69437999014e-3
-    n = a / np.sqrt(1 - e2 * np.sin(lat) ** 2)
-    return np.column_stack([n * np.cos(lat) * np.cos(lon), n * np.cos(lat) * np.sin(lon), n * (1 - e2) * np.sin(lat)])
-
-
-def cerca_de(unidades: list[dict], puntos: list[dict], cerca_m: int) -> list[dict]:
-    """Las unidades a `cerca_m` metros o menos de algún punto."""
-    if not unidades or not puntos:
-        return []
-    d, _ = cKDTree(_ecef(puntos)).query(_ecef(unidades), distance_upper_bound=cerca_m + 0.001)
-    return [u for u, x in zip(unidades, d) if math.isfinite(x)]
-
-
-def _valor(d: dict | None, clave: str) -> int | None:
-    v = (d or {}).get(clave)
-    if isinstance(v, int):
-        return v
-    return int(v) if isinstance(v, str) and re.fullmatch(r"[0-9]+", v) else None
-
-
-def _poblacion(unidades: list[dict]) -> dict:
-    """Suma de cada grupo. INEGI reserva con '*' los valores de lugares con pocas
-    viviendas: se cuentan aparte, no como cero."""
-    agebs = sum(u["tipo"] == "ageb" for u in unidades)
-    fila = {"agebs": agebs, "localidades": len(unidades) - agebs}
-    for k in _CLAVES:
-        valores = [v for u in unidades if (v := _valor(u["d"], k)) is not None]
-        fila[k] = sum(valores) if valores else None
-        fila[f"{k}_reservado"] = sum((u["d"] or {}).get(k) == "*" for u in unidades)
-    # Una localidad urbana sin AGEB cargados cuenta entera por su punto: avisarlo.
-    urbanas = [v for u in unidades if u["tipo"] == "localidad" and (v := _valor(u["d"], "POBTOT") or 0) >= 2500]
-    return {"agebs": agebs, "localidades": fila["localidades"], "grupos": _grupos(fila),
-            "urbanas_por_punto": len(urbanas), "pob_urbanas_por_punto": sum(urbanas)}
-
-
-def _personas(unidades: list[dict]) -> int | None:
-    """Personas, con la regla de `_grupos`: sin lugares es 0; con puros reservados, None."""
-    valores = [v for u in unidades if (v := _valor(u["d"], "POBTOT")) is not None]
-    return sum(valores) if valores or not unidades else None
-
-
-def _grupos(fila: dict) -> dict:
-    # Sin ningún lugar que sumar lo cierto es cero: "sin dato" queda para cuando hay
-    # lugares y todos traen el dato reservado.
-    hay_lugares = (fila.get("agebs") or 0) + (fila.get("localidades") or 0) > 0
-    salida = {}
-    for clave, etiqueta in GRUPOS + VIVIENDAS:
-        valor = fila.get(clave) if hay_lugares else 0
-        salida[clave] = {"etiqueta": etiqueta, "valor": valor, "reservados": fila.get(f"{clave}_reservado", 0)}
-    return salida
-
-
-# --- Medidas: la cifra de cada celda de la matriz -------------------------------
-# La clase (cuánta tinta) la pone la pantalla con cortes fijos, los mismos para todos
-# los peligros; aquí va la cifra, de la zona entera y de cada municipio. `lugares` es
-# {"todas": unidades de la zona, "municipios": [cvegeo]}.
-
-def medida_gente(lugares: dict, puntos: list[dict], cerca_m: int) -> dict:
-    """Gente que vive a `cerca_m` de alguno de `puntos`. `cercanas` son sus unidades."""
-    def celda(unidades, cercanas):
-        total, cerca = _personas(unidades), _personas(cercanas)
-        pct = None if not total or cerca is None else round(100 * cerca / total, 4)
-        return {"personas": cerca, "total": total, "pct": pct}
-
-    cercanas = cerca_de(lugares["todas"], puntos, cerca_m)
-    por_mun = {m: celda([u for u in lugares["todas"] if u["mun"] == m], [u for u in cercanas if u["mun"] == m])
-               for m in lugares["municipios"]}
-    return {"tipo": "gente", "zona": celda(lugares["todas"], cercanas), "municipios": por_mun, "cercanas": cercanas}
-
-
-async def _municipios_de(conn, puntos: list[dict], municipios: list[str], cerca_m: int = 0) -> list[set[str]]:
-    """Por punto, los municipios en los que cae; con `cerca_m`, también los que quedan a
-    esos metros."""
-    salida: list[set[str]] = [set() for _ in puntos]
-    if not puntos or not municipios:
-        return salida
-    condicion = ("ST_Intersects(m.g, p.geom)" if not cerca_m
-                 else "ST_DWithin(m.g::geography, p.geom::geography, %(cerca)s)")
-    cur = await _ex(conn,
-        "WITH ms AS MATERIALIZED (SELECT cvegeo, ST_Subdivide(geom, 128) AS g FROM municipios"
-        "  WHERE cvegeo = ANY(%(muns)s)),"
-        " p AS MATERIALIZED (SELECT i, ST_SetSRID(ST_MakePoint(lon, lat), 4326) AS geom FROM"
-        "  unnest(%(lon)s::float8[], %(lat)s::float8[]) WITH ORDINALITY AS x(lon, lat, i))"
-        f" SELECT DISTINCT p.i, m.cvegeo FROM p JOIN ms m ON m.g && ST_Expand(p.geom, %(grados)s) AND {condicion}",
-        {"muns": municipios, "cerca": cerca_m, "grados": cerca_m / 100_000,
-         "lon": [p["lon"] for p in puntos], "lat": [p["lat"] for p in puntos]})
-    for f in await cur.fetchall():
-        salida[f["i"] - 1].add(f["cvegeo"])
-    return salida
-
-
-async def _contar(conn, medida: dict, puntos: list[dict], lugares: dict, detalle, cerca_m: int = 0,
-                  corto=lambda ps: _n(len(ps))) -> None:
-    """Agrega a cada celda cuántos puntos hay (`cuenta`), cómo se dice (`detalle`) y cómo cabe
-    en la matriz, cuya columna ya dice la unidad (`corto`): los de dentro de la zona o de la parte del municipio que está en ella; con `cerca_m`, también
-    los que quedan a esos metros de su borde."""
-    contados = puntos if cerca_m else [p for p in puntos if p["dentro"]]
-    medida["zona"] |= {"cuenta": len(contados), "detalle": detalle(contados), "corto": corto(contados)}
-    de = await _municipios_de(conn, contados, lugares["municipios"], cerca_m)
-    for m, celda in medida["municipios"].items():
-        suyos = [p for p, ms in zip(contados, de) if m in ms]
-        celda |= {"cuenta": len(suyos), "detalle": detalle(suyos), "corto": corto(suyos)}
-
-
-def _cerca(medida: dict, frase: str) -> dict:
-    """La gente cerca, con sus grupos, para la hoja. Saca `cercanas` de la medida."""
-    return {**_poblacion(medida.pop("cercanas")), "frase": frase}
-
-
-def _bloque(clave, hechos, *, fecha=None, poblacion=None, capa=None, medida=None, fuente=None):
-    ficha = FICHAS[clave]
-    return {"clave": clave, "titulo": ficha["titulo"], "fuente": fuente or ficha["fuente"],
-            "fecha_dato": ficha["fecha"] if fecha is None else fecha, "nivel": ficha["nivel"], "metodo": ficha["metodo"],
-            "hechos": hechos, "poblacion_cerca": poblacion, "capa": capa, "medida": medida}
-
 
 # Lo que lleva la capa de cada peligro de puntos (las propiedades de su ficha).
 _PROPS = {
@@ -281,40 +37,6 @@ _PROPS = {
     "retc": ("nra", "anio", "actividad", "dentro"),
     "fuego": ("fecha", "confianza", "frp", "fija", "dentro"),
 }
-
-
-def _capa(filas: list[dict], props) -> dict:
-    """Puntos para el plano, hasta MAX_PUNTOS_CAPA; `total` dice cuántos hay de verdad."""
-    return {"type": "FeatureCollection", "total": len(filas), "features": [
-        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [round(f["lon"], 5), round(f["lat"], 5)]},
-         "properties": {k: f.get(k) for k in props}}
-        for f in filas[:MAX_PUNTOS_CAPA]]}
-
-
-def _poligonos(filas: list[dict], props) -> dict:
-    return {"type": "FeatureCollection", "total": len(filas), "features": [
-        {"type": "Feature", "geometry": json.loads(f["gj"]), "properties": {k: f.get(k) for k in props}}
-        for f in filas if f["gj"]]}
-
-
-def _n(x) -> str:
-    """Número con separador de miles, como se escribe en México."""
-    if x is None:
-        return "sin dato"
-    if isinstance(x, Decimal):
-        x = float(x)
-    if isinstance(x, float) and not x.is_integer():
-        return f"{x:,.1f}"
-    return f"{int(x):,}"
-
-
-def _cuenta(n: int, singular: str, plural: str) -> str:
-    return f"{_n(n)} {singular if n == 1 else plural}"
-
-
-def _masa(kg: float) -> str:
-    """Kilos hasta una tonelada; arriba, toneladas (el CO₂ de un ingenio son millones de kg)."""
-    return f"{_n(kg)} kg" if kg < 1000 else f"{_n(round(kg / 1000))} t"
 
 
 # Nombres de los parámetros de la RENAMECA, por el principio de la columna.
@@ -804,11 +526,7 @@ _METODO_AGUA = {tipo: (
     for tipo, incumple in (("superficial", INCUMPLE_SUPERFICIAL), ("subterranea", INCUMPLE_SUBTERRANEA))}
 
 
-def _ficha(titulo, fuente, fecha, nivel, metodo):
-    return {"titulo": titulo, "fuente": fuente, "fecha": fecha, "nivel": nivel, "metodo": metodo}
-
-
-FICHAS = {
+FICHAS.update({
     "agua_superficial": _ficha("Calidad del agua superficial", "Conagua, RENAMECA", "2012 a 2025",
                                "punto (sitio de monitoreo)", _METODO_AGUA["superficial"]),
     "agua_subterranea": _ficha("Calidad del agua subterránea", "Conagua, RENAMECA", "2012 a 2025",
@@ -830,10 +548,11 @@ FICHAS = {
     "agricultura": _ficha("Qué se siembra", "SIAP", "", "municipio", _METODO_AGRI),
     "defunciones": _ficha("Defunciones registradas", "INEGI, estadísticas de defunciones registradas", "",
                           "municipio de residencia", _METODO_DEFUN),
-}
+})
 
 # Los peligros que se dibujan (el acetato "Riesgos" de /mapa).
-PELIGROS = ("agua_superficial", "agua_subterranea", "descargas", "retc", "fuego", "acuifero", "sequia", "anp")
+PELIGROS = ("agua_superficial", "agua_subterranea", "descargas", "retc", "fuego", "acuifero", "sequia", "anp",
+            *eventos.EVENTOS)
 
 
 # Los peligros de puntos que tienen "gente cerca" y lo que cuenta de cada uno.
@@ -876,7 +595,7 @@ async def _preparada(conn, zona: dict, cerca_m: int) -> dict | None:
     return zona and {**zona, "km2": km2}
 
 
-async def capas(zona: dict, cerca_m: int, peligros: list[str]) -> dict | None:
+async def capas(zona: dict, cerca_m: int, peligros: list[str], alrededor_km: int = 50) -> dict | None:
     """Solo lo que se dibuja de cada peligro, sin contar gente."""
     pool = await get_pool()
     async with pool.connection() as conn:
@@ -902,15 +621,17 @@ async def capas(zona: dict, cerca_m: int, peligros: list[str]) -> dict | None:
                 filas = await _filas_sequia(conn, await _municipios_de_la_zona(conn, zona))
                 datos = await _capa_sequia(conn, filas)
                 fecha = filas[0]["ultima"] if filas else ""
+            elif clave in eventos.EVENTOS:
+                datos = await eventos.capa(conn, zona, clave, alrededor_km, await _municipios_de_la_zona(conn, zona))
             else:
                 datos = await _capa_anp(conn, zona)
             ficha = FICHAS[clave]
             salida.append({"clave": clave, **ficha, "fecha_dato": ficha["fecha"] if fecha is None else fecha,
                            "datos": datos})
-    return {"cerca_m": cerca_m, "capas": salida}
+    return {"cerca_m": cerca_m, "alrededor_km": alrededor_km, "capas": salida}
 
 
-async def resumen(zona: dict, cerca_m: int) -> dict | None:
+async def resumen(zona: dict, cerca_m: int, alrededor_km: int = 50) -> dict | None:
     pool = await get_pool()
     async with pool.connection() as conn:
         zona = await _preparada(conn, zona, cerca_m)
@@ -939,6 +660,7 @@ async def resumen(zona: dict, cerca_m: int) -> dict | None:
             await _uso_suelo(conn, zona),
             await _agricultura(conn, municipios, nombres),
             await _defunciones(conn, municipios, nombres),
+            *await eventos.bloques(conn, zona, cerca_m, alrededor_km, lugares, municipios, nombres),
         ]
     visible = {k: v for k, v in zona.items() if k in ("tipo", "lon", "lat", "radio_m")}
     return {"zona": {**visible, "clave": zona_comun.clave(zona), "geojson": json.loads(z["gj"]),
@@ -946,7 +668,7 @@ async def resumen(zona: dict, cerca_m: int) -> dict | None:
                      "municipios": [{"cvegeo": e + m, "cve_ent": e, "cve_mun": m, "nombre": nombres.get((e, m)),
                                      "poblacion": _personas([u for u in lugares["todas"] if u["mun"] == e + m])}
                                     for e, m in municipios]},
-            "cerca_m": cerca_m, "poblacion": _poblacion(lugares["todas"]),
+            "cerca_m": cerca_m, "alrededor_km": alrededor_km, "poblacion": _poblacion(lugares["todas"]),
             "metodo_poblacion": ("AGEB urbanos con su censo 2020 donde están cargados (su punto interior dentro de la "
                                  "zona); en el resto, el punto de cada localidad del ITER 2020. '*' de INEGI son "
                                  "valores reservados: se cuentan aparte, no como cero."),

@@ -1,12 +1,14 @@
 import {css, bordes} from "./plano"
 import {esPuntos, puntoChico, colorPoligono, opacidadPoligono} from "./peligros"
 import {claseMinutos, TINTA} from "./servicios_capa"
+import {ALREDEDOR, ampliar, esEvento, eventoChico} from "./eventos"
 
 // Mapas chicos lado a lado (/riesgos y /accesibilidad): uno por peligro o servicio,
 // todos con el mismo recuadro, dibujados en lienzos 2D con lo mismo que el LiveView
 // manda al plano grande ("zona" y, al mover los minutos, "estilo"). Sin mapa base:
 // el contorno y los límites municipales bastan para ubicarse. Cada uno es un botón
-// del servidor; aquí solo se dibuja.
+// del servidor; aquí solo se dibuja. Sismos, volcanes y ciclones se buscan a
+// kilómetros: los tres comparten un recuadro más grande, la zona ampliada.
 
 const MARGEN = 6
 
@@ -67,7 +69,8 @@ export const MapasChicos = {
       lienzo.style.height = `${alto}px`
       const c = lienzo.getContext("2d")
       c.scale(dpr, dpr)
-      const xy = proyeccion(caja, ancho, alto)
+      const lejos = ALREDEDOR.has(lienzo.dataset.clave)
+      const xy = proyeccion(lejos ? ampliar(caja, this.datos.alrededor_km || 50) : caja, ancho, alto)
       if (this.el.dataset.tipo === "servicios") this._servicio(c, lienzo.dataset.clave, xy)
       else this._peligro(c, lienzo.dataset.clave, xy, false)
       c.lineJoin = "round"
@@ -87,7 +90,8 @@ export const MapasChicos = {
     const capa = this.datos.capas.find(x => x.clave === clave)
     if (!capa || esPuntos(clave) !== puntos) return
     for (const f of capa.datos.features) {
-      if (puntos) {
+      if (esEvento(clave)) eventoChico(c, clave, f, xy, capa.datos.features.length, trazar)
+      else if (puntos) {
         const [x, y] = xy(f.geometry.coordinates)
         puntoChico(c, clave, f.properties, x, y, capa.datos.features.length > 200 ? 2 : 3)
       } else {

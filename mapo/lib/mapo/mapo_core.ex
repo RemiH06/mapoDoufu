@@ -139,18 +139,28 @@ defmodule Mapo.MapoCore do
   @doc """
   Vista de riesgos: cada peligro de una zona por separado, con la gente que
   vive dentro y cerca. `zona` es la clave de la zona común (un círculo es
-  `cir:lon,lat,radio`). Un municipio grande tarda varios segundos.
+  `cir:lon,lat,radio`). Un municipio grande tarda varios segundos. Sismos,
+  volcanes y ciclones se buscan a `alrededor_km`.
   """
-  def riesgos_zona(zona, cerca_m) do
-    get("/riesgos/zona", [zona: zona, cerca_m: cerca_m], receive_timeout: 120_000)
+  def riesgos_zona(zona, cerca_m, alrededor_km \\ 50) do
+    get("/riesgos/zona", [zona: zona, cerca_m: cerca_m, alrededor_km: alrededor_km],
+      receive_timeout: 120_000
+    )
   end
 
   @doc """
   Solo lo que se dibuja de cada peligro pedido (lista de claves), sin contar
   gente: el acetato "Riesgos" de `/mapa`.
   """
-  def riesgos_capas(zona, cerca_m, peligros) do
-    get("/riesgos/capas", [zona: zona, cerca_m: cerca_m, peligros: Enum.join(peligros, ",")],
+  def riesgos_capas(zona, cerca_m, peligros, alrededor_km \\ 50) do
+    get(
+      "/riesgos/capas",
+      [
+        zona: zona,
+        cerca_m: cerca_m,
+        alrededor_km: alrededor_km,
+        peligros: Enum.join(peligros, ",")
+      ],
       receive_timeout: 60_000
     )
   end

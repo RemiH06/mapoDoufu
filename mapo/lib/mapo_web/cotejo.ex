@@ -31,18 +31,18 @@ defmodule MapoWeb.Cotejo do
   ]
   # Se dibujan, pero no son un peligro con clase: van de contexto.
   @contexto ~w(anp uso_suelo agricultura defunciones)
-  @dibujables Enum.map(@peligros, &elem(&1, 0)) ++ ["anp"]
+  @dibujables Enum.map(@peligros, &elem(&1, 0)) ++ ["anp" | MapoWeb.Eventos.claves()]
 
-  @titulos_peligro %{
-    "agua_superficial" => "Calidad del agua superficial",
-    "agua_subterranea" => "Calidad del agua subterránea",
-    "descargas" => "Descargas con permiso",
-    "retc" => "Establecimientos del RETC",
-    "fuego" => "Focos de calor",
-    "acuifero" => "Agua subterránea disponible",
-    "sequia" => "Sequía",
-    "anp" => "Áreas naturales protegidas"
-  }
+  @titulos_peligro Map.merge(MapoWeb.Eventos.titulos(), %{
+                     "agua_superficial" => "Calidad del agua superficial",
+                     "agua_subterranea" => "Calidad del agua subterránea",
+                     "descargas" => "Descargas con permiso",
+                     "retc" => "Establecimientos del RETC",
+                     "fuego" => "Focos de calor",
+                     "acuifero" => "Agua subterránea disponible",
+                     "sequia" => "Sequía",
+                     "anp" => "Áreas naturales protegidas"
+                   })
 
   # Los servicios, con las claves de mapo_core/accesibilidad.py, en su orden. El
   # tercero dice si solo va a pie.
@@ -67,13 +67,13 @@ defmodule MapoWeb.Cotejo do
 
   # La tinta de cada peligro en el plano y lo que dice su color (variables de
   # assets/css/cotejo.css). `true`: se dibuja hueco.
-  @tintas %{
-    "descargas" => "--p-descargas",
-    "retc" => "--p-retc",
-    "fuego" => "--p-fuego",
-    "acuifero" => "--p-agua-sin",
-    "anp" => "--p-anp"
-  }
+  @tintas Map.merge(MapoWeb.Eventos.tintas(), %{
+            "descargas" => "--p-descargas",
+            "retc" => "--p-retc",
+            "fuego" => "--p-fuego",
+            "acuifero" => "--p-agua-sin",
+            "anp" => "--p-anp"
+          })
   @semaforo [
     ["--r-rojo", "rojo", false],
     ["--r-amarillo", "amarillo", false],
@@ -88,15 +88,15 @@ defmodule MapoWeb.Cotejo do
     ["--msm-d3", "D3 extrema", false],
     ["--msm-d4", "D4 excepcional", false]
   ]
-  @colores %{
-    "agua_superficial" => @semaforo,
-    "agua_subterranea" => @semaforo,
-    "acuifero" => [
-      ["--p-agua-sin", "sin agua disponible", false],
-      ["--p-agua-con", "con agua disponible", false]
-    ],
-    "sequia" => @sequia
-  }
+  @colores Map.merge(MapoWeb.Eventos.colores(), %{
+             "agua_superficial" => @semaforo,
+             "agua_subterranea" => @semaforo,
+             "acuifero" => [
+               ["--p-agua-sin", "sin agua disponible", false],
+               ["--p-agua-con", "con agua disponible", false]
+             ],
+             "sequia" => @sequia
+           })
 
   @doc "La tinta de un peligro, como variable de CSS."
   def tinta(clave), do: Map.get(@tintas, clave, "--text2")
@@ -522,7 +522,7 @@ defmodule MapoWeb.Cotejo do
     "defunciones" => "defunciones"
   }
 
-  def fuente_peligro(clave), do: @fuente_bloque[clave]
+  def fuente_peligro(clave), do: @fuente_bloque[clave] || MapoWeb.Eventos.fuentes(clave)
 
   # De dónde salen los destinos de cada servicio.
   @fuente_destinos %{

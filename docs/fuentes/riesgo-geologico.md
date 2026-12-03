@@ -11,6 +11,10 @@ python3 scripts/sismos/bajar_usgs.py ~/srv/mapo-crudos/ambiental/riesgo/sismos
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sismos_usgs
 ```
 
+Sismos (los dos catálogos por separado), movimientos en masa, grietas y hundimientos y
+volcanes se ven en `/riesgos` ("Lo que ha pasado cerca") y en el acetato "Riesgos" de
+`/mapa` (`../producto/vista-riesgos.md`).
+
 ## De dónde sale
 
 Del sitio de INEGI (Geografía, geología), bajados a mano a `ambiental/inegi/geologia/`:

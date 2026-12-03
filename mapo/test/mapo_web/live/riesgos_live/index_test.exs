@@ -177,7 +177,7 @@ defmodule MapoWeb.RiesgosLive.IndexTest do
   test "elegir una zona consulta de una vez, con la clave de la zona", %{conn: conn} do
     stub(fn conn ->
       conn = Plug.Conn.fetch_query_params(conn)
-      assert conn.query_params == %{"zona" => "mun:14015", "cerca_m" => "1000"}
+      assert %{"zona" => "mun:14015", "cerca_m" => "1000"} = conn.query_params
       autlan(conn)
     end)
 

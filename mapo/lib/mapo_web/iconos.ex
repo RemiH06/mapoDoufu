@@ -3,7 +3,7 @@ defmodule MapoWeb.Iconos do
   Un ícono fijo por peligro y por servicio: el mismo en la lista, la matriz, los
   mapas chicos y el plano (que los recibe por `MapoWeb.Cotejo.plano_json/0`). Casi todos son de Maki
   (Mapbox) y Temaki (Rapid), los dos CC0; el agua superficial y las descargas
-  son propios. Cada uno son sus trazos en una caja de 15 por 15.
+  son propios, igual que los seis de lo que ha pasado cerca (sesión 32). Cada uno son sus trazos en una caja de 15 por 15.
   """
 
   use Phoenix.Component
@@ -61,6 +61,33 @@ defmodule MapoWeb.Iconos do
     # maki/cemetery
     "defunciones" => [
       "M11.46,12h-0.68L12,3.55c0.0175-0.2867-0.2008-0.5332-0.4874-0.5507C11.4884,2.9979,11.4641,2.9981,11.44,3h-1.18 c0-0.92-1.23-2-2.75-2S4.77,2.08,4.77,3H3.54C3.253,2.9885,3.0111,3.2117,2.9995,3.4987C2.9988,3.5158,2.999,3.5329,3,3.55L4.2,12 H3.55C3.2609,11.9886,3.0162,12.2112,3,12.5V14h9v-1.51C11.9839,12.2067,11.7435,11.9886,11.46,12z M4.5,5h6v1h-6V5z"
+    ],
+    # propios (sesión 32): lo que ha pasado cerca, MapoWeb.Eventos
+    "sismos" => [
+      "M0 7h2.6l1.5-4.2 2.3 9.4 2.2-11.2 2 8.5 1-2.5H15v1.6h-2.4l-2.1 5.1-1.8-7.5-2.2 11-2.4-9.6-.9 2.6H0z"
+    ],
+    "masa" => [
+      "M1 13.5h13v1H1zM1 2.5l9.5 11H1z",
+      "M12.3 9.2a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 1 1 0-2.6z",
+      "M12.6 5.4a.9.9 0 1 1 0 1.8a.9.9 0 1 1 0-1.8z"
+    ],
+    "subsidencia" => [
+      "M1 5h5.2l.9 2-1 2.2 1 2.2-.9 2.6H1z",
+      "M8.3 5H14v9H8.1l1-2.6-1-2.2 1-2.2z",
+      "M1 1.5h13V3H1z"
+    ],
+    "volcanes" => [
+      "M5.6 6.5h3.8l4.6 8H1z",
+      "M6.2 1.2l1.3 1.6 1.3-1.6 1.2 1-1.7 2.3H6.7L5 2.2z"
+    ],
+    "ciclones" => [
+      "M7.5 4.4a3.1 3.1 0 1 1 0 6.2a3.1 3.1 0 1 1 0-6.2zm0 1.7a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8z",
+      "M6.3 4.6C6.6 2.2 8.9.6 12.6.8 10.8 1.6 9.8 2.9 9.6 5z",
+      "M8.7 10.4c-.3 2.4-2.6 4-6.3 3.8 1.8-.8 2.8-2.1 3-4.2z"
+    ],
+    "declaratorias" => [
+      "M3 1h6.5L12 3.5V14H3zM4.2 2.2v10.6h6.6V4.2H8.8V2.2z",
+      "M5.4 6h4.2v1.1H5.4zM5.4 8.4h4.2v1.1H5.4zM5.4 10.8h2.6v1.1H5.4z"
     ],
     # maki/doctor
     "centro_salud" => [

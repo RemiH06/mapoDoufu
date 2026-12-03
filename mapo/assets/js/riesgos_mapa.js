@@ -3,6 +3,7 @@ import {crearPlano, alListo, clics, css, escapar, fuente, quitar, bordes, circul
 import {conZona} from "./zona_plano"
 import {cargarPeligros, pintarPeligro, textoPeligro, iconoHtml, tintaDe, tintaVar, coloresDe, esPuntos} from "./peligros"
 import {muestraColor, coleccion} from "./lamina/leyenda"
+import {ALREDEDOR, ampliar} from "./eventos"
 
 // Plano de /riesgos. El LiveView decide la zona y manda lo que hay que dibujar:
 // "previa" (el círculo antes de consultar), "zona" (el contorno y una capa por
@@ -81,13 +82,16 @@ export const RiesgosMapa = {
     this.handleEvent("solo", cuando(({clave}) => {
       this._elegir(clave)
       this._visibilidad()
+      // Sismos, volcanes y ciclones se buscan a kilómetros: se aleja para verlos.
+      const caja = this.zona && bordes(this.zona)
+      if (ALREDEDOR.has(clave) && caja) this.map.fitBounds(ampliar(caja, this.alrededor || 50), {padding: margenHoja()})
     }))
   },
 
   // Con uno elegido, solo ese. Sin elegir, los de puntos: los de áreas (acuíferos,
-  // sequía, ANP) taparían todo.
+  // sequía, ANP) taparían todo, y los de alrededor caen lejos de la zona.
   _elegir(clave) {
-    this.visibles = new Set(this.capas.map(c => c.clave).filter(c => clave ? c === clave : esPuntos(c)))
+    this.visibles = new Set(this.capas.map(c => c.clave).filter(c => clave ? c === clave : esPuntos(c) && !ALREDEDOR.has(c)))
   },
 
   // Un bloque "En el plano" con la zona y los peligros de un solo color; los de
@@ -124,8 +128,9 @@ export const RiesgosMapa = {
       paint: {"line-color": css("--accent"), "line-width": 2, "line-dasharray": [3, 3]}})
   },
 
-  _dibujar({zona, limites, capas, solo}) {
+  _dibujar({zona, limites, capas, solo, alrededor_km}) {
     this.previa = null
+    this.alrededor = alrededor_km
     this.zonaComun.limpiar()
     this.zona = zona
     this.limites = limites
@@ -138,7 +143,7 @@ export const RiesgosMapa = {
     requestAnimationFrame(() => {
       const hoja = document.getElementById("hoja").getBoundingClientRect()
       this.control.el.open = window.innerWidth - hoja.right > 700
-      if (caja) this.map.fitBounds(caja, {padding: margenHoja()})
+      if (caja) this.map.fitBounds(ALREDEDOR.has(solo) ? ampliar(caja, alrededor_km || 50) : caja, {padding: margenHoja()})
     })
   },
 
@@ -154,8 +159,8 @@ export const RiesgosMapa = {
     fuente(map, "zona-f", this.zona)
     // Las áreas debajo de los límites y los puntos encima de todo.
     const poner = capa => {
-      const id = pintarPeligro(map, "r-", capa, this.visibles.has(capa.clave))
-      this.clic.en(id, (f, lugar) => ficha(map, this.ml, lugar, textoPeligro(capa.clave, capa.datos.features[f.properties._i].properties)))
+      for (const id of [].concat(pintarPeligro(map, "r-", capa, this.visibles.has(capa.clave))))
+        this.clic.en(id, (f, lugar) => ficha(map, this.ml, lugar, textoPeligro(capa.clave, capa.datos.features[f.properties._i].properties)))
     }
     this.capas.filter(c => !esPuntos(c.clave)).forEach(poner)
     map.addLayer({id: "zona-l", type: "line", source: "zona-l-f", paint: {"line-color": css("--line"), "line-width": 1}})

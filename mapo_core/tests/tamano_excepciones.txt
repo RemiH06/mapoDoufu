@@ -6,6 +6,6 @@
 600 src/mapo_core/dataset_vivienda.py
 592 src/mapo_core/datos_geo.py
 659 src/mapo_core/perfil.py
-953 src/mapo_core/riesgos.py
+675 src/mapo_core/riesgos.py
 787 src/mapo_core/transporte.py
 643 src/mapo_core/zona.py

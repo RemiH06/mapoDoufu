@@ -12,24 +12,18 @@ defmodule MapoWeb.RiesgosLive.Index do
 
   import MapoWeb.Cifras
   import MapoWeb.RiesgosLive.Resultado
+  import MapoWeb.RiesgosLive.Campos, except: [campos: 1]
 
   alias Mapo.Limite
   alias Mapo.MapoCore
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
+  alias MapoWeb.RiesgosLive.Campos
   alias MapoWeb.ZonaSelector
 
   # Un municipio grande cruza millones de focos y miles de polígonos.
   @max_consultas 60
   @ventana 3600
-  @cercas [
-    {"250 m", "250"},
-    {"500 m", "500"},
-    {"1 km", "1000"},
-    {"2 km", "2000"},
-    {"5 km", "5000"}
-  ]
-  @cercas_validas Enum.map(@cercas, &elem(&1, 1))
   @vistas ~w(lista matriz mapas)
   # Zonas que se dejan fijas en la matriz para comparar con la siguiente.
   @max_fijas 4
@@ -142,44 +136,13 @@ defmodule MapoWeb.RiesgosLive.Index do
             />
           </div>
 
-          <.form
-            for={@form}
-            id="riesgos_form"
-            class={@resultado && !@ajustes? && "en-linea"}
-            phx-change="cambiar"
-            phx-submit="consultar"
-          >
-            <%= if @modo == "circulo" do %>
-              <div hidden={@resultado && !@ajustes?}>
-                <.input
-                  field={@form[:radio_km]}
-                  type="number"
-                  min="0.1"
-                  max="25"
-                  step="0.1"
-                  label="Radio (km)"
-                />
-                <p class="secundario">
-                  {if @punto,
-                    do:
-                      "Centro en #{cifra(@punto.lat, 4)}, #{cifra(@punto.lon, 4)}. Toca otro lugar para moverlo.",
-                    else: "Toca el plano para poner el centro."}
-                </p>
-              </div>
-            <% end %>
-
-            <.input
-              field={@form[:cerca_m]}
-              type="select"
-              label="Contar como cerca"
-              options={@cercas}
-            />
-            <div class="botones" hidden={@resultado && !@ajustes?}>
-              <.button variant="primary" phx-disable-with="Consultando..." disabled={@consultando}>
-                {if @consultando, do: "Consultando...", else: "Consultar la zona"}
-              </.button>
-            </div>
-          </.form>
+          <Campos.campos
+            form={@form}
+            modo={@modo}
+            punto={@punto}
+            oculto={!!(@resultado && !@ajustes?)}
+            consultando={@consultando}
+          />
 
           <p :if={@consultando} class="secundario" role="status">Consultando la zona...</p>
 
@@ -227,6 +190,7 @@ defmodule MapoWeb.RiesgosLive.Index do
         zona: consultada[:zona],
         riesgos: claves,
         cerca: consultada[:cerca],
+        alrededor: MapoWeb.Eventos.en_url(consultada[:alrededor]),
         ver: "riesgos"
       )
   end
@@ -236,7 +200,6 @@ defmodule MapoWeb.RiesgosLive.Index do
     {:ok,
      assign(socket,
        page_title: "Riesgos",
-       cercas: @cercas,
        modo: "zona",
        zona: nil,
        punto: nil,
@@ -280,6 +243,7 @@ defmodule MapoWeb.RiesgosLive.Index do
 
   defp consultar_de_url(socket, params) do
     cerca = params["cerca"] || "1000"
+    campos = %{"cerca_m" => cerca, "alrededor_km" => params["alrededor"] || "50"}
 
     socket =
       assign(socket,
@@ -289,7 +253,7 @@ defmodule MapoWeb.RiesgosLive.Index do
 
     case clave_de_url(params) do
       {:circulo, lon, lat, km} ->
-        form = %{"radio_km" => km, "cerca_m" => cerca}
+        form = Map.put(campos, "radio_km", km)
 
         socket
         |> assign(modo: "circulo", punto: %{lat: lat, lon: lon}, form: formulario(form))
@@ -299,9 +263,9 @@ defmodule MapoWeb.RiesgosLive.Index do
       {:zona, clave} ->
         with {:ok, _} <- cerca(cerca), {:ok, zona} <- ZonaSelector.resolver(clave) do
           socket
-          |> assign(zona: zona, form: formulario(%{"cerca_m" => cerca}))
+          |> assign(zona: zona, form: formulario(campos))
           |> push_event("zona_elegida", %{geojson: zona["geojson"]})
-          |> consultar(%{"cerca_m" => cerca})
+          |> consultar(campos)
         else
           _ -> socket
         end
@@ -346,36 +310,6 @@ defmodule MapoWeb.RiesgosLive.Index do
     |> Enum.sort_by(&(Enum.find_index(a.fijas_url, fn c -> c == &1 end) || length(a.fijas_url)))
   end
 
-  defp clave_de_url(%{"zona" => "cir:" <> resto}) do
-    with [lon, lat, radio] <- String.split(resto, ","),
-         {lon, ""} <- Float.parse(lon),
-         {lat, ""} <- Float.parse(lat),
-         {radio, ""} <- Float.parse(radio) do
-      {:circulo, lon, lat, to_string(radio / 1000)}
-    else
-      _ -> nil
-    end
-  end
-
-  defp clave_de_url(%{"zona" => clave}) when is_binary(clave), do: {:zona, clave}
-
-  defp clave_de_url(%{"modo" => "circulo"} = params) do
-    with {lat, ""} <- Float.parse(params["lat"] || ""),
-         {lon, ""} <- Float.parse(params["lon"] || "") do
-      {:circulo, lon, lat, params["radio"] || ""}
-    else
-      _ -> nil
-    end
-  end
-
-  defp clave_de_url(%{"ent" => ent, "mun" => mun}) when is_binary(ent) and is_binary(mun) do
-    if String.match?(ent, ~r/^\d{2}$/) and String.match?(mun, ~r/^\d{3}$/),
-      do: {:zona, "mun:#{ent}#{mun}"},
-      else: nil
-  end
-
-  defp clave_de_url(_params), do: nil
-
   # La vista solo va si no es la que saldría sola, y el peligro si hay uno abierto.
   defp ruta_riesgos(a) do
     extra =
@@ -388,12 +322,8 @@ defmodule MapoWeb.RiesgosLive.Index do
         fn {_k, v} -> v end
       )
 
-    ~p"/riesgos" <> "?" <> ZonaSelector.query(a.consultada ++ extra)
-  end
-
-  defp formulario(params) do
-    base = %{"radio_km" => "2", "cerca_m" => "1000"}
-    to_form(Map.merge(base, Map.take(params, Map.keys(base))), as: "riesgos")
+    consultada = Keyword.update(a.consultada, :alrededor, nil, &MapoWeb.Eventos.en_url/1)
+    ~p"/riesgos" <> "?" <> ZonaSelector.query(consultada ++ extra)
   end
 
   @impl true
@@ -407,11 +337,10 @@ defmodule MapoWeb.RiesgosLive.Index do
     socket = assign(socket, form: formulario(params))
     a = socket.assigns
 
-    # Con la zona ya consultada, otra cercanía vuelve a consultar sola.
-    if a.consultada && !a.consultando && !a.ajustes? && params["cerca_m"] in @cercas_validas &&
-         String.to_integer(params["cerca_m"]) != a.consultada[:cerca],
-       do: {:noreply, consultar(socket, params)},
-       else: {:noreply, previa(socket)}
+    # Con la zona ya consultada, otra cercanía u otro alrededor vuelven a consultar solos.
+    if a.consultada && !a.consultando && !a.ajustes? && cambio?(params, a.consultada),
+      do: {:noreply, consultar(socket, params)},
+      else: {:noreply, previa(socket)}
   end
 
   def handle_event("ajustar", _params, socket),
@@ -549,15 +478,16 @@ defmodule MapoWeb.RiesgosLive.Index do
 
     with {:ok, clave, nombre} <- zona(socket.assigns, params),
          {:ok, cerca} <- cerca(params["cerca_m"]),
+         {:ok, alrededor} <- alrededor(params["alrededor_km"]),
          :ok <- limite(socket) do
       socket
       |> assign(
         consultando: true,
         error: nil,
-        pedida: [zona: clave, cerca: cerca],
+        pedida: [zona: clave, cerca: cerca, alrededor: alrededor],
         nombre_pedido: nombre
       )
-      |> start_async(:riesgos, fn -> MapoCore.riesgos_zona(clave, cerca) end)
+      |> start_async(:riesgos, fn -> MapoCore.riesgos_zona(clave, cerca, alrededor) end)
     else
       {:error, mensaje} -> assign(socket, error: mensaje)
     end
@@ -576,13 +506,13 @@ defmodule MapoWeb.RiesgosLive.Index do
   defp citas(resultado, clave, enlace) do
     b = Enum.find(resultado["bloques"], &(&1["clave"] == clave))
 
-    [
-      Cita.armar(Cotejo.fuente_peligro(clave),
+    for fuente <- List.wrap(Cotejo.fuente_peligro(clave)) do
+      Cita.armar(fuente,
         que: "#{b["titulo"]}, #{lugar(resultado)}, por #{b["nivel"]}",
         datos: b["fecha_dato"] not in [nil, ""] && b["fecha_dato"],
         enlace: enlace
       )
-    ]
+    end
   end
 
   @impl true
@@ -614,6 +544,7 @@ defmodule MapoWeb.RiesgosLive.Index do
        zona: resultado["zona"]["geojson"],
        limites: resultado["zona"]["limites"],
        capas: capas,
+       alrededor_km: resultado["alrededor_km"],
        solo: solo(peligro)
      })
      |> escribir_url()}
@@ -681,9 +612,6 @@ defmodule MapoWeb.RiesgosLive.Index do
 
   defp zona(%{zona: %{"clave" => clave, "nombre" => nombre}}, _params), do: {:ok, clave, nombre}
   defp zona(_assigns, _params), do: {:error, "Elige una zona."}
-
-  defp cerca(valor) when valor in @cercas_validas, do: {:ok, String.to_integer(valor)}
-  defp cerca(_), do: {:error, "Elige qué tan cerca contar."}
 
   defp limite(socket) do
     if Limite.permitir?(

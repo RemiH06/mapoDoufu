@@ -12,6 +12,7 @@ defmodule MapoWeb.RiesgosLive.Resultado do
 
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
+  alias MapoWeb.Eventos
 
   @orden ~w(POBTOT P_0A2 P_3A5 P_60YMAS PCON_DISC PSINDER P3YM_HLI TVIVPARHAB VPH_AGUAFV VPH_NODREN)
 
@@ -53,7 +54,7 @@ defmodule MapoWeb.RiesgosLive.Resultado do
       />
       <Cotejo.leyenda
         :if={@vista != "lista"}
-        que={"Gente a #{cerca_texto(@resultado["cerca_m"])} o menos; en Acuífero, área sin agua disponible"}
+        que={"Gente a #{cerca_texto(@resultado["cerca_m"])} o menos; en Acuífero, área sin agua disponible; en Declaratorias, cuántas, sin color"}
         sin="sin medición o sin gente"
         sequia={true}
       />
@@ -80,6 +81,7 @@ defmodule MapoWeb.RiesgosLive.Resultado do
             titulo={b["titulo"]}
             abierto={@peligro == b["clave"]}
             celda={celda(@resultado, b["clave"], "zona")}
+            cifra={b["resumen"]}
           >
             <.detalle bloque={b} citando={@citando} citas={@citas} enlace={@cita_enlace} />
           </.renglon>
@@ -170,7 +172,7 @@ defmodule MapoWeb.RiesgosLive.Resultado do
     ~H"""
     <p class="procedencia">
       {@bloque["fuente"]}<span :if={@bloque["fecha_dato"] not in [nil, ""]}> · {@bloque["fecha_dato"]}</span>
-      · {@bloque["nivel"]}
+      · {@bloque["nivel"]}<span :if={@bloque["alrededor_km"]}> · a menos de {@bloque["alrededor_km"]} km</span>
     </p>
 
     <p :if={cerca = @bloque["poblacion_cerca"]} class="cerca">
@@ -184,6 +186,22 @@ defmodule MapoWeb.RiesgosLive.Resultado do
     </ul>
 
     <p :if={recorte = recortada(@bloque["capa"])} class="secundario">{recorte}</p>
+
+    <details
+      :if={@bloque["lista"] not in [nil, []]}
+      id={"lista-#{@bloque["clave"]}"}
+      class="eventos-lista"
+    >
+      <summary>Cada una, con su publicación en el DOF ({length(@bloque["lista"])})</summary>
+      <ol>
+        <li :for={d <- @bloque["lista"]}>
+          {d["texto"]}
+          <a :if={d["url"]} href={d["url"]} rel="noopener noreferrer" target="_blank">
+            DOF{if d["fecha"], do: " #{d["fecha"]}"}
+          </a>
+        </li>
+      </ol>
+    </details>
 
     <details
       id={"metodo-#{@bloque["clave"]}"}
@@ -288,44 +306,63 @@ defmodule MapoWeb.RiesgosLive.Resultado do
 
   def bloque(resultado, clave), do: Enum.find(resultado["bloques"], &(&1["clave"] == clave))
 
+  # Peligros, lo que ha pasado cerca (MapoWeb.Eventos) y contexto, en ese orden.
   defp grupos(resultado) do
-    {contexto, peligros} =
-      Enum.split_with(resultado["bloques"], &(&1["clave"] in Cotejo.contexto()))
+    de = fn b ->
+      cond do
+        b["clave"] in Cotejo.contexto() -> 2
+        b["clave"] in Eventos.claves() -> 1
+        true -> 0
+      end
+    end
 
-    Enum.reject([{"Peligros", peligros}, {"Contexto", contexto}], &(elem(&1, 1) == []))
+    por = Enum.group_by(resultado["bloques"], de)
+
+    for {i, titulo} <- [{0, "Peligros"}, {1, "Lo que ha pasado cerca"}, {2, "Contexto"}],
+        por[i],
+        do: {titulo, por[i]}
   end
 
+  # Sismos, volcanes y ciclones no van en la matriz: a decenas de kilómetros todos
+  # los municipios de una metrópoli darían lo mismo.
   defp columnas(resultado) do
-    for {clave, corto, unidad} <- Cotejo.peligros(), b = bloque(resultado, clave) do
+    for {clave, corto, unidad} <- Cotejo.peligros() ++ Eventos.matriz(),
+        b = bloque(resultado, clave) do
       %{clave: clave, corto: corto, unidad: unidad, titulo: b["titulo"]}
     end
   end
 
-  # Los mapas chicos llevan además las ANP, que no tienen clase.
+  # Los mapas chicos llevan además las ANP, que no tienen clase, y lo de alrededor.
   defp columnas_mapas(resultado) do
-    anp =
-      case bloque(resultado, "anp") do
-        nil -> []
-        b -> [%{clave: "anp", corto: "ANP", titulo: b["titulo"]}]
+    extra =
+      for clave <- ["anp" | Eventos.alrededor()], b = bloque(resultado, clave) do
+        %{clave: clave, corto: b["titulo"], titulo: b["titulo"]}
       end
 
-    columnas(resultado) ++ anp
+    columnas(resultado) ++ extra
   end
 
   # `de` es "zona" o la clave de un municipio.
   defp celda(resultado, clave, de) do
     case bloque(resultado, clave) do
+      %{"medida" => %{"tipo" => "conteo"} = m} ->
+        medida = if de == "zona", do: m["zona"], else: m["municipios"][de]
+        if medida, do: Eventos.celda(medida), else: Cotejo.celda_peligro(nil, nil, nil)
+
       %{"medida" => %{"tipo" => tipo} = m} ->
         medida = if de == "zona", do: m["zona"], else: m["municipios"][de]
         Cotejo.celda_peligro(tipo, medida, resultado["cerca_m"])
 
       _ ->
-        unless clave in Cotejo.contexto(), do: Cotejo.celda_peligro(nil, nil, nil)
+        unless clave in Cotejo.contexto() or Eventos.alrededor?(clave),
+          do: Cotejo.celda_peligro(nil, nil, nil)
     end
   end
 
   defp celdas(resultado, de) do
-    for {clave, _, _} <- Cotejo.peligros(), into: %{}, do: {clave, celda(resultado, clave, de)}
+    for {clave, _, _} <- Cotejo.peligros() ++ Eventos.matriz(),
+        into: %{},
+        do: {clave, celda(resultado, clave, de)}
   end
 
   defp filas(resultado, fijas) do

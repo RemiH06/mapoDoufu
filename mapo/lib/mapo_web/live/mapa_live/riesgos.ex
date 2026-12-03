@@ -52,6 +52,14 @@ defmodule MapoWeb.MapaLive.Riesgos do
         ]}
         class="cinta-control"
       />
+      <.input
+        field={@form[:alrededor_km]}
+        type="select"
+        label="Sismos, volcanes y ciclones a"
+        options={MapoWeb.Eventos.alrededores()}
+        value={@form.params["alrededor_km"] || "50"}
+        class="cinta-control"
+      />
       <div class="cinta-botones">
         <.button phx-disable-with="Poniendo..." class="boton primario">
           {if @meta, do: "Actualizar", else: "Poner"}
@@ -92,7 +100,11 @@ defmodule MapoWeb.MapaLive.Riesgos do
           navigate={
             ~p"/riesgos" <>
               "?" <>
-              MapoWeb.ZonaSelector.query(zona: @zona["clave"], cerca: @form.params["cerca_m"])
+              MapoWeb.ZonaSelector.query(
+                zona: @zona["clave"],
+                cerca: @form.params["cerca_m"],
+                alrededor: MapoWeb.Eventos.en_url(@form.params["alrededor_km"])
+              )
           }
         >
           Cuánta gente vive cerca
@@ -127,9 +139,17 @@ defmodule MapoWeb.MapaLive.Riesgos do
     cerca =
       if params["cerca_m"] in ~w(250 500 1000 2000 5000), do: params["cerca_m"], else: "1000"
 
+    alrededor =
+      if params["alrededor_km"] in MapoWeb.Eventos.alrededores_validos(),
+        do: params["alrededor_km"],
+        else: "50"
+
     socket =
       assign(socket,
-        riesgos_form: to_form(%{"peligros" => peligros, "cerca_m" => cerca}, as: "riesgos_capa")
+        riesgos_form:
+          to_form(%{"peligros" => peligros, "cerca_m" => cerca, "alrededor_km" => alrededor},
+            as: "riesgos_capa"
+          )
       )
 
     cond do
@@ -140,7 +160,12 @@ defmodule MapoWeb.MapaLive.Riesgos do
         put_flash(socket, :error, "Elige al menos un peligro.")
 
       true ->
-        case MapoCore.riesgos_capas(zona["clave"], String.to_integer(cerca), peligros) do
+        case MapoCore.riesgos_capas(
+               zona["clave"],
+               String.to_integer(cerca),
+               peligros,
+               String.to_integer(alrededor)
+             ) do
           {:ok, %{"capas" => capas}} ->
             socket
             |> assign(riesgos_meta: Enum.map(capas, &meta_riesgo/1))
@@ -175,7 +200,12 @@ defmodule MapoWeb.MapaLive.Riesgos do
 
     if peligros == [],
       do: socket,
-      else: poner_riesgos(socket, %{"peligros" => peligros, "cerca_m" => params["cerca"]})
+      else:
+        poner_riesgos(socket, %{
+          "peligros" => peligros,
+          "cerca_m" => params["cerca"],
+          "alrededor_km" => params["alrededor"]
+        })
   end
 
   def riesgos_de_url(socket, _params), do: socket

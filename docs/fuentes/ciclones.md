@@ -9,6 +9,9 @@ tierra?** No dice qué daños hubo: eso está en las declaratorias de emergencia
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ciclones
 ```
 
+Se ve en `/riesgos` ("Lo que ha pasado cerca") y en el acetato "Riesgos" de `/mapa`, a
+25, 50, 100 o 200 km de la zona, medido por tramo (`../producto/vista-riesgos.md`).
+
 ## De dónde sale
 
 HURDAT2, la base oficial de "mejor trayectoria" del Centro Nacional de Huracanes de NOAA

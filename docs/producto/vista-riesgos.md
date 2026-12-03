@@ -10,7 +10,8 @@ Se lee de tres formas (sesión 29g), con el mismo plano al lado:
 
 - **Lista:** un renglón por peligro con su ícono, su clase y su cifra. Al abrir uno queda
   solo en el plano, con sus hechos, su fuente, su método (plegado) y su cita.
-- **Matriz:** la zona completa y cada uno de sus municipios contra los siete peligros. Con
+- **Matriz:** la zona completa y cada uno de sus municipios contra los siete peligros (y,
+  desde la 32, movimientos en masa, grietas y declaratorias). Con
   varios municipios es la vista inicial. "Dejarla fija" conserva el renglón de la zona (hasta
   cuatro) para compararla con la siguiente; con otra cercanía se sueltan. Desde la 29 van
 en la URL (`fijas=`, ver `citar.md`) y se consultan al abrir el enlace.
@@ -41,6 +42,27 @@ fecha del dato (`citar.md`).
 
 "Cerca" se elige: 250 m, 500 m, 1 km, 2 km o 5 km.
 
+## Lo que ha pasado cerca
+
+Desde la sesión 32, un grupo aparte entre los peligros y el contexto: cada fenómeno por
+separado, sin índice ni puntaje que los junte.
+
+| Bloque | Fuente (`../fuentes/`) | Qué dice | En la matriz |
+|---|---|---|---|
+| Sismos | `riesgo-geologico.md` (INEGI) y USGS | Por catálogo: cuántos por magnitud, el mayor y el más reciente. Los dos catálogos no se suman: el mismo sismo está en los dos | No |
+| Movimientos en masa | `riesgo-geologico.md` | Registros dentro y cerca, por tipo, y gente cerca | % de la gente cerca |
+| Grietas y hundimientos | `riesgo-geologico.md` | Grietas (medidas por sus vértices cada 50 m) y puntos de subsidencia, con causa | % de la gente cerca |
+| Volcanes | `riesgo-geologico.md` | Los del alrededor por condición y, siempre, el activo o durmiente más cercano con su distancia | No |
+| Ciclones tropicales | `ciclones.md` (HURDAT2) | Cuántos pasaron por categoría al pasar, los más fuertes, el más reciente y cuántos tocaron tierra | No |
+| Declaratorias | `declaratorias.md` | Emergencias y desastres de 2018 a 2025 por fenómeno y municipio; cada una con su liga al DOF y cómo se empató el municipio ("Empate aproximado de «Puerta Vallarta»"); los que no se empataron se dicen | Conteo, sin color |
+
+Sismos, volcanes y ciclones se buscan "alrededor": 25, 50 (de omisión), 100 o 200 km de la
+zona, con su propio selector junto al de "cerca". La distancia es en `geography` contra la
+zona simplificada. Un ciclón cuenta por su tramo (la recta entre dos puntos de 6 h), no por
+el punto: el toque en tierra cae en la costa y la trayectoria cruza tierra entre puntos. Por
+eso no van en la matriz: no hay gente "cerca" de un sismo a 80 km. Al elegirlos, el plano se
+aleja hasta el alrededor y no se prenden solos.
+
 ## La celda: clase y cifra
 
 | Peligro | Cifra | Segundo renglón | Clase |
@@ -60,6 +82,8 @@ compara. Cada columna se lee sola; nunca se suman ni se promedian.
   no, dice el rango ("hasta D0").
 - Un municipio de una zona dibujada es la parte que está dentro de ella.
 - ANP, uso de suelo, siembra y defunciones van como contexto, sin clase.
+- Declaratorias: cuántas, con "emergencias y desastres" abajo, sin color: no hay cortes que
+  digan cuántas son muchas.
 
 ## Iconografía
 
@@ -70,6 +94,13 @@ distinguirlos sin color. De lejos va la figura sola y de cerca (zoom 12) con su 
 íconos son de Maki (Mapbox) y Temaki (Rapid), los dos CC0; el agua superficial y las
 descargas son propios. La sequía usa los colores del Monitor (SMN) en los dos temas. Las
 cinco clases pasan 4.5:1 con su texto en claro y oscuro.
+
+Lo que ha pasado cerca (sesión 32, íconos propios): hexágono, sismo (más grande con más
+magnitud); triángulo de punta abajo, movimiento en masa; pentágono, hundimiento, y línea,
+grieta; trapecio, volcán (hueco si no está activo ni durmiente); línea por categoría y aspa
+en el toque en tierra, ciclón (cuatro tintas: depresión o tormenta, 1 y 2, 3, 4 y 5); el
+municipio relleno, declaratoria. Todas las tintas pasan de 4:1 sobre el fondo en los dos
+temas (`assets/css/eventos.css`).
 
 ## Cómo se cuenta la gente
 
@@ -96,6 +127,8 @@ en Oaxaca de Juárez cuenta sus 304 mil habitantes. La vista lo avisa cuando pas
   `cve_mun`, o `lon`, `lat` y `radio_m`). Hasta 5,000 km²: un estado tardaría minutos. Cada
   bloque trae `medida` (`zona` y `municipios`) y `capa`, con `total` si se dibujan menos (2,000
   puntos); la zona, `limites` (sus municipios) y la gente de cada uno.
+- `alrededor_km=` (25, 50, 100 o 200; 50 si falta) en las dos rutas: hasta dónde buscar sismos,
+  volcanes y ciclones.
 - `GET /riesgos/capas?zona=&cerca_m=&peligros=a,b`: solo lo que se dibuja, sin contar gente.
   Los polígonos de ANP y acuíferos van recortados al alrededor de la zona.
 - Focos: los del último año con datos en el país, dentro o cerca de la zona. Antes era el
@@ -111,6 +144,10 @@ en Oaxaca de Juárez cuenta sus 304 mil habitantes. La vista lo avisa cuando pas
   punto del ITER adentro, se quedaba sin municipio.
 - Si nadie vive cerca de un peligro, la gente cerca es 0, no "sin dato": la suma de cero
   renglones salía NULL. "Sin dato" queda para cuando hay lugares y todos traen `*`.
+- Lo que ha pasado cerca: `riesgos_geologia.py` (sismos, masa, grietas, volcanes) y
+  `riesgos_eventos.py` (ciclones, declaratorias); lo común de los peligros, en
+  `riesgos_base.py`. En mapo, `MapoWeb.Eventos` (claves, tintas, citas, celda) y
+  `assets/js/eventos.js` (figuras); el formulario, en `RiesgosLive.Campos`.
 - `mapo/lib/mapo_web/live/riesgos_live/index.ex` y `mapo/assets/js/riesgos_mapa.js`:
   la hoja y el plano. La matriz, la celda y los íconos (`MapoWeb.Cotejo`, `MapoWeb.Iconos`)
   los comparte con `/accesibilidad`; las figuras (`peligros.js`), con `/mapa`; los mapas
@@ -124,3 +161,7 @@ ZMG 12 s; en producción, Guadalajara 1.8 s y la ZMG 5.1 s. Antes de la 29g, en 
 veces, el área de la zona recalculada por renglón en el uso de suelo (25 s), el punto de
 dentro de cada AGEB recalculado contra cada pedazo (`OFFSET 0` lo evita) y la compilación de
 PostgreSQL (`jit`), que se apaga en estas consultas.
+
+Con lo que ha pasado cerca (2026-12-03, pruebas en Pixilate): Guadalajara 2.4 s, Puerto
+Vallarta a 100 km 2.8 s, un círculo en la costa de Oaxaca a 200 km 1.8 s; `/riesgos/capas`
+con los seis, 0.4 s.

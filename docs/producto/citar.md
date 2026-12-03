@@ -36,6 +36,7 @@ que se está viendo y un texto de cita listo para copiar. Hecho en la sesión 24
 | `negocios` | "Área por negocio" puesto, con su giro (vacío: todos) | Texto de hasta 60 caracteres; mapo_core lo pasa por la tabla de rubros o como parámetro |
 | `municipios=1` | Acetato "Municipios" puesto | Solo `1` |
 | `riesgos`, `cerca` | Acetato "Riesgos": claves separadas por coma y metros alrededor | Los peligros dibujables de `MapoWeb.Cotejo` y las cinco cercanías; lo demás se ignora |
+| `alrededor` | Acetato "Riesgos": hasta cuántos km buscar sismos, volcanes y ciclones | 25, 100 o 200; 50 no se escribe; lo demás se ignora |
 | `servicio`, `modo`, `umbral` | Acetato "Servicios" | Los servicios del modo, `pie` o `auto`, de 1 a 120 minutos; lo raro cae a centro de salud, a pie, 15 |
 | `alcance` | Alcances en auto: `lat,lon,minutos`, hasta cinco separados por `;` (`isocronas.md`) | Lat 14 a 33.5, lon −119 a −85, de 1 a 120 minutos; uno que no pasa se salta |
 | `ver` | Cinta abierta | Los acetatos de la pantalla, menos "Tus datos" |
@@ -61,6 +62,8 @@ el orden del enlace; mientras, la matriz dice cuántas faltan. Una zona
 que no resuelve, un radio fuera de 0.1 a 25 km o una cercanía que no es de la
 lista dejan la hoja vacía. Los enlaces de antes de la 29b
 (`modo=municipio&ent=&mun=` y `modo=circulo&lat=&lon=&radio=`) siguen abriendo.
+`alrededor=` (km para sismos, volcanes y ciclones; sesión 32) solo se escribe si no es 50;
+uno que no es 25, 50, 100 o 200 deja la hoja vacía, como la cercanía.
 
 ### `/accesibilidad`
 

@@ -740,8 +740,7 @@ export const MapaTecnico = {
   // van debajo de los puntos.
   _riesgos({capas}, _color, p) {
     for (const capa of [...capas].sort((a, b) => esPuntos(a.clave) - esPuntos(b.clave))) {
-      const id = pintarPeligro(this.map, p, capa)
-      this.clic.en(id, (f, lugar) =>
+      for (const id of [].concat(pintarPeligro(this.map, p, capa))) this.clic.en(id, (f, lugar) =>
         ficha(this.map, this.ml, lugar, textoPeligro(capa.clave, capa.datos.features[f.properties._i].properties)))
     }
   },

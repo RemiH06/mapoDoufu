@@ -9,6 +9,10 @@ los ciclones (`ciclones.md`) y las susceptibilidades dicen lo que puede pasar.
 python -m mapo_core.cli ambiental --crudos /crudos --fuente declaratorias   # la carpeta de crudos completa
 ```
 
+Se ve en `/riesgos` ("Lo que ha pasado cerca", con su liga al DOF y cómo se empató cada
+municipio), en la matriz como conteo sin color y en el acetato "Riesgos" de `/mapa`
+(`../producto/vista-riesgos.md`).
+
 ## De dónde sale
 
 Los dos CSV de la Coordinación Nacional de Protección Civil (SSPC) en

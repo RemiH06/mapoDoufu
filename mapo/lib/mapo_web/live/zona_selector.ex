@@ -394,7 +394,9 @@ defmodule MapoWeb.ZonaSelector do
   el punto y coma son válidos en una query (RFC 3986) y Plug solo parte en `&`.
   """
   def query(params) do
-    Enum.map_join(params, "&", fn {k, v} ->
+    params
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Enum.map_join("&", fn {k, v} ->
       "#{k}=" <> URI.encode(to_string(v), &(URI.char_unreserved?(&1) or &1 in ~c":,;"))
     end)
   end

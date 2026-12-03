@@ -368,3 +368,33 @@ producción en 7 minutos. Las PM2.5 más altas de 2024 son las ciudades conocida
 (Guadalajara, Tijuana, Mexicali, Puebla, Durango). Hallazgos: los crudos fuera de rango van
 del 3 % (Jalisco) al 59 % (Sonora) de las horas de PM2.5, y la Ciudad de México en SINAICA no
 llega a sus picos de ozono de 2024 (para la CDMX, SIMAT) (`../fuentes/sinaica.md`).
+
+## Lo que ha pasado cerca en /riesgos
+
+Las fuentes geológicas, los ciclones y las declaratorias cargados el 2026-12-02 ya tienen
+pantalla: un grupo propio en `/riesgos`, entre los peligros y el contexto, y las mismas capas
+en el acetato "Riesgos" de `/mapa` (`../producto/vista-riesgos.md`). Cada fenómeno por
+separado, sin índice:
+
+- Sismos de INEGI y de USGS por catálogo, sin sumarlos (el mismo sismo está en los dos).
+- Movimientos en masa y grietas o hundimientos cuentan gente cerca, como los peligros; las
+  grietas se miden por sus vértices cada 50 m.
+- Volcanes: los del alrededor y, siempre, el activo o durmiente más cercano.
+- Ciclones: por tramo entre puntos de 6 h, no por punto, porque el toque en tierra cae en la
+  costa. Puerto Vallarta a 100 km: 40 ciclones, Lidia (2023) categoría 4 a 10 km.
+- Declaratorias por municipio, con liga al DOF y el empate de cada municipio; en la matriz,
+  cuántas, sin color.
+
+Decisiones de Remi: un selector "alrededor" de 25, 50, 100 o 200 km (50 no se escribe en la
+URL); sismos, volcanes y ciclones fuera de la matriz (no hay gente "cerca" de un sismo a 80
+km); las capas nuevas también en `/mapa`.
+
+Para no pasar los topes de tamaño, lo común de `riesgos.py` se fue a `riesgos_base.py` y lo
+nuevo vive en `riesgos_geologia.py` y `riesgos_eventos.py`; en mapo, `MapoWeb.Eventos`,
+`RiesgosLive.Campos` y `assets/js/eventos.js`. `riesgos_live/index.ex` bajó de
+708 a 636 líneas y su plantilla salió de las excepciones.
+
+Validación: `mix precommit` (632 pruebas) y `pytest` (2,478) verdes; capturas de lista,
+matriz, mapas, declaratorias y `/mapa` en escritorio, celular y acostado, claro y oscuro,
+sin desplazamiento lateral. Tiempos en pruebas: Guadalajara 2.4 s, Puerto Vallarta a 100 km
+2.8 s.

@@ -1,5 +1,6 @@
 import {localeCifras} from "./preferencias"
 import {css, escapar, fuente, oscuro} from "./plano"
+import {esEvento, pintarEvento, textoEvento} from "./eventos"
 
 // Los peligros en el plano (/riesgos y el acetato "Riesgos" de /mapa): cada uno
 // con su figura, su color y su ícono, siempre los mismos (docs/producto/vista-riesgos.md).
@@ -19,7 +20,8 @@ export function cargarPeligros(el) {
 export const FIGURA = {agua_superficial: "circulo", agua_subterranea: "circulo", descargas: "cuadro", retc: "rombo", fuego: "triangulo"}
 const SEMAFORO = {ROJO: "--r-rojo", AMARILLO: "--r-amarillo", VERDE: "--r-verde"}
 
-export const esPuntos = clave => clave in FIGURA
+// Lo que ha pasado cerca (eventos.js) también va encima, salvo las declaratorias.
+export const esPuntos = clave => clave in FIGURA || (esEvento(clave) && clave !== "declaratorias")
 
 // El tono de un punto: el semáforo en el agua, su tinta en los demás.
 const tonos = clave => clave.startsWith("agua_") ? [...Object.keys(SEMAFORO), "SIN"] : ["U"]
@@ -79,8 +81,10 @@ function ponerImagenes(map, clave) {
   }
 }
 
-// Pone una capa con el prefijo `p` y regresa el id de la que toma clics.
+// Pone una capa con el prefijo `p` y regresa el id de la que toma clics (una
+// lista, en lo que ha pasado cerca: sus líneas y sus puntos).
 export function pintarPeligro(map, p, {clave, datos}, visible = true) {
+  if (esEvento(clave)) return pintarEvento(map, p, {clave, datos}, visible, ICONOS[clave])
   const id = `${p}${clave}`, layout = {visibility: visible ? "visible" : "none"}
   if (esPuntos(clave)) {
     ponerImagenes(map, clave)
@@ -129,6 +133,7 @@ export function puntoChico(c, clave, p, x, y, r) {
 const cifra = n => Math.round(n || 0).toLocaleString(localeCifras())
 
 export function textoPeligro(clave, p) {
+  if (esEvento(clave)) return textoEvento(clave, p)
   const filas = []
   if (clave.startsWith("agua_")) {
     filas.push(`<b>${escapar(p.nombre || p.clave)}</b>`, escapar(p.cuerpo),

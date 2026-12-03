@@ -18,7 +18,7 @@ defmodule MapoWeb.MapaLive.Url do
 
   @capas Mesa.capas()
 
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca servicio modo umbral alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
+  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor servicio modo umbral alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
 
   def params_url(a) do
     vivienda = a.vivienda_activa? && a.vivienda_meta
@@ -45,6 +45,7 @@ defmodule MapoWeb.MapaLive.Url do
       transporte: a.transporte_activa? && "1",
       riesgos: a.riesgos_meta && Enum.join(a.riesgos_form.params["peligros"], ","),
       cerca: a.riesgos_meta && a.riesgos_form.params["cerca_m"],
+      alrededor: a.riesgos_meta && MapoWeb.Eventos.en_url(a.riesgos_form.params["alrededor_km"]),
       servicio: a.servicios_meta && a.servicios_meta["servicio"],
       modo: a.servicios_meta && a.servicios_meta["modo"],
       umbral: a.servicios_meta && a.servicios_meta["umbral"],
