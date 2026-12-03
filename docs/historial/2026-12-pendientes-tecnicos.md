@@ -254,3 +254,30 @@ probables, la de todos los años).
 **Validación:** 83,952 renglones exactos (212 × 33 × 12). Infecciones intestinales
 nacionales de 4,542 por 100 mil (2010) a 2,020 (2020) y 2,994 (2025). Pruebas:
 `test_morbilidad.py`.
+
+## Escuelas del campo en `/accesibilidad`
+
+Las escuelas salían de DENUE, que casi no registra las del campo (Mezquitic: 5 de 218), y
+por eso solo se calculaban desde los AGEB urbanos. Ahora salen del Catálogo de Centros
+de Trabajo de la SEP (`../fuentes/sep.md`), que coincide con "Principales cifras" contando
+por turno (Mezquitic 218 de 218, Arandas 171 de 171, Guadalajara 857 de 873), y se
+calculan desde todos los lugares, también las localidades sin AGEB. Las claves en el mismo
+punto (turnos y niveles de un edificio) son un destino.
+
+**Antes y después en producción** (a pie, Jalisco):
+
+| | Antes | Después |
+|---|---|---|
+| Lugares de origen | 4,891 (solo AGEB) | 14,948 |
+| Primarias destino | 2,536 (DENUE) | 3,842 |
+| Mezquitic, primaria | 337 niños calculados, 3,572 sin calcular | 3,909; 3,190 a 30 min o menos |
+| Mezquitic, secundaria | 137 calculados, 1,383 sin calcular | 1,520; 959 a 30 min o menos |
+| Bolaños, secundaria | 53 calculados, ninguna escuela en el municipio | 433; 320 a 30 min o menos |
+
+Se descartan unas 14 primarias y 6 preescolares con la coordenada fuera de Jalisco, casi
+todas junto al límite con Nayarit. Cuatro servicios y dos modos tardaron 80 s con
+`osrm_pie` arriba solo para el cálculo.
+
+Pruebas: `test_sep_escuelas.py`; `test_accesibilidad.py` y `test_metas.py` ajustadas (la
+ranchería del escenario ya se calcula). Sin cambio de pantalla: `/accesibilidad` ya
+trataba igual a los servicios calculados desde todos los lugares.
