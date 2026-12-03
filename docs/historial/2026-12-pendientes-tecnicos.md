@@ -328,3 +328,15 @@ unidades climáticas la fórmula de Köppen está en `CLAVE` y el nombre en `TIP
 revés de lo que sugieren los nombres de campo); las isoyetas traen su valor en `CLAVE`;
 "P/E" y "S/It" no son provincias. Validación: las 15 provincias oficiales y Guadalajara
 con clima (A)C(w1)(w) en el Eje Neovolcánico. Pruebas: `test_inegi_tematico.py`.
+
+## Tablas del SINA
+
+`cli ambiental --fuente sina` carga en formato largo las tablas que Remi bajó del SINA
+(15,561 renglones; `../fuentes/sina.md`). **Bugs reales:** el SINA pone municipios del
+Estado de México bajo "Ciudad de México" (se corrige y se anota); los homónimos de
+Oaxaca no se distinguen. Validación: 757 cuencas, agua renovable nacional de 451,585
+hm³/año, grado de presión del Valle de México de 128.7 %.
+
+**Incidente menor:** tres contenedores `run` de consultas de prueba se quedaron vivos
+horas, porque el script terminaba sin cerrar el pool de conexiones; se quitaron. Las
+consultas sueltas ahora cierran el pool al final.

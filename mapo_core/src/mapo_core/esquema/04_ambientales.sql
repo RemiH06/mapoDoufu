@@ -342,3 +342,17 @@ CREATE TABLE IF NOT EXISTS fuente_inegi_tematico (
 );
 CREATE INDEX IF NOT EXISTS idx_inegi_tematico_geom ON fuente_inegi_tematico USING gist (geom);
 CREATE INDEX IF NOT EXISTS idx_inegi_tematico_capa ON fuente_inegi_tematico (capa);
+
+-- Sesión 32: tablas del SINA de Conagua (docs/fuentes/sina.md), en formato largo.
+CREATE TABLE IF NOT EXISTS fuente_sina (
+    tema        TEXT NOT NULL,     -- agua_renovable | grado_presion | unidades_riego | temporal_tecnificado | disponibilidad_cuenca | precipitacion | precipitacion_normal | cloracion | emergencia_hidroecologica
+    nivel       TEXT NOT NULL,     -- nacional | estado | rha | cuenca | distrito | municipio
+    clave       TEXT,              -- cve_ent, clave de cuenca, cvegeo del municipio (NULL si no empató)...
+    nombre      TEXT,
+    anio        INTEGER,
+    variable    TEXT NOT NULL,     -- encabezado del SINA en minúsculas y sin acentos; "evento" en emergencias
+    valor       DOUBLE PRECISION,
+    atributos   JSONB NOT NULL,
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_sina ON fuente_sina (tema, nivel, clave);
