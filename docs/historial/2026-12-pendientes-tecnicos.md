@@ -237,3 +237,20 @@ cuenta pública.
 **Validación:** plantas en operación (2,353) y descargas sin tratar (6,079) idénticas a los
 tabulados de INEGI. Pruebas: `test_cngmd_gobierno.py` (suma con estatus sin cifra, conteo
 con filtro). Capturas `perfil32d` en escritorio y celular, sin desplazamiento lateral.
+
+## Enfermedades de origen hídrico
+
+El módulo "Salud" del SINA no responde; lo mismo, y por grupo de edad, está en el Anuario
+de Morbilidad de la DGE, que sí deja bajar con un programa: 212 PDF de 14 enfermedades,
+2010-2025. `scripts/morbilidad/pdfs_a_csv.py` los pasa a CSV y `cli ambiental --fuente
+morbilidad` los carga (`../fuentes/morbilidad.md`).
+
+**Bugs reales de los PDF**, encontrados uno tras otro hasta leer los 212: miles con coma,
+miles con espacio en 2012, números partidos por el PDF (se cambió el texto plano por
+palabras con posición), tasas con un decimal, "S.N." en Quintana Roo, y dos tablas en los
+PDF de 2010 de cólera y meningoencefalitis (confirmados contra probables: se queda la de
+probables, la de todos los años).
+
+**Validación:** 83,952 renglones exactos (212 × 33 × 12). Infecciones intestinales
+nacionales de 4,542 por 100 mil (2010) a 2,020 (2020) y 2,994 (2025). Pruebas:
+`test_morbilidad.py`.

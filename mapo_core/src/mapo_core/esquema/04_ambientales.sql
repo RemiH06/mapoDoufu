@@ -271,3 +271,17 @@ CREATE TABLE IF NOT EXISTS fuente_ciclones_puntos (
 );
 CREATE INDEX IF NOT EXISTS idx_ciclones_geom ON fuente_ciclones_puntos USING gist (geom);
 CREATE INDEX IF NOT EXISTS idx_ciclones_ciclon ON fuente_ciclones_puntos (ciclon);
+
+-- Sesión 32: enfermedades de origen hídrico por estado, del Anuario de Morbilidad de la
+-- DGE (docs/fuentes/morbilidad.md). Tasas por 100 mil de casos probables notificados.
+CREATE TABLE IF NOT EXISTS fuente_morbilidad_estatal (
+    anio        INTEGER NOT NULL,
+    clave       TEXT NOT NULL,           -- clave del anuario (008 infecciones intestinales...)
+    enfermedad  TEXT NOT NULL,           -- como la nombra el anuario ese año, con su CIE-10
+    cve_ent     TEXT NOT NULL,           -- 00 = total nacional
+    grupo_edad  TEXT NOT NULL,           -- <1, 1-4, ..., 65+, total
+    incidencia  DOUBLE PRECISION,        -- NULL con nota si no hubo notificación
+    nota        TEXT,                    -- ausencia de notificación | sin notificación | no aplica
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (anio, clave, cve_ent, grupo_edad)
+);
