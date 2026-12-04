@@ -46,9 +46,9 @@ VECINOS = 10
 AGEBS_POR_LOTE = 25
 LLAMADAS_A_LA_VEZ = 4
 
-# Cabe la zona metropolitana (1,840 AGEB), no el estado. Se fijó con unos 25 s
-# en dev; en producción esa consulta tarda 3.3 s.
-MAX_AGEBS = 2000
+# Cabe Jalisco entero (4,932 AGEB): medido el 2026-12-04 en pruebas, 6.9 s y menos de
+# 100 MB, contra 5 s de la zona metropolitana. Antes era 2,000, fijado en dev a 25 s.
+MAX_AGEBS = 5000
 
 MAX_FILAS = 20
 

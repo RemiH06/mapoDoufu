@@ -391,7 +391,8 @@ Las dos fuentes de costos, una vez (y cuando cambien las tarifas o el mes):
 uv run scripts/casetas/tarifas_pdf.py Tarifas-vigentes-2026.pdf tarifas_capufe.json
 uv run scripts/casetas/extraer.py mexico-AAMMDD.osm.pbf casetas_osm.json
 # copiar los dos JSON y el TSV de claves al contenedor y cargar
-docker compose -p mapo-prod exec mapo_core python -m mapo_core.cli casetas   /tmp/tarifas_capufe.json /tmp/tarifas_capufe_2026-08-03.tsv /tmp/casetas_osm.json --fecha-osm AAAA-MM-DD
+# los tres archivos viven en ~/srv/mapo-crudos/casetas/ (copia de mapo_core/data/casetas/)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm -v $HOME/srv/mapo-crudos/casetas:/crudos:ro mapo_core   python -m mapo_core.cli casetas /crudos/tarifas_capufe_vigentes_2026.json /crudos/tarifas_capufe_2026-08-03.tsv /crudos/casetas_osm_2026-11-20.json --fecha-osm 2026-11-20
 docker compose -p mapo-prod exec mapo_core python -m mapo_core.cli combustible
 ```
 

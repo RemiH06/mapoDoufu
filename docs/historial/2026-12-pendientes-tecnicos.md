@@ -480,3 +480,10 @@ Tres plazas del Fideicomiso 358 se pusieron en sus casetas de OSM por lugar, med
 la ruta de OSRM y con el tramo de cada plaza en el PDF de CAPUFE (`../fuentes/casetas.md`).
 Dos grupos con duda se quedan sin tarifa. Ligas de "Cómo citar": REPDA, RETC y acuíferos ya
 llevan la de su descarga (`../producto/citar.md`).
+
+## Zonas candidatas de un estado entero
+
+Medido en pruebas el 2026-12-04: Jalisco entero (4,932 AGEB, farmacias) en 6.9 s y menos de
+100 MB, contra 5 s de la zona metropolitana. El tope sube de 2,000 a 5,000 AGEB
+(`../producto/buscador.md`). Las siete claves del IMSS sin comprobar siguen así: la API de
+Data México no respondió y no hay otra cifra publicada por municipio.

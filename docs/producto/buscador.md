@@ -251,8 +251,10 @@ matriz da el dato exacto y cualquier umbral se resuelve filtrando.
 - **Sin OSRM** se cae a línea recta a 30 km/h y se avisa (`metodo`), como el
   círculo de las isócronas. Si falla un lote, se descarta todo: no se mezclan
   métodos.
-- **Tope de 2,000 AGEB.** Cabe la zona metropolitana (1,840). El estado entero
-  (4,932) tardaría cerca de un minuto, y se dice en vez de intentarlo.
+- **Tope de 5,000 AGEB.** Cabe Jalisco entero (4,932): medido el 2026-12-04 en pruebas,
+  6.9 s y menos de 100 MB de memoria, contra 5 s de la zona metropolitana. Hasta entonces
+  el tope era 2,000, por una estimación en dev de casi un minuto que no se sostuvo. Un
+  estado más grande recibe el aviso en vez del cálculo.
 - **Se guardan en memoria** los minutos de las últimas 32 consultas (y los
   patrones del rubro). Mover un criterio tarda de 20 a 40 ms. La llave lleva la
   versión de DENUE del estado (`max(actualizado)`, con el índice
