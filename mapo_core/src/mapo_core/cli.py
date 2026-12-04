@@ -510,7 +510,7 @@ AMBIENTALES = {
     "acuiferos": ("ambiental_agua", "cargar_acuiferos"), "inegi_tematico": ("inegi_tematico", "cargar"),
     "renameca": ("ambiental_agua", "cargar_renameca"), "sina": ("sina", "cargar"),
     "repda": ("ambiental_agua", "cargar_repda"), "declaratorias": ("declaratorias", "cargar"),
-    "retc": ("ambiental_emisiones", "cargar_retc"),
+    "retc": ("ambiental_emisiones", "cargar_retc"), "marginacion": ("marginacion_urbana", "cargar"),
     "siap": ("ambiental_municipal", "cargar_siap"), "renameca_historico": ("renameca_historico", "cargar"),
     "firms": ("ambiental_emisiones", "cargar_firms"), "sismos_usgs": ("riesgo_geologico", "cargar_usgs"),
     "uso_suelo": ("ambiental_territorio", "cargar_uso_suelo"), "geologia": ("riesgo_geologico", "cargar"),

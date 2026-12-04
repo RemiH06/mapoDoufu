@@ -32,6 +32,19 @@ CREATE INDEX IF NOT EXISTS idx_efipem_mun ON fuente_efipem_municipal (cve_ent, c
 
 -- Sesión 28: Grado de Rezago Social por AGEB urbana 2020 de CONEVAL
 -- (docs/fuentes/rezago-social.md).
+-- Índice de marginación urbana 2020 de CONAPO por AGEB (docs/fuentes/marginacion-urbana.md).
+CREATE TABLE IF NOT EXISTS fuente_marginacion_ageb (
+    cvegeo      TEXT PRIMARY KEY,
+    cve_ent     TEXT NOT NULL,
+    cve_mun     TEXT NOT NULL,
+    pobtot      DOUBLE PRECISION,
+    indice      DOUBLE PRECISION,
+    grado       TEXT NOT NULL,            -- Muy bajo, Bajo, Medio, Alto, Muy alto
+    indicadores JSONB NOT NULL,           -- los 11 del IMU, en %
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_marginacion_mun ON fuente_marginacion_ageb (cve_ent, cve_mun);
+
 CREATE TABLE IF NOT EXISTS fuente_rezago_social_ageb (
     cvegeo      TEXT PRIMARY KEY,
     cve_ent     TEXT NOT NULL,

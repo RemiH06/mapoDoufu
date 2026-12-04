@@ -497,3 +497,16 @@ Data México no respondió y no hay otra cifra publicada por municipio.
   mapo_core. Ahora cada una crea lo que usa (`esquema/01_geo.sql` y la migración
   `crear_postgis`). Sin despliegue automático: eso lo decide Remi.
 - **Contexto de demanda** en la cinta de transporte (`../producto/transporte.md`).
+
+## Marginación urbana de CONAPO y un error del papel de clima
+
+- La marginación urbana 2020 de CONAPO por AGEB va en la cédula de `/perfil`, en su propio
+  anexo junto al rezago social de CONEVAL (`../fuentes/marginacion-urbana.md`). El conteo
+  por grado del rezago se volvió `perfil.por_grado`, que usan los dos; en mapo, el anexo
+  es el componente `PerfilDocumentos.Grados`.
+- **Error encontrado en las capturas:** desde el papel "Clima y ambiente" (`a5f91ec`), en
+  celular los papeles de `/perfil` salían aplastados a una columna de unos 40 px. La causa:
+  `ambiente.css` le daba `grid-column: span 12` al papel también en celular, donde la
+  rejilla es de una columna, y eso creaba once columnas implícitas. Las capturas de ese
+  día solo miraban el papel nuevo. Lección: al agregar un papel, capturar también los de
+  al lado.

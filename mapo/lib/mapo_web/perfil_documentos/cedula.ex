@@ -8,6 +8,8 @@ defmodule MapoWeb.PerfilDocumentos.Cedula do
   import MapoWeb.Cifras
   import MapoWeb.PerfilDocumentos
 
+  alias MapoWeb.PerfilDocumentos.Grados
+
   attr :perfil, :map, required: true
   slot :inner_block
 
@@ -49,29 +51,26 @@ defmodule MapoWeb.PerfilDocumentos.Cedula do
 
       <p class="fuente">INEGI · Censo de Población y Vivienda 2020</p>
 
-      <section :if={@r} class="anexo" aria-labelledby="t-rezago">
-        <h3 id="t-rezago">Rezago social por AGEB urbana</h3>
-
-        <%= if @r["grados"] do %>
-          <.tramos
-            partes={
-              for g <- @r["grados"],
-                  do:
-                    {g["grado"], g["personas"],
-                     "#{if g["personas"], do: "#{personas(@d, g["personas"])} personas en "}#{cifra(g["agebs"])} AGEB"}
-            }
-            orden={["Muy bajo", "Bajo", "Medio", "Alto", "Muy alto"]}
-            etiqueta="Personas por grado de rezago social"
-          />
-          <p class="falta">
-            Grado de CONEVAL con 17 indicadores del censo 2020; no mide pobreza ni ingreso. Solo AGEB urbanas: la gente del campo no entra.
-          </p>
-        <% else %>
-          <p class="falta">CONEVAL no publica AGEB urbanas de esta zona.</p>
-        <% end %>
-
-        <p class="fuente">CONEVAL · Grado de Rezago Social 2020</p>
-      </section>
+      <Grados.grados
+        id="rezago"
+        titulo="Rezago social por AGEB urbana"
+        datos={@r}
+        d={@d}
+        etiqueta="Personas por grado de rezago social"
+        nota="Grado de CONEVAL con 17 indicadores del censo 2020; no mide pobreza ni ingreso. Solo AGEB urbanas: la gente del campo no entra."
+        sin="CONEVAL no publica AGEB urbanas de esta zona."
+        fuente="CONEVAL · Grado de Rezago Social 2020"
+      />
+      <Grados.grados
+        id="marginacion"
+        titulo="Marginación urbana por AGEB"
+        datos={@perfil["marginacion"]}
+        d={@d}
+        etiqueta="Personas por grado de marginación urbana"
+        nota="Grado de CONAPO con 11 indicadores del censo 2020 (educación, salud, vivienda, bienes); no se suma ni se promedia con el rezago social. Solo AGEB urbanas."
+        sin="CONAPO no publica AGEB urbanas de esta zona."
+        fuente="CONAPO · Índice de marginación urbana 2020"
+      />
       {render_slot(@inner_block)}
     </article>
     """
@@ -134,9 +133,6 @@ defmodule MapoWeb.PerfilDocumentos.Cedula do
 
   defp ancho(_v, maximo) when maximo <= 0, do: 0
   defp ancho(v, maximo), do: Float.round(v / maximo * 100, 1)
-
-  defp personas(%{"estimada" => true}, n), do: aprox(n)
-  defp personas(_d, n), do: cifra(round(n))
 
   defp anios(nil), do: "sin dato"
   defp anios(v), do: "#{cifra(v / 1, 1)} años"

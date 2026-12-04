@@ -12,7 +12,7 @@ Guadalajara entero, no de la zona").
 
 | Documento | Fuente | Nivel más fino |
 |---|---|---|
-| Población | Censo 2020, rezago social de CONEVAL | la zona |
+| Población | Censo 2020, rezago social de CONEVAL, marginación urbana de CONAPO | la zona |
 | Vivienda | Censo 2020, precio de oferta del IIEG | la zona; propias y rentadas (Intercensal 2025), el municipio |
 | Servicios a pie | Minutos de [accesibilidad.md](accesibilidad.md); cómo llega la gente al trabajo (Intercensal 2025) | la zona; el traslado, el municipio |
 | Negocios | DENUE | la zona; Censos Económicos, el municipio |

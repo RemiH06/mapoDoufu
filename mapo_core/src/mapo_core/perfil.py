@@ -18,7 +18,7 @@ import json
 
 from psycopg.rows import dict_row
 
-from mapo_core import accesibilidad, cngmd, consultas, efipem, eic2025, imss_asegurados, rezago_social
+from mapo_core import accesibilidad, cngmd, consultas, efipem, eic2025, imss_asegurados, marginacion_urbana, rezago_social
 from mapo_core import zona as zona_comun
 from mapo_core.enigh_resumen import DIAS_POR_TRIMESTRE, _percentil_ponderado, _promedio_ponderado
 
@@ -374,19 +374,18 @@ def servicios(lugares: list[dict], minutos: dict[str, dict]) -> list[dict]:
     return salida
 
 
-async def rezago(conn, lugares: list[dict] | None, muns: list[str]) -> dict | None:
-    """Grado de rezago social por AGEB urbana; con `lugares`, la gente de cada AGEB va
-    repartida con su peso."""
-    if not await filas_de(conn, "SELECT 1 AS x FROM fuente_rezago_social_ageb LIMIT 1"):
+async def por_grado(conn, tabla: str, grados: tuple, lugares: list[dict] | None, muns: list[str]) -> dict | None:
+    """Gente y AGEB urbanas por grado; con `lugares`, cada AGEB con su peso. `tabla`: constante, no del usuario."""
+    if not await filas_de(conn, f"SELECT 1 AS x FROM {tabla} LIMIT 1"):
         return None
     por: dict = {}
     if lugares is None:
-        for f in await filas_de(conn, "SELECT grado, count(*) AS n, sum(pobtot) AS p FROM fuente_rezago_social_ageb"
+        for f in await filas_de(conn, f"SELECT grado, count(*) AS n, sum(pobtot) AS p FROM {tabla}"
                                       f" WHERE {por_clave()} GROUP BY grado", params_muns(muns)):
             por[f["grado"]] = (f["n"], f["p"])
     else:
         pesos = {u["clave"]: u["peso"] for u in lugares if u["tipo"] == "ageb" and u["peso"] >= BORDE}
-        for f in await filas_de(conn, "SELECT cvegeo, grado, pobtot FROM fuente_rezago_social_ageb"
+        for f in await filas_de(conn, f"SELECT cvegeo, grado, pobtot FROM {tabla}"
                                       " WHERE cvegeo = ANY(%(c)s)", {"c": list(pesos)}):
             n, p = por.get(f["grado"], (0, None))
             if f["pobtot"] is not None:
@@ -396,7 +395,7 @@ async def rezago(conn, lugares: list[dict] | None, muns: list[str]) -> dict | No
         return {"sin_dato": True}
     # Sin personas: INEGI reserva la población de todas las AGEB de ese grado.
     return {"anio": 2020, "grados": [{"grado": g, "agebs": por[g][0], "personas": redondo(por[g][1], 0)}
-                                     for g in rezago_social.GRADOS if g in por]}
+                                     for g in grados if g in por]}
 
 
 # ---------------------------------------------------------------- documentos por municipio
@@ -627,14 +626,15 @@ async def perfil(pool, z: dict) -> dict | None:
         if viv is not None:
             viv["precio"] = await _precio_enteros(conn, muns) if entera else await precio_oferta(conn, b["lugares"])
             viv["tenencia"] = await eic2025.tenencia(conn, resuelta["municipios"])
-        # Los delitos son de los municipios: su tasa va sobre la gente de los municipios.
-        de_muns = b["lugares"] if entera else await lugares_enteros(conn, muns)
+        de_muns = b["lugares"] if entera else await lugares_enteros(conn, muns)  # la tasa de delitos va sobre ellos
+        de_agebs = None if entera else b["lugares"]
         salida = {
             "zona": {**resuelta, "entera": entera},
             "agebs": sum(u["tipo"] == "ageb" and u["peso"] >= BORDE for u in b["lugares"]),
             "localidades": sum(u["tipo"] == "localidad" for u in b["lugares"]),
             "demografia": demografia(censo, b["km2"], entera),
-            "rezago_social": await rezago(conn, None if entera else b["lugares"], muns),
+            "rezago_social": await por_grado(conn, "fuente_rezago_social_ageb", rezago_social.GRADOS, de_agebs, muns),
+            "marginacion": await por_grado(conn, "fuente_marginacion_ageb", marginacion_urbana.GRADOS, de_agebs, muns),
             "vivienda": viv,
             "servicios": b["servicios"],
             "comercio": await negocios(conn, z, muns, entera),

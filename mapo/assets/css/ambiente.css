@@ -215,6 +215,11 @@
   }
 
   @media (max-width: 760px) {
+    /* Una sola columna en celular: con span 12 la rejilla creaba columnas implícitas y
+       aplastaba los demás papeles (2026-12-04). */
+    .d-ambiente {
+      grid-column: 1 / -1;
+    }
     .bitacora {
       grid-template-columns: minmax(0, 1fr);
     }
