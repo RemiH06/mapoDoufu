@@ -241,6 +241,41 @@ CREATE TABLE IF NOT EXISTS fuente_era5_mensual (
     PRIMARY KEY (nivel, clave, variable, anio, mes)
 );
 
+-- Climas 1902-2011 de INEGI (rásters a 250 m) resumidos por estado y municipio
+-- (docs/fuentes/inegi-climas.md). Continuas: valor (promedio), mínimo y máximo de los
+-- pixeles de la zona. Categóricas: clases, la parte de la zona en cada una (%).
+CREATE TABLE IF NOT EXISTS fuente_inegi_climas (
+    nivel       TEXT NOT NULL,
+    clave       TEXT NOT NULL,
+    variable    TEXT NOT NULL,
+    valor       DOUBLE PRECISION,
+    minimo      DOUBLE PRECISION,
+    maximo      DOUBLE PRECISION,
+    clases      JSONB,
+    celdas      INTEGER NOT NULL,           -- pixeles con centro dentro; 0 si se tomó el más cercano
+    actualizado TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (nivel, clave, variable)
+);
+
+-- Índices de extremos climáticos de INEGI por estación (ETCCDI), un renglón por estación e
+-- índice, con su promedio anual y su tendencia en el periodo de registro.
+CREATE TABLE IF NOT EXISTS fuente_inegi_extremos (
+    estacion        TEXT NOT NULL,
+    nombre          TEXT,
+    inicio          INTEGER,
+    fin             INTEGER,
+    anios           INTEGER,                -- años con dato del índice
+    indice          TEXT NOT NULL,          -- su25, tr20, wsdi, fdo, cdd, r20mm, prcptot
+    promedio        DOUBLE PRECISION,
+    tendencia_anual DOUBLE PRECISION,       -- cambio por año
+    cambio_periodo  DOUBLE PRECISION,       -- cambio en todo el registro
+    significativa   BOOLEAN,                -- prueba t de INEGI al 95 %
+    geom            geometry(Point, 4326) NOT NULL,
+    actualizado     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (estacion, indice)
+);
+CREATE INDEX IF NOT EXISTS idx_inegi_extremos_geom ON fuente_inegi_extremos USING gist (geom);
+
 CREATE TABLE IF NOT EXISTS fuente_era5_hora (
     nivel       TEXT NOT NULL,
     clave       TEXT NOT NULL,

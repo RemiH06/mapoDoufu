@@ -517,7 +517,8 @@ AMBIENTALES = {
     "anp": ("ambiental_territorio", "cargar_anp"), "sep": ("sep_escuelas", "cargar"),
     "sequia": ("ambiental_municipal", "cargar_sequia"),
     "defunciones": ("ambiental_municipal", "cargar_defunciones"), "morbilidad": ("morbilidad", "cargar"),
-    "sinaica": ("sinaica", "cargar"), "era5": ("era5", "cargar"), "ciclones": ("ciclones", "cargar"),
+    "sinaica": ("sinaica", "cargar"), "era5": ("era5", "cargar"), "inegi_climas": ("inegi_climas", "cargar"),
+    "inegi_extremos": ("inegi_extremos", "cargar"), "ciclones": ("ciclones", "cargar"),
 }
 
 

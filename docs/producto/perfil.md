@@ -92,7 +92,12 @@ con otro en un puntaje.
 1. **Clima de referencia** (`../fuentes/inegi-tematico.md`): clima de Köppen-García, humedad
    del suelo, canícula, relieve (provincia, subprovincia y topoformas) con la parte de la
    zona en cada uno, y el rango de isoyetas, isotermas y evapotranspiración que la cruzan
-   (si ninguna, la más cercana y a cuántos km). Escala 1:1 000 000, de 2003 a 2008.
+   (si ninguna, la más cercana y a cuántos km). Escala 1:1 000 000, de 2003 a 2008. Debajo,
+   las normales 1902-2011 de INEGI de los municipios o del estado (temperatura media, del
+   mes más cálido y del más frío, lluvia y sus meses, época de lluvias, oscilación) y los
+   extremos de las dos estaciones del SMN de registro más largo dentro de la zona o a menos
+   de 10 km: días de calor, noches cálidas, heladas, rachas secas, lluvia intensa, con su
+   cambio en el registro y la prueba de INEGI (`../fuentes/inegi-climas.md`).
 2. **El año, mes por mes** (`../fuentes/era5.md`): climograma de 1995 a 2024 y dos tiras de
    años (temperatura y lluvia contra el promedio). De los municipios de la zona si todos
    tienen ERA5; si no, de su estado. Siempre lleva el sesgo de la lluvia de cada estado

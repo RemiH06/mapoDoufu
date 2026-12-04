@@ -120,3 +120,52 @@ async def test_renameca_con_limites_y_cloracion_por_municipio(conn):
         " ('cloracion', 'municipio', '99001', 'Prueba', 2010, 'eficiencia_cloracion_pct', 80, '{}'),"
         " ('cloracion', 'municipio', '99001', 'Prueba', 2023, 'eficiencia_cloracion_pct', 95, '{}')")
     assert await agua.cloracion(conn, ["99001"]) == [{"cvegeo": "99001", "nombre": "Prueba", "2010": 80, "2023": 95}]
+
+
+def test_resumen_de_un_raster_continuo_y_categorico():
+    import numpy as np
+
+    from mapo_core import inegi_climas
+
+    assert inegi_climas.resumen(np.array([19.0, 21.0, 20.0]), None) == {
+        "valor": 20.0, "minimo": 19.0, "maximo": 21.0, "clases": None, "celdas": 3}
+    meses = inegi_climas.VARIABLES["mes_calido"][1]
+    assert inegi_climas.resumen(np.array([5, 5, 5, 6]), meses)["clases"] == {"mayo": 75.0, "junio": 25.0}
+    assert inegi_climas.resumen(np.array([]), None) is None
+
+
+def test_tendencia_solo_si_el_indice_pasa_lo_suficiente():
+    from mapo_core.ambiente_inegi import tendencia
+
+    assert tendencia("tr20", 0.9, 0.9, True) is None  # casi nunca hay noches de 20 °C
+    assert tendencia("su25", 361.0, -1.4, True) is None  # casi todos los días pasan de 25 °C
+    assert tendencia("su25", 298.0, -52.0, False) == "no significativa"
+    assert tendencia("cdd", 101.0, -5.5, True) == "significativa"
+    assert tendencia("prcptot", 30.0, 5.0, True) is None
+
+
+async def test_normales_de_varios_municipios_pesadas_por_pixeles(conn):
+    from mapo_core.ambiente_inegi import normales
+
+    await conn.execute(
+        "INSERT INTO fuente_inegi_climas (nivel, clave, variable, valor, minimo, maximo, clases, celdas) VALUES"
+        " ('municipio', '99001', 'temperatura_media', 20, 19, 21, NULL, 300),"
+        " ('municipio', '99002', 'temperatura_media', 24, 23, 26, NULL, 100),"
+        " ('municipio', '99001', 'mes_calido', NULL, NULL, NULL, '{\"mayo\": 100}', 300),"
+        " ('municipio', '99002', 'mes_calido', NULL, NULL, NULL, '{\"junio\": 100}', 100)")
+    n = await normales(conn, {"nivel": "municipio", "claves": ["99001", "99002"]})
+    assert n["temperatura_media"] == {"valor": 21.0, "minimo": 19.0, "maximo": 26.0}
+    assert n["mes_calido"] == {"clases": [["mayo", 75.0], ["junio", 25.0]]}
+
+
+async def test_extremos_de_las_estaciones_cercanas_de_registro_mas_largo(conn):
+    from mapo_core.ambiente_inegi import extremos
+
+    for estacion, inicio, lon in (("E1", 1930, -105.0), ("E2", 1980, -105.01), ("E3", 1920, -104.5)):
+        await conn.execute(
+            "INSERT INTO fuente_inegi_extremos (estacion, nombre, inicio, fin, anios, indice, promedio, tendencia_anual,"
+            " cambio_periodo, significativa, geom) VALUES (%s, %s, %s, 2010, 40, 'su25', 300, -0.5, -40, false,"
+            " ST_SetSRID(ST_MakePoint(%s, 20), 4326))", (estacion, f"Estación {estacion}", inicio, lon))
+    e = await extremos(conn, CIRCULO)
+    assert [s["nombre"] for s in e] == ["Estación E1", "Estación E2"]  # E3 queda a 50 km
+    assert e[0]["indices"]["su25"] == {"promedio": 300, "cambio": -40, "tendencia": "no significativa"}

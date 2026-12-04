@@ -14,6 +14,7 @@ defmodule MapoWeb.PerfilDocumentos.Bitacora do
   import MapoWeb.PerfilDocumentos, only: [nivel: 1]
 
   alias MapoWeb.PerfilDocumentos.BitacoraGraficas, as: G
+  alias MapoWeb.PerfilDocumentos.BitacoraNormales
 
   @c3s "Copernicus Climate Change Service"
   @refs %{
@@ -94,7 +95,7 @@ defmodule MapoWeb.PerfilDocumentos.Bitacora do
           </p>
         <% true -> %>
           <div class="bitacora">
-            <.clima c={@a["clima"]} />
+            <.clima c={@a["clima"]} perfil={@perfil} de={@a["era5"]["nivel"]} />
             <G.era5 e={@a["era5"]} perfil={@perfil} />
             <G.viento v={@a["era5"]["viento"]} t={@a["era5"]["temperatura_hora"]} />
             <.aire aire={@a["aire"]} />
@@ -107,6 +108,8 @@ defmodule MapoWeb.PerfilDocumentos.Bitacora do
   end
 
   attr :c, :map, required: true
+  attr :perfil, :map, required: true
+  attr :de, :string, default: "estado"
 
   defp clima(assigns) do
     assigns = assign(assigns, renglones: renglones(assigns.c))
@@ -124,6 +127,8 @@ defmodule MapoWeb.PerfilDocumentos.Bitacora do
       <p class="fuente">
         INEGI · climas de Köppen modificados por García, humedad del suelo, isoyetas e isotermas, fisiografía. El clima de referencia, no el de los últimos años.
       </p>
+      <BitacoraNormales.normales n={@c["normales"]} perfil={@perfil} de={@de} />
+      <BitacoraNormales.extremos e={@c["extremos"] || []} />
     </section>
     """
   end

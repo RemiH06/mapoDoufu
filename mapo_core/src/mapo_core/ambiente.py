@@ -5,6 +5,7 @@ su fuente y su nivel; ninguno se resume en un puntaje."""
 
 from mapo_core import ambiente_agua as agua
 from mapo_core import ambiente_era5 as era5
+from mapo_core import ambiente_inegi as inegi
 from mapo_core import zona as zona_comun
 from mapo_core.perfil import ENTEROS, ConsultaInvalida, filas_de
 
@@ -79,7 +80,8 @@ async def ambiente(pool, z: dict) -> dict | None:
         f = await era5.fuente(conn, z["tipo"], muns, estados)
         return {
             "zona": {"clave": resuelta["clave"], "nombre": resuelta["nombre"], "estados": estados},
-            "clima": await clima_inegi(conn, z),
+            "clima": {**await clima_inegi(conn, z), "normales": await inegi.normales(conn, f),
+                      "extremos": await inegi.extremos(conn, z)},
             "era5": {**f, "mensual": await era5.mensual(conn, f), "viento": await era5.viento(conn, f, estados),
                      "temperatura_hora": await era5.temperatura_hora(conn, f, estados),
                      "sesgo": await era5.sesgo(conn, estados)},

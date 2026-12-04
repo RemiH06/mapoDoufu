@@ -48,6 +48,37 @@ defmodule MapoWeb.PerfilLive.AmbienteTest do
             %{"clave" => "X", "nombre" => "EJE NEOVOLCÁNICO", "pct" => 100.0}
           ],
           "canicula_pct" => 0,
+          "normales" => %{
+            "temperatura_media" => %{"valor" => 20.4, "minimo" => 19.6, "maximo" => 23.8},
+            "temperatura_mes_calido" => %{"valor" => 24.1},
+            "temperatura_mes_frio" => %{"valor" => 16.3},
+            "lluvia_anual" => %{"valor" => 928.5, "minimo" => 857.0, "maximo" => 970.0},
+            "lluvia_mes_lluvioso" => %{"valor" => 250.2},
+            "lluvia_mes_seco" => %{"valor" => 5.1},
+            "lluvia_invernal" => %{"valor" => 3.1},
+            "mes_calido" => %{"clases" => [["mayo", 100.0]]},
+            "mes_frio" => %{"clases" => [["enero", 100.0]]},
+            "mes_lluvioso" => %{"clases" => [["julio", 60.0], ["agosto", 40.0]]},
+            "mes_seco" => %{"clases" => [["marzo", 97.6], ["febrero", 2.4]]},
+            "epoca_lluvias" => %{"clases" => [["verano", 100.0]]},
+            "oscilacion" => %{"clases" => [["extremoso", 100.0]]}
+          },
+          "extremos" => [
+            %{
+              "nombre" => "Guadalajara DGE",
+              "inicio" => 1934,
+              "fin" => 2010,
+              "km" => 0.0,
+              "indices" => %{
+                "su25" => %{
+                  "promedio" => 297.8,
+                  "cambio" => -52.0,
+                  "tendencia" => "no significativa"
+                },
+                "tr20" => %{"promedio" => 0.9, "cambio" => 0.9, "tendencia" => nil}
+              }
+            }
+          ],
           "lineas" => %{
             "isoyeta" => %{"desde" => 1000.0, "hasta" => 1000.0, "km" => 7.0, "unidad" => "mm"}
           }
@@ -172,6 +203,13 @@ defmodule MapoWeb.PerfilLive.AmbienteTest do
     assert html =~ "Eje neovolcánico"
     assert html =~ "cerca de 1,000 mm (la isoyeta más cercana, a 7 km)"
     assert html =~ "No: la sequía de medio verano"
+    # Normales de INEGI y extremos por estación.
+    assert html =~ "20.4 °C de media (de 19.6 a 23.8 °C en la zona)"
+    assert html =~ "el mes más lluvioso, julio o agosto (250 mm), y el más seco, marzo (5 mm)"
+    assert html =~ "lluvias de verano; extremoso"
+    assert html =~ "Guadalajara DGE"
+    assert html =~ "-52, no significativa"
+    assert html =~ "sin tendencia"
     # Climograma y tiras, con su texto para lector de pantalla.
     assert html =~ ~s(class="temperatura")
     assert html =~ ~s(class="t-2") and html =~ ~s(class="p-3")

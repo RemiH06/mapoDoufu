@@ -63,6 +63,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [ciclones.md](fuentes/ciclones.md): trayectorias de los ciclones del Atlántico y del Pacífico (HURDAT2 de NOAA) cada 6 horas, con categoría y toque en tierra.
 - [inegi-tematico.md](fuentes/inegi-tematico.md): climas (Köppen-García, humedad del suelo, isotermas, isoyetas) y fisiografía (provincias, subprovincias, topoformas) de INEGI a 1:1 000 000.
 - [sina.md](fuentes/sina.md): tablas del SINA de Conagua bajadas a mano: agua renovable, grado de presión, disponibilidad por cuenca, riego, precipitación por región, cloración por municipio y emergencias hidroecológicas.
+- [inegi-climas.md](fuentes/inegi-climas.md): normales de Climas 1902-2011 de INEGI (rásters a 250 m, resumidos por estado y municipio) e índices de extremos climáticos de 1,494 estaciones del SMN con su tendencia.
 - [era5.md](fuentes/era5.md): temperatura, lluvia y viento de ERA5 (Copernicus) por estado y municipio, mes a mes desde 1995 y por hora del día, con su sesgo medido contra el SINA.
 - [sinaica.md](fuentes/sinaica.md): calidad del aire de las estaciones de SINAICA, datos horarios crudos resumidos por día, con su unidad y sin índice; cómo se bajan sin descarga masiva.
 - [sep.md](fuentes/sep.md): escuelas del Catálogo de Centros de Trabajo de la SEP con su punto, nivel y turnos, también las del campo; destino de las escuelas en `/accesibilidad`, validado contra Principales cifras.

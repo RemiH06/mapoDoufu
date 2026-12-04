@@ -185,6 +185,19 @@
   #amb-salud td:first-child {
     padding-left: 0;
   }
+  .libro.extremos th small,
+  .libro.extremos td small {
+    display: block;
+    font-size: 11px;
+    color: var(--text2);
+    white-space: normal;
+  }
+  .libro.extremos td:first-child {
+    padding-left: 0;
+  }
+  .libro.extremos td {
+    vertical-align: top;
+  }
   .libro.aire td {
     vertical-align: top;
   }

@@ -451,3 +451,13 @@ De 17 a 6 s en Jalisco: lo que cae entero dentro de la zona solo se mide, una zo
 1,000 km² se simplifica a unos 200 m antes de cortar (mismos porcentajes a dos decimales,
 porque los mapas de INEGI son a 1:1 000 000) y la distancia a las estaciones se mide contra
 los pedazos de la zona. Las zonas chicas no cambian (`../producto/perfil.md`, "Tiempos").
+
+## Normales 1902-2011 y extremos climáticos de INEGI
+
+Los dos crudos de clima que faltaban (`../fuentes/inegi-climas.md`). Los climas 1902-2011
+son GeoTIFF nacionales a 250 m: como Mapo no sirve rásteres públicos, se guardan sus
+resúmenes por estado y municipio (15 variables). Los extremos son 1,494 estaciones con
+siete índices anuales y su tendencia. Los dos van en el clima de referencia del papel
+"Clima y ambiente". Hallazgos: el `P_VAL` de INEGI no es un valor p sino el estadístico de
+la prueba; y la significancia sale en índices casi nulos o saturados, así que en pantalla
+esos no llevan tendencia.
