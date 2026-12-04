@@ -155,8 +155,10 @@ texto), autor largo (para BibTeX), año comprobado o `nil`, título y liga.
 | `shf` | Sociedad Hipotecaria Federal | s. f. | API del SNIIV |
 | `iieg` | IIEG | 2024 | Página del sector inmobiliario |
 | `osm` | Colaboradores de OpenStreetMap | s. f. | Página de derechos (ODbL) |
-| `renameca`, `repda`, `acuiferos` | Conagua | s. f.; 2023 los acuíferos (DOF) | sin liga |
-| `retc` | SEMARNAT | s. f. | sin liga |
+| `renameca` | Conagua | s. f. | sin liga (dos archivos: superficial y subterránea) |
+| `repda` | Conagua | s. f. | Zip de concesiones de los datos abiertos de Conagua |
+| `acuiferos` | Conagua | 2023 (DOF) | Zip de disponibilidad de los datos abiertos de Conagua |
+| `retc` | SEMARNAT | s. f. | Zip del RETC 2004-2022 en SINAT |
 | `firms` | NASA FIRMS | s. f. | Sitio de FIRMS |
 | `sequia` | SMN, Conagua | s. f. | Monitor de Sequía |
 | `anp`, `uso_suelo` | CONANP, INEGI (copias de CONABIO) | s. f. | Geoportal de CONABIO |
@@ -175,8 +177,10 @@ Las ligas de la sesión 32 se comprobaron el 2026-12-01 por el título de cada
 página; la del IMSS responde 503 a los programas (bloquea clientes que no son
 navegador), pero es la raíz de las descargas que usa Mapo.
 
-Las ligas "sin liga" son de crudos bajados a mano (`docs/fuentes/`): ponerlas
-cuando se confirme la página estable de cada una.
+Las ligas de REPDA, acuíferos y RETC (2026-12-04) son las de `scripts/crudos-ambientales.tsv`,
+de donde se bajaron los archivos que usa Mapo. Siguen sin liga la RENAMECA (son dos archivos)
+y lo que se bajó a mano de páginas de INEGI y del SINA que no dan ligas fijas: climas,
+fenómenos geológicos, extremos, normales del SINA. Ponerlas cuando haya una página estable.
 
 ## Límites
 

@@ -110,7 +110,7 @@ defmodule MapoWeb.Cita do
       autor_largo: "Comisión Nacional del Agua",
       anio: nil,
       titulo: "Registro Público de Derechos de Agua (REPDA): permisos de descarga",
-      url: nil
+      url: "https://datos.conagua.gob.mx/docs/DatosAbiertos/Otorgamiento_de_Concesiones.zip"
     },
     "retc" => %{
       clave: "semarnat_retc",
@@ -118,7 +118,7 @@ defmodule MapoWeb.Cita do
       autor_largo: "Secretaría de Medio Ambiente y Recursos Naturales",
       anio: nil,
       titulo: "Registro de Emisiones y Transferencia de Contaminantes (RETC)",
-      url: nil
+      url: "http://sinat.semarnat.gob.mx/retc/retc/RETC_2004-2022.zip"
     },
     "firms" => %{
       clave: "nasa_firms",
@@ -135,7 +135,7 @@ defmodule MapoWeb.Cita do
       anio: "2023",
       titulo:
         "Disponibilidad media anual de agua en los acuíferos (DOF del 9 de noviembre de 2023)",
-      url: nil
+      url: "https://datos.conagua.gob.mx/docs/DatosAbiertos/Acuiferos_Disponibilidad_09-11-2023.zip"
     },
     "sequia" => %{
       clave: "smn_sequia",

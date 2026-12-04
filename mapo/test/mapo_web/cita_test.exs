@@ -28,10 +28,10 @@ defmodule MapoWeb.CitaTest do
   end
 
   test "sin año comprobado no se inventa uno, y sin liga no se pone" do
-    c = Cita.armar("repda", hoy: @hoy)
+    c = Cita.armar("renameca", hoy: @hoy)
 
     assert c.apa ==
-             "Conagua. (s. f.). Registro Público de Derechos de Agua (REPDA): permisos de descarga " <>
+             "Conagua. (s. f.). Red Nacional de Medición de la Calidad del Agua (RENAMECA) " <>
                "[Conjunto de datos]. Procesado por Mapo. Consultado el 21 de noviembre de 2026."
 
     assert c.bibtex =~ "year = {s. f.}"
