@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg_pool import AsyncConnectionPool
 
-from mapo_core import transporte
+from mapo_core import eic2025, transporte
 from mapo_core.db import get_pool
 from mapo_core.rutas.comun import zona_de
 
@@ -28,4 +28,8 @@ async def transporte_zona(
         raise HTTPException(422, str(exc)) from None
     if resultado is None:
         raise HTTPException(404, "la zona no toca nada cargado en Mapo")
+    # Contexto de demanda (docs/producto/transporte.md): cómo llega la gente al trabajo en
+    # cada municipio de la zona, de la Intercensal 2025. Hasta 12 municipios.
+    async with pool.connection() as conn:
+        resultado["demanda"] = await eic2025.movilidad(conn, resultado["zona"]["municipios"])
     return resultado

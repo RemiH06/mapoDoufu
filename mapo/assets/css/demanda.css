@@ -1,0 +1,36 @@
+/* El contexto de demanda en la cinta de "Transporte público" (/mapa, sesión 32,
+   docs/producto/transporte.md). Va aparte de mapa.css, que está en su tope. */
+
+@layer components {
+  .cinta-demanda {
+    margin-top: 10px;
+  }
+  .cinta-demanda table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  .cinta-demanda th {
+    font-family: var(--cond);
+    font-weight: 500;
+    color: var(--text2);
+    text-align: left;
+    padding: 0 0 2px;
+  }
+  .cinta-demanda td {
+    padding: 2px 0;
+    border-top: 1px dotted var(--line);
+  }
+  .cinta-demanda .num {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    padding-left: 10px;
+    white-space: nowrap;
+  }
+  .cinta-demanda-nota {
+    font-size: 12px;
+    color: var(--text2);
+  }
+}

@@ -210,6 +210,27 @@ dc.sh exec -T mapo_core ruff check src tests   # pip install ruff si la imagen e
 
 Credo y ruff están en modo aviso hasta fijar los umbrales definitivos.
 
+## Integración continua
+
+`.github/workflows/ci.yml` (2026-12-04) corre en GitHub Actions, en cada push a `master` y
+en cada PR, dos jobs con su propio PostGIS (`postgis/postgis:16-3.4-alpine`, la imagen de
+producción):
+
+- **mapo:** en `elixir:1.17-slim`, `mix precommit` y `mix format --check-formatted`
+  (`precommit` formatea en vez de fallar).
+- **mapo_core:** Python 3.12 con las versiones de `uv.lock` (como la imagen), `pytest` y
+  `ruff check` en modo aviso.
+
+Solo pruebas: no despliega ni mueve ramas, y no lleva secretos. Las acciones son solo de
+GitHub, fijadas por SHA. El paso siguiente sería el despliegue por jalado de Bakery (un job
+que adelanta la rama `verde` y `cd.sh` en Pixilate), que implica decidir cómo se trabaja
+con ramas: queda para Remi.
+
+Montarlo destapó una dependencia escondida: `mapo_core` usaba `unaccent`, que solo creaba
+una migración de mapo; en una base limpia no existía. Ahora la crea `esquema/01_geo.sql`.
+Las pruebas siguen corriéndose en Pixilate antes de cada commit: el CI es la red, no el
+primer aviso.
+
 ## Revisar el diseño con capturas
 
 Tests verdes no bastan para pantallas con plano. `scripts/capturas/` recorre

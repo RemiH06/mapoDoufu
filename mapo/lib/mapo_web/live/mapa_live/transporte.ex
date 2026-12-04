@@ -99,6 +99,10 @@ defmodule MapoWeb.MapaLive.Transporte do
         </ul>
     <% end %>
 
+    <MapoWeb.MapaLive.Demanda.demanda
+      :if={@meta && @meta["demanda"] not in [nil, []]}
+      filas={@meta["demanda"]}
+    />
     <ul :if={@meta && @meta["feeds"] != []} class="cinta-fuentes">
       <li :for={f <- @meta["feeds"]}>
         <b>{f["productor"]}</b>: {f["titulo"]}. {licencia_feed(f)}<span :if={f["fecha_ref"]}>; frecuencias del {f[

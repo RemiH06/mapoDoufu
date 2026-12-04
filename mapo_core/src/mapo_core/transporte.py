@@ -773,7 +773,7 @@ async def zona(pool: AsyncConnectionPool, z: dict) -> dict | None:
         f["licencia_url"] = LICENCIAS.get(f["licencia"]) if f["licencia"] else None
         f["padron"] = padron_zmg() if con_padron and f["feed"] == PADRON_ZMG["feed"] else None
     return {
-        "zona": {"clave": resuelta["clave"], "nombre": resuelta["nombre"]},
+        "zona": {k: resuelta[k] for k in ("clave", "nombre", "municipios")},
         "origen": OSM if de_osm else "gtfs",
         "rutas": {"type": "FeatureCollection", "features": features},
         "paradas": paradas_gj,
