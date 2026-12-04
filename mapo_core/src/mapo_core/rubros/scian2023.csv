@@ -39,7 +39,7 @@ codigo,nivel,nombre,trilateral
 111219,clase,Cultivo de otras hortalizas,no
 1113,rama,Cultivo de frutales y nueces,si
 11131,subrama,Cultivo de naranja,si
-111310,clase,"Cultivo de naranja .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+111310,clase,Cultivo de naranja,no
 11132,subrama,Cultivo de otros cítricos,si
 111321,clase,Cultivo de limón,no
 111329,clase,Cultivo de otros cítricos,no
@@ -78,7 +78,7 @@ codigo,nivel,nombre,trilateral
 111941,clase,Cultivo de alfalfa,no
 111942,clase,Cultivo de pastos,no
 11199,subrama,Otros cultivos,si
-111991,clase,"Cultivo de agaves alcoholeros .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+111991,clase,Cultivo de agaves alcoholeros,no
 111992,clase,Cultivo de cacahuate,no
 111993,clase,Actividades agrícolas combinadas con explotación de animales,no
 111994,clase,Actividades agrícolas combinadas con aprovechamiento forestal,no
@@ -118,7 +118,7 @@ codigo,nivel,nombre,trilateral
 11251,subrama,Acuicultura,si
 112513,clase,Camaronicultura y acuicultura de otros crustáceos en agua salada,no
 112514,clase,Camaronicultura y acuicultura de otros crustáceos en agua dulce,no
-112515,clase,"Piscicultura en agua dulce .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+112515,clase,Piscicultura en agua dulce,no
 112516,clase,Piscicultura en agua salada,no
 112519,clase,Otra acuicultura,no
 1129,rama,Explotación de otros animales,si
@@ -156,7 +156,7 @@ codigo,nivel,nombre,trilateral
 1151,rama,Servicios relacionados con la agricultura,si
 11511,subrama,Servicios relacionados con la agricultura,si
 115111,clase,Servicios de fumigación agrícola,no
-115112,clase,"Despepite de algodón .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+115112,clase,Despepite de algodón,no
 115113,clase,Beneficio de productos agrícolas,no
 115119,clase,Otros servicios relacionados con la agricultura,no
 1152,rama,Servicios relacionados con la cría y explotación de animales,si
@@ -195,7 +195,7 @@ codigo,nivel,nombre,trilateral
 212312,clase,Minería de mármol,no
 212319,clase,Minería de otras piedras dimensionadas,no
 21232,subrama,"Minería de arena, grava, tezontle, tepetate, arcillas y de otros minerales refractarios",si
-212321,clase,"Minería de arena y grava para la construcción .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+212321,clase,Minería de arena y grava para la construcción,no
 212322,clase,Minería de tezontle y tepetate,no
 212323,clase,Minería de feldespato,no
 212324,clase,Minería de sílice,no
@@ -231,7 +231,7 @@ codigo,nivel,nombre,trilateral
 221123,clase,Comercialización de energía eléctrica,no
 2212,rama,Suministro de gas natural por ductos al consumidor final,si
 22121,subrama,Suministro de gas natural por ductos al consumidor final,si
-221210,clase,"Suministro de gas natural por ductos al consumidor final .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+221210,clase,Suministro de gas natural por ductos al consumidor final,no
 2213,rama,"Captación, tratamiento y suministro de agua",si
 22131,subrama,"Captación, tratamiento y suministro de agua",no
 221311,clase,"Captación, tratamiento y suministro de agua realizados por el sector privado",no
@@ -265,7 +265,7 @@ codigo,nivel,nombre,trilateral
 237132,clase,Construcción de obras para telecomunicaciones,no
 237133,clase,Supervisión de construcción de obras de generación y conducción de energía eléctrica y de obras para telecomunicaciones,no
 2372,rama,División de terrenos y construcción de obras de urbanización,si
-23721,subrama,"División de terrenos y construcción de obras de urbanizaciónT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+23721,subrama,División de terrenos y construcción de obras de urbanización,si
 237211,clase,División de terrenos,no
 237212,clase,Construcción de obras de urbanización,no
 237213,clase,Supervisión de división de terrenos y de construcción de obras de urbanización,no
@@ -305,7 +305,7 @@ codigo,nivel,nombre,trilateral
 238311,clase,Colocación de muros falsos y aislamiento,no
 238312,clase,"Trabajos de enyesado, empastado y tiroleado",no
 23832,subrama,Trabajos de pintura y otros cubrimientos de paredes,si
-238320,clase,"Trabajos de pintura y otros cubrimientos de paredes .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+238320,clase,Trabajos de pintura y otros cubrimientos de paredes,no
 23833,subrama,Colocación de pisos flexibles y de madera,si
 238330,clase,Colocación de pisos flexibles y de madera,no
 23834,subrama,Colocación de pisos cerámicos y azulejos,si
@@ -343,7 +343,7 @@ codigo,nivel,nombre,trilateral
 31134,subrama,"Elaboración de dulces, chicles y productos de confitería que no sean de chocolate",si
 311340,clase,"Elaboración de dulces, chicles y productos de confitería que no sean de chocolate",no
 31135,subrama,Elaboración de chocolate y productos de chocolate,si
-311350,clase,"Elaboración de chocolate y productos de chocolate .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+311350,clase,Elaboración de chocolate y productos de chocolate,no
 3114,rama,"Conservación de frutas, verduras, guisos y otros alimentos preparados",si
 31141,subrama,"Congelación de frutas, verduras, guisos y otros alimentos preparados",si
 311411,clase,Congelación de frutas y verduras,no
@@ -382,7 +382,7 @@ codigo,nivel,nombre,trilateral
 311910,clase,Elaboración de botanas,no
 31192,subrama,Industrias del café y del té,si
 311921,clase,Beneficio del café,no
-311922,clase,"Elaboración de café tostado y molido destinado a unidades que lo comercializan .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+311922,clase,Elaboración de café tostado y molido destinado a unidades que lo comercializan,no
 311923,clase,Elaboración de café instantáneo,no
 311924,clase,Preparación y envasado de té,no
 31193,subrama,"Elaboración de concentrados, polvos, jarabes y esencias de sabor para bebidas",si
@@ -420,7 +420,7 @@ codigo,nivel,nombre,trilateral
 312222,clase,Elaboración de puros y otros productos de tabaco,no
 313,subsector,Fabricación de insumos textiles y acabado de textiles,si
 3131,rama,"Preparación e hilado de fibras textiles, y fabricación de hilos",si
-31311,subrama,"Preparación e hilado de fibras textiles, y fabricación de hilosT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+31311,subrama,"Preparación e hilado de fibras textiles, y fabricación de hilos",si
 313111,clase,Preparación e hilado de fibras duras naturales,no
 313112,clase,Preparación e hilado de fibras blandas naturales,no
 313113,clase,Fabricación de hilos para coser y bordar,no
@@ -458,7 +458,7 @@ codigo,nivel,nombre,trilateral
 31512,subrama,Fabricación de prendas de vestir de tejido de punto,si
 315121,clase,Fabricación de calcetines y medias de tejido de punto,no
 315122,clase,Fabricación de ropa interior de tejido de punto,no
-315123,clase,"Fabricación de ropa exterior de tejido de punto .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+315123,clase,Fabricación de ropa exterior de tejido de punto,no
 3152,rama,Confección de prendas de vestir,si
 31521,subrama,"Confección de prendas de vestir de cuero, piel y materiales sucedáneos",no
 315210,clase,"Confección de prendas de vestir de cuero, piel y materiales sucedáneos",no
@@ -496,7 +496,7 @@ codigo,nivel,nombre,trilateral
 321113,clase,Tratamiento de la madera y fabricación de postes y durmientes,no
 3212,rama,Fabricación de laminados y aglutinados de madera,si
 32121,subrama,Fabricación de laminados y aglutinados de madera,si
-321210,clase,"Fabricación de laminados y aglutinados de madera .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+321210,clase,Fabricación de laminados y aglutinados de madera,no
 3219,rama,Fabricación de otros productos de madera,si
 32191,subrama,Fabricación de productos de madera para la construcción,si
 321910,clase,Fabricación de productos de madera para la construcción,no
@@ -535,7 +535,7 @@ codigo,nivel,nombre,trilateral
 32312,subrama,Industrias conexas a la impresión,si
 323120,clase,Industrias conexas a la impresión,no
 324,subsector,Fabricación de productos derivados del petróleo y del carbón,si
-3241,rama,"Fabricación de productos derivados del petróleo y del carbónT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3241,rama,Fabricación de productos derivados del petróleo y del carbón,si
 32411,subrama,Refinación de petróleo,si
 324110,clase,Refinación de petróleo,no
 32412,subrama,Fabricación de productos de asfalto,si
@@ -574,7 +574,7 @@ codigo,nivel,nombre,trilateral
 32551,subrama,Fabricación de pinturas y recubrimientos,si
 325510,clase,Fabricación de pinturas y recubrimientos,no
 32552,subrama,Fabricación de adhesivos,si
-325520,clase,"Fabricación de adhesivos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+325520,clase,Fabricación de adhesivos,no
 3256,rama,"Fabricación de jabones, limpiadores y preparaciones de tocador",si
 32561,subrama,"Fabricación de jabones, limpiadores y dentífricos",si
 325610,clase,"Fabricación de jabones, limpiadores y dentífricos",no
@@ -614,7 +614,7 @@ codigo,nivel,nombre,trilateral
 3262,rama,Fabricación de productos de hule,si
 32621,subrama,Fabricación y revitalización de llantas,si
 326211,clase,Fabricación de llantas y cámaras,no
-326212,clase,"Revitalización de llantas .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+326212,clase,Revitalización de llantas,no
 32622,subrama,Fabricación de bandas y mangueras de hule y de plástico,si
 326220,clase,Fabricación de bandas y mangueras de hule y de plástico,no
 32629,subrama,Fabricación de otros productos de hule,si
@@ -654,7 +654,7 @@ codigo,nivel,nombre,trilateral
 327420,clase,Fabricación de yeso y productos de yeso,no
 3279,rama,Fabricación de otros productos a base de minerales no metálicos,si
 32791,subrama,Fabricación de productos abrasivos,si
-327910,clase,"Fabricación de productos abrasivos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+327910,clase,Fabricación de productos abrasivos,no
 32799,subrama,Fabricación de otros productos a base de minerales no metálicos,si
 327991,clase,Fabricación de productos a base de piedras de cantera,no
 327999,clase,Fabricación de otros productos a base de minerales no metálicos,no
@@ -693,7 +693,7 @@ codigo,nivel,nombre,trilateral
 33221,subrama,Fabricación de herramientas de mano sin motor y utensilios de cocina metálicos,si
 332211,clase,Fabricación de herramientas de mano metálicas sin motor,no
 332212,clase,Fabricación de utensilios de cocina metálicos,no
-3323,rama,"Fabricación de estructuras metálicas y productos de herreríaT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+3323,rama,Fabricación de estructuras metálicas y productos de herrería,si
 33231,subrama,Fabricación de estructuras metálicas,si
 332310,clase,Fabricación de estructuras metálicas,no
 33232,subrama,Fabricación de productos de herrería,si
@@ -733,7 +733,7 @@ codigo,nivel,nombre,trilateral
 33312,subrama,Fabricación de maquinaria y equipo para la construcción,si
 333120,clase,Fabricación de maquinaria y equipo para la construcción,no
 33313,subrama,Fabricación de maquinaria y equipo para la industria extractiva,si
-333130,clase,"Fabricación de maquinaria y equipo para la industria extractiva .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+333130,clase,Fabricación de maquinaria y equipo para la industria extractiva,no
 3332,rama,"Fabricación de maquinaria y equipo para las industrias manufactureras, excepto la metalmecánica",si
 33324,subrama,"Fabricación de maquinaria y equipo para las industrias manufactureras, excepto la metalmecánica",si
 333241,clase,Fabricación de maquinaria y equipo para la industria de la madera,no
@@ -771,7 +771,7 @@ codigo,nivel,nombre,trilateral
 334,subsector,"Fabricación de equipo de computación, comunicación, medición y de otros equipos, componentes y accesorios electrónicos",si
 3341,rama,Fabricación de computadoras y equipo periférico,si
 33411,subrama,Fabricación de computadoras y equipo periférico,si
-334110,clase,"Fabricación de computadoras y equipo periférico .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+334110,clase,Fabricación de computadoras y equipo periférico,no
 3342,rama,Fabricación de equipo de comunicación,si
 33421,subrama,Fabricación de equipo telefónico,si
 334210,clase,Fabricación de equipo telefónico,no
@@ -808,7 +808,7 @@ codigo,nivel,nombre,trilateral
 335312,clase,Fabricación de equipo y aparatos de distribución de energía eléctrica,no
 3359,rama,Fabricación de otros equipos y accesorios eléctricos,si
 33591,subrama,Fabricación de acumuladores y pilas,si
-335910,clase,"Fabricación de acumuladores y pilas .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+335910,clase,Fabricación de acumuladores y pilas,no
 33592,subrama,Fabricación de cables de conducción eléctrica,si
 335920,clase,Fabricación de cables de conducción eléctrica,no
 33593,subrama,"Fabricación de enchufes, contactos, fusibles y otros accesorios para instalaciones eléctricas",si
@@ -844,7 +844,7 @@ codigo,nivel,nombre,trilateral
 336390,clase,Fabricación de otras partes para vehículos automotrices,no
 3364,rama,Fabricación de equipo aeroespacial,si
 33641,subrama,Fabricación de equipo aeroespacial,si
-336410,clase,"Fabricación de equipo aeroespacial .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+336410,clase,Fabricación de equipo aeroespacial,no
 3365,rama,Fabricación de equipo ferroviario,si
 33651,subrama,Fabricación de equipo ferroviario,si
 336510,clase,Fabricación de equipo ferroviario,no
@@ -881,7 +881,7 @@ codigo,nivel,nombre,trilateral
 339911,clase,Acuñación e impresión de monedas,no
 339912,clase,Orfebrería y joyería de metales y piedras preciosos,no
 339913,clase,Joyería de metales y piedras no preciosos y de otros materiales,no
-339914,clase,"Metalistería de metales no preciosos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+339914,clase,Metalistería de metales no preciosos,no
 33992,subrama,Fabricación de artículos deportivos,si
 339920,clase,Fabricación de artículos deportivos,no
 33993,subrama,Fabricación de juguetes,si
@@ -919,7 +919,7 @@ codigo,nivel,nombre,trilateral
 43118,subrama,Comercio al por mayor de dulces y materias primas para repostería,no
 431180,clase,Comercio al por mayor de dulces y materias primas para repostería,no
 43119,subrama,Comercio al por mayor de otros alimentos,no
-431191,clase,"Comercio al por mayor de pan y pasteles .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+431191,clase,Comercio al por mayor de pan y pasteles,no
 431192,clase,Comercio al por mayor de botanas y frituras,no
 431193,clase,Comercio al por mayor de conservas alimenticias,no
 431194,clase,Comercio al por mayor de miel,no
@@ -956,7 +956,7 @@ codigo,nivel,nombre,trilateral
 433311,clase,Comercio al por mayor de grabaciones de audio y video en medios físicos,no
 433312,clase,Comercio al por mayor de juguetes y bicicletas,no
 433313,clase,Comercio al por mayor de artículos y aparatos deportivos,no
-4334,rama,"Comercio al por mayor de artículos de papelería, libros, revistas y periódicos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+4334,rama,"Comercio al por mayor de artículos de papelería, libros, revistas y periódicos",no
 43341,subrama,Comercio al por mayor de artículos de papelería,no
 433410,clase,Comercio al por mayor de artículos de papelería,no
 43342,subrama,Comercio al por mayor de libros,no
@@ -992,7 +992,7 @@ codigo,nivel,nombre,trilateral
 4343,rama,Comercio al por mayor de materiales de desecho,no
 43431,subrama,Comercio al por mayor de materiales de desecho,no
 434311,clase,Comercio al por mayor de desechos metálicos,no
-434312,clase,"Comercio al por mayor de desechos de papel y de cartón .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+434312,clase,Comercio al por mayor de desechos de papel y de cartón,no
 434313,clase,Comercio al por mayor de desechos de vidrio,no
 434314,clase,Comercio al por mayor de desechos de plástico,no
 434319,clase,Comercio al por mayor de otros materiales de desecho,no
@@ -1022,7 +1022,7 @@ codigo,nivel,nombre,trilateral
 436111,clase,Comercio al por mayor de camiones,no
 436112,clase,"Comercio al por mayor de partes y refacciones nuevas para automóviles, camionetas y camiones",no
 437,subsector,Intermediación de comercio al por mayor,no
-4373,rama,"Intermediación de comercio al por mayor .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+4373,rama,Intermediación de comercio al por mayor,no
 43731,subrama,Intermediación de comercio al por mayor,no
 437311,clase,Intermediación de comercio al por mayor de productos agropecuarios,no
 437312,clase,"Intermediación de comercio al por mayor de productos para la industria, el comercio y los servicios",no
@@ -1059,7 +1059,7 @@ codigo,nivel,nombre,trilateral
 4621,rama,Comercio al por menor en tiendas de autoservicio,no
 46211,subrama,Comercio al por menor en tiendas de autoservicio,no
 462111,clase,Comercio al por menor en supermercados,no
-462112,clase,"Comercio al por menor en minisupers .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+462112,clase,Comercio al por menor en minisupers,no
 4622,rama,Comercio al por menor en tiendas departamentales,no
 46221,subrama,Comercio al por menor en tiendas departamentales,no
 462210,clase,Comercio al por menor en tiendas departamentales,no
@@ -1095,7 +1095,7 @@ codigo,nivel,nombre,trilateral
 4651,rama,Comercio al por menor de artículos de perfumería y joyería,no
 46511,subrama,Comercio al por menor de artículos de perfumería y joyería,no
 465111,clase,Comercio al por menor de artículos de perfumería y cosméticos,no
-465112,clase,"Comercio al por menor de artículos de joyería y relojes .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+465112,clase,Comercio al por menor de artículos de joyería y relojes,no
 4652,rama,Comercio al por menor de artículos para el esparcimiento,no
 46521,subrama,Comercio al por menor de artículos para el esparcimiento,no
 465211,clase,Comercio al por menor de grabaciones de audio y video en medios físicos,no
@@ -1132,7 +1132,7 @@ codigo,nivel,nombre,trilateral
 46631,subrama,Comercio al por menor de artículos para la decoración de interiores,no
 466311,clase,"Comercio al por menor de alfombras, cortinas, tapices y similares",no
 466312,clase,Comercio al por menor de plantas y flores naturales,no
-466313,clase,"Comercio al por menor de antigüedades y obras de arte .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+466313,clase,Comercio al por menor de antigüedades y obras de arte,no
 466314,clase,Comercio al por menor de lámparas ornamentales y candiles,no
 466319,clase,Comercio al por menor de otros artículos para la decoración de interiores,no
 4664,rama,Comercio al por menor de artículos usados,no
@@ -1168,7 +1168,7 @@ codigo,nivel,nombre,trilateral
 468412,clase,Comercio al por menor de gas LP en cilindros y para tanques estacionarios,no
 468413,clase,Comercio al por menor de gas LP en estaciones de carburación,no
 468414,clase,Comercio al por menor en estaciones de gas natural vehicular,no
-468419,clase,"Comercio al por menor de otros combustibles .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+468419,clase,Comercio al por menor de otros combustibles,no
 46842,subrama,"Comercio al por menor de aceites y grasas lubricantes, aditivos y similares para vehículos de motor",no
 468420,clase,"Comercio al por menor de aceites y grasas lubricantes, aditivos y similares para vehículos de motor",no
 469,subsector,"Intermediación de comercio al por menor, y comercio al por menor a través de catálogos impresos, televisión y similares",no
@@ -1199,7 +1199,7 @@ codigo,nivel,nombre,trilateral
 483210,clase,Transporte por aguas interiores,no
 484,subsector,Autotransporte de carga,si
 4841,rama,Autotransporte de carga general,si
-48411,subrama,"Autotransporte local de carga generalT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+48411,subrama,Autotransporte local de carga general,si
 484111,clase,Autotransporte local de productos agrícolas sin refrigeración,no
 484119,clase,Otro autotransporte local de carga general,no
 48412,subrama,Autotransporte foráneo de carga general,si
@@ -1236,7 +1236,7 @@ codigo,nivel,nombre,trilateral
 485311,clase,Transporte de pasajeros en taxis de sitio,no
 485312,clase,Transporte de pasajeros en taxis de ruleteo,no
 48532,subrama,Alquiler de automóviles con chofer,si
-485320,clase,"Alquiler de automóviles con chofer .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+485320,clase,Alquiler de automóviles con chofer,no
 4854,rama,Transporte escolar y de personal,si
 48541,subrama,Transporte escolar y de personal,si
 485410,clase,Transporte escolar y de personal,no
@@ -1274,7 +1274,7 @@ codigo,nivel,nombre,trilateral
 488111,clase,Servicios a la navegación aérea,no
 488112,clase,Administración de aeropuertos y helipuertos,no
 48819,subrama,Otros servicios relacionados con el transporte aéreo,si
-488190,clase,"Otros servicios relacionados con el transporte aéreo .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+488190,clase,Otros servicios relacionados con el transporte aéreo,no
 4882,rama,Servicios relacionados con el transporte por ferrocarril,si
 48821,subrama,Servicios relacionados con el transporte por ferrocarril,si
 488210,clase,Servicios relacionados con el transporte por ferrocarril,no
@@ -1311,7 +1311,7 @@ codigo,nivel,nombre,trilateral
 492110,clase,Servicios de mensajería y paquetería foránea,no
 4922,rama,Servicios de mensajería y paquetería local,si
 49221,subrama,Servicios de mensajería y paquetería local,si
-492210,clase,"Servicios de mensajería y paquetería local .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+492210,clase,Servicios de mensajería y paquetería local,no
 493,subsector,Servicios de almacenamiento,si
 4931,rama,Servicios de almacenamiento,si
 49311,subrama,Almacenes generales de depósito y otros servicios de almacenamiento general sin instalaciones especializadas,si
@@ -1347,7 +1347,7 @@ codigo,nivel,nombre,trilateral
 512290,clase,Otros servicios de grabación del sonido,no
 513,subsector,"Edición de periódicos, revistas, libros, directorios, software y otros materiales",si
 5131,rama,"Edición de periódicos, revistas, libros, directorios y otros materiales",si
-51311,subrama,"Edición de periódicosT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+51311,subrama,Edición de periódicos,si
 513111,clase,Edición de periódicos en formato electrónico,no
 513112,clase,Edición de periódicos integrada con la impresión,no
 51312,subrama,Edición de revistas y otras publicaciones periódicas,si
@@ -1384,7 +1384,7 @@ codigo,nivel,nombre,trilateral
 517410,clase,Operadores de servicios de telecomunicaciones vía satélite,no
 5179,rama,Otros servicios de telecomunicaciones,no
 51791,subrama,Otros servicios de telecomunicaciones,no
-517910,clase,"Otros servicios de telecomunicaciones .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+517910,clase,Otros servicios de telecomunicaciones,no
 518,subsector,"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",si
 5182,rama,"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",si
 51821,subrama,"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",si
@@ -1419,7 +1419,7 @@ codigo,nivel,nombre,trilateral
 522390,clase,Otras instituciones de ahorro y préstamo,no
 5224,rama,Otras instituciones de intermediación crediticia y financiera no bursátil,no
 52244,subrama,Compañías de autofinanciamiento,no
-522440,clase,"Compañías de autofinanciamiento .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+522440,clase,Compañías de autofinanciamiento,no
 52245,subrama,Montepíos y casas de empeño,no
 522451,clase,Montepíos,no
 522452,clase,Casas de empeño,no
@@ -1457,7 +1457,7 @@ codigo,nivel,nombre,trilateral
 52421,subrama,"Agentes, ajustadores y gestores de seguros y fianzas",no
 524210,clase,"Agentes, ajustadores y gestores de seguros y fianzas",no
 52422,subrama,Administración de fondos para el retiro,no
-524220,clase,"Administración de fondos para el retiro .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+524220,clase,Administración de fondos para el retiro,no
 525,subsector,Sociedades de inversión especializadas en fondos para el retiro y fondos de inversión,no
 5251,rama,Sociedades de inversión especializadas en fondos para el retiro,no
 52511,subrama,Sociedades de inversión especializadas en fondos para el retiro,no
@@ -1494,7 +1494,7 @@ codigo,nivel,nombre,trilateral
 53221,subrama,Alquiler de aparatos eléctricos y electrónicos para el hogar y personales,si
 532210,clase,Alquiler de aparatos eléctricos y electrónicos para el hogar y personales,no
 53228,subrama,Alquiler de otros artículos para el hogar y personales,si
-532281,clase,"Alquiler de prendas de vestir .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+532281,clase,Alquiler de prendas de vestir,no
 532282,clase,"Alquiler de mesas, sillas, vajillas y similares",no
 532289,clase,Alquiler de otros artículos para el hogar y personales,no
 5323,rama,Centros generales de alquiler,si
@@ -1529,7 +1529,7 @@ codigo,nivel,nombre,trilateral
 541219,clase,Otros servicios técnicos relacionados con la contabilidad,no
 5413,rama,"Servicios de arquitectura, ingeniería y actividades relacionadas",si
 54131,subrama,Servicios de arquitectura,si
-541310,clase,"Servicios de arquitectura .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+541310,clase,Servicios de arquitectura,no
 54132,subrama,Servicios de arquitectura de paisaje y urbanismo,si
 541320,clase,Servicios de arquitectura de paisaje y urbanismo,no
 54133,subrama,Servicios de ingeniería,si
@@ -1566,7 +1566,7 @@ codigo,nivel,nombre,trilateral
 5417,rama,Servicios de investigación científica y desarrollo,si
 54171,subrama,"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida",si
 541711,clase,"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida, prestados por el sector privado",no
-541712,clase,"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida, prestados por el sector público .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+541712,clase,"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida, prestados por el sector público",no
 54172,subrama,Servicios de investigación científica y desarrollo en ciencias sociales y humanidades,si
 541721,clase,"Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector privado",no
 541722,clase,"Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector público",no
@@ -1603,7 +1603,7 @@ codigo,nivel,nombre,trilateral
 541990,clase,"Otros servicios profesionales, científicos y técnicos",no
 55,sector,Dirección y administración de grupos empresariales o corporativos,si
 551,subsector,Dirección y administración de grupos empresariales o corporativos,si
-5511,rama,"Dirección y administración de grupos empresariales o corporativosT .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+5511,rama,Dirección y administración de grupos empresariales o corporativos,si
 55111,subrama,Dirección y administración de grupos empresariales o corporativos,si
 551111,clase,Dirección y administración de grupos empresariales o corporativos,no
 551112,clase,Tenedoras de acciones,no
@@ -1641,7 +1641,7 @@ codigo,nivel,nombre,trilateral
 56151,subrama,Agencias de viajes,si
 561510,clase,Agencias de viajes,no
 56152,subrama,Organización de excursiones y paquetes turísticos para agencias de viajes (Operadores de tours),si
-561520,clase,"Organización de excursiones y paquetes turísticos para agencias de viajes (Operadores de tours) .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+561520,clase,Organización de excursiones y paquetes turísticos para agencias de viajes (Operadores de tours),no
 56159,subrama,Otros servicios de reservaciones,si
 561590,clase,Otros servicios de reservaciones,no
 5616,rama,"Servicios de investigación, protección y seguridad",si
@@ -1678,7 +1678,7 @@ codigo,nivel,nombre,trilateral
 5622,rama,Tratamiento y disposición final de residuos,no
 56221,subrama,Tratamiento y disposición final de residuos peligrosos,no
 562211,clase,Tratamiento y disposición final de residuos peligrosos por el sector privado,no
-562212,clase,"Tratamiento y disposición final de residuos peligrosos por el sector público .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+562212,clase,Tratamiento y disposición final de residuos peligrosos por el sector público,no
 56222,subrama,Tratamiento y disposición final de residuos no peligrosos,no
 562221,clase,Tratamiento y disposición final de residuos no peligrosos por el sector privado,no
 562222,clase,Tratamiento y disposición final de residuos no peligrosos por el sector público,no
@@ -1715,7 +1715,7 @@ codigo,nivel,nombre,trilateral
 611162,clase,Escuelas de educación media superior del sector público,no
 61117,subrama,Escuelas que combinan diversos niveles de educación,no
 611171,clase,Escuelas del sector privado que combinan diversos niveles de educación,no
-611172,clase,"Escuelas del sector público que combinan diversos niveles de educación .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+611172,clase,Escuelas del sector público que combinan diversos niveles de educación,no
 61118,subrama,Escuelas de educación para necesidades especiales,no
 611181,clase,Escuelas del sector privado de educación para necesidades especiales,no
 611182,clase,Escuelas del sector público de educación para necesidades especiales,no
@@ -1757,7 +1757,7 @@ codigo,nivel,nombre,trilateral
 611699,clase,Otros servicios educativos proporcionados por el sector público,no
 6117,rama,Servicios de apoyo a la educación,si
 61171,subrama,Servicios de apoyo a la educación,si
-611710,clase,"Servicios de apoyo a la educación .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+611710,clase,Servicios de apoyo a la educación,no
 62,sector,Servicios de salud y de asistencia social,si
 621,subsector,Servicios médicos de consulta externa y servicios relacionados,si
 6211,rama,Consultorios médicos,si
@@ -1795,7 +1795,7 @@ codigo,nivel,nombre,trilateral
 621412,clase,Centros de planificación familiar del sector público,no
 62142,subrama,Centros de atención médica externa para enfermos mentales y adictos,si
 621421,clase,Centros del sector privado de atención médica externa para enfermos mentales y adictos,no
-621422,clase,"Centros del sector público de atención médica externa para enfermos mentales y adictos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+621422,clase,Centros del sector público de atención médica externa para enfermos mentales y adictos,no
 62149,subrama,Otros centros para la atención de pacientes que no requieren hospitalización,si
 621491,clase,Otros centros del sector privado para la atención de pacientes que no requieren hospitalización,no
 621492,clase,Otros centros del sector público para la atención de pacientes que no requieren hospitalización,no
@@ -1829,7 +1829,7 @@ codigo,nivel,nombre,trilateral
 6231,rama,"Residencias con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",si
 62311,subrama,"Residencias con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",si
 623111,clase,"Residencias del sector privado con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",no
-623112,clase,"Residencias del sector público con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+623112,clase,"Residencias del sector público con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",no
 6232,rama,"Residencias para el cuidado de personas con problemas de retardo mental, trastorno mental y adicciones",si
 62321,subrama,Residencias para el cuidado de personas con problemas de retardo mental,si
 623211,clase,Residencias del sector privado para el cuidado de personas con problemas de retardo mental,no
@@ -1863,7 +1863,7 @@ codigo,nivel,nombre,trilateral
 624212,clase,Servicios de alimentación comunitarios prestados por el sector público,no
 62422,subrama,Refugios temporales comunitarios,si
 624221,clase,Refugios temporales comunitarios del sector privado,no
-624222,clase,"Refugios temporales comunitarios del sector público .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+624222,clase,Refugios temporales comunitarios del sector público,no
 62423,subrama,Servicios de emergencia comunitarios,si
 624231,clase,Servicios de emergencia comunitarios prestados por el sector privado,no
 624232,clase,Servicios de emergencia comunitarios prestados por el sector público,no
@@ -1897,7 +1897,7 @@ codigo,nivel,nombre,trilateral
 7113,rama,"Promotores de espectáculos artísticos, culturales, deportivos y similares",si
 71131,subrama,"Promotores de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos",si
 711311,clase,"Promotores del sector privado de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos",no
-711312,clase,"Promotores del sector público de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+711312,clase,"Promotores del sector público de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos",no
 71132,subrama,"Promotores de espectáculos artísticos, culturales, deportivos y similares que no cuentan con instalaciones para presentarlos",si
 711320,clase,"Promotores de espectáculos artísticos, culturales, deportivos y similares que no cuentan con instalaciones para presentarlos",no
 7114,rama,"Agentes y representantes de artistas, deportistas y similares",si
@@ -1935,7 +1935,7 @@ codigo,nivel,nombre,trilateral
 713299,clase,Otros juegos de azar,no
 7139,rama,Otros servicios recreativos,si
 71391,subrama,Campos de golf,si
-713910,clase,"Campos de golf .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+713910,clase,Campos de golf,no
 71392,subrama,Pistas para esquiar,si
 713920,clase,Pistas para esquiar,no
 71393,subrama,Marinas turísticas,si
@@ -1973,7 +1973,7 @@ codigo,nivel,nombre,trilateral
 722,subsector,Servicios de preparación de alimentos y bebidas,si
 7223,rama,Servicios de preparación de alimentos por encargo,si
 72231,subrama,Servicios de comedor para empresas e instituciones,si
-722310,clase,"Servicios de comedor para empresas e instituciones .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+722310,clase,Servicios de comedor para empresas e instituciones,no
 72232,subrama,Servicios de preparación de alimentos para ocasiones especiales,si
 722320,clase,Servicios de preparación de alimentos para ocasiones especiales,no
 72233,subrama,Servicios de preparación de alimentos en unidades móviles,si
@@ -2010,7 +2010,7 @@ codigo,nivel,nombre,trilateral
 811123,clase,Servicios de blindaje y de adaptación de automóviles y camiones,no
 811129,clase,Instalación de cristales y otras reparaciones a la carrocería de automóviles y camiones,no
 81119,subrama,Otros servicios de reparación y mantenimiento de automóviles y camiones,si
-811191,clase,"Reparación menor de llantas .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+811191,clase,Reparación menor de llantas,no
 811192,clase,Lavado y lubricado de automóviles y camiones,no
 811199,clase,Otros servicios de reparación y mantenimiento de automóviles y camiones,no
 8112,rama,Reparación y mantenimiento de equipo electrónico y de equipo de precisión,si
@@ -2048,7 +2048,7 @@ codigo,nivel,nombre,trilateral
 812210,clase,Lavanderías y tintorerías,no
 8123,rama,Servicios funerarios y administración de cementerios,no
 81231,subrama,Servicios funerarios,no
-812310,clase,"Servicios funerarios .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+812310,clase,Servicios funerarios,no
 81232,subrama,Administración de cementerios,no
 812321,clase,Administración de cementerios pertenecientes al sector privado,no
 812322,clase,Administración de cementerios pertenecientes al sector público,no
@@ -2083,7 +2083,7 @@ codigo,nivel,nombre,trilateral
 814110,clase,Hogares con empleados domésticos,no
 93,sector,"Actividades legislativas, gubernamentales, de impartición de justicia y de organismos internacionales y extraterritoriales",si
 931,subsector,"Actividades legislativas, gubernamentales y de impartición de justicia",no
-9311,rama,"Órganos legislativos .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI",no
+9311,rama,Órganos legislativos,no
 93111,subrama,Órganos legislativos,no
 931110,clase,Órganos legislativos,no
 9312,rama,Administración pública en general,no
@@ -2113,4 +2113,4 @@ codigo,nivel,nombre,trilateral
 93211,subrama,Organismos internacionales,no
 932110,clase,Organismos internacionales,no
 93212,subrama,Sedes diplomáticas y otras unidades extraterritoriales,no
-932120,clase,"Sedes diplomáticas y otras unidades extraterritoriales .loñapsE ne nóisreV .3202 NAICS ocixéM ,etroN led acirémA ed lairtsudnI nóicacifisalC ed ametsiS led arutcurtsE .IGENI Instituto Nacional de Estadística y Geografía Estructura del Sistema de Clasificación Industrial de América del Norte, México SCIAN 2023 Versión en Inglés",no
+932120,clase,Sedes diplomáticas y otras unidades extraterritoriales,no

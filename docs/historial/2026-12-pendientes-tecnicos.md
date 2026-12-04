@@ -419,3 +419,16 @@ Código: `ambiente.py`, `ambiente_era5.py` y `ambiente_agua.py` en mapo_core;
 `PerfilLive.Ambiente` en mapo; `assets/css/ambiente.css`. Validación: `mix precommit` (639
 pruebas) y `pytest` (2,495) verdes; capturas de Guadalajara, Puerto Vallarta y Cuauhtémoc
 en escritorio, celular y acostado, claro y oscuro, sin desplazamiento lateral.
+
+## Equivalencias SCIAN 2018-2023
+
+Cada clase de DENUE tiene ya su código SCIAN 2023 (`rubros/clases_scian.csv`, detalle en
+`../producto/buscador.md`): 920 por nombre, 30 por la tabla comparativa de INEGI
+(`tablaxv.pdf`; la `tablaxvi.pdf` que se había anotado es SCIAN-CIIU), 10 a mano y 3 sin
+código porque se repartieron. Las 167 clases 2023 que DENUE de Jalisco no tiene entraron a
+`clases.csv` con el sector de sus vecinas por código, siete corregidas a mano.
+
+Hallazgo: el `scian2023.csv` del 2026-12-02 tenía 58 nombres con el pie de página del PDF
+pegado (girado al margen en 57 páginas y derecho en la última), y por eso "Campos de golf"
+o "Servicios funerarios" no empataban. Ahora solo se lee el texto derecho y se corta el pie.
+Pruebas: `test_rubros.py` revisa que cada clase tenga código existente o se diga que no.

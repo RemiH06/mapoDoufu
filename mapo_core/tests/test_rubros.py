@@ -66,3 +66,28 @@ def test_sector_publico_sale_del_nombre():
 
 def test_sin_clasificar():
     assert rubros.sin_clasificar({"Farmacias sin minisúper", "Clase inventada"}) == ["Clase inventada"]
+
+
+def test_codigo_scian_2023_de_cada_clase():
+    """clases_scian.csv (scripts/scian/clases_scian.py): cada clase de DENUE con su código
+    2023 o, si se repartió entre varias, sin código; nunca un código que no exista."""
+    import csv
+    from pathlib import Path
+
+    carpeta = Path(rubros.__file__).parent
+    leer = lambda n: list(csv.DictReader(open(carpeta / n, encoding="utf-8", newline="")))  # noqa: E731
+    estructura = {r["codigo"]: r["nombre"] for r in leer("scian2023.csv") if r["nivel"] == "clase"}
+    codigos = {r["clase_actividad"]: r for r in leer("clases_scian.csv")}
+    de_denue = {r["clase_actividad"] for r in leer("clases.csv") if r["origen"] != "scian_vecinas"}
+    assert de_denue == set(codigos)
+    for nombre, r in codigos.items():
+        partes = [c for c in r["codigo_2023"].split("|") if c]
+        assert (r["empate"] == "sin_codigo") == (partes == []), nombre
+        assert all(c in estructura for c in partes), nombre
+        if r["empate"] == "exacto":
+            # Sin acentos ni signos: DENUE escribe "diesel" y el SCIAN "diésel".
+            assert rubros.normalizar(estructura[partes[0]]) == rubros.normalizar(nombre)
+    assert codigos["Corporativos"]["codigo_2023"] == "551111"
+    assert codigos["Comercio al por menor de bicicletas"]["empate"] == "a_mano"
+    # Ningún nombre lleva pegado el pie de página del PDF.
+    assert not any("INEGI" in n or "Instituto Nacional" in n for n in estructura.values())

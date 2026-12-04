@@ -30,7 +30,10 @@ def main() -> None:
     actual = None
     with pdfplumber.open(entrada) as pdf:
         for pagina in pdf.pages:
-            for linea in (pagina.extract_text() or "").splitlines():
+            # El pie de página va girado al margen: leído como texto se pegaba al nombre de
+            # la última clase de la página ("Campos de golf .loñapsE ne nóisreV...").
+            derecha = pagina.filter(lambda o: o.get("upright", True))
+            for linea in (derecha.extract_text() or "").splitlines():
                 linea = linea.strip()
                 if m := CODIGO.match(linea):
                     codigo, nombre = m.groups()
@@ -44,7 +47,8 @@ def main() -> None:
         w = csv.writer(f)
         w.writerow(["codigo", "nivel", "nombre", "trilateral"])
         for codigo, nivel, nombre in categorias.values():
-            nombre = " ".join(nombre.split())
+            # La última página lleva el pie derecho, y se pegaba a la última clase.
+            nombre = " ".join(nombre.split()).split(" Instituto Nacional de Estadística y Geografía")[0]
             trilateral = nombre.endswith("T") and not nombre.endswith(" T")
             w.writerow([codigo, nivel, nombre[:-1].rstrip() if trilateral else nombre, "si" if trilateral else "no"])
     por = {}

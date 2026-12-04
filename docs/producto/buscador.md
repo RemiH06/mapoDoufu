@@ -377,12 +377,27 @@ no se genera en vivo:
 - `scian2023.csv` (sesión 32): el SCIAN 2023 completo de INEGI (20 sectores, 94
   subsectores, 305 ramas, 610 subramas, 1,086 clases), con código, nivel y nombre,
   sacado de `estructura2023.pdf` con `scripts/scian/estructura_a_csv.py` (INEGI no
-  publica tabla). 877 de las 963 clases de `clases.csv` empatan exacto por nombre; las 86
-  restantes son nombres del SCIAN 2018 que usa DENUE. No se empatan por parecido: a 0.90
-  o más confunde "sector público" con "privado", "preescolar" con "primaria" y "con chofer"
-  con "sin chofer". Pendiente: pasarlas con la tabla de equivalencias 2018-2023 de INEGI
-  (`tablaxvi.pdf`, en `municipales/scian2023/` de los crudos) y asignar sector a las 210
-  clases 2023 que no hay en Jalisco.
+  publica tabla). El PDF lleva el pie de página girado al margen: leído como texto se
+  pegaba al nombre de la última clase de cada página (57 nombres, "Campos de golf
+  .loñapsE ne nóisreV..."); desde el 2026-12-03 solo se lee el texto derecho.
+- `scian2018_2023.csv`: la tabla comparativa I de INEGI (`tablaxv.pdf`), leída con
+  `scripts/scian/equivalencias_a_csv.py`: 265 vínculos entre 154 clases 2023 y 152 clases
+  2018, solo las que cambiaron de código, nombre o contenido. Si una clase 2018 se partió,
+  va la parte ("1/2") y qué parte ("cadenas de radio").
+- `clases_scian.csv`: el código 2023 de cada una de las 963 clases de DENUE, con cómo se
+  obtuvo (`scripts/scian/clases_scian.py`): 920 por nombre (sin contar acentos: DENUE
+  escribe "diesel"), 30 por la tabla comparativa, 10 a mano (nombres del SCIAN 2013 que
+  DENUE sigue usando y que solo cambiaron de redacción, como "Comercio al por menor de
+  bicicletas", hoy "... y triciclos") y 3 sin código, porque la clase 2013 se repartió
+  entre varias 2023 (las cajas de pensión y los dos "Manejo de residuos"). No se empata por
+  parecido: a 0.90 o más confunde "sector público" con "privado", "preescolar" con
+  "primaria" y "con chofer" con "sin chofer".
+- Las 167 clases 2023 sin equivalente en DENUE de Jalisco entraron a `clases.csv` con
+  `origen = scian_vecinas`: el sector de las clases ya clasificadas de la misma subrama,
+  rama, subsector o sector, en ese orden; el rubro, si todas esas vecinas tienen el mismo,
+  y si no el `otros_*` del sector. Siete se corrigieron a mano donde la mayoría engañaba
+  (supervisión de vías de comunicación y servicios portuarios caían en gobierno, los taxis
+  en renta de autos). Así, otro estado no llega con clases sin sector.
 - `municipios_alias.csv`: cómo le dice la gente a municipios de nombre
   largo ("Tlaquepaque", "Ciudad Guzmán", "Vallarta"). Por estado: un apodo solo
   vale en su estado. Desde la sesión 32 trae también los de nombre largo de la

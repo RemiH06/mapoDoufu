@@ -962,3 +962,170 @@ Marinas turísticas,transporte_y_logistica,transporte_turistico,no,regla
 Otro transporte turístico,transporte_y_logistica,transporte_turistico,no,regla
 Transporte turístico por agua,transporte_y_logistica,transporte_turistico,no,regla
 Transporte turístico por tierra,transporte_y_logistica,transporte_turistico,no,regla
+Cultivo de soya,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de cártamo,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de girasol,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo anual de otras semillas oleaginosas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de frijol grano,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de garbanzo grano,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de otras leguminosas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de trigo,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de maíz grano,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de maíz forrajero,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de arroz,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de sorgo grano,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de avena grano,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de cebada grano,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de sorgo forrajero,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de avena forrajera,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de otros cereales,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de jitomate o tomate rojo,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de chile,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de cebolla,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de melón,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de tomate verde,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de papa,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de calabaza,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de sandía,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de otras hortalizas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de naranja,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de limón,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de otros cítricos,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de café,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de plátano,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de mango,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de aguacate,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de uva,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de manzana,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de cacao,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de coco,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de otros frutales no cítricos y de nueces,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de jitomate en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de fresa en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+"Cultivo de bayas (berries) en invernaderos y otras estructuras agrícolas protegidas, excepto fresas",agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de chile en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de manzana en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de pepino en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de otros productos alimenticios en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+Floricultura a cielo abierto,agro_mineria_y_energia,,no,scian_vecinas
+Floricultura en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de árboles de ciclo productivo de 10 años o menos,agro_mineria_y_energia,,no,scian_vecinas
+Otros cultivos no alimenticios en invernaderos y otras estructuras agrícolas protegidas,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de tabaco,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de algodón,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de caña de azúcar,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de alfalfa,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de pastos,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de agaves alcoholeros,agro_mineria_y_energia,,no,scian_vecinas
+Cultivo de cacahuate,agro_mineria_y_energia,,no,scian_vecinas
+Actividades agrícolas combinadas con explotación de animales,agro_mineria_y_energia,,no,scian_vecinas
+Actividades agrícolas combinadas con aprovechamiento forestal,agro_mineria_y_energia,,no,scian_vecinas
+Actividades agrícolas combinadas con explotación de animales y aprovechamiento forestal,agro_mineria_y_energia,,no,scian_vecinas
+Otros cultivos,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de bovinos para la producción de carne,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de bovinos para la producción de leche,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de bovinos para la producción conjunta de leche y carne,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de bovinos para otros propósitos,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de porcinos en granja,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de porcinos en traspatio,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de gallinas para la producción de huevo fértil,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de gallinas para la producción de huevo para plato,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de pollos para la producción de carne,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de guajolotes o pavos,agro_mineria_y_energia,,no,scian_vecinas
+Producción de aves en incubadora,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de otras aves para producción de carne y huevo,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de ovinos,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de caprinos,agro_mineria_y_energia,,no,scian_vecinas
+Camaronicultura y acuicultura de otros crustáceos en agua salada,agro_mineria_y_energia,,no,scian_vecinas
+Camaronicultura y acuicultura de otros crustáceos en agua dulce,agro_mineria_y_energia,,no,scian_vecinas
+Apicultura,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de équidos,agro_mineria_y_energia,,no,scian_vecinas
+Cunicultura y explotación de animales con pelaje fino,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de animales combinada con aprovechamiento forestal,agro_mineria_y_energia,,no,scian_vecinas
+Explotación de otros animales,agro_mineria_y_energia,,no,scian_vecinas
+Silvicultura,agro_mineria_y_energia,,no,scian_vecinas
+Viveros forestales,agro_mineria_y_energia,,no,scian_vecinas
+Recolección de productos forestales,agro_mineria_y_energia,,no,scian_vecinas
+Aprovechamiento de árboles,agro_mineria_y_energia,,no,scian_vecinas
+Pesca de túnidos,agro_mineria_y_energia,,no,scian_vecinas
+Pesca de sardina y anchoveta,agro_mineria_y_energia,,no,scian_vecinas
+Caza y captura,agro_mineria_y_energia,,no,scian_vecinas
+Extracción de petróleo y gas natural asociado,agro_mineria_y_energia,,no,scian_vecinas
+Minería de carbón mineral,agro_mineria_y_energia,,no,scian_vecinas
+Minería de oro,agro_mineria_y_energia,,no,scian_vecinas
+Minería de manganeso,agro_mineria_y_energia,,no,scian_vecinas
+Minería de mercurio y antimonio,agro_mineria_y_energia,,no,scian_vecinas
+Minería de uranio y minerales radiactivos,agro_mineria_y_energia,,no,scian_vecinas
+Minería de otros minerales metálicos,agro_mineria_y_energia,,no,scian_vecinas
+Minería de feldespato,agro_mineria_y_energia,,no,scian_vecinas
+Minería de sílice,agro_mineria_y_energia,,no,scian_vecinas
+Minería de otras arcillas y de otros minerales refractarios,agro_mineria_y_energia,,no,scian_vecinas
+Minería de sal,agro_mineria_y_energia,,no,scian_vecinas
+Minería de piedra de yeso,agro_mineria_y_energia,,no,scian_vecinas
+Minería de roca fosfórica,agro_mineria_y_energia,,no,scian_vecinas
+Minería de fluorita,agro_mineria_y_energia,,no,scian_vecinas
+Minería de grafito,agro_mineria_y_energia,,no,scian_vecinas
+Minería de azufre,agro_mineria_y_energia,,no,scian_vecinas
+Minería de minerales no metálicos para productos químicos,agro_mineria_y_energia,,no,scian_vecinas
+Perforación de pozos petroleros y de gas,agro_mineria_y_energia,,no,scian_vecinas
+Generación de electricidad a partir de energía hidráulica,agro_mineria_y_energia,,no,scian_vecinas
+Generación de electricidad a partir de energía solar,agro_mineria_y_energia,,no,scian_vecinas
+Generación de electricidad a partir de energía eólica,agro_mineria_y_energia,,no,scian_vecinas
+Generación de electricidad a partir de otro tipo de energía,agro_mineria_y_energia,,no,scian_vecinas
+Construcción de plantas de refinería y petroquímica,inmobiliario_y_construccion,constructora,no,scian_vecinas
+Supervisión de construcción de obras para petróleo y gas,inmobiliario_y_construccion,constructora,no,scian_vecinas
+Supervisión de construcción de vías de comunicación,inmobiliario_y_construccion,constructora,no,scian_vecinas
+Beneficio del arroz,industria,,no,scian_vecinas
+Elaboración de malta,industria,,no,scian_vecinas
+Elaboración de otros azúcares,industria,,no,scian_vecinas
+Beneficio del café,industria,,no,scian_vecinas
+Elaboración de gelatinas y otros postres en polvo,industria,,no,scian_vecinas
+Beneficio del tabaco,industria,,no,scian_vecinas
+Aserraderos integrados,industria,,no,scian_vecinas
+Fabricación de pulpa,industria,,no,scian_vecinas
+Fabricación de papel en plantas integradas,industria,,no,scian_vecinas
+Refinación de petróleo,industria,,no,scian_vecinas
+Fabricación de coque y otros productos derivados del petróleo refinado y del carbón mineral,industria,,no,scian_vecinas
+Fabricación de cerillos,industria,,no,scian_vecinas
+Fabricación de espejos,industria,,no,scian_vecinas
+Fabricación de artículos de vidrio de uso industrial y comercial,industria,,no,scian_vecinas
+Fabricación de desbastes primarios y ferroaleaciones,industria,,no,scian_vecinas
+Fundición y refinación de cobre,industria,,no,scian_vecinas
+Fabricación de aparatos fotográficos,industria,,no,scian_vecinas
+Fabricación de máquinas fotocopiadoras,industria,,no,scian_vecinas
+Fabricación de relojes,industria,,no,scian_vecinas
+Fabricación de automóviles y camionetas,industria,,no,scian_vecinas
+Acuñación e impresión de monedas,industria,,no,scian_vecinas
+Transporte marítimo de petróleo y gas natural,transporte_y_logistica,otros_transporte,no,scian_vecinas
+Transporte colectivo urbano y suburbano de pasajeros en automóviles de ruta fija,transporte_y_logistica,transporte_de_pasajeros,no,scian_vecinas
+Transporte colectivo urbano y suburbano de pasajeros en metro,transporte_y_logistica,transporte_de_pasajeros,no,scian_vecinas
+Transporte de pasajeros en taxis de sitio,transporte_y_logistica,otros_transporte,no,scian_vecinas
+Transporte de pasajeros en taxis de ruleteo,transporte_y_logistica,otros_transporte,no,scian_vecinas
+Transporte de petróleo crudo por ductos,transporte_y_logistica,otros_transporte,no,scian_vecinas
+"Transporte por ductos de otros productos, excepto de productos refinados del petróleo",transporte_y_logistica,otros_transporte,no,scian_vecinas
+Servicios de carga y descarga para el transporte por agua,transporte_y_logistica,otros_transporte,no,scian_vecinas
+Servicios para la navegación por agua,transporte_y_logistica,otros_transporte,no,scian_vecinas
+Distribución de películas y de otros materiales audiovisuales,cultura_deporte_y_entretenimiento,otros_entretenimiento,no,scian_vecinas
+Edición de directorios y listas de correo en formato electrónico,cultura_deporte_y_entretenimiento,medios_y_edicion,no,scian_vecinas
+Edición de directorios y listas de correo integrada con la impresión,cultura_deporte_y_entretenimiento,medios_y_edicion,no,scian_vecinas
+Bolsa de valores,finanzas_y_seguros,otros_financieros,no,scian_vecinas
+Sociedades de inversión especializadas en fondos para el retiro,finanzas_y_seguros,otros_financieros,no,scian_vecinas
+Fondos de inversión,finanzas_y_seguros,otros_financieros,no,scian_vecinas
+Agencias de compra de medios a petición del cliente,servicios_profesionales_y_oficinas,otros_servicios_profesionales,no,scian_vecinas
+Tratamiento y disposición final de residuos peligrosos por el sector público,servicios_profesionales_y_oficinas,residuos,si,scian_vecinas
+Servicios de remediación por el sector público,servicios_profesionales_y_oficinas,residuos,si,scian_vecinas
+Otros servicios de manejo de residuos por el sector público,servicios_profesionales_y_oficinas,residuos,si,scian_vecinas
+Escuelas comerciales y secretariales del sector público,educacion,escuela_de_oficios,si,scian_vecinas
+Escuelas para la capacitación de ejecutivos del sector público,educacion,otros_educacion,si,scian_vecinas
+Otros centros del sector público para la atención de pacientes que no requieren hospitalización,salud,consultorio_medico,si,scian_vecinas
+Hospitales psiquiátricos y para el tratamiento por adicción del sector público,salud,salud_mental_y_adicciones,si,scian_vecinas
+Compañías de teatro del sector público,cultura_deporte_y_entretenimiento,otros_entretenimiento,si,scian_vecinas
+Compañías de danza del sector público,cultura_deporte_y_entretenimiento,otros_entretenimiento,si,scian_vecinas
+Otras compañías y grupos de espectáculos artísticos del sector público,cultura_deporte_y_entretenimiento,otros_entretenimiento,si,scian_vecinas
+Sitios históricos,cultura_deporte_y_entretenimiento,otros_entretenimiento,no,scian_vecinas
+Pistas para esquiar,cultura_deporte_y_entretenimiento,otros_entretenimiento,no,scian_vecinas
+Hoteles con casino,hospedaje,hotel,no,scian_vecinas
+Asociaciones y organizaciones políticas,religion_y_asociaciones,asociacion_civil,no,scian_vecinas
+Hogares con empleados domésticos,reparacion_y_servicios_personales,otros_servicios_personales,no,scian_vecinas
+Organismos internacionales,gobierno_y_seguridad,otros_gobierno,no,scian_vecinas
+Sedes diplomáticas y otras unidades extraterritoriales,gobierno_y_seguridad,otros_gobierno,no,scian_vecinas

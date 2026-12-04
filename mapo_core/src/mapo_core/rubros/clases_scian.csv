@@ -1,0 +1,964 @@
+clase_actividad,codigo_2023,empate
+Comercio al por menor de bebidas no alcohólicas y hielo,461213,exacto
+Comercio al por menor de carnes rojas,461121,exacto
+"Comercio al por menor de leche, otros productos lácteos y embutidos",461150,exacto
+Comercio al por menor de cerveza,461212,exacto
+Comercio al por menor de dulces y materias primas para repostería,461160,exacto
+Comercio al por menor de frutas y verduras frescas,461130,exacto
+Comercio al por menor en minisupers,462112,exacto
+Comercio al por menor de otros alimentos,461190,exacto
+Comercio al por menor de paletas de hielo y helados,461170,exacto
+Comercio al por menor de pescados y mariscos,461123,exacto
+Comercio al por menor de carne de aves,461122,exacto
+"Comercio al por menor de semillas y granos alimenticios, especias y chiles secos",461140,exacto
+Comercio al por menor en supermercados,462111,exacto
+"Comercio al por menor de cigarros, puros y tabaco",461220,exacto
+"Comercio al por menor en tiendas de abarrotes, ultramarinos y misceláneas",461110,exacto
+Comercio al por menor de vinos y licores,461211,exacto
+Beneficio de productos agrícolas,115113,exacto
+"Captación, tratamiento y suministro de agua realizados por el sector privado",221311,exacto
+"Captación, tratamiento y suministro de agua realizados por el sector público",221312,exacto
+Comercialización de energía eléctrica,221123,exacto
+Distribución de energía eléctrica,221122,exacto
+Extracción de gas natural no asociado,211112,exacto
+Generación de electricidad a partir de combustibles fósiles,221111,exacto
+"Matanza de ganado, aves y otros animales comestibles",311611,exacto
+Minería de arena y grava para la construcción,212321,exacto
+Minería de barita,212393,exacto
+Minería de caolín,212325,exacto
+Minería de cobre,212231,exacto
+Minería de hierro,212210,exacto
+Minería de mármol,212312,exacto
+Minería de otras piedras dimensionadas,212319,exacto
+Minería de otros minerales no metálicos,212399,exacto
+Minería de piedra caliza,212311,exacto
+Minería de plata,212222,exacto
+Minería de plomo y zinc,212232,exacto
+Minería de tezontle y tepetate,212322,exacto
+Otra acuicultura,112519,exacto
+Otros servicios relacionados con la agricultura,115119,exacto
+Otros servicios relacionados con la minería,213119,exacto
+Pesca de camarón,114111,exacto
+"Pesca y captura de otros peces, crustáceos, moluscos y otras especies",114119,exacto
+"Pesca y captura de peces, crustáceos, moluscos y otras especies",114119,a_mano
+Piscicultura en agua dulce,112515,exacto
+Piscicultura en agua salada,112516,exacto
+Servicios de fumigación agrícola,115111,exacto
+Servicios relacionados con el aprovechamiento forestal,115310,exacto
+Servicios relacionados con la cría y explotación de animales,115210,exacto
+Servicios veterinarios para la ganadería prestados por el sector privado,541943,exacto
+Servicios veterinarios para la ganadería prestados por el sector público,541944,exacto
+Suministro de gas natural por ductos al consumidor final,221210,exacto
+Transmisión de energía eléctrica,221121,exacto
+Restaurantes con servicio de preparación de antojitos,722513,exacto
+Servicios de preparación de alimentos para ocasiones especiales,722320,exacto
+"Bares, cantinas y similares",722412,exacto
+"Cafeterías, fuentes de sodas, neverías, refresquerías y similares",722515,exacto
+Servicios de alimentación comunitarios prestados por el sector privado,624211,exacto
+Servicios de alimentación comunitarios prestados por el sector público,624212,exacto
+Servicios de comedor para empresas e instituciones,722310,exacto
+"Restaurantes con servicio de preparación de pizzas, hamburguesas, hot dogs y pollos rostizados para llevar",722517,exacto
+Restaurantes que preparan otro tipo de alimentos para llevar,722518,exacto
+Servicios de preparación de alimentos en unidades móviles,722330,exacto
+Servicios de preparación de otros alimentos para consumo inmediato,722519,exacto
+Restaurantes de autoservicio,722516,exacto
+Restaurantes con servicio de preparación de pescados y mariscos,722512,exacto
+Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida,722511,exacto
+Restaurantes con servicio de preparación de tacos y tortas,722514,exacto
+Comercio al por menor de automóviles y camionetas nuevos,468111,exacto
+Comercio al por menor de automóviles y camionetas usados,468112,exacto
+Comercio al por menor de otros vehículos de motor,468319,exacto
+Lavado y lubricado de automóviles y camiones,811192,exacto
+Comercio al por menor de gas L. P. en estaciones de carburación,468413,tabla_inegi
+Comercio al por menor de gas LP en estaciones de carburación,468413,exacto
+Comercio al por menor de gasolina y diesel,468411,exacto
+Comercio al por menor de gasolina y diésel,468411,exacto
+Comercio al por menor de otros combustibles,468419,exacto
+Comercio al por menor en estaciones de gas natural vehicular,468414,exacto
+Hojalatería y pintura de automóviles y camiones,811121,exacto
+Instalación de cristales y otras reparaciones a la carrocería de automóviles y camiones,811129,exacto
+Tapicería de automóviles y camiones,811122,exacto
+Alineación y balanceo de automóviles y camiones,811116,exacto
+"Comercio al por menor de llantas y cámaras para automóviles, camionetas y camiones",468213,exacto
+Reparación menor de llantas,811191,exacto
+Revitalización de llantas,326212,exacto
+Comercio al por menor de motocicletas,468311,exacto
+"Comercio al por menor de aceites y grasas lubricantes, aditivos y similares para vehículos de motor",468420,exacto
+"Comercio al por menor de partes y refacciones nuevas para automóviles, camionetas y camiones",468211,exacto
+"Comercio al por menor de partes y refacciones usadas para automóviles, camionetas y camiones",468212,exacto
+Otras reparaciones mecánicas de automóviles y camiones,811119,exacto
+Otros servicios de reparación y mantenimiento de automóviles y camiones,811199,exacto
+Rectificación de partes de motor de automóviles y camiones,811113,exacto
+Reparación de suspensiones de automóviles y camiones,811115,exacto
+Reparación de transmisiones de automóviles y camiones,811114,exacto
+Reparación del sistema eléctrico de automóviles y camiones,811112,tabla_inegi
+Reparación del sistema eléctrico y electrónico de automóviles y camiones,811112,exacto
+Reparación mecánica en general de automóviles y camiones,811111,exacto
+Servicios de blindaje y de adaptación de automóviles y camiones,811123,exacto
+Salones y clínicas de belleza y peluquerías,812110,exacto
+Comercio al por menor de otros artículos de uso personal,465919,exacto
+Comercio al por menor de pañales desechables,463217,exacto
+Comercio al por menor de artículos de perfumería y cosméticos,465111,exacto
+Bibliotecas y archivos del sector privado,519211,exacto
+Bibliotecas y archivos del sector público,519212,exacto
+Billares,713991,exacto
+Boliches,713950,exacto
+Casas de juegos electrónicos,713120,exacto
+Casinos,713210,exacto
+Otros juegos de azar,713299,exacto
+"Centros nocturnos, discotecas y similares",722411,exacto
+Exhibición de películas y otros materiales audiovisuales,512130,exacto
+Campos de golf,713910,exacto
+Clubes deportivos del sector privado,713941,exacto
+Clubes deportivos del sector público,713942,exacto
+Clubes o ligas de aficionados,713992,exacto
+Centros de acondicionamiento físico del sector privado,713943,exacto
+Centros de acondicionamiento físico del sector público,713944,exacto
+Edición de libros en formato electrónico,513131,exacto
+Edición de libros integrada con la impresión,513132,exacto
+Edición de otros materiales en formato electrónico,513191,exacto
+Edición de otros materiales integrada con la impresión,513192,exacto
+Edición de periódicos en formato electrónico,513111,exacto
+Edición de periódicos integrada con la impresión,513112,exacto
+Edición de revistas y otras publicaciones periódicas en formato electrónico,513121,exacto
+Edición de revistas y otras publicaciones periódicas integrada con la impresión,513122,exacto
+Editoras de música,512230,exacto
+Estaciones de transmisión de programas de radio,516110,exacto
+Estaciones de transmisión de programas de televisión,516120,exacto
+Otros servicios de grabación del sonido,512290,exacto
+Producción de películas,512111,exacto
+Producción de programas para la televisión,512112,exacto
+"Producción de videoclips, comerciales y otros materiales audiovisuales",512113,exacto
+Productoras y distribuidoras discográficas,512250,exacto
+"Servicios de distribución de audio y video en tiempo real (streaming), redes sociales, cadenas de radio y televisión y otros proveedores de contenido",516210,exacto
+Servicios de postproducción y otros servicios para la industria fílmica y del video,512190,exacto
+Museos del sector privado,712111,exacto
+Museos del sector público,712112,exacto
+Cantantes y grupos musicales del sector privado,711131,exacto
+Compañías de danza del sector privado,711121,exacto
+Compañías de teatro del sector privado,711111,exacto
+Deportistas profesionales,711211,exacto
+Grupos musicales del sector público,711132,exacto
+Otras compañías y grupos de espectáculos artísticos del sector privado,711191,exacto
+Otros servicios recreativos prestados por el sector privado,713998,exacto
+Otros servicios recreativos prestados por el sector público,713999,exacto
+"Promotores de espectáculos artísticos, culturales, deportivos y similares que no cuentan con instalaciones para presentarlos",711320,exacto
+"Grutas, parques naturales y otros sitios del patrimonio cultural de la nación",712190,exacto
+Jardines botánicos y zoológicos del sector privado,712131,exacto
+Jardines botánicos y zoológicos del sector público,712132,exacto
+Parques acuáticos y balnearios del sector privado,713113,exacto
+Parques acuáticos y balnearios del sector público,713114,exacto
+Parques de diversiones y temáticos del sector privado,713111,exacto
+Parques de diversiones y temáticos del sector público,713112,exacto
+"Promotores del sector privado de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos",711311,exacto
+"Promotores del sector público de espectáculos artísticos, culturales, deportivos y similares que cuentan con instalaciones para presentarlos",711312,exacto
+Servicios de profesores particulares,611691,exacto
+Escuelas del sector privado de educación para necesidades especiales,611181,exacto
+Escuelas del sector público de educación para necesidades especiales,611182,exacto
+Escuelas de arte del sector privado,611611,exacto
+Escuelas de arte del sector público,611612,exacto
+Escuelas de deporte del sector privado,611621,exacto
+Escuelas de deporte del sector público,611622,exacto
+Escuelas de idiomas del sector privado,611631,exacto
+Escuelas de idiomas del sector público,611632,exacto
+Escuelas comerciales y secretariales del sector privado,611411,exacto
+Escuelas de computación del sector privado,611421,exacto
+Escuelas de computación del sector público,611422,exacto
+Escuelas del sector privado dedicadas a la enseñanza de oficios,611511,exacto
+Escuelas del sector público dedicadas a la enseñanza de oficios,611512,exacto
+Escuelas del sector privado que combinan diversos niveles de educación,611171,exacto
+Escuelas del sector público que combinan diversos niveles de educación,611172,exacto
+Guarderías del sector privado,624411,exacto
+Guarderías del sector público,624412,exacto
+Escuelas para la capacitación de ejecutivos del sector privado,611431,exacto
+Otros servicios educativos proporcionados por el sector privado,611698,exacto
+Otros servicios educativos proporcionados por el sector público,611699,exacto
+Servicios de apoyo a la educación,611710,exacto
+"Servicios de capacitación para el trabajo prestados por el sector privado para personas desempleadas, subempleadas o con discapacidad",624311,exacto
+"Servicios de capacitación para el trabajo prestados por el sector privado para personas desempleadas, subempleadas o discapacitadas",624311,a_mano
+"Servicios de capacitación para el trabajo prestados por el sector público para personas desempleadas, subempleadas o con discapacidad",624312,exacto
+"Servicios de capacitación para el trabajo prestados por el sector público para personas desempleadas, subempleadas o discapacitadas",624312,a_mano
+Escuelas de educación preescolar del sector privado,611111,tabla_inegi
+Escuelas de educación preescolar del sector público,611112,tabla_inegi
+Escuelas de educación preescolar y centros de estimulación temprana del sector privado,611111,exacto
+Escuelas de educación preescolar y centros de estimulación temprana del sector público,611112,exacto
+Escuelas de educación media superior del sector privado,611161,exacto
+Escuelas de educación media superior del sector público,611162,exacto
+Escuelas de educación media técnica terminal del sector privado,611151,exacto
+Escuelas de educación media técnica terminal del sector público,611152,exacto
+Escuelas de educación primaria del sector privado,611121,exacto
+Escuelas de educación primaria del sector público,611122,exacto
+Escuelas de educación secundaria general del sector privado,611131,exacto
+Escuelas de educación secundaria general del sector público,611132,exacto
+Escuelas de educación secundaria técnica del sector privado,611141,exacto
+Escuelas de educación secundaria técnica del sector público,611142,exacto
+Escuelas de educación superior del sector privado,611311,exacto
+Escuelas de educación superior del sector público,611312,exacto
+Escuelas de educación técnica superior del sector privado,611211,exacto
+Escuelas de educación técnica superior del sector público,611212,exacto
+Banca central,521110,exacto
+Banca de desarrollo,522210,exacto
+Banca múltiple,522110,exacto
+Cajas de ahorro popular,522320,tabla_inegi
+"Cajas, cooperativas y sociedades financieras de ahorro y préstamo popular",522320,exacto
+Otras instituciones de ahorro y préstamo,522390,exacto
+Uniones de crédito,522310,exacto
+Casas de cambio,523121,exacto
+Centros cambiarios,523122,exacto
+Casas de empeño,522452,exacto
+Montepíos,522451,exacto
+Compañías de autofinanciamiento,522440,exacto
+Otras instituciones de intermediación crediticia y financiera no bursátil,522490,exacto
+Servicios relacionados con la intermediación crediticia no bursátil,522510,exacto
+Sociedades financieras de objeto múltiple,522460,exacto
+Administración de fondos para el retiro,524220,exacto
+Asesoría en inversiones,523910,exacto
+Casas de bolsa,523110,exacto
+Fondos y fideicomisos financieros,522220,exacto
+Otros servicios relacionados con la intermediación bursátil,523990,exacto
+Tenedoras de acciones,551112,exacto
+"Agentes, ajustadores y gestores de seguros y fianzas",524210,exacto
+Compañías afianzadoras,524130,exacto
+Compañías de seguros,524110,exacto
+Fondos de aseguramiento campesino,524120,exacto
+Administración de cementerios pertenecientes al sector privado,812321,exacto
+Administración de cementerios pertenecientes al sector público,812322,exacto
+Servicios de emergencia comunitarios prestados por el sector privado,624231,exacto
+Servicios de emergencia comunitarios prestados por el sector público,624232,exacto
+Impartición de justicia,931411,exacto
+Actividades administrativas de instituciones de bienestar social,931610,exacto
+Administración pública en general,931210,exacto
+Regulación y fomento de actividades para mejorar y preservar el medio ambiente,931510,exacto
+Regulación y fomento del desarrollo económico,931310,exacto
+Relaciones exteriores,931710,exacto
+Órganos legislativos,931110,exacto
+Administración de aeropuertos y helipuertos,488112,exacto
+Administración de cajas de pensión y de seguros independientes,,sin_codigo
+Administración de puertos y muelles,488310,exacto
+Instalación de señalamientos y protecciones en obras viales,237311,exacto
+Recuperación de residuos por el sector público,562922,exacto
+"Servicios de administración de carreteras, puentes y servicios auxiliares",488492,exacto
+Tratamiento y disposición final de residuos no peligrosos por el sector público,562222,exacto
+Actividades de seguridad nacional,931810,exacto
+Mantenimiento de la seguridad y el orden público,931412,exacto
+"Comercio al por menor de cristalería, loza y utensilios de cocina",466114,exacto
+"Comercio al por menor de alfombras, cortinas, tapices y similares",466311,exacto
+Comercio al por menor de lámparas ornamentales y candiles,466314,exacto
+Comercio al por menor de otros artículos para la decoración de interiores,466319,exacto
+Comercio al por menor de electrodomésticos menores y aparatos de línea blanca,466112,exacto
+Comercio al por menor de materiales para la construcción en tiendas de autoservicio especializadas,467116,exacto
+Comercio al por menor en ferreterías y tlapalerías,467111,exacto
+Comercio al por menor de gas L. P. en cilindros y para tanques estacionarios,468412,tabla_inegi
+Comercio al por menor de gas LP en cilindros y para tanques estacionarios,468412,exacto
+Instalaciones de sistemas centrales de aire acondicionado y calefacción,238222,exacto
+Instalaciones eléctricas en construcciones,238210,exacto
+Instalaciones hidrosanitarias y de gas,238221,exacto
+Comercio al por menor de muebles para el hogar,466111,exacto
+Comercio al por menor de muebles para jardín,466113,exacto
+Comercio al por menor de pintura,467113,exacto
+Comercio al por menor de pisos y recubrimientos cerámicos,467112,exacto
+Comercio al por menor de vidrios y espejos,467114,exacto
+"Cabañas, villas y similares",721190,exacto
+Campamentos y albergues recreativos,721210,exacto
+Departamentos y casas amueblados con servicios de hotelería,721312,exacto
+Pensiones y casas de huéspedes,721311,exacto
+Hoteles con otros servicios integrados,721111,exacto
+Hoteles sin otros servicios integrados,721112,exacto
+Moteles,721113,exacto
+Acabado de productos textiles,313310,exacto
+Aserrado de tablas y tablones,321112,exacto
+Complejos siderúrgicos,331111,exacto
+"Confección de cortinas, blancos y similares",314120,exacto
+Confección de costales,314911,exacto
+Confección de otros accesorios y prendas de vestir no clasificados en otra parte,315999,exacto
+"Confección de prendas de vestir de cuero, piel y de materiales sucedáneos",315210,a_mano
+"Confección de prendas de vestir de cuero, piel y materiales sucedáneos",315210,exacto
+Confección de prendas de vestir sobre medida,315225,exacto
+Confección de productos de textiles recubiertos y de materiales sucedáneos,314912,exacto
+Confección de sombreros y gorras,315991,exacto
+Confección en serie de camisas,315222,exacto
+Confección en serie de disfraces y trajes típicos,315224,exacto
+Confección en serie de otra ropa exterior de materiales textiles,315229,exacto
+Confección en serie de ropa interior y de dormir,315221,exacto
+Confección en serie de uniformes,315223,exacto
+"Confección, bordado y deshilado de productos textiles",314991,exacto
+Congelación de frutas y verduras,311411,exacto
+Congelación de guisos y otros alimentos preparados,311412,exacto
+Conservación de frutas y verduras por procesos distintos a la congelación y la deshidratación,311422,exacto
+Conservación de guisos y otros alimentos preparados por procesos distintos a la congelación,311423,exacto
+"Corte y empacado de carne de ganado, aves y otros animales comestibles",311612,exacto
+Curtido y acabado de cuero y piel,316110,exacto
+Deshidratación de frutas y verduras,311421,exacto
+Despepite de algodón,115112,exacto
+Elaboración de aceites y grasas vegetales comestibles,311222,exacto
+Elaboración de alimentos balanceados para animales,311110,exacto
+Elaboración de alimentos frescos para consumo inmediato,311993,exacto
+Elaboración de alimentos para animales,311110,tabla_inegi
+Elaboración de azúcar de caña,311311,exacto
+Elaboración de bebidas alcohólicas a base de uva,312131,exacto
+Elaboración de botanas,311910,exacto
+Elaboración de café instantáneo,311923,exacto
+Elaboración de café tostado y molido,311922,tabla_inegi
+Elaboración de café tostado y molido destinado a unidades que lo comercializan,311922,exacto
+Elaboración de cereales para el desayuno,311230,exacto
+Elaboración de cerveza,312120,exacto
+Elaboración de chocolate y productos de chocolate,311350,exacto
+Elaboración de cigarros,312221,exacto
+"Elaboración de concentrados, polvos, jarabes y esencias de sabor para bebidas",311930,exacto
+Elaboración de condimentos y aderezos,311940,exacto
+Elaboración de derivados y fermentos lácteos,311513,exacto
+"Elaboración de dulces, chicles y productos de confitería que no sean de chocolate",311340,exacto
+"Elaboración de embutidos y otras conservas de carne de ganado, aves y otros animales comestibles",311613,exacto
+Elaboración de féculas y otros almidones y sus derivados,311221,exacto
+Elaboración de galletas y pastas para sopa,311820,exacto
+Elaboración de harina de maíz,311213,exacto
+Elaboración de harina de otros productos agrícolas,311214,exacto
+Elaboración de harina de trigo,311212,exacto
+Elaboración de helados y paletas,311520,exacto
+Elaboración de hielo,312113,exacto
+"Elaboración de leche en polvo, condensada y evaporada",311512,exacto
+Elaboración de leche líquida,311511,exacto
+Elaboración de levadura,311992,exacto
+Elaboración de manteca y otras grasas animales comestibles,311614,exacto
+Elaboración de mezcal,312145,exacto
+Elaboración de otras bebidas destiladas,312149,exacto
+Elaboración de otros alimentos,311999,tabla_inegi
+Elaboración de otros alimentos procesados y envasados,311999,exacto
+Elaboración de pulque,312132,exacto
+Elaboración de puros y otros productos de tabaco,312222,exacto
+Elaboración de refrescos y otras bebidas no alcohólicas,312111,exacto
+Elaboración de ron y otras bebidas destiladas de caña,312141,exacto
+Elaboración de sidra y otras bebidas fermentadas,312139,exacto
+Elaboración de tequila,312144,exacto
+Elaboración de tortillas de harina de trigo de forma tradicional,311813,exacto
+Elaboración de tortillas de maíz y molienda de nixtamal,311830,exacto
+Equipos deportivos profesionales,711212,exacto
+Fabricación de aceites y grasas lubricantes,324191,exacto
+Fabricación de acumuladores y pilas,335910,exacto
+Fabricación de adhesivos,325520,exacto
+"Fabricación de alambre, productos de alambre y resortes",332610,exacto
+Fabricación de alfombras y tapetes,314110,exacto
+Fabricación de anuncios y señalamientos,339950,exacto
+Fabricación de aparatos de línea blanca,335220,exacto
+Fabricación de aparatos e instrumentos para pesar,333993,exacto
+"Fabricación de artículos de alfarería, porcelana y loza",327111,exacto
+Fabricación de artículos de vidrio de uso doméstico,327215,exacto
+Fabricación de artículos deportivos,339920,exacto
+Fabricación de artículos oftálmicos,339113,exacto
+"Fabricación de artículos y accesorios para escritura, pintura, dibujo y actividades de oficina",339940,exacto
+Fabricación de artículos y utensilios de madera para el hogar,321992,exacto
+Fabricación de asientos y accesorios interiores para vehículos automotores,336360,exacto
+Fabricación de ataúdes,339995,exacto
+Fabricación de autopartes de plástico con y sin reforzamiento,326192,exacto
+Fabricación de azulejos y losetas no refractarias,327122,exacto
+Fabricación de baleros o rodamientos,332991,exacto
+Fabricación de baleros y rodamientos,332991,tabla_inegi
+Fabricación de bandas y mangueras de hule y de plástico,326220,exacto
+Fabricación de banderas y otros productos textiles no clasificados en otra parte,314999,exacto
+Fabricación de bicicletas y triciclos,336992,exacto
+Fabricación de bolsas de papel y productos celulósicos recubiertos y tratados,322220,exacto
+Fabricación de bolsas y películas de plástico,326110,exacto
+Fabricación de bolsas y películas de plástico flexible,326110,tabla_inegi
+"Fabricación de bolsos de mano, maletas y similares",316991,exacto
+Fabricación de bombas y sistemas de bombeo,333910,exacto
+Fabricación de borras y estopas,314993,exacto
+Fabricación de botellas de plástico,326160,exacto
+Fabricación de cables de conducción eléctrica,335920,exacto
+Fabricación de cal,327410,exacto
+Fabricación de calcetines y medias de tejido de punto,315121,exacto
+Fabricación de calderas industriales,332410,exacto
+Fabricación de calzado con corte de piel y cuero,316211,exacto
+Fabricación de calzado con corte de tela,316212,exacto
+Fabricación de calzado de hule,316214,exacto
+Fabricación de calzado de plástico,316213,exacto
+Fabricación de camiones y tractocamiones,336120,exacto
+Fabricación de carrocerías y remolques,336210,exacto
+Fabricación de cartón en plantas integradas,322131,exacto
+Fabricación de cartón y cartoncillo a partir de pulpa,322132,exacto
+Fabricación de cemento y productos a base de cemento en plantas integradas,327310,exacto
+"Fabricación de cierres, botones y agujas",339992,exacto
+Fabricación de cocinas integrales y muebles modulares de baño,337110,exacto
+Fabricación de colchones,337910,exacto
+Fabricación de componentes electrónicos,334410,exacto
+Fabricación de computadoras y equipo periférico,334110,exacto
+Fabricación de concreto,327320,exacto
+"Fabricación de cosméticos, perfumes y otras preparaciones de tocador",325620,exacto
+Fabricación de embarcaciones,336610,exacto
+"Fabricación de enchufes, contactos, fusibles y otros accesorios para instalaciones eléctricas",335930,exacto
+Fabricación de enseres electrodomésticos menores,335210,exacto
+Fabricación de envases de cartón,322210,exacto
+Fabricación de envases metálicos de calibre ligero,332430,exacto
+Fabricación de envases y ampolletas de vidrio,327213,exacto
+Fabricación de envases y contenedores de plástico para embalaje con y sin reforzamiento,326193,exacto
+Fabricación de equipo aeroespacial,336410,exacto
+Fabricación de equipo de aire acondicionado y calefacción,333411,exacto
+Fabricación de equipo de audio y de video,334310,exacto
+Fabricación de equipo de refrigeración industrial y comercial,333412,exacto
+"Fabricación de equipo de transmisión y recepción de señales de radio y televisión, y equipo de comunicación inalámbrico",334220,exacto
+Fabricación de equipo eléctrico y electrónico y sus partes para vehículos automotores,336320,exacto
+Fabricación de equipo ferroviario,336510,exacto
+"Fabricación de equipo no electrónico para uso médico, dental y para laboratorio",339111,exacto
+Fabricación de equipo para soldar y soldaduras,333991,exacto
+Fabricación de equipo telefónico,334210,exacto
+Fabricación de equipo y aparatos de distribución de energía eléctrica,335312,exacto
+"Fabricación de escobas, cepillos y similares",339993,exacto
+Fabricación de espumas y productos de poliestireno,326140,exacto
+Fabricación de espumas y productos de uretano,326150,exacto
+Fabricación de estructuras metálicas,332310,exacto
+Fabricación de explosivos,325920,exacto
+Fabricación de fertilizantes,325310,tabla_inegi
+Fabricación de fertilizantes y composta,325310,exacto
+Fabricación de fibra de vidrio,327214,exacto
+Fabricación de fibras químicas,325220,exacto
+Fabricación de focos,335131,exacto
+Fabricación de gases industriales,325120,exacto
+Fabricación de herrajes y cerraduras,332510,exacto
+Fabricación de herramientas de mano metálicas sin motor,332211,exacto
+Fabricación de hilos para coser y bordar,313113,exacto
+Fabricación de huaraches y calzado de otro tipo de materiales,316219,exacto
+Fabricación de hules sintéticos,325212,exacto
+Fabricación de instrumentos musicales,339991,exacto
+"Fabricación de jabones, limpiadores y dentífricos",325610,exacto
+Fabricación de juguetes,339930,exacto
+Fabricación de ladrillos no refractarios,327121,exacto
+Fabricación de laminados de plástico,326130,exacto
+Fabricación de laminados de plástico rígido,326130,tabla_inegi
+Fabricación de laminados y aglutinados de madera,321210,exacto
+Fabricación de llantas y cámaras,326211,exacto
+Fabricación de lámparas ornamentales,335132,exacto
+Fabricación de maquinaria y equipo agrícola,333111,exacto
+Fabricación de maquinaria y equipo para envasar y empacar,333992,exacto
+Fabricación de maquinaria y equipo para la construcción,333120,exacto
+Fabricación de maquinaria y equipo para la industria alimentaria y de las bebidas,333243,exacto
+Fabricación de maquinaria y equipo para la industria de la impresión,333245,exacto
+Fabricación de maquinaria y equipo para la industria de la madera,333241,exacto
+Fabricación de maquinaria y equipo para la industria del hule y del plástico,333242,exacto
+Fabricación de maquinaria y equipo para la industria del vidrio y otros minerales no metálicos,333246,exacto
+Fabricación de maquinaria y equipo para la industria extractiva,333130,exacto
+Fabricación de maquinaria y equipo para la industria metalmecánica,333510,exacto
+Fabricación de maquinaria y equipo para la industria textil,333244,exacto
+Fabricación de maquinaria y equipo para levantar y trasladar,333920,exacto
+Fabricación de maquinaria y equipo para otras industrias manufactureras,333249,exacto
+Fabricación de maquinaria y equipo pecuario,333112,exacto
+Fabricación de material desechable de uso médico,339112,exacto
+Fabricación de materias primas para la industria farmacéutica,325411,exacto
+Fabricación de motocicletas,336991,exacto
+"Fabricación de motores de combustión interna, turbinas y transmisiones",333610,exacto
+Fabricación de motores de gasolina y sus partes para vehículos automotrices,336310,a_mano
+Fabricación de motores y generadores eléctricos,335311,exacto
+Fabricación de motores y sus partes para vehículos automotrices,336310,exacto
+Fabricación de muebles de baño,327112,exacto
+Fabricación de muebles de oficina y estantería,337210,exacto
+"Fabricación de muebles, excepto cocinas integrales, muebles modulares de baño y muebles de oficina y estantería",337120,exacto
+Fabricación de otra maquinaria y equipo para el comercio y los servicios,333319,exacto
+Fabricación de otra maquinaria y equipo para la industria en general,333999,exacto
+Fabricación de otras partes para vehículos automotrices,336390,exacto
+Fabricación de otro equipo de transporte,336999,exacto
+Fabricación de otros equipos de comunicación,334290,exacto
+"Fabricación de otros instrumentos de medición, control, navegación, y equipo médico electrónico",334519,exacto
+Fabricación de otros productos a base de minerales no metálicos,327999,exacto
+Fabricación de otros productos de cartón y papel,322299,exacto
+Fabricación de otros productos de cemento y concreto,327399,exacto
+"Fabricación de otros productos de cuero, piel y materiales sucedáneos",316999,exacto
+Fabricación de otros productos de hierro y acero,331220,exacto
+Fabricación de otros productos de hule,326290,exacto
+Fabricación de otros productos de madera,321999,exacto
+Fabricación de otros productos de plástico con reforzamiento,326198,exacto
+Fabricación de otros productos de plástico de uso industrial sin reforzamiento,326194,exacto
+Fabricación de otros productos de plástico sin reforzamiento,326199,exacto
+Fabricación de otros productos de vidrio,327219,exacto
+Fabricación de otros productos eléctricos,335999,exacto
+Fabricación de otros productos metálicos,332999,exacto
+Fabricación de otros productos químicos,325999,exacto
+Fabricación de otros productos químicos básicos inorgánicos,325180,exacto
+Fabricación de otros productos químicos básicos orgánicos,325190,exacto
+Fabricación de papel a partir de pulpa,322122,exacto
+Fabricación de partes de sistemas de dirección y de suspensión para vehículos automotrices,336330,exacto
+Fabricación de partes de sistemas de frenos para vehículos automotrices,336340,exacto
+Fabricación de partes de sistemas de transmisión para vehículos automotores,336350,exacto
+Fabricación de pañales desechables y productos sanitarios,322291,exacto
+"Fabricación de películas, placas y papel fotosensible para fotografía",325992,exacto
+Fabricación de persianas y cortineros,337920,exacto
+"Fabricación de pesticidas y otros agroquímicos, excepto fertilizantes",325320,tabla_inegi
+Fabricación de petroquímicos básicos del gas natural y del petróleo refinado,325110,exacto
+Fabricación de piezas metálicas troqueladas para vehículos automotrices,336370,exacto
+Fabricación de pigmentos y colorantes sintéticos,325130,exacto
+Fabricación de pinturas y recubrimientos,325510,exacto
+"Fabricación de plaguicidas y otros agroquímicos, excepto fertilizantes y composta",325320,exacto
+Fabricación de preparaciones farmacéuticas,325412,exacto
+Fabricación de productos a base de piedras de cantera,327991,exacto
+Fabricación de productos abrasivos,327910,exacto
+Fabricación de productos de asfalto,324120,exacto
+Fabricación de productos de herrería,332320,exacto
+Fabricación de productos de madera de uso industrial,321993,exacto
+Fabricación de productos de madera para la construcción,321910,exacto
+"Fabricación de productos de materiales trenzables, excepto palma",321991,exacto
+Fabricación de productos de papelería,322230,exacto
+Fabricación de productos de plástico para el hogar con y sin reforzamiento,326191,exacto
+Fabricación de productos eléctricos de carbón y grafito,335991,exacto
+Fabricación de productos metálicos forjados y troquelados,332110,exacto
+Fabricación de productos para embalaje y envases de madera,321920,exacto
+Fabricación de productos preesforzados de concreto,327391,exacto
+Fabricación de productos refractarios,327123,exacto
+Fabricación de productos textiles reciclados,313113|313210|313230|313240|313310|314120|314993|314999|339993,tabla_inegi
+Fabricación de redes y otros productos de cordelería,314992,exacto
+Fabricación de resinas de plásticos reciclados,325993,exacto
+Fabricación de resinas sintéticas,325211,exacto
+Fabricación de ropa exterior de tejido de punto,315123,exacto
+Fabricación de ropa interior de tejido de punto,315122,exacto
+Fabricación de tanques metálicos de calibre grueso,332420,exacto
+Fabricación de telas anchas de tejido de trama,313210,exacto
+Fabricación de telas angostas de tejido de trama y pasamanería,313220,exacto
+Fabricación de telas de tejido de punto,313240,exacto
+Fabricación de telas no tejidas (comprimidas),313230,exacto
+Fabricación de telas recubiertas,313320,exacto
+Fabricación de tintas para impresión,325910,exacto
+"Fabricación de tornillos, tuercas, remaches y similares",332720,exacto
+"Fabricación de tubería y conexiones, y tubos para embalaje",326120,exacto
+Fabricación de tubos y bloques de cemento y concreto,327330,exacto
+Fabricación de tubos y postes de hierro y acero,331210,exacto
+Fabricación de utensilios de cocina metálicos,332212,exacto
+Fabricación de velas y veladoras,339994,exacto
+Fabricación de vidrio,327211,exacto
+Fabricación de válvulas metálicas,332910,exacto
+Fabricación de yeso y productos de yeso,327420,exacto
+Fabricación y reproducción de medios magnéticos y ópticos,334610,exacto
+Fundición y refinación de metales preciosos,331412,exacto
+Fundición y refinación de otros metales no ferrosos,331419,exacto
+Grabación de discos compactos (CD) y de video digital (DVD) o casetes musicales,512240,exacto
+Impresión de formas continuas y otros impresos,323119,exacto
+"Impresión de libros, periódicos y revistas",323111,exacto
+Industria básica del aluminio,331310,exacto
+Industrias conexas a la impresión,323120,exacto
+Joyería de metales y piedras no preciosos y de otros materiales,339913,exacto
+Laminación secundaria de cobre,331420,exacto
+Laminación secundaria de otros metales no ferrosos,331490,exacto
+Maquinado de piezas metálicas para maquinaria y equipo en general,332710,a_mano
+Maquinado de piezas para maquinaria y equipo en general,332710,exacto
+Metalistería de metales no preciosos,339914,exacto
+Moldeo por fundición de piezas de hierro y acero,331510,exacto
+Moldeo por fundición de piezas metálicas no ferrosas,331520,exacto
+Obtención de alcohol etílico potable,312143,exacto
+Orfebrería y joyería de metales y piedras preciosos,339912,exacto
+Otras industrias manufactureras,339999,exacto
+Panificación industrial,311811,exacto
+Panificación tradicional,311812,exacto
+"Preparación de embutidos y otras conservas de carne de ganado, aves y otros animales comestibles",311613,tabla_inegi
+Preparación e hilado de fibras blandas naturales,313112,exacto
+Preparación e hilado de fibras duras naturales,313111,exacto
+Preparación y envasado de pescados y mariscos,311710,exacto
+Preparación y envasado de té,311924,exacto
+Purificación y embotellado de agua,312112,exacto
+Recubrimientos y terminados metálicos,332810,exacto
+Servicios de empacado y etiquetado,561910,exacto
+Tratamiento de la madera y fabricación de postes y durmientes,321113,exacto
+"Construcción de carreteras, puentes y similares",237312,exacto
+Construcción de obras de generación y conducción de energía eléctrica,237131,exacto
+Construcción de obras de urbanización,237212,exacto
+"Construcción de obras marítimas, fluviales y subacuáticas",237992,exacto
+"Construcción de obras para el tratamiento, distribución y suministro de agua y drenaje",237111,exacto
+Construcción de obras para telecomunicaciones,237132,exacto
+Construcción de obras para transporte eléctrico y ferroviario,237993,exacto
+Construcción de presas y represas,237991,exacto
+Construcción de sistemas de distribución de petróleo y gas,237121,exacto
+Construcción de sistemas de riego agrícola,237112,exacto
+División de terrenos,237211,exacto
+"Edificación de inmuebles comerciales y de servicios, excepto la supervisión",236221,tabla_inegi
+"Edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales, excepto la supervisión",236221,exacto
+"Edificación de naves y plantas industriales, excepto la supervisión",236211,exacto
+Edificación de vivienda multifamiliar,236112,exacto
+Edificación de vivienda unifamiliar,236111,exacto
+Otras construcciones de ingeniería civil,237999,exacto
+Otros trabajos de acabados en edificaciones,238390,exacto
+Alquiler sin intermediación de otros bienes raíces,531119,exacto
+Inmobiliarias y corredores de bienes raíces,531210,exacto
+Otros servicios relacionados con los servicios inmobiliarios,531319,exacto
+Servicios de administración de bienes raíces,531311,exacto
+Centros generales de alquiler,532310,exacto
+Alquiler sin intermediación de edificios industriales dentro de un parque industrial,531116,exacto
+Alquiler sin intermediación de oficinas y locales comerciales,531114,exacto
+"Alquiler sin intermediación de teatros, estadios, auditorios y similares",531115,exacto
+Alquiler sin intermediación de viviendas amuebladas,531111,exacto
+Alquiler sin intermediación de viviendas no amuebladas,531112,exacto
+Alquiler sin intermediación de salones para fiestas y convenciones,531113,exacto
+Colocación de muros falsos y aislamiento,238311,exacto
+Colocación de pisos cerámicos y azulejos,238340,exacto
+Colocación de pisos flexibles y de madera,238330,exacto
+Montaje de estructuras de acero prefabricadas,238122,exacto
+Montaje de estructuras de concreto prefabricadas,238121,exacto
+Otras instalaciones y equipamiento en construcciones,238290,exacto
+Otros trabajos en exteriores,238190,exacto
+Otros trabajos especializados para la construcción,238990,exacto
+Preparación de terrenos para la construcción,238910,exacto
+Realización de trabajos de carpintería en el lugar de la construcción,238350,exacto
+Trabajos de albañilería,238130,exacto
+Trabajos de cimentaciones,238110,exacto
+"Trabajos de enyesado, empastado y tiroleado",238312,exacto
+Trabajos de pintura y otros cubrimientos de paredes,238320,exacto
+Comercio al por mayor de abarrotes,431110,exacto
+Comercio al por mayor de artículos de joyería y relojes,433220,exacto
+Comercio al por mayor de artículos de papelería,433410,exacto
+Comercio al por mayor de artículos de perfumería y cosméticos,433210,exacto
+Comercio al por mayor de artículos desechables,434240,exacto
+Comercio al por mayor de artículos y accesorios para diseño y pintura artística,435312,exacto
+Comercio al por mayor de artículos y aparatos deportivos,433313,exacto
+Comercio al por mayor de bebidas no alcohólicas y hielo,431211,exacto
+Comercio al por mayor de blancos,432112,exacto
+Comercio al por mayor de botanas y frituras,431192,exacto
+Comercio al por mayor de calzado,432130,exacto
+Comercio al por mayor de camiones,436111,exacto
+Comercio al por mayor de carne de aves,431122,exacto
+Comercio al por mayor de carnes rojas,431121,exacto
+"Comercio al por mayor de cemento, tabique y grava",434211,exacto
+Comercio al por mayor de cerveza,431213,exacto
+"Comercio al por mayor de cigarros, puros y tabaco",431220,exacto
+Comercio al por mayor de combustibles,434230,exacto
+Comercio al por mayor de combustibles de uso industrial,434230,tabla_inegi
+Comercio al por mayor de conservas alimenticias,431193,exacto
+Comercio al por mayor de cueros y pieles,432113,exacto
+Comercio al por mayor de desechos de papel y de cartón,434312,exacto
+Comercio al por mayor de desechos de plástico,434314,exacto
+Comercio al por mayor de desechos de vidrio,434313,exacto
+Comercio al por mayor de desechos metálicos,434311,exacto
+Comercio al por mayor de discos y casetes,433311,tabla_inegi
+Comercio al por mayor de dulces y materias primas para repostería,431180,exacto
+Comercio al por mayor de electrodomésticos menores y aparatos de línea blanca,433510,exacto
+Comercio al por mayor de embutidos,431170,exacto
+"Comercio al por mayor de envases en general, papel y cartón para la industria",434223,exacto
+"Comercio al por mayor de equipo de telecomunicaciones, fotografía y cinematografía",435311,exacto
+Comercio al por mayor de equipo y material eléctrico,434225,exacto
+"Comercio al por mayor de fertilizantes, plaguicidas y semillas para siembra",434111,exacto
+"Comercio al por mayor de fibras, hilos y telas",432111,exacto
+Comercio al por mayor de frutas y verduras frescas,431130,exacto
+Comercio al por mayor de ganado y aves en pie,434228,exacto
+Comercio al por mayor de grabaciones de audio y video en medios físicos,433311,exacto
+Comercio al por mayor de huevo,431140,exacto
+Comercio al por mayor de juguetes y bicicletas,433312,exacto
+Comercio al por mayor de leche y otros productos lácteos,431160,exacto
+Comercio al por mayor de libros,433420,exacto
+Comercio al por mayor de madera para la construcción y la industria,434224,exacto
+"Comercio al por mayor de maquinaria y equipo agropecuario, forestal y para la pesca",435110,exacto
+Comercio al por mayor de maquinaria y equipo para la construcción y la minería,435210,exacto
+Comercio al por mayor de maquinaria y equipo para la industria manufacturera,435220,exacto
+Comercio al por mayor de maquinaria y equipo para otros servicios y para actividades comerciales,435319,exacto
+Comercio al por mayor de materiales metálicos para la construcción y la manufactura,434221,exacto
+"Comercio al por mayor de medicamentos veterinarios y alimentos para animales, excepto mascotas",434112,exacto
+Comercio al por mayor de miel,431194,exacto
+Comercio al por mayor de mobiliario y equipo de oficina,435412,exacto
+"Comercio al por mayor de mobiliario, equipo e instrumental médico y de laboratorio",435313,exacto
+"Comercio al por mayor de mobiliario, equipo, y accesorios de cómputo",435411,exacto
+Comercio al por mayor de otra maquinaria y equipo de uso general,435419,exacto
+Comercio al por mayor de otras materias primas para otras industrias,434229,exacto
+Comercio al por mayor de otros alimentos,431199,exacto
+Comercio al por mayor de otros materiales de desecho,434319,exacto
+"Comercio al por mayor de otros materiales para la construcción, excepto de madera y metálicos",434219,exacto
+Comercio al por mayor de otros productos textiles,432119,exacto
+Comercio al por mayor de pan y pasteles,431191,exacto
+"Comercio al por mayor de partes y refacciones nuevas para automóviles, camionetas y camiones",436112,exacto
+Comercio al por mayor de pescados y mariscos,431123,exacto
+Comercio al por mayor de pintura,434226,exacto
+Comercio al por mayor de productos farmacéuticos,433110,exacto
+Comercio al por mayor de productos químicos para la industria farmacéutica y para otro uso industrial,434222,exacto
+Comercio al por mayor de revistas y periódicos,433430,exacto
+"Comercio al por mayor de ropa, bisutería y accesorios de vestir",432120,exacto
+"Comercio al por mayor de semillas y granos alimenticios, especias y chiles secos",431150,exacto
+Comercio al por mayor de vidrios y espejos,434227,exacto
+Comercio al por mayor de vinos y licores,431212,exacto
+Distribución de material publicitario,541870,exacto
+Intermediación de comercio al por mayor de productos agropecuarios,437311,exacto
+Intermediación de comercio al por mayor de productos de uso doméstico y personal,437313,exacto
+"Intermediación de comercio al por mayor de productos para la industria, el comercio y los servicios",437312,exacto
+Comercio al por menor en tiendas de artesanías,465915,exacto
+Comercio al por menor de artículos desechables,465914,exacto
+Comercio al por menor de artículos para la limpieza,467115,exacto
+Comercio al por menor de artículos y aparatos deportivos,465215,exacto
+Comercio al por menor de bicicletas,465213,a_mano
+Comercio al por menor de bicicletas y triciclos,465213,exacto
+Comercio al por menor de artículos religiosos,465913,exacto
+Comercio al por menor de teléfonos y otros aparatos de comunicación,466212,exacto
+"Comercio al por menor de mobiliario, equipo y accesorios de cómputo",466211,exacto
+Comercio al por menor de plantas y flores naturales,466312,exacto
+Comercio al por menor de equipo y material fotográfico,465214,exacto
+Servicios de revelado e impresión de fotografías,812910,exacto
+Comercio al por menor de juguetes,465212,exacto
+Comercio al por menor de libros,465312,exacto
+Comercio al por menor de revistas y periódicos,465313,exacto
+"Venta de billetes de lotería, pronósticos deportivos y otros boletos de sorteo",713291,exacto
+Comercio al por menor de discos y casetes,465211,tabla_inegi
+Comercio al por menor de grabaciones de audio y video en medios físicos,465211,exacto
+Comercio al por menor de instrumentos musicales,465216,exacto
+Comercio al por menor de artículos para albercas y otros artículos,467117,exacto
+"Comercio al por menor exclusivamente a través de Internet, y catálogos impresos, televisión y similares",461110|461121|461122|461123|461130|461140|461150|461160|461170|461190|461211|461212|461213|461220|462111|462112|462210|463111|463112|463113|463211|463212|463213|463214|463215|463216|463217|463218|463310|464111|464112|464113|464121|464122|465111|465112|465211|465212|465213|465214|465215|465216|465311|465312|465313|465911|465912|465913|465914|465915|465919|466111|466112|466113|466114|466211|466212|466311|466312|466313|466314|466319|466410|467111|467112|467113|467114|467115|467116|467117|468111|468112|468211|468212|468213|468311|468319|468411|468412|468413|468414|468419|468420|469110,tabla_inegi
+"Intermediación de comercio al por menor, y comercio al por menor a través de catálogos impresos, televisión y similares",469110,exacto
+Comercio al por menor de artículos de papelería,465311,exacto
+Comercio al por menor de regalos,465912,exacto
+Alquiler de aparatos eléctricos y electrónicos para el hogar y personales,532210,exacto
+Alquiler de equipo de cómputo y de otras máquinas y mobiliario de oficina,532420,exacto
+"Alquiler de mesas, sillas, vajillas y similares",532282,exacto
+Alquiler de otros artículos para el hogar y personales,532289,exacto
+Alquiler de prendas de vestir,532281,exacto
+Comercio al por menor de antigüedades y obras de arte,466313,exacto
+Comercio al por menor de artículos usados,466410,exacto
+Comercio al por menor de mascotas,465911,tabla_inegi
+Comercio al por menor de mascotas y sus accesorios,465911,exacto
+Comercio al por menor en tiendas departamentales,462210,exacto
+Asociaciones y organizaciones civiles,813230,exacto
+Asociaciones regulatorias de actividades recreativas,813140,exacto
+Asociaciones y organizaciones de profesionistas,813130,exacto
+Asociaciones y organizaciones laborales y sindicales,813120,exacto
+"Asociaciones, organizaciones y cámaras de productores, comerciantes y prestadores de servicios",813110,exacto
+Agrupaciones de autoayuda para alcohólicos y personas con otras adicciones,624191,exacto
+Asociaciones y organizaciones religiosas,813210,exacto
+Baños públicos,812120,exacto
+Sanitarios públicos y bolerías,812130,exacto
+Cerrajerías,811491,exacto
+Servicios funerarios,812310,exacto
+Lavanderías y tintorerías,812210,exacto
+Otros servicios de limpieza,561790,exacto
+Servicios de control y exterminación de plagas,561710,exacto
+Servicios de instalación y mantenimiento de áreas verdes,561730,exacto
+Servicios de limpieza de inmuebles,561720,exacto
+Otros servicios personales,812990,exacto
+Reparación y mantenimiento de aparatos eléctricos para el hogar y personales,811410,exacto
+Reparación y mantenimiento de equipo electrónico de uso doméstico,811211,exacto
+Reparación y mantenimiento de otro equipo electrónico y de equipo de precisión,811219,exacto
+Reparación y mantenimiento de otros artículos para el hogar y personales,811499,exacto
+Reparación de calzado y otros artículos de piel y cuero,811430,exacto
+Reparación y mantenimiento de maquinaria y equipo agropecuario y forestal,811311,exacto
+Reparación y mantenimiento de maquinaria y equipo comercial y de servicios,811314,exacto
+Reparación y mantenimiento de maquinaria y equipo industrial,811312,exacto
+"Reparación y mantenimiento de maquinaria y equipo para mover, levantar y acomodar materiales",811313,exacto
+Reparación y mantenimiento de bicicletas,811493,exacto
+Reparación y mantenimiento de motocicletas,811492,exacto
+Reparación de tapicería de muebles para el hogar,811420,exacto
+"Servicios de limpieza de tapicería, alfombras y muebles",561740,exacto
+Comercio al por menor de blancos,463112,exacto
+Comercio al por menor de artículos de joyería y relojes,465112,exacto
+Comercio al por menor de bisutería y accesorios de vestir,463215,exacto
+Comercio al por menor de artículos de mercería y bonetería,463113,exacto
+Comercio al por menor de telas,463111,exacto
+"Comercio al por menor de disfraces, trajes típicos y vestidos de novia",463214,exacto
+"Comercio al por menor de disfraces, vestimenta regional y vestidos de novia",463214,tabla_inegi
+Comercio al por menor de lencería,463213,exacto
+Comercio al por menor de ropa de bebé,463212,exacto
+Comercio al por menor de ropa de cuero y piel y de otros artículos de estos materiales,463216,exacto
+"Comercio al por menor de ropa, excepto de bebé y lencería",463211,exacto
+Comercio al por menor de sombreros,463218,exacto
+Comercio al por menor de calzado,463310,exacto
+Servicios de ambulancias,621910,exacto
+Asilos y otras residencias del sector privado para el cuidado de ancianos,623311,exacto
+Asilos y otras residencias del sector público para el cuidado de ancianos,623312,exacto
+Centros del sector privado dedicados a la atención y cuidado diurno de ancianos y discapacitados,624121,a_mano
+Centros del sector privado dedicados a la atención y cuidado diurno de ancianos y personas con discapacidad,624121,exacto
+Centros del sector público dedicados a la atención y cuidado diurno de ancianos y discapacitados,624122,a_mano
+Centros del sector público dedicados a la atención y cuidado diurno de ancianos y personas con discapacidad,624122,exacto
+"Residencias del sector privado con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",623111,exacto
+Residencias del sector privado para el cuidado de personas con problemas de retardo mental,623211,exacto
+"Residencias del sector público con cuidados de enfermeras para enfermos convalecientes, en rehabilitación, incurables y terminales",623112,exacto
+Residencias del sector público para el cuidado de personas con problemas de retardo mental,623212,exacto
+Orfanatos y otras residencias de asistencia social del sector privado,623991,exacto
+Orfanatos y otras residencias de asistencia social del sector público,623992,exacto
+Otros servicios de orientación y trabajo social prestados por el sector privado,624198,exacto
+Otros servicios de orientación y trabajo social prestados por el sector público,624199,exacto
+Refugios temporales comunitarios del sector privado,624221,exacto
+Refugios temporales comunitarios del sector público,624222,exacto
+Servicios de orientación y trabajo social para la niñez y la juventud prestados por el sector privado,624111,exacto
+Servicios de orientación y trabajo social para la niñez y la juventud prestados por el sector público,624112,exacto
+Consultorios de medicina especializada del sector privado,621113,exacto
+Consultorios de medicina especializada del sector público,621114,exacto
+Clínicas de consultorios médicos del sector privado,621115,exacto
+Clínicas de consultorios médicos del sector público,621116,exacto
+Consultorios de medicina general del sector privado,621111,exacto
+Consultorios de medicina general del sector público,621112,exacto
+Otros centros del sector privado para la atención de pacientes que no requieren hospitalización,621491,exacto
+Otros consultorios del sector privado para el cuidado de la salud,621398,exacto
+Otros consultorios del sector público para el cuidado de la salud,621399,exacto
+Consultorios dentales del sector privado,621211,exacto
+Consultorios dentales del sector público,621212,exacto
+Farmacias con minisúper,464112,exacto
+Farmacias sin minisúper,464111,exacto
+Hospitales del sector privado de otras especialidades médicas,622311,exacto
+Hospitales del sector público de otras especialidades médicas,622312,exacto
+Hospitales generales del sector privado,622111,exacto
+Hospitales generales del sector público,622112,exacto
+Laboratorios médicos y de diagnóstico del sector privado,621511,exacto
+Laboratorios médicos y de diagnóstico del sector público,621512,exacto
+"Servicios de bancos de órganos, bancos de sangre y otros servicios auxiliares al tratamiento médico prestados por el sector privado",621991,exacto
+"Servicios de bancos de órganos, bancos de sangre y otros servicios auxiliares al tratamiento médico prestados por el sector público",621992,exacto
+"Comercio al por menor de productos naturistas, medicamentos homeopáticos y de complementos alimenticios",464113,exacto
+Consultorios de nutriólogos y dietistas del sector privado,621391,exacto
+Consultorios de nutriólogos y dietistas del sector público,621392,exacto
+Comercio al por menor de lentes,464121,exacto
+Consultorios de optometría,621320,exacto
+Comercio al por menor de artículos ortopédicos,464122,exacto
+Centros de planificación familiar del sector privado,621411,exacto
+Centros de planificación familiar del sector público,621412,exacto
+Servicios de enfermería a domicilio,621610,exacto
+Consultorios de psicología del sector privado,621331,exacto
+Consultorios de psicología del sector público,621332,exacto
+Centros del sector privado de atención médica externa para enfermos mentales y adictos,621421,exacto
+Centros del sector público de atención médica externa para enfermos mentales y adictos,621422,exacto
+Hospitales psiquiátricos y para el tratamiento por adicción del sector privado,622211,exacto
+Residencias del sector privado para el cuidado de personas con problemas de trastorno mental y adicción,623221,exacto
+Residencias del sector público para el cuidado de personas con problemas de trastorno mental y adicción,623222,exacto
+Consultorios de quiropráctica del sector privado,621311,exacto
+Consultorios de quiropráctica del sector público,621312,exacto
+"Consultorios del sector privado de audiología y de terapia ocupacional, física y del lenguaje",621341,exacto
+"Consultorios del sector público de audiología y de terapia ocupacional, física y del lenguaje",621342,exacto
+Servicios veterinarios para mascotas prestados por el sector privado,541941,exacto
+Servicios veterinarios para mascotas prestados por el sector público,541942,exacto
+Bufetes jurídicos,541110,exacto
+Servicios de apoyo para efectuar trámites legales,541190,exacto
+Agencias de colocación,561310,exacto
+Agencias de empleo temporal,561320,exacto
+Suministro de personal permanente,561330,exacto
+Agencias de viajes,561510,exacto
+Organización de excursiones y paquetes turísticos para agencias de viajes,561520,a_mano
+Organización de excursiones y paquetes turísticos para agencias de viajes (Operadores de tours),561520,exacto
+Otros servicios de reservaciones,561590,exacto
+Servicios de arquitectura,541310,exacto
+Servicios de arquitectura de paisaje y urbanismo,541320,exacto
+Servicios de elaboración de mapas,541370,exacto
+Servicios de ingeniería,541330,exacto
+Servicios de inspección de edificios,541350,exacto
+Servicios de levantamiento geofísico,541360,exacto
+Supervisión de construcción de obras de generación y conducción de energía eléctrica y de obras para telecomunicaciones,237133,exacto
+"Supervisión de construcción de obras para el tratamiento, distribución y suministro de agua, drenaje y riego",237113,exacto
+Supervisión de construcción de otras obras de ingeniería civil,237994,exacto
+Supervisión de división de terrenos y de construcción de obras de urbanización,237213,exacto
+Supervisión de edificación de inmuebles comerciales y de servicios,236222,tabla_inegi
+"Supervisión de edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales",236222,exacto
+Supervisión de edificación de naves y plantas industriales,236212,exacto
+Supervisión de edificación residencial,236113,exacto
+Servicios de recepción de llamadas telefónicas y promoción por teléfono,561422,exacto
+Servicios de acceso a computadoras,561432,exacto
+Despachos de investigación de solvencia financiera,561450,exacto
+Laboratorios de pruebas,541380,tabla_inegi
+Otros servicios de apoyo a los negocios,561990,exacto
+Otros servicios de consultoría científica y técnica,541690,exacto
+Servicios de administración de negocios,561110,exacto
+Servicios de consultoría en administración,541610,exacto
+Servicios de consultoría en medio ambiente,541620,exacto
+Servicios de investigación de mercados y encuestas de opinión pública,541910,exacto
+Servicios de laboratorios de pruebas,541380,exacto
+"Servicios de fotocopiado, fax y afines",561431,exacto
+Servicios de preparación de documentos,561410,exacto
+Otros servicios relacionados con la contabilidad,541219,tabla_inegi
+Otros servicios técnicos relacionados con la contabilidad,541219,exacto
+Servicios de contabilidad y auditoría,541211,exacto
+Servicios de fotografía y videograbación,541920,exacto
+Notarías públicas,541120,exacto
+Agencias de cobranza,561440,exacto
+Agencias de representación de medios,541840,exacto
+"Agentes y representantes de artistas, deportistas y similares",711410,exacto
+"Artistas, escritores y técnicos independientes",711510,exacto
+Corporativos,551111,tabla_inegi
+Dirección y administración de grupos empresariales o corporativos,551111,exacto
+Organizadores de convenciones y ferias comerciales e industriales,561920,exacto
+Otros servicios de apoyo secretarial y similares,561490,exacto
+"Otros servicios profesionales, científicos y técnicos",541990,exacto
+Servicios combinados de apoyo en instalaciones,561210,tabla_inegi
+Servicios de agencias aduanales,488511,exacto
+"Servicios de alquiler de marcas registradas, patentes y franquicias",533110,exacto
+"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida, prestados por el sector privado",541711,exacto
+"Servicios de investigación científica y desarrollo en ciencias naturales y exactas, ingeniería, y ciencias de la vida, prestados por el sector público",541712,exacto
+"Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector privado",541721,exacto
+"Servicios de investigación científica y desarrollo en ciencias sociales y humanidades, prestados por el sector público",541722,exacto
+Servicios de traducción e interpretación,541930,exacto
+Servicios integrales de apoyo a los negocios en instalaciones,561210,exacto
+Agencias de anuncios publicitarios,541850,exacto
+Agencias de correo directo,541860,exacto
+Agencias de publicidad,541810,exacto
+Agencias de relaciones públicas,541820,exacto
+Diseño de modas y otros diseños especializados,541490,exacto
+Diseño gráfico,541430,exacto
+Diseño industrial,541420,exacto
+Diseño y decoración de interiores,541410,exacto
+Servicios de dibujo,541340,exacto
+Servicios de rotulación y otros servicios de publicidad,541890,exacto
+Manejo de desechos no peligrosos y servicios de remediación a zonas dañadas por desechos no peligrosos,,sin_codigo
+Manejo de residuos peligrosos y servicios de remediación a zonas dañadas por materiales o residuos peligrosos,,sin_codigo
+Otros servicios de manejo de residuos por el sector privado,562998,exacto
+Recolección de residuos no peligrosos por el sector privado,562121,exacto
+Recolección de residuos no peligrosos por el sector público,562122,exacto
+Recolección de residuos peligrosos por el sector privado,562111,exacto
+Recolección de residuos peligrosos por el sector público,562112,exacto
+Recuperación de residuos por el sector privado,562921,exacto
+Servicios de remediación de residuos por el sector privado,562911,tabla_inegi
+Servicios de remediación por el sector privado,562911,exacto
+Tratamiento y disposición final de residuos no peligrosos por el sector privado,562221,exacto
+Tratamiento y disposición final de residuos peligrosos por el sector privado,562211,exacto
+"Servicios de investigación y de protección y custodia, excepto mediante monitoreo",561610,exacto
+Servicios de protección y custodia mediante el monitoreo de sistemas de seguridad,561620,exacto
+Edición de software,513210,exacto
+Portales de búsqueda en la red y otros servicios de suministro de información,519290,exacto
+"Procesamiento electrónico de información, hospedaje y otros servicios relacionados",518210,tabla_inegi
+"Provisión de infraestructura de servicios de cómputo, procesamiento de datos, hospedaje de páginas de internet y otros servicios relacionados",518210,exacto
+Servicios de diseño de sistemas de cómputo y servicios relacionados,541510,exacto
+Operadores de servicios de telecomunicaciones alámbricas,517311,exacto
+Operadores de servicios de telecomunicaciones inalámbricas,517312,exacto
+Operadores de servicios de telecomunicaciones vía satélite,517410,exacto
+Otros servicios de telecomunicaciones,517910,exacto
+Servicios de casetas telefónicas,561421,exacto
+Almacenamiento con refrigeración,493120,exacto
+Almacenamiento de productos agrícolas que no requieren refrigeración,493130,exacto
+Almacenes generales de depósito,493111,exacto
+Otros servicios de almacenamiento con instalaciones especializadas,493190,exacto
+Otros servicios de almacenamiento general sin instalaciones especializadas,493119,exacto
+Estacionamientos y pensiones para vehículos automotores,812410,exacto
+Servicios de grúa,488410,exacto
+Servicios de mudanzas,484210,exacto
+Otros servicios relacionados con el transporte,488990,exacto
+Otros servicios relacionados con el transporte aéreo,488190,exacto
+Otros servicios relacionados con el transporte por agua,488390,exacto
+Servicios a la navegación aérea,488111,exacto
+Servicios de báscula para el transporte y otros servicios relacionados con el transporte por carretera,488493,exacto
+Servicios relacionados con el transporte por ferrocarril,488210,exacto
+Transporte aéreo no regular,481210,exacto
+Transporte aéreo regular en líneas aéreas extranjeras,481112,exacto
+Transporte aéreo regular en líneas aéreas nacionales,481111,exacto
+Transporte de gas natural por ductos,486210,exacto
+"Transporte marítimo de altura, excepto de petróleo y gas natural",483111,exacto
+"Transporte marítimo de cabotaje, excepto de petróleo y gas natural",483112,exacto
+Transporte por aguas interiores,483210,exacto
+Transporte por ductos de productos refinados del petróleo,486910,exacto
+Transporte por ferrocarril,482110,exacto
+Servicios de mensajería y paquetería foránea,492110,exacto
+Servicios de mensajería y paquetería local,492210,exacto
+Servicios postales,491110,exacto
+Alquiler de automóviles con chofer,485320,exacto
+Alquiler de automóviles sin chofer,532110,exacto
+"Alquiler de equipo de transporte, excepto terrestre",532412,exacto
+"Alquiler de maquinaria y equipo agropecuario, pesquero y para la industria manufacturera",532491,exacto
+Alquiler de maquinaria y equipo comercial y de servicios,532493,exacto
+"Alquiler de maquinaria y equipo para construcción, minería y actividades forestales",532411,exacto
+"Alquiler de maquinaria y equipo para mover, levantar y acomodar materiales",532492,exacto
+Alquiler de camiones de carga sin chofer,532121,exacto
+Autotransporte foráneo con refrigeración,484233,exacto
+Autotransporte foráneo de madera,484234,exacto
+Autotransporte foráneo de materiales para la construcción,484231,exacto
+Autotransporte foráneo de materiales y residuos peligrosos,484232,exacto
+Autotransporte foráneo de productos agrícolas sin refrigeración,484121,exacto
+Autotransporte local con refrigeración,484223,exacto
+Autotransporte local de madera,484224,exacto
+Autotransporte local de materiales para la construcción,484221,exacto
+Autotransporte local de materiales y residuos peligrosos,484222,exacto
+Autotransporte local de productos agrícolas sin refrigeración,484111,exacto
+Otro autotransporte foráneo de carga especializado,484239,exacto
+Otro autotransporte foráneo de carga general,484129,exacto
+Otro autotransporte local de carga especializado,484229,exacto
+Otro autotransporte local de carga general,484119,exacto
+Otros servicios de intermediación para el transporte de carga,488519,exacto
+Alquiler de autobuses con chofer,485510,exacto
+"Alquiler de autobuses, minibuses y remolques sin chofer",532122,exacto
+Otro transporte terrestre de pasajeros,485990,exacto
+Servicios de administración de centrales camioneras,488491,exacto
+Transporte colectivo foráneo de pasajeros de ruta fija,485210,exacto
+Transporte colectivo urbano y suburbano de pasajeros en autobuses de ruta fija,485111,exacto
+Transporte colectivo urbano y suburbano de pasajeros en autobuses que transitan en carril exclusivo,485115,exacto
+Transporte colectivo urbano y suburbano de pasajeros en trolebuses y trenes ligeros,485113,exacto
+Transporte escolar y de personal,485410,exacto
+Marinas turísticas,713930,exacto
+Otro transporte turístico,487990,exacto
+Transporte turístico por agua,487210,exacto
+Transporte turístico por tierra,487110,exacto
