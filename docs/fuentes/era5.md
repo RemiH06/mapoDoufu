@@ -12,6 +12,8 @@ uv run scripts/era5/bajar.py ~/srv/mapo-crudos/ambiental/clima/era5
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente era5
 ```
 
+Se ve en el papel "Clima y ambiente" de `/perfil` (`../producto/perfil.md`).
+
 ## De dónde sale
 
 Del Climate Data Store de Copernicus por su API (`cdsapi`), con la llave de la cuenta y la
@@ -68,3 +70,6 @@ sirve; para velocidad media, es un mínimo.
   entre edificios.
 - La lluvia exagera en el relieve del centro y se queda corta en la península (arriba).
 - Solo hay municipios de los 10 estados cargados; los demás, por estado.
+- **2023 sin revisar:** la lluvia de ERA5-Land de 2023 sale en 0.36 de la media de 1995-2022
+  en la mediana de los 32 estados (de 0.19 a 0.62), ya en el NetCDF de CDS, no en la carga.
+  Fue un año seco, pero falta compararlo con el reporte anual del SMN antes de confiar en él.

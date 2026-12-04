@@ -12,6 +12,8 @@ uv run scripts/morbilidad/pdfs_a_csv.py ~/srv/mapo-crudos/ambiental/salud/morbil
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente morbilidad
 ```
 
+Se ve en el papel "Clima y ambiente" de `/perfil` (`../producto/perfil.md`).
+
 ## De dónde sale
 
 [Anuario de Morbilidad 1984-2025](https://epidemiologia.salud.gob.mx/anuario/html/index.html)

@@ -1,0 +1,173 @@
+/* La bitácora de campo de /perfil (sesión 32, docs/producto/perfil.md): clima y
+   ambiente en cinco apartados, con la piel "comercio". Va aparte de perfil.css,
+   que ya está en su tope de tamaño. Las tiras usan paletas divergentes fijas
+   (rojo y azul para la temperatura, café y verde azulado para la lluvia): no
+   llevan texto encima, así que sirven en los dos temas. */
+
+@layer components {
+  .d-ambiente {
+    grid-column: span 12;
+    --giro: -0.2deg;
+    margin-top: 22px;
+  }
+  .esqueleto.d-ambiente {
+    min-height: 520px;
+  }
+  .bitacora {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 36px;
+    align-items: start;
+  }
+  .apartado {
+    min-width: 0;
+  }
+  .apartado > p {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .fichas div {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    gap: 8px;
+    padding: 3px 0;
+    border-bottom: 1px dotted var(--line);
+    font-size: 14px;
+  }
+  .fichas dt {
+    font-family: var(--cond);
+    color: var(--text2);
+  }
+  .climograma,
+  .tiras,
+  .viento {
+    margin: 12px 0 4px;
+  }
+  .climograma figcaption,
+  .tiras figcaption,
+  .viento figcaption {
+    font-family: var(--cond);
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+  .climograma svg {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+  }
+  .climograma .lluvia {
+    fill: var(--film);
+    opacity: 0.55;
+  }
+  .climograma .temperatura {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .climograma text {
+    font-family: var(--mono);
+    font-size: 11px;
+    fill: var(--text2);
+  }
+  .climograma .mes {
+    text-anchor: middle;
+  }
+  .tiras svg {
+    width: 100%;
+    max-width: 480px;
+    height: 52px;
+  }
+  .tiras-anios {
+    display: flex;
+    justify-content: space-between;
+    max-width: 480px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .t-3 { fill: #2166AC; }
+  .t-2 { fill: #67A9CF; }
+  .t-1 { fill: #D1E5F0; }
+  .t0 { fill: #F7F7F7; }
+  .t1 { fill: #FDDBC7; }
+  .t2 { fill: #EF8A62; }
+  .t3 { fill: #B2182B; }
+  .p-3 { fill: #8C510A; }
+  .p-2 { fill: #D8B365; }
+  .p-1 { fill: #F6E8C3; }
+  .p0 { fill: #F5F5F5; }
+  .p1 { fill: #C7EAE5; }
+  .p2 { fill: #5AB4AC; }
+  .p3 { fill: #01665E; }
+  .aviso-sesgo {
+    margin-top: 8px;
+    padding: 4px 8px;
+    border: 1.5px dashed var(--accent);
+  }
+  .viento table {
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .viento th {
+    font-weight: 400;
+    padding: 0 4px;
+  }
+  .viento th[scope="row"] {
+    text-align: left;
+    padding-left: 0;
+  }
+  .viento td {
+    text-align: center;
+    width: 26px;
+    height: 22px;
+  }
+  .flecha {
+    width: 20px;
+    height: 20px;
+    fill: var(--text);
+  }
+  .tabla-ancha {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .libro.aire td small,
+  .libro.agua td small {
+    display: block;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .libro.aire td:first-child,
+  .libro.agua td:first-child,
+  #amb-cloracion td:first-child,
+  #amb-salud td:first-child {
+    padding-left: 0;
+  }
+  .libro.aire td {
+    vertical-align: top;
+  }
+  .libro .punto-agua {
+    color: var(--film);
+    margin-right: 2px;
+  }
+  #amb-salud tr.otra td {
+    color: var(--text2);
+    height: 18px;
+  }
+
+  @media (max-width: 760px) {
+    .bitacora {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .viento td {
+      width: 22px;
+    }
+    .flecha {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}

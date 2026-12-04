@@ -14,6 +14,8 @@ python3 scripts/sinaica/bajar.py ~/srv/mapo-crudos/ambiental/aire/sinaica --esta
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sinaica
 ```
 
+Se ve en el papel "Clima y ambiente" de `/perfil` (`../producto/perfil.md`).
+
 ## De dónde sale
 
 SINAICA no tiene descarga masiva. Su sitio (`sinaica.inecc.gob.mx`) pide los datos de

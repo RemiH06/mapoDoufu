@@ -1,7 +1,7 @@
 defmodule MapoWeb.PerfilLive.Index do
   @moduledoc """
   Perfil de una zona de la zona común (un estado, municipios, una metrópoli, una
-  colonia, un CP o un dibujo): el plano con la gente por AGEB, ocho papeles, uno
+  colonia, un CP o un dibujo): el plano con la gente por AGEB, nueve papeles, uno
   por enfoque y cada uno con su piel, su fuente y su nivel, y las zonas que se le
   parecen. Nada se resume en un puntaje. La zona y la búsqueda de parecidos van
   en la URL. Ver docs/producto/perfil.md.
@@ -19,6 +19,7 @@ defmodule MapoWeb.PerfilLive.Index do
   alias Mapo.Teams
   alias MapoWeb.Cita
   alias MapoWeb.PerfilDocumentos
+  alias MapoWeb.PerfilLive.Ambiente
   alias MapoWeb.PerfilLive.Citas
   alias MapoWeb.PerfilLive.Pie
   alias MapoWeb.PerfilSimilares
@@ -55,7 +56,7 @@ defmodule MapoWeb.PerfilLive.Index do
           <p :if={@error} class="aviso" role="alert">{@error}</p>
 
           <p :if={is_nil(@zona)} class="falta">
-            Un estado, un municipio o varios, una metrópoli, una colonia o lo que dibujes en el plano. Ocho documentos, uno por enfoque; ninguno se resume en un puntaje.
+            Un estado, un municipio o varios, una metrópoli, una colonia o lo que dibujes en el plano. Nueve documentos, uno por enfoque; ninguno se resume en un puntaje.
           </p>
 
           <nav :if={@perfil} class="perfil-ir" aria-label="Esta zona en otras vistas">
@@ -134,6 +135,9 @@ defmodule MapoWeb.PerfilLive.Index do
         <PerfilDocumentos.Cuenta.cuenta perfil={@perfil}>
           <Pie.pie documento="hacienda" {pie(assigns)} />
         </PerfilDocumentos.Cuenta.cuenta>
+        <PerfilDocumentos.Bitacora.bitacora perfil={@perfil}>
+          <Pie.pie documento="ambiente" {pie(assigns)} />
+        </PerfilDocumentos.Bitacora.bitacora>
       </div>
 
       <PerfilSimilares.similares
@@ -425,8 +429,11 @@ defmodule MapoWeb.PerfilLive.Index do
      socket
      # El plano va al navegador y no se guarda: en un estado pesa 2 MB.
      |> assign(perfil: %{perfil | "zona" => zona}, consultando: false)
-     |> push_event("perfil_plano", %{zona: contorno, plano: plano})}
+     |> push_event("perfil_plano", %{zona: contorno, plano: plano})
+     |> Ambiente.pedir(socket.assigns.consultada)}
   end
+
+  def handle_async(:ambiente, r, socket), do: {:noreply, Ambiente.recibir(socket, r)}
 
   def handle_async(:perfil, {:ok, {:error, {:status, 422, %{"detail" => d}}}}, socket)
       when is_binary(d),

@@ -398,3 +398,24 @@ Validación: `mix precommit` (632 pruebas) y `pytest` (2,478) verdes; capturas d
 matriz, mapas, declaratorias y `/mapa` en escritorio, celular y acostado, claro y oscuro,
 sin desplazamiento lateral. Tiempos en pruebas: Guadalajara 2.4 s, Puerto Vallarta a 100 km
 2.8 s.
+
+## Clima y ambiente en /perfil
+
+Un noveno papel, la bitácora de campo, con los cinco apartados que aprobó Remi
+(`../producto/perfil.md`): clima de referencia de INEGI; ERA5 por mes con el sesgo de la
+lluvia contra el SINA; ERA5 por hora; aire de SINAICA; agua y salud, con la cloración del
+SINA por municipio que pidió Remi. Llega aparte del perfil (`/perfil_zona/ambiente`).
+
+- ERA5 por hora solo trae el viento: la temperatura por mes y hora que se había propuesto
+  no está cargada, y el papel lo dice.
+- La lluvia de ERA5-Land de 2023 sale en 0.36 de lo normal en la mediana de los estados, ya
+  en el NetCDF de CDS (`../fuentes/era5.md`); queda por compararla con el SMN.
+- SINAICA: un año cuenta como completo con datos hasta la segunda quincena de diciembre;
+  con el corte por mes, el ozono de Atemajac tomaba 2026 como año completo.
+- Las Águilas no tiene ningún día de PM2.5 con 18 horas: dice eso, no "fuera de rango".
+
+Código: `ambiente.py`, `ambiente_era5.py` y `ambiente_agua.py` en mapo_core;
+`PerfilDocumentos.Bitacora` y `BitacoraGraficas` (SVG hecho en el servidor) y
+`PerfilLive.Ambiente` en mapo; `assets/css/ambiente.css`. Validación: `mix precommit` (639
+pruebas) y `pytest` (2,495) verdes; capturas de Guadalajara, Puerto Vallarta y Cuauhtémoc
+en escritorio, celular y acostado, claro y oscuro, sin desplazamiento lateral.

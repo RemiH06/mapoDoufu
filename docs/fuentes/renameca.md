@@ -10,6 +10,8 @@ docker compose exec mapo_core python -m mapo_core.cli ambiental --crudos /app/da
 
 Unos 25 s. Reemplaza `fuente_renameca_sitios`.
 
+Se ve en el papel "Clima y ambiente" de `/perfil` (`../producto/perfil.md`).
+
 ## De dónde sale
 
 Los dos Excel de `gob.mx/conagua` ("Calidad del agua superficial" y "subterránea",

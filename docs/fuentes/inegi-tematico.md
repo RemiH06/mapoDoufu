@@ -9,6 +9,8 @@ marco que no cambia de un año a otro; lo que varía año con año está en ERA5
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente inegi_tematico
 ```
 
+Se ve en el papel "Clima y ambiente" de `/perfil` (`../producto/perfil.md`).
+
 ## De dónde sale
 
 Conjuntos de datos vectoriales 1:1 000 000 de INEGI, bajados a mano a

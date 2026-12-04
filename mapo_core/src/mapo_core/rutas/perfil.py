@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg_pool import AsyncConnectionPool
 
-from mapo_core import perfil, similares
+from mapo_core import ambiente, perfil, similares
 from mapo_core.db import get_pool
 from mapo_core.rutas.comun import zona_de
 
@@ -21,6 +21,22 @@ async def perfil_zona(
     documento con su nivel y su fuente. Ver docs/producto/perfil.md."""
     try:
         resultado = await perfil.perfil(pool, zona_de(zona, cve_ent, cve_mun))
+    except perfil.ConsultaInvalida as exc:
+        raise HTTPException(422, str(exc)) from None
+    if resultado is None:
+        raise HTTPException(404, "la zona no toca nada cargado en Mapo")
+    return resultado
+
+
+@router.get("/perfil_zona/ambiente")
+async def perfil_ambiente(
+    zona: str = Query(max_length=6_000),
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """El papel "Clima y ambiente" de una zona: clima de INEGI, ERA5, aire, agua y salud,
+    cada uno con su nivel. Aparte del perfil para no hacerlo esperar."""
+    try:
+        resultado = await ambiente.ambiente(pool, zona_de(zona, None, None))
     except perfil.ConsultaInvalida as exc:
         raise HTTPException(422, str(exc)) from None
     if resultado is None:

@@ -11,6 +11,8 @@ desinfectada llega?**
 python -m mapo_core.cli ambiental --crudos /crudos --fuente sina   # la carpeta de crudos completa
 ```
 
+Se ve en el papel "Clima y ambiente" de `/perfil` (`../producto/perfil.md`).
+
 ## De dónde sale
 
 `sinav30.conagua.gob.mx/Estadistico` está detrás de Incapsula y no deja bajar a los

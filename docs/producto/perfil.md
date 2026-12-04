@@ -2,7 +2,7 @@
 
 `/perfil` describe cualquier zona de la [zona común](zona.md): un estado, un municipio o
 varios, una metrópoli, una colonia, un código postal, un dibujo o un círculo (sesión 29h; antes,
-solo un municipio). Arriba, la zona con su plano y seis cifras; abajo, ocho documentos, uno por
+solo un municipio). Arriba, la zona con su plano y seis cifras; abajo, nueve documentos, uno por
 enfoque; al final, las zonas que se le parecen. Ningún documento se resume en un puntaje.
 
 ## Qué dato es de quién
@@ -20,6 +20,7 @@ Guadalajara entero, no de la zona").
 | Incidencia delictiva | SESNSP | el municipio |
 | Empleo | IMSS; ENOE | el municipio; el estado |
 | Hacienda | EFIPEM; CNGMD (planeación, catastro y predial, protección civil) | el municipio |
+| Clima y ambiente | INEGI, ERA5, SINA, SINAICA, RENAMECA, Anuario de Morbilidad | cada apartado dice el suyo (abajo) |
 
 - **Varios municipios se suman** (delitos, puestos, unidades). La hacienda va por municipio con
   su último año reportado, y la suma solo lleva a los que reportaron el último.
@@ -80,6 +81,41 @@ Se midió contra la población por manzana del censo 2020 (Marco Geoestadístico
 - **Pirámide:** INEGI da por AGEB bandas que no miden lo mismo (de 6 a 35 años). El alto son los
   años y el largo la gente por año, así que el área es la gente. La última va abierta y se
   dibuja de 60 a 85.
+
+## Clima y ambiente
+
+La bitácora de campo (sesión 32), con la piel de comercio. Llega aparte del perfil
+(`GET /perfil_zona/ambiente`, `mapo_core/ambiente.py`) para no hacerlo esperar: mientras,
+dice que se consulta. Cinco apartados, cada uno con su fuente y su nivel; ninguno se junta
+con otro en un puntaje.
+
+1. **Clima de referencia** (`../fuentes/inegi-tematico.md`): clima de Köppen-García, humedad
+   del suelo, canícula, relieve (provincia, subprovincia y topoformas) con la parte de la
+   zona en cada uno, y el rango de isoyetas, isotermas y evapotranspiración que la cruzan
+   (si ninguna, la más cercana y a cuántos km). Escala 1:1 000 000, de 2003 a 2008.
+2. **El año, mes por mes** (`../fuentes/era5.md`): climograma de 1995 a 2024 y dos tiras de
+   años (temperatura y lluvia contra el promedio). De los municipios de la zona si todos
+   tienen ERA5; si no, de su estado. Siempre lleva el sesgo de la lluvia de cada estado
+   contra la normal 1991-2020 del SINA ("Jalisco da 1.22 veces"): sirve para la forma del
+   año y comparar años, no para milímetros.
+3. **El viento, hora por hora**: hacia dónde sopla por mes y cada tres horas, en hora local
+   del estado. La velocidad es un mínimo (promedio de componentes). La temperatura por hora
+   no está cargada y se dice.
+4. **Aire** (`../fuentes/sinaica.md`): estaciones dentro o a menos de 5 km; PM2.5, PM10 y
+   ozono del último año completo (datos hasta la segunda quincena de diciembre), promedio de
+   los días con 18 horas o más y el peor día. Con más de 5 % de horas fuera de rango lleva
+   `*`; con más de 25 %, no hay cifra. Sin estación cerca, la más cercana con datos y su
+   distancia. **La Ciudad de México no lleva cifras:** un recuadro manda a SIMAT.
+5. **Agua y salud**: sitios de la RENAMECA dentro de la zona por año y la mediana anual de
+   coliformes fecales, *E. coli*, sólidos suspendidos, nitratos y arsénico; si la mediana
+   cae en un «<» o «>» es un límite del laboratorio y la marca va hueca. Avisa si la red se
+   desplomó (`../fuentes/renameca.md`). Cloración del SINA por municipio, 2010 y 2023.
+   Enfermedades de origen hídrico del Anuario de Morbilidad, por estado y contra el
+   nacional, en 2010, 2019 y el último año (`../fuentes/morbilidad.md`).
+
+Tiempos en pruebas (Pixilate): Guadalajara 0.5 a 1.8 s, Puerto Vallarta 4.9 s, la ZMG 1.2 s,
+un círculo 0.3 s; Jalisco entero, 17 s, casi todo en cortar los polígonos de INEGI contra el
+estado. Contar los años de la RENAMECA en la base, no en Python, bajó la ZMG de 19 a 1.2 s.
 
 ## Zonas que se parecen
 

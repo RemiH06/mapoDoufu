@@ -75,6 +75,8 @@ defmodule MapoWeb.PerfilLive.Citas do
       si(pl || p["gobierno"], {"cngmd", "2024"})
   end
 
+  defp fuentes(p, "ambiente"), do: MapoWeb.PerfilDocumentos.Bitacora.fuentes(p["ambiente"])
+
   defp fuentes(_p, _documento), do: []
 
   defp texto(nil), do: nil

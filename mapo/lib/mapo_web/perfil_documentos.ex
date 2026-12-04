@@ -1,6 +1,6 @@
 defmodule MapoWeb.PerfilDocumentos do
   @moduledoc """
-  Los ocho papeles de `/perfil` (docs/producto/perfil.md): cada uno con su piel,
+  Los nueve papeles de `/perfil` (docs/producto/perfil.md): cada uno con su piel,
   su fuente, su nivel (la zona, sus municipios o el estado) y lo que no sabe.
   Nada se resume en un puntaje. Reciben el perfil entero de
   `mapo_core/perfil.py` y, en el slot, las notas del equipo.
@@ -20,7 +20,8 @@ defmodule MapoWeb.PerfilDocumentos do
       {"consumo", "Gasto de los hogares", "Ticket de caja", "consumo"},
       {"seguridad", "Incidencia delictiva", "Expediente", "seguridad"},
       {"laboral", "Empleo", "Tarjeta de checador", "laboral"},
-      {"hacienda", "Hacienda municipal", "Cuenta pública", "urbanismo"}
+      {"hacienda", "Hacienda municipal", "Cuenta pública", "urbanismo"},
+      {"ambiente", "Clima y ambiente", "Bitácora de campo", "comercio"}
     ]
   end
 

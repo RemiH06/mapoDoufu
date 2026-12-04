@@ -343,9 +343,9 @@ defmodule MapoWeb.PerfilLive.IndexTest do
               Req.Test.json(conn, cuerpo)
           end
 
-        "/perfil_zona/similares" ->
-          send(prueba, {:similares, conn.params})
-          Req.Test.json(conn, opciones[:similares] || similares())
+        "/perfil_zona/" <> que ->
+          send(prueba, {String.to_existing_atom(que), conn.params})
+          Req.Test.json(conn, (que == "ambiente" && %{}) || opciones[:similares] || similares())
       end
     end)
   end
@@ -375,7 +375,7 @@ defmodule MapoWeb.PerfilLive.IndexTest do
     assert html =~ "No se pudo consultar la zona"
   end
 
-  test "elegir una zona la pone en la URL y pinta los ocho documentos", %{conn: conn} do
+  test "elegir una zona la pone en la URL y pinta los nueve documentos", %{conn: conn} do
     stub([zona()])
     {:ok, lv, _html} = live(conn, ~p"/perfil")
 

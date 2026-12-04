@@ -87,6 +87,9 @@ defmodule MapoWeb.PerfilLive.CitasTest do
 
           "/perfil_zona" ->
             Req.Test.json(conn, %{"zona" => @zona, "agebs" => 0, "localidades" => 0})
+
+          "/perfil_zona/ambiente" ->
+            Req.Test.json(conn, %{"error" => true})
         end
       end)
 
