@@ -473,3 +473,10 @@ respuesta lo llama con un solo componente.
 
 La "EFIPEM en la comparación de ciudades" no se hizo: esa comparación es la entrega del
 ITESO, cerrada por Remi el 2026-11-24.
+
+## Casetas de Guadalajara-Colima
+
+Tres plazas del Fideicomiso 358 se pusieron en sus casetas de OSM por lugar, medido sobre
+la ruta de OSRM y con el tramo de cada plaza en el PDF de CAPUFE (`../fuentes/casetas.md`).
+Dos grupos con duda se quedan sin tarifa. Ligas de "Cómo citar": REPDA, RETC y acuíferos ya
+llevan la de su descarga (`../producto/citar.md`).

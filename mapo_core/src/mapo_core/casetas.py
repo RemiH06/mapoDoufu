@@ -38,6 +38,15 @@ ANCLA_KM = 5
 DISPERSION_KM = 20
 CLASES = ("motocicleta", "automovil", "autobus_2_ejes", "camion_2_ejes", "camion_3_ejes",
           "camion_4_ejes", "camion_5_ejes", "camion_6_ejes")
+# Casetas de OSM sin nombre, puestas a mano en su plaza por el lugar (2026-12-04,
+# docs/fuentes/casetas.md): las del Fideicomiso 358, medidas sobre la ruta GDL-Colima de
+# OSRM y con el tramo de cada plaza en el PDF. Las de dudas no van: A (km 38.6, a la
+# altura de Acatlán) y la de cerca de Ciudad Guzmán, a 14 km de la autopista.
+LUGARES = {
+    **dict.fromkeys(("w564428212", "n8395386424", "n8395386425"), "n:ACATLAN"),  # km 45, tramo Acatlán-Atoyac
+    **dict.fromkeys(("w564428233", "n8395384227", "n8395384228"), "n:SAYULATRONCAL"),  # km 96, Atoyac-Cd. Guzmán
+    **dict.fromkeys(("w564428241", "n3453160532", "n8395365612"), "7"),  # km 161, San Marcos
+}
 _RE_PLAZA = re.compile(r"^(.*?)\s*\((\w+)\)\s*$")
 _RE_NUMERO = re.compile(r"\b(?:NRO|NO|NUMERO|N)\s*(\d+[A-Z]?)\b")
 _RE_NO_ES_CASETA = re.compile(r"INSPECCION|CHECK ?POINT|REVISION|ADUANA|FITOSANITAR")
@@ -168,6 +177,9 @@ async def cargar(pool: AsyncConnectionPool, tarifas: Path, claves: Path, osm: Pa
     for c in casetas:
         c["plaza_clave"], c["empate"] = emparejar(c["nombre"], plazas)
     depurar(casetas)
+    for c in casetas:
+        if not c["plaza_clave"] and c["osm_id"] in LUGARES:
+            c["plaza_clave"], c["empate"] = LUGARES[c["osm_id"]], "lugar"
 
     async with pool.connection() as conn:
         async with conn.transaction():

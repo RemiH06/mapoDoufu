@@ -58,6 +58,16 @@ Por nombre, porque CAPUFE no publica coordenadas:
 Resultado (2026-11-28): 289 casetas de OSM con plaza, 130 por número y nombre, en 79
 plazas.
 
+5. **Por lugar** (2026-12-04, `casetas.LUGARES`): las casetas del Fideicomiso 358
+   (Guadalajara-Colima) no tienen nombre en OSM. Se trazó la ruta Guadalajara-Colima con
+   OSRM y se midió cada grupo sin nombre de la zona sobre ella: uno en el km 38.6 (a la
+   altura de Acatlán), otro en el 45.3, uno en el 96 y otro en el 160.6; un quinto queda a
+   14 km de la autopista. Con el tramo de cada plaza en el PDF: el del km 45 es ACATLÁN
+   (tramo Acatlán-Atoyac), el del 96 es SAYULA TRONCAL (Atoyac-Cd. Guzmán, la única sobre
+   la autopista en ese tramo) y el del 160 es SAN MARCOS (Cd. Guzmán-El Trapiche). El del km
+   38.6 y el de lejos (¿Sayula remota?) no se asignan: con duda, mejor "sin tarifa abierta"
+   que cobrar mal. Quedan 298 casetas con plaza, en 81 plazas.
+
 ## Validación
 
 - Tarifas contra la prensa del aumento de abril de 2026: Palmillas y Palmillas Bis $113
@@ -72,9 +82,8 @@ plazas.
 
 ## Pendiente
 
-- Las casetas de Guadalajara-Colima no tienen nombre en OSM (cuatro grupos sin nombre en
-  Acatlán, Sayula, Ciudad Guzmán y El Trapiche): ponérselo en OSM o una tabla de lugar
-  de las plazas del 358.
+- Guadalajara-Colima: confirmar el grupo del km 38.6 (a la altura de Acatlán) y el que
+  queda a 14 km de la autopista (¿Sayula remota?). Lo mejor es ponerles nombre en OSM.
 - Concesionarias que no son CAPUFE (La Joya, Zapotlanejo, Ocotlán, Tepatitlán, Macro
   libramiento...): sin tarifa abierta.
 - El PDF cambia cada año: bajarlo de nuevo, correr `tarifas_pdf.py` y `cli casetas`.

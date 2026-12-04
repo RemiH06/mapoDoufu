@@ -102,8 +102,11 @@ sin cuotas serían 483 km y 1 h 38 min más de manejo.
   `null`, no cero, y no hay casetas ni ruta libre.
 - Tiempo por carretera de OSRM, sin tráfico. La jornada no cuenta descansos ni carga en el
   depósito.
-- La autopista Guadalajara-Colima (Fideicomiso 358) tiene tarifas en el PDF de CAPUFE,
-  pero sus casetas no tienen nombre en OSM: salen sin tarifa hasta que se les ponga.
+- La autopista Guadalajara-Colima (Fideicomiso 358): sus casetas no tienen nombre en OSM y
+  tres plazas se pusieron por lugar (Acatlán, Sayula troncal, San Marcos;
+  `../fuentes/casetas.md`). GDL a Colima y vuelta cobra Acatlán y Sayula troncal ($428 en
+  auto) y deja 2 casetas sin tarifa abierta, las del km 38.6, que no se sabe de qué plaza
+  son.
 - Concesionarias como La Joya, Zapotlanejo, Ocotlán o Tepatitlán no publican tarifas
   abiertas.
 - La simulación reparte en puntos; un negocio que pide 3 entregas cuenta como una.
