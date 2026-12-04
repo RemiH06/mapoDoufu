@@ -444,3 +444,10 @@ se reemplazaron 2022 a 2024 en los crudos (`../fuentes/era5.md`).
 
 La temperatura por hora sí estaba bajada: la primera carga corrió antes de que terminara la
 descarga. Recargada, va en el papel "Clima y ambiente" junto al viento.
+
+## Clima y ambiente con un estado entero
+
+De 17 a 6 s en Jalisco: lo que cae entero dentro de la zona solo se mide, una zona de más de
+1,000 km² se simplifica a unos 200 m antes de cortar (mismos porcentajes a dos decimales,
+porque los mapas de INEGI son a 1:1 000 000) y la distancia a las estaciones se mide contra
+los pedazos de la zona. Las zonas chicas no cambian (`../producto/perfil.md`, "Tiempos").

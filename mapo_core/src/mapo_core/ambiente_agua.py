@@ -23,12 +23,16 @@ async def aire(conn, z: dict, estados: list[str]) -> dict:
                 "hechos": ["SINAICA no llega a los picos de la Ciudad de México: para la ciudad, la fuente es SIMAT."]}
     partida, params = partida_sql(z)
     estaciones = await filas_de(conn, f"""
-        WITH {partida}
-        SELECT e.id, e.nombre, round(ST_Distance(e.geom::geography, (SELECT geom FROM z)::geography)) AS m
-        FROM fuente_sinaica_estaciones e
-        WHERE e.geom IS NOT NULL AND (({dentro("e.geom")})
-           OR ST_DWithin(e.geom::geography, (SELECT geom FROM z)::geography, {CERCA_ESTACION_M}))
-        ORDER BY m, e.nombre""", params)
+        WITH {partida},
+        -- Contra los pedazos de la zona y con caja antes: contra el contorno entero de un
+        -- estado, cada estación tardaba 5 s en total.
+        cerca AS (SELECT e.id, e.nombre,
+                         (SELECT min(ST_Distance(e.geom::geography, zs.g::geography)) FROM zs
+                          WHERE zs.g && ST_Expand(e.geom, %(grados)s)) AS m
+                  FROM fuente_sinaica_estaciones e
+                  WHERE e.geom IS NOT NULL AND e.geom && ST_Expand((SELECT geom FROM z), %(grados)s))
+        SELECT id, nombre, round(m) AS m FROM cerca WHERE m <= {CERCA_ESTACION_M}
+        ORDER BY m, nombre""", {**params, "grados": CERCA_ESTACION_M / 111_000 * 1.5})
     if not estaciones:
         cercana = await filas_de(conn, f"""
             WITH {partida}

@@ -114,9 +114,16 @@ con otro en un puntaje.
    Enfermedades de origen hídrico del Anuario de Morbilidad, por estado y contra el
    nacional, en 2010, 2019 y el último año (`../fuentes/morbilidad.md`).
 
-Tiempos en pruebas (Pixilate): Guadalajara 0.5 a 1.8 s, Puerto Vallarta 4.9 s, la ZMG 1.2 s,
-un círculo 0.3 s; Jalisco entero, 17 s, casi todo en cortar los polígonos de INEGI contra el
-estado. Contar los años de la RENAMECA en la base, no en Python, bajó la ZMG de 19 a 1.2 s.
+Tiempos en pruebas (Pixilate): Guadalajara 0.6 s, un círculo 0.4 s, la ZMG 1.2 a 2.7 s, Puerto
+Vallarta 4.9 s, Jalisco entero 6 s. Lo que pesaba:
+
+- Contar los años de la RENAMECA en Python: la ZMG tardaba 19 s; contados en la base, 1.2.
+- Cortar los polígonos de INEGI contra el contorno de un estado (57 mil vértices): 17 s.
+  Ahora lo que cae entero dentro solo se mide, y una zona de más de 1,000 km² se simplifica
+  a unos 200 m antes de cortar. Los mapas son a 1:1 000 000: en Jalisco dan los mismos
+  porcentajes a dos decimales.
+- La distancia de cada estación de SINAICA al contorno entero del estado (5 s): ahora contra
+  los pedazos de la zona y con caja antes, 0.9 s.
 
 ## Zonas que se parecen
 

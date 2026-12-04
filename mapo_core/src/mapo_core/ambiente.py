@@ -13,6 +13,10 @@ AREAS = ("clima", "humedad_suelo", "canicula", "provincia_fisiografica", "subpro
 # Capas de línea: el rango de las que cruzan la zona o, si ninguna, la más cercana.
 LINEAS = {"isoyeta": "mm", "isoterma": "°C", "evapotranspiracion": "mm"}
 MAX_CLASES = 4
+# Una zona grande se simplifica a unos 200 m antes de cortar: los mapas son a 1:1 000 000,
+# con una precisión de cientos de metros. En Jalisco da los mismos porcentajes a dos
+# decimales y el clima baja de 10 s a menos de uno. Una colonia no se toca.
+SIMPLIFICAR_M2, TOLERANCIA = 1e9, 0.002
 
 
 def _clases(filas: list[dict], total: float) -> list[dict]:
@@ -26,9 +30,13 @@ def _clases(filas: list[dict], total: float) -> list[dict]:
 
 async def clima_inegi(conn, z: dict) -> dict:
     sql, params = zona_comun.geom_sql(z)
-    # Lo que cae entero dentro solo se mide; cortar todo contra un estado tardaba 17 s.
+    # Lo que cae entero dentro solo se mide; solo se corta lo de la orilla.
     areas = await filas_de(conn, f"""
-        WITH z AS MATERIALIZED (SELECT ST_MakeValid(geom) AS geom, ST_Area(geom::geography) AS m2 FROM ({sql}) g)
+        WITH g AS MATERIALIZED (
+               SELECT CASE WHEN ST_Area(geom::geography) > {SIMPLIFICAR_M2}
+                           THEN ST_SimplifyPreserveTopology(geom, {TOLERANCIA}) ELSE geom END AS geom
+               FROM ({sql}) g0),
+             z AS MATERIALIZED (SELECT ST_MakeValid(geom) AS geom, ST_Area(geom::geography) AS m2 FROM g)
         SELECT t.capa, t.clave, t.nombre, max(z.m2) AS total,
                sum(CASE WHEN ST_CoveredBy(t.geom, z.geom) THEN ST_Area(t.geom::geography)
                         ELSE ST_Area(ST_Intersection(ST_MakeValid(t.geom), z.geom)::geography) END) AS m2
