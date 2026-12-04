@@ -73,6 +73,7 @@ async def ambiente(pool, z: dict) -> dict | None:
             "zona": {"clave": resuelta["clave"], "nombre": resuelta["nombre"], "estados": estados},
             "clima": await clima_inegi(conn, z),
             "era5": {**f, "mensual": await era5.mensual(conn, f), "viento": await era5.viento(conn, f, estados),
+                     "temperatura_hora": await era5.temperatura_hora(conn, f, estados),
                      "sesgo": await era5.sesgo(conn, estados)},
             "aire": await agua.aire(conn, z, estados),
             "agua": {"renameca": await agua.renameca(conn, z), "cloracion": await agua.cloracion(conn, muns)},

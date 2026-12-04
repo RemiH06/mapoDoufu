@@ -54,6 +54,17 @@ async def test_sesgo_contra_la_normal_del_sina_sin_confundir_estados(conn):
     assert s == [{"cve_ent": "98", "estado": "Prueba Sur", "normal_mm": 500, "era5_mm": 600, "razon": 1.2}]
 
 
+async def test_temperatura_por_hora_local(conn):
+    for hora_utc in range(24):
+        await conn.execute(
+            "INSERT INTO fuente_era5_hora (nivel, clave, variable, mes, hora_utc, valor, anios, celdas) VALUES"
+            " ('estado', '96', 'temperatura', 5, %s, %s, 10, 1)", (hora_utc, 30.0 if hora_utc == 22 else 15.0))
+    t = await era5.temperatura_hora(conn, {"nivel": "estado", "claves": ["96"]}, ["96"])
+    assert t["horas"][4][16] == 30.0  # 22 UTC son las 16 h del centro
+    assert t["hechos"] == ["En mayo, de 15 °C a las 0 h a 30 °C a las 16 h."]
+    assert t["horas"][0][0] is None
+
+
 async def test_viento_por_hora_local(conn):
     for hora_utc in range(24):
         await conn.execute(

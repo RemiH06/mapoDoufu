@@ -96,7 +96,7 @@ defmodule MapoWeb.PerfilDocumentos.Bitacora do
           <div class="bitacora">
             <.clima c={@a["clima"]} />
             <G.era5 e={@a["era5"]} perfil={@perfil} />
-            <G.viento v={@a["era5"]["viento"]} />
+            <G.viento v={@a["era5"]["viento"]} t={@a["era5"]["temperatura_hora"]} />
             <.aire aire={@a["aire"]} />
             <.agua agua={@a["agua"]} salud={@a["salud"]} perfil={@perfil} />
           </div>

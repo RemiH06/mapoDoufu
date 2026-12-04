@@ -432,3 +432,15 @@ Hallazgo: el `scian2023.csv` del 2026-12-02 tenía 58 nombres con el pie de pág
 pegado (girado al margen en 57 páginas y derecho en la última), y por eso "Campos de golf"
 o "Servicios funerarios" no empataban. Ahora solo se lee el texto derecho y se corta el pie.
 Pruebas: `test_rubros.py` revisa que cada clase tenga código existente o se diga que no.
+
+## ERA5: la lluvia de 2023 y la temperatura por hora
+
+La lluvia de ERA5-Land de 2023 salía en un tercio de lo normal en todo el país. No era el
+año: es un problema conocido de ECMWF en el promedio mensual de las variables acumuladas
+(septiembre de 2022 a febrero de 2024), que sigue en el archivo. El promedio por hora del
+día a las 00 UTC da el mismo valor en los meses sanos y el correcto en esos; con él, 2023
+queda en 0.79 de lo normal, igual que el SMN. `scripts/era5/bajar.py` pide así la lluvia y
+se reemplazaron 2022 a 2024 en los crudos (`../fuentes/era5.md`).
+
+La temperatura por hora sí estaba bajada: la primera carga corrió antes de que terminara la
+descarga. Recargada, va en el papel "Clima y ambiente" junto al viento.

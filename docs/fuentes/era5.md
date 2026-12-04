@@ -22,11 +22,17 @@ licencia de cada dataset aceptada en su página. Recortado a México (33° N a 1
 
 - **ERA5-Land, promedio mensual** (`reanalysis-era5-land-monthly-means`), 0.1° (~11 km),
   1995 a 2024: temperatura a 2 m, precipitación total, viento a 10 m (componentes u y v).
-  120 archivos, 93 MB. Sobre el mar no hay dato.
+  120 archivos, 93 MB. Sobre el mar no hay dato. **La precipitación se pide del promedio
+  por hora del día a las 00 UTC** (`monthly_averaged_reanalysis_by_hour_of_day`), no del
+  promedio mensual: el mensual trae mal todas las variables acumuladas de septiembre de
+  2022 a febrero de 2024, un problema conocido de ECMWF (cambio de centro de datos) que no
+  se corrigió en el archivo: bajado otra vez el 2026-12-03, salió idéntico byte por byte.
+  En los demás meses los dos productos dan el mismo valor.
 - **ERA5, promedio mensual por hora del día**
   (`reanalysis-era5-single-levels-monthly-means`, `monthly_averaged_reanalysis_by_hour_of_day`),
   0.25° (~28 km), 2015 a 2024: viento a 10 m (u, v), ráfaga y temperatura a 2 m. 40
-  archivos, ~250 MB.
+  archivos, ~250 MB. La primera carga (2026-12-02) corrió antes de que terminara la
+  descarga y solo tomó el viento; la temperatura y la ráfaga se cargaron el 2026-12-03.
 
 El horario completo de todo el país serían decenas de GB; para el régimen del día basta el
 promedio por hora de cada mes.
@@ -63,6 +69,11 @@ sirve; para velocidad media, es un mínimo.
 - **Viento por hora en Guadalajara:** en abril, a las 15 h, del oeste (254°) a 2.9 m/s;
   en la madrugada, calma. Es el régimen de secas de `ambientales.md` ("Viento"), sacado
   antes de ERA5 horario solo para la ZMG.
+- **Lluvia de 2023 contra el SMN** (2026-12-03): con el mensual dañado, 2023 salía en 0.36 de
+  la media en la mediana de los estados; con el de las 00 UTC, en 0.79, lo mismo que el SMN
+  para el país (589.9 mm contra 747.6 de promedio). Guadalajara 2023: de 398 a 708 mm. Los
+  años secos que quedan fuera de esos meses son reales: Sonora 2023 y Baja California Sur
+  2024.
 
 ## Límites
 
@@ -70,6 +81,3 @@ sirve; para velocidad media, es un mínimo.
   entre edificios.
 - La lluvia exagera en el relieve del centro y se queda corta en la península (arriba).
 - Solo hay municipios de los 10 estados cargados; los demás, por estado.
-- **2023 sin revisar:** la lluvia de ERA5-Land de 2023 sale en 0.36 de la media de 1995-2022
-  en la mediana de los 32 estados (de 0.19 a 0.62), ya en el NetCDF de CDS, no en la carga.
-  Fue un año seco, pero falta compararlo con el reporte anual del SMN antes de confiar en él.

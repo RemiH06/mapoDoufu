@@ -145,13 +145,15 @@ defmodule MapoWeb.PerfilDocumentos.BitacoraGraficas do
   ## Viento por hora
 
   attr :v, :map, default: nil
+  attr :t, :map, default: nil, doc: "la temperatura por mes y hora local"
 
   def viento(assigns) do
     assigns = assign(assigns, horas: @horas, meses: @meses)
 
     ~H"""
     <section class="apartado" id="amb-viento">
-      <h3>El viento, hora por hora</h3>
+      <h3>Hora por hora</h3>
+      <.temperaturas :if={@t} t={@t} horas={@horas} meses={@meses} />
       <%= if @v do %>
         <p :for={h <- @v["hechos"]}>{h}</p>
         <figure class="viento">
@@ -176,15 +178,49 @@ defmodule MapoWeb.PerfilDocumentos.BitacoraGraficas do
           </table>
         </figure>
         <p class="falta">
-          La velocidad es un mínimo: sale del promedio de las componentes, que se cancelan cuando el viento cambia de rumbo. {@v[
-            "nota"
-          ]}
+          La velocidad es un mínimo: sale del promedio de las componentes, que se cancelan cuando el viento cambia de rumbo.
         </p>
       <% else %>
         <p class="falta">ERA5 por hora no está cargado para esta zona.</p>
       <% end %>
       <p class="fuente">Copernicus · ERA5 por hora, celdas de 28 km</p>
     </section>
+    """
+  end
+
+  attr :t, :map, required: true
+  attr :horas, :list, required: true
+  attr :meses, :list, required: true
+
+  # Temperatura por mes y hora: cada celda con su cifra, sobre un tono más rojo o más azul
+  # que el promedio de la tabla (de -3 a 3 escalones de 2.5 °C).
+  defp temperaturas(assigns) do
+    ~H"""
+    <p :for={h <- @t["hechos"]}>{h}</p>
+    <figure class="temperaturas">
+      <figcaption>
+        Temperatura a cada hora (local, UTC{@t["utc"]}), °C, promedio de {@t["anios"]} años; más rojo, más cálido que el promedio de {cifra(@t["media"], 1)} °C
+      </figcaption>
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th :for={h <- @horas} scope="col">{h} h</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={{fila, i} <- Enum.with_index(@t["horas"])}>
+            <th scope="row">{String.slice(Enum.at(@meses, i), 0, 3)}</th>
+            <td
+              :for={h <- @horas}
+              class={"c#{paso(Enum.at(fila, h) && Enum.at(fila, h) - @t["media"], 2.5)}"}
+            >
+              {if v = Enum.at(fila, h), do: cifra(v, 0), else: "·"}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </figure>
     """
   end
 

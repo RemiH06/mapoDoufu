@@ -134,5 +134,26 @@ async def viento(conn, f: dict, estados: list[str]) -> dict | None:
         if horas:
             h, c = max(horas, key=lambda x: x[1]["ms"])
             hechos.append(f"En {MESES[mes - 1]}, el más fuerte a las {h} h: {_rumbo(c['de'])}, a {c['ms']} m/s o más.")
-    return {"horas": tabla, "utc": desfase, "anios": min(r["anios"] for r in filas), "hechos": hechos,
-            "nota": "Temperatura por hora: no está cargada (ERA5 horario solo trae el viento)."}
+    return {"horas": tabla, "utc": desfase, "anios": min(r["anios"] for r in filas), "hechos": hechos}
+
+
+async def temperatura_hora(conn, f: dict, estados: list[str]) -> dict | None:
+    """La temperatura de cada mes a cada hora local, promedio de los años (ERA5, 28 km)."""
+    filas = await filas_de(conn, """
+        SELECT mes, hora_utc, avg(valor) AS valor, min(anios) AS anios FROM fuente_era5_hora
+        WHERE nivel = %(n)s AND clave = ANY(%(c)s) AND variable = 'temperatura'
+        GROUP BY 1, 2""", {"n": f["nivel"], "c": f["claves"]})
+    if not filas:
+        return None
+    desfase = _UTC.get(estados[0], -6) if estados else -6
+    valores = {(r["mes"], (r["hora_utc"] + desfase) % 24): r["valor"] for r in filas}
+    tabla = [[round(valores[(m, h)], 1) if (m, h) in valores else None for h in range(24)] for m in range(1, 13)]
+    todas = [v for fila in tabla for v in fila if v is not None]
+    hechos = []
+    for mes in (1, 5, 7):
+        fila = [(h, v) for h, v in enumerate(tabla[mes - 1]) if v is not None]
+        if fila:
+            (h_min, v_min), (h_max, v_max) = min(fila, key=lambda x: x[1]), max(fila, key=lambda x: x[1])
+            hechos.append(f"En {MESES[mes - 1]}, de {v_min:.0f} °C a las {h_min} h a {v_max:.0f} °C a las {h_max} h.")
+    return {"horas": tabla, "utc": desfase, "anios": min(r["anios"] for r in filas),
+            "media": round(sum(todas) / len(todas), 1), "hechos": hechos}

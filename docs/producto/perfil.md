@@ -98,9 +98,10 @@ con otro en un puntaje.
    tienen ERA5; si no, de su estado. Siempre lleva el sesgo de la lluvia de cada estado
    contra la normal 1991-2020 del SINA ("Jalisco da 1.22 veces"): sirve para la forma del
    año y comparar años, no para milímetros.
-3. **El viento, hora por hora**: hacia dónde sopla por mes y cada tres horas, en hora local
-   del estado. La velocidad es un mínimo (promedio de componentes). La temperatura por hora
-   no está cargada y se dice.
+3. **Hora por hora**: la temperatura de cada mes cada tres horas, en hora local del estado,
+   sobre un tono más rojo o más azul que su promedio (escalones de 2.5 °C, con la cifra
+   escrita), y hacia dónde sopla el viento. La velocidad del viento es un mínimo (promedio de
+   componentes).
 4. **Aire** (`../fuentes/sinaica.md`): estaciones dentro o a menos de 5 km; PM2.5, PM10 y
    ozono del último año completo (datos hasta la segunda quincena de diciembre), promedio de
    los días con 18 horas o más y el peor día. Con más de 5 % de horas fuera de rango lleva

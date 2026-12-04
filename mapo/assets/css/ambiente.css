@@ -125,6 +125,45 @@
     width: 26px;
     height: 22px;
   }
+  /* Temperatura por hora: la cifra sobre su tono, con texto fijo que pasa 4.5:1 en
+     cada uno (blanco sobre los dos extremos, casi negro en los demás), en los dos temas. */
+  .temperaturas {
+    margin: 8px 0 12px;
+  }
+  .temperaturas figcaption {
+    font-family: var(--cond);
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+  .temperaturas table {
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .temperaturas th {
+    font-weight: 400;
+    color: var(--text2);
+    padding: 0 4px;
+  }
+  .temperaturas th[scope="row"] {
+    text-align: left;
+    padding-left: 0;
+  }
+  .temperaturas td {
+    width: 28px;
+    height: 20px;
+    text-align: center;
+    color: #161616;
+    border: 1px solid var(--bg);
+  }
+  .temperaturas .c-3 { background: #2166AC; color: #FFFFFF; }
+  .temperaturas .c-2 { background: #67A9CF; }
+  .temperaturas .c-1 { background: #D1E5F0; }
+  .temperaturas .c0 { background: #F7F7F7; }
+  .temperaturas .c1 { background: #FDDBC7; }
+  .temperaturas .c2 { background: #EF8A62; }
+  .temperaturas .c3 { background: #B2182B; color: #FFFFFF; }
   .flecha {
     width: 20px;
     height: 20px;
@@ -148,6 +187,10 @@
   }
   .libro.aire td {
     vertical-align: top;
+  }
+  /* La nota bajo la cifra se parte en renglones: en una sola, empujaba la tabla fuera. */
+  .libro.aire td.n small {
+    white-space: normal;
   }
   .libro .punto-agua {
     color: var(--film);

@@ -72,6 +72,13 @@ defmodule MapoWeb.PerfilLive.AmbienteTest do
             "hechos" => ["En abril, el más fuerte a las 17 h."],
             "nota" => "Temperatura por hora: no está cargada."
           },
+          "temperatura_hora" => %{
+            "horas" => for(_ <- 1..12, do: for(h <- 0..23, do: 10.0 + h)),
+            "utc" => -6,
+            "anios" => 10,
+            "media" => 21.5,
+            "hechos" => ["En enero, de 10 °C a las 0 h a 33 °C a las 23 h."]
+          },
           "sesgo" => [
             %{"estado" => "Jalisco", "razon" => 1.22, "era5_mm" => 1079, "normal_mm" => 885}
           ]
@@ -173,6 +180,11 @@ defmodule MapoWeb.PerfilLive.AmbienteTest do
     # Viento: flechas hacia donde sopla, con su rumbo de origen.
     assert html =~ "abril, 15 h: viene del oeste, 1.9 m/s o más"
     assert html =~ "La velocidad es un mínimo"
+    refute html =~ "no está cargada"
+    # Temperatura por hora: 0 h son 10 °C, tres pasos abajo del promedio; 21 h, 31 °C.
+    assert html =~ "promedio de 21.5 °C"
+    assert html =~ ~r/class="c-3"[^>]*>\s*10\s*</
+    assert html =~ ~r/class="c3"[^>]*>\s*31\s*</
   end
 
   test "el aire avisa con muchas horas fuera de rango y sin cifra con demasiadas" do
