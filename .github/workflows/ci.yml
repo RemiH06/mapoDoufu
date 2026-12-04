@@ -1,0 +1,82 @@
+# CI de Mapo (docs/desarrollo.md, "Integración continua"): las pruebas de mapo y de
+# mapo_core en cada push a master y en cada PR, cada una con su PostGIS. Solo pruebas:
+# no despliega ni adelanta ninguna rama (el despliegue por jalado de Bakery, con la
+# rama `verde`, queda para cuando Remi lo decida). Acciones solo de GitHub, fijadas
+# por SHA, y sin secretos.
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mapo:
+    runs-on: ubuntu-latest
+    container: elixir:1.17-slim
+    services:
+      db:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      MIX_ENV: test
+      DATABASE_HOST: db
+    defaults:
+      run:
+        working-directory: mapo
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git build-essential ca-certificates
+        working-directory: /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mix local.hex --force && mix local.rebar --force
+      - run: mix deps.get
+      # Lo mismo que antes de cada commit: compilar sin avisos, formato, Credo (aviso) y pruebas.
+      - run: mix precommit
+      # `mix precommit` formatea en vez de fallar: aquí un archivo sin formato sí falla.
+      - run: mix format --check-formatted
+
+  mapo_core:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mapo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_HOST: localhost
+    defaults:
+      run:
+        working-directory: mapo_core
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Las versiones exactas de uv.lock, como la imagen (mapo_core/Dockerfile).
+      - run: pip install uv==0.12.5
+      - run: uv export --frozen --extra dev --no-emit-project -o /tmp/requisitos.txt
+      - run: uv pip install --system -r /tmp/requisitos.txt && uv pip install --system --no-deps -e .
+      - run: python -m pytest -q
+      # Avisos de complejidad: se listan sin detener (docs/desarrollo.md).
+      - run: ruff check src tests --exit-zero

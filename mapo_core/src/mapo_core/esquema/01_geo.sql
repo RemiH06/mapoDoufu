@@ -1,4 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS postgis;
+-- accesibilidad.py la usa; antes solo la creaba una migración de mapo y una base
+-- limpia (la del CI) no la tenía.
+CREATE EXTENSION IF NOT EXISTS unaccent;
 
 CREATE TABLE IF NOT EXISTS entidades (
     cve_ent      TEXT PRIMARY KEY,
