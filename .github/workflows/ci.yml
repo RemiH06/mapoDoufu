@@ -1,8 +1,8 @@
 # CI de Mapo (docs/desarrollo.md, "Integración continua"): las pruebas de mapo y de
-# mapo_core en cada push a master y en cada PR, cada una con su PostGIS. Solo pruebas:
-# no despliega ni adelanta ninguna rama (el despliegue por jalado de Bakery, con la
-# rama `verde`, queda para cuando Remi lo decida). Acciones solo de GitHub, fijadas
-# por SHA, y sin secretos.
+# mapo_core en cada push a master y en cada PR, cada una con su PostGIS. Si las dos
+# pasan en un push a master, el job `verde` (que no corre código del proyecto) adelanta
+# esa rama al commit; Pixilate solo despliega lo que hay en `verde` (cd.sh de 29.Bakery,
+# docs/despliegue.md). Acciones solo de GitHub, fijadas por SHA, y sin secretos.
 name: ci
 
 on:
@@ -80,3 +80,16 @@ jobs:
       - run: python -m pytest -q
       # Avisos de complejidad: se listan sin detener (docs/desarrollo.md).
       - run: ruff check src tests --exit-zero
+
+  verde:
+    needs: [mapo, mapo_core]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Sin --force: si `verde` no es ancestro de este commit, el push falla en vez de reescribir la rama.
+      - run: git push origin "${GITHUB_SHA}:refs/heads/verde"
