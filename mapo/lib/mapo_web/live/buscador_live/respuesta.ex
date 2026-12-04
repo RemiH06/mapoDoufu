@@ -140,11 +140,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
             </tfoot>
           </table>
 
-          <.empleo_formal
-            :if={@resultado["cifras"]["empleo_formal"]}
-            empleo={@resultado["cifras"]["empleo_formal"]}
-            municipios={@resultado["cifras"]["municipios"]}
-          />
+          <.contexto cifras={@resultado["cifras"]} />
           <details
             :if={@resultado["cifras"]["formula"] || intencion == "donde_poner"}
             class="como-se-lee"
@@ -231,11 +227,26 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
     """
   end
 
-  attr :empleo, :map, required: true
-  attr :municipios, :list, required: true
+  attr :cifras, :map, required: true
+
+  # Debajo del conteo de DENUE: el empleo formal del IMSS y el tamaño del sector SCIAN en
+  # los Censos Económicos, los dos del sector entero del rubro.
+  defp contexto(assigns) do
+    ~H"""
+    <.empleo_formal
+      :if={@cifras["empleo_formal"]}
+      empleo={@cifras["empleo_formal"]}
+      municipios={@cifras["municipios"]}
+    />
+    <MapoWeb.BuscadorLive.Economia.economia :if={@cifras["economia"]} economia={@cifras["economia"]} />
+    """
+  end
 
   # Contexto del rubro en el municipio con el IMSS: los grupos del IMSS más
   # cercanos al rubro, no sus clases de DENUE (docs/fuentes/imss.md).
+  attr :empleo, :map, required: true
+  attr :municipios, :list, required: true
+
   defp empleo_formal(assigns) do
     nombres = Map.new(assigns.municipios, &{&1["cve_mun"], &1["nombre"]})
     assigns = assign(assigns, nombres: nombres)

@@ -1,7 +1,7 @@
 # .py que ya pasaban de 500 líneas al poner el aviso (30a, 2026-12-01).
 # Solo se achica: al partir uno, se baja su número o se borra el renglón.
 536 src/mapo_core/accesibilidad.py
-663 src/mapo_core/buscador.py
+662 src/mapo_core/buscador.py
 809 src/mapo_core/cli.py
 600 src/mapo_core/dataset_vivienda.py
 592 src/mapo_core/datos_geo.py

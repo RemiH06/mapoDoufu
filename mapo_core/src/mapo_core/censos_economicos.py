@@ -141,3 +141,27 @@ async def municipio(pool: AsyncConnectionPool, cve_ent: str, cve_mun: str) -> di
     return {"anio_datos": 2023, "total": total, "sectores": sectores,
             "reservados": sum(1 for r in sectores if r["personal"] is None),
             "cargado": registros[0]["cargado"]}
+
+
+async def por_sectores(pool: AsyncConnectionPool, cve_ent: str, muns: list[str], sectores: list[str]) -> dict | None:
+    """Unidades, personal y valor agregado de 2023 de unos sectores SCIAN en unos municipios,
+    con su parte del personal de todos los sectores. Para el buscador: el sector entero, no
+    solo el rubro. Lo reservado por INEGI va como `null` y se cuenta."""
+    async with pool.connection() as conn:
+        cur = await conn.execute("""
+            SELECT sector, max(nombre), sum(ue), sum(personal), sum(vacb),
+                   count(*) FILTER (WHERE personal IS NULL), count(*)
+            FROM fuente_ce2024_municipal
+            WHERE cve_ent = %(e)s AND cve_mun = ANY(%(m)s) AND (sector = ANY(%(s)s) OR sector = 'total')
+            GROUP BY sector""", {"e": cve_ent, "m": muns, "s": sectores})
+        filas = await cur.fetchall()
+    total = next((f for f in filas if f[0] == TOTAL), None)
+    salida = []
+    for sector, nombre, ue, personal, vacb, reservados, n in sorted(f for f in filas if f[0] != TOTAL):
+        salida.append({"sector": sector, "nombre": nombre, "unidades": ue,
+                       "personal": None if reservados else personal, "valor_agregado": None if reservados else vacb,
+                       "pct_personal": round(100 * personal / total[3], 1) if personal and not reservados
+                       and total and total[3] else None,
+                       "reservados": reservados, "municipios": n})
+    return {"anio": 2023, "sectores": salida} if salida else None
+

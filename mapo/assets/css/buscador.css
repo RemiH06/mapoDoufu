@@ -240,7 +240,7 @@
 
   .respuesta .zonas,
   .respuesta .patron,
-  .respuesta .empleo-formal {
+  .respuesta .empleo-formal, .respuesta .economia-sector {
     display: grid;
     gap: 8px;
     padding-top: 10px;
@@ -248,7 +248,7 @@
   }
   .respuesta .zonas h3,
   .respuesta .patron h3,
-  .respuesta .empleo-formal h3 {
+  .respuesta .empleo-formal h3, .respuesta .economia-sector h3 {
     font-family: var(--cond);
     font-weight: 700;
     font-size: 18px;

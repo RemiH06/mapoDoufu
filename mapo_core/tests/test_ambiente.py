@@ -169,3 +169,23 @@ async def test_extremos_de_las_estaciones_cercanas_de_registro_mas_largo(conn):
     e = await extremos(conn, CIRCULO)
     assert [s["nombre"] for s in e] == ["Estación E1", "Estación E2"]  # E3 queda a 50 km
     assert e[0]["indices"]["su25"] == {"promedio": 300, "cambio": -40, "tendencia": "no significativa"}
+
+
+async def test_censos_economicos_por_sectores_con_reservados(conn, pool_de_una_conexion):
+    from mapo_core import censos_economicos
+
+    await conn.execute(
+        "INSERT INTO fuente_ce2024_municipal (cve_ent, cve_mun, sector, nombre, ue, personal, vacb) VALUES"
+        " ('99', '001', '46', 'Comercio al por menor', 100, 300, 50),"
+        " ('99', '002', '46', 'Comercio al por menor', 50, NULL, NULL),"
+        " ('99', '001', 'total', 'Todos los sectores', 400, 1000, 500),"
+        " ('99', '002', 'total', 'Todos los sectores', 200, 500, 100),"
+        " ('99', '001', '72', 'Alojamiento', 30, 90, 20)")
+    uno = await censos_economicos.por_sectores(pool_de_una_conexion, "99", ["001"], ["46", "72"])
+    assert [s["sector"] for s in uno["sectores"]] == ["46", "72"]
+    assert uno["sectores"][0] | {} == {"sector": "46", "nombre": "Comercio al por menor", "unidades": 100,
+                                       "personal": 300, "valor_agregado": 50, "pct_personal": 30.0,
+                                       "reservados": 0, "municipios": 1}
+    dos = await censos_economicos.por_sectores(pool_de_una_conexion, "99", ["001", "002"], ["46"])
+    assert dos["sectores"][0]["personal"] is None and dos["sectores"][0]["reservados"] == 1
+    assert await censos_economicos.por_sectores(pool_de_una_conexion, "99", ["001"], ["11"]) is None

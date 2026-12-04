@@ -136,7 +136,7 @@ defmodule MapoWeb.BuscadorLive.Url do
     "donde_contratar" => [{"censo", "2020"}, {"enoe", nil}]
   }
 
-  @doc "Las citas de una respuesta, con el empleo del IMSS si salió."
+  @doc "Las citas de una respuesta, con el empleo del IMSS y los Censos Económicos si salieron."
   def citas(resultado, enlace) do
     cifras = resultado["cifras"] || %{}
     empleo = cifras["empleo_formal"]
@@ -146,7 +146,7 @@ defmodule MapoWeb.BuscadorLive.Url do
         if(empleo,
           do: [{"imss", empleo["periodo"] && MapoWeb.Cifras.mes(empleo["periodo"])}],
           else: []
-        )
+        ) ++ if(cifras["economia"], do: [{"censos_economicos", "2023"}], else: [])
 
     for {fuente, datos} <- fuentes,
         cita = Cita.armar(fuente, que: cifras["que"], datos: datos, enlace: enlace),

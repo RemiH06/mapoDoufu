@@ -461,3 +461,15 @@ siete índices anuales y su tendencia. Los dos van en el clima de referencia del
 "Clima y ambiente". Hallazgos: el `P_VAL` de INEGI no es un valor p sino el estadístico de
 la prueba; y la significancia sale en índices casi nulos o saturados, así que en pantalla
 esos no llevan tendencia.
+
+## Censos Económicos en el buscador
+
+En `cuantos` y `donde_poner`, debajo del empleo del IMSS, el sector SCIAN entero del rubro
+en los Censos Económicos (`../producto/buscador.md`). El sector sale de las equivalencias
+SCIAN recién hechas. Farmacias en Guadalajara: comercio al por menor, 37,264 unidades,
+23.1 % del personal ocupado del municipio. Para no pasar los topes de tamaño, el contexto
+del rubro (IMSS y Censos Económicos) se fue a `buscador_contexto.py` y la plantilla de la
+respuesta lo llama con un solo componente.
+
+La "EFIPEM en la comparación de ciudades" no se hizo: esa comparación es la entrega del
+ITESO, cerrada por Remi el 2026-11-24.

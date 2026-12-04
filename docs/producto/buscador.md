@@ -26,6 +26,14 @@ anual cuando está cargado el mismo mes del año anterior (`../fuentes/imss.md`)
 grupos salen de la columna `grupos_imss` de `rubros/sectores.csv`: el IMSS no usa
 SCIAN y la equivalencia es aproximada, así se dice en pantalla.
 
+Debajo va el sector SCIAN entero del rubro en los Censos Económicos 2024 (datos de 2023,
+`../fuentes/censos-economicos.md`), sumado en los municipios de la pregunta: unidades,
+personal ocupado, su parte del personal de todos los sectores y valor agregado. El sector
+sale de los códigos SCIAN de las clases del rubro (`rubros/clases_scian.csv`); un rubro
+que cae en varios sectores lleva un renglón por cada uno. Lo que INEGI reserva dice
+"reservado" y no se suma. Es el sector completo, no solo el rubro, y así se dice
+(`buscador_contexto.py`, `BuscadorLive.Economia`).
+
 Ninguna intención regresa un puntaje único (RNF5). "Habitantes por
 negocio" es una razón con su fórmula, no una calificación: se muestra
 junto a las capas y quien pregunta decide.

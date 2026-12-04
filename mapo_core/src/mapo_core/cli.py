@@ -518,8 +518,7 @@ AMBIENTALES = {
     "sequia": ("ambiental_municipal", "cargar_sequia"),
     "defunciones": ("ambiental_municipal", "cargar_defunciones"), "morbilidad": ("morbilidad", "cargar"),
     "sinaica": ("sinaica", "cargar"), "era5": ("era5", "cargar"), "inegi_climas": ("inegi_climas", "cargar"),
-    "inegi_extremos": ("inegi_extremos", "cargar"), "ciclones": ("ciclones", "cargar"),
-}
+    "inegi_extremos": ("inegi_extremos", "cargar"), "ciclones": ("ciclones", "cargar")}
 
 
 async def _ambiental(args) -> None:

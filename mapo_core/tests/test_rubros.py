@@ -91,3 +91,11 @@ def test_codigo_scian_2023_de_cada_clase():
     assert codigos["Comercio al por menor de bicicletas"]["empate"] == "a_mano"
     # Ningún nombre lleva pegado el pie de página del PDF.
     assert not any("INEGI" in n or "Instituto Nacional" in n for n in estructura.values())
+
+
+def test_sectores_scian_de_un_rubro():
+    assert rubros.sectores_scian(rubro="farmacia") == ["46"]
+    assert rubros.sectores_scian(rubro="taqueria") == ["72"]
+    # La industria junta 31, 32 y 33 en un solo sector, como los Censos Económicos.
+    assert "31-33" in rubros.sectores_scian(sector="industria")
+    assert not any(s in rubros.sectores_scian(sector="industria") for s in ("31", "32", "33"))

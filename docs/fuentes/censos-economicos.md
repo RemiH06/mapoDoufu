@@ -34,6 +34,5 @@ tabla 2 de la monografía.
 
 ## Pendiente
 
-- Al buscador (hoy solo en `/perfil`).
 - Remuneración media por persona remunerada (`J000A` entre personal remunerado), que
   INEGI publica por estado: hace falta la columna del personal remunerado.

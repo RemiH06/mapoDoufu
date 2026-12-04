@@ -113,6 +113,23 @@ def grupos_imss(*, rubro: str | None = None, sector: str | None = None) -> list[
     return sectores()[sector]["grupos_imss"].split("|") if sector in sectores() else []
 
 
+@cache
+def codigos_scian() -> dict[str, list[str]]:
+    """Clase de DENUE -> sus códigos SCIAN 2023 (`clases_scian.csv`; vacía si se repartió)."""
+    return {f["clase_actividad"]: [c for c in f["codigo_2023"].split("|") if c] for f in _leer("clases_scian.csv")}
+
+
+# Los sectores que el SCIAN junta en un solo renglón, como en los Censos Económicos.
+_SECTOR_SCIAN = {"31": "31-33", "32": "31-33", "33": "31-33", "48": "48-49", "49": "48-49"}
+
+
+def sectores_scian(*, rubro: str | None = None, sector: str | None = None) -> list[str]:
+    """Los sectores SCIAN (dos dígitos) de las clases de un rubro o de un sector de Mapo."""
+    codigos = codigos_scian()
+    return sorted({_SECTOR_SCIAN.get(c[:2], c[:2]) for n in clases_de(rubro=rubro, sector=sector)
+                   for c in codigos.get(n, [])})
+
+
 def clases_con_texto(texto: str) -> list[str]:
     """Clases cuyo nombre contiene el texto, sin importar acentos."""
     buscado = normalizar(texto)
