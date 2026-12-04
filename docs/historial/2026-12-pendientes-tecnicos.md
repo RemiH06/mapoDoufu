@@ -510,3 +510,12 @@ Data México no respondió y no hay otra cifra publicada por municipio.
   rejilla es de una columna, y eso creaba once columnas implícitas. Las capturas de ese
   día solo miraban el papel nuevo. Lección: al agregar un papel, capturar también los de
   al lado.
+
+## Despliegue continuo por la rama `verde`
+
+Decidido por Remi el 2026-12-04: se trabaja en `master`, sin ramas, y el despliegue es el
+de jalado de Bakery en modo manual. El CI suma el job `verde`, que adelanta esa rama
+cuando pasan las pruebas; `cd.sh` en Pixilate la revisa cada 5 minutos, frena ante
+migraciones o `db.py`, respalda si las hay, despliega, mide la salud y regresa solo si
+falla. Primer despliegue por esta vía: `2262c54`. Detalle en `../despliegue.md`,
+"Despliegue por la rama `verde`".

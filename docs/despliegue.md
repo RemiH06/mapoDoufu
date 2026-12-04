@@ -406,11 +406,36 @@ docker compose -p mapo-prod logs -f --tail 100 mapo  # logs
 docker compose -p mapo-prod stop mapo                # cortar el acceso
 ```
 
-No cambies el `umask` en la sesión que hace `git pull`: `mapo_core` corre sin
-privilegios y necesita leer los archivos que se copian a la imagen.
+No cambies el `umask` en la sesión que toca el clon de producción: `mapo_core` corre
+sin privilegios y necesita leer los archivos que se copian a la imagen.
 
-Antes de desplegar una versión nueva, `git tag deploy-AAAAMMDD` en la
-que funciona; revertir es `git checkout <tag>` y el mismo `up -d --build`.
+### Despliegue por la rama `verde`
+
+Desde el 2026-12-04 se trabaja en `master`, sin ramas, y producción solo jala la rama
+`verde`. La adelanta el job `verde` del CI ([desarrollo.md](desarrollo.md), "Integración
+continua") cuando las pruebas de `mapo` y `mapo_core` pasan en ese commit exacto, sin
+`--force`. En Pixilate, `cd.sh` de Bakery corre cada 5 minutos con su configuración en
+`~/.config/bakery-cd/mapo.conf` (fuera del repo):
+
+1. `git fetch` de `verde`; si no hay commit nuevo, nada.
+2. **Freno:** si el cambio toca `mapo/priv/repo/migrations/` o `mapo_core/src/mapo_core/db.py`,
+   espera el visto bueno aun en modo automático. El modo por defecto es manual: todo commit
+   nuevo espera «Desplegar ya» en el panel de Bakery (o `cd.sh mapo --aprobar` en la VM).
+3. **Respaldo** local con `scripts/respaldo.sh` si el cambio trae migraciones.
+4. `checkout --detach` del commit, `build`, `bin/migrate` y `up -d`.
+5. **Salud:** la portada responde 200 en el 1865 y `db`, `mapo` y `mapo_core` están
+   `healthy` en menos de 3 minutos.
+6. Si el despliegue o la salud fallan, regresa al commit anterior, lo vuelve a levantar y
+   no reintenta el commit malo hasta que llegue otro.
+
+La reversa no deshace una migración: el código anterior tiene que convivir con el esquema
+nuevo, así que las migraciones agregan y no quitan. Una fuente con tabla nueva se carga
+antes de aprobar el commit que la lee (si no, el papel da error hasta la carga). El clon
+de producción queda en `HEAD` suelto: ahí no se hace `git pull` ni se edita nada, porque
+`cd.sh` no despliega sobre cambios sin commit. Log en `latidos/cd/mapo.log` de Bakery.
+
+Los tags `deploy-AAAAMMDD` de antes siguen sirviendo para regresar a mano a una versión
+vieja: `git checkout <tag>` y el mismo `DESPLEGAR` de `mapo.conf`.
 
 ## Revisión de seguridad
 

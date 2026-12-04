@@ -213,18 +213,20 @@ Credo y ruff están en modo aviso hasta fijar los umbrales definitivos.
 ## Integración continua
 
 `.github/workflows/ci.yml` (2026-12-04) corre en GitHub Actions, en cada push a `master` y
-en cada PR, dos jobs con su propio PostGIS (`postgis/postgis:16-3.4-alpine`, la imagen de
-producción):
+en cada PR, tres jobs; los dos de pruebas llevan su propio PostGIS
+(`postgis/postgis:16-3.4-alpine`, la imagen de producción):
 
 - **mapo:** en `elixir:1.17-slim`, `mix precommit` y `mix format --check-formatted`
   (`precommit` formatea en vez de fallar).
 - **mapo_core:** Python 3.12 con las versiones de `uv.lock` (como la imagen), `pytest` y
   `ruff check` en modo aviso.
+- **verde:** solo en un push a `master` y con los dos anteriores en verde, adelanta la
+  rama `verde` a ese commit (sin `--force` y sin correr código del proyecto). Producción
+  despliega lo que hay ahí ([despliegue.md](despliegue.md), "Despliegue por la rama
+  `verde`").
 
-Solo pruebas: no despliega ni mueve ramas, y no lleva secretos. Las acciones son solo de
-GitHub, fijadas por SHA. El paso siguiente sería el despliegue por jalado de Bakery (un job
-que adelanta la rama `verde` y `cd.sh` en Pixilate), que implica decidir cómo se trabaja
-con ramas: queda para Remi.
+No lleva secretos: el único permiso de escritura es el del job `verde` sobre el repo. Las
+acciones son solo de GitHub, fijadas por SHA. Se trabaja en `master`, sin ramas.
 
 Montarlo destapó una dependencia escondida: `mapo_core` usaba `unaccent`, que solo creaba
 una migración de mapo; en una base limpia no existía. Ahora la crea `esquema/01_geo.sql`.
