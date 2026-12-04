@@ -72,5 +72,16 @@ lugares (los municipios de la ZMG, Vallarta, Tepatitlán, Lagos y Zapotlanejo); 
   frecuencias y OSRM a pie se responde "quién vive cerca de un servicio frecuente", que
   es lo que un municipio puede usar sin enrutador.
 - Las paradas de OSM no cuentan en la accesibilidad: OSM no dice si la ruta opera.
-- El contexto de demanda (medio y tiempo de traslado del censo ampliado) queda pendiente
-  en `steps.md`.
+- Viajes de la gente: no los hay. Lo más cercano es el contexto de demanda de la cinta
+  (abajo).
+
+## Contexto de demanda
+
+Desde el 2026-12-04, la cinta del acetato dice cómo llega la gente al trabajo en cada
+municipio de la zona, de la Encuesta Intercensal 2025: la parte que usa camión (con
+autobús, combi y colectivo; de cada 100 que se trasladan) y la que tarda más de una hora
+(de cada 100 personas ocupadas de 12 años y más), cada municipio por separado y con `*`
+cuando el coeficiente de variación pasa de 15 %. Hasta 12 municipios, la misma función
+que el perfil (`eic2025.movilidad`; `MapaLive.Demanda`). En la ZMG: Tlajomulco, 33 % tarda
+más de una hora; Guadalajara, 8.7 %.
+

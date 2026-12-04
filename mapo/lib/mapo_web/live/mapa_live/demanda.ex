@@ -33,7 +33,7 @@ defmodule MapoWeb.MapaLive.Demanda do
         </tbody>
       </table>
       <p class="cinta-demanda-nota">
-        De cada 100 personas ocupadas que se trasladan; una puede usar más de un medio. INEGI, Encuesta Intercensal 2025: es muestra, * marca un coeficiente de variación mayor a 15 %.
+        Camión (con autobús, combi y colectivo): de cada 100 que se trasladan; una persona puede usar más de un medio. Más de 1 h: de cada 100 personas ocupadas de 12 años y más. INEGI, Encuesta Intercensal 2025: es muestra, * marca un coeficiente de variación mayor a 15 %.
       </p>
     </div>
     """

@@ -487,3 +487,13 @@ Medido en pruebas el 2026-12-04: Jalisco entero (4,932 AGEB, farmacias) en 6.9 s
 100 MB, contra 5 s de la zona metropolitana. El tope sube de 2,000 a 5,000 AGEB
 (`../producto/buscador.md`). Las siete claves del IMSS sin comprobar siguen así: la API de
 Data México no respondió y no hay otra cifra publicada por municipio.
+
+## CI y contexto de demanda del transporte
+
+- **CI en GitHub Actions** (`.github/workflows/ci.yml`, `../desarrollo.md`): mapo y
+  mapo_core, cada uno con su PostGIS, verdes desde el segundo intento. Destapó dos
+  dependencias escondidas entre las dos apps, que en dev comparten base: mapo_core usaba
+  `unaccent` que solo creaba una migración de mapo, y mapo usaba `geometry` que solo creaba
+  mapo_core. Ahora cada una crea lo que usa (`esquema/01_geo.sql` y la migración
+  `crear_postgis`). Sin despliegue automático: eso lo decide Remi.
+- **Contexto de demanda** en la cinta de transporte (`../producto/transporte.md`).
