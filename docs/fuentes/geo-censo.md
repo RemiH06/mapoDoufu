@@ -82,3 +82,24 @@ municipios, AGEBs) + censo de población**, vendorizados de verdad:
   cambios) antes y después del fix. Corregido con un override directo
   (`os.environ["DATABASE_NAME"] = "mapo_test"`, no `setdefault`) en
   `conftest.py`
+
+## Los 32 estados (2026-12-04)
+
+Desde la sesión 33 están cargados municipios, AGEB urbanas y censo por AGEB de todo el país:
+2,478 municipios, 64,808 AGEB y 72,056 filas de censo, cuya suma de entidades da
+126,014,024 personas, el total del Censo 2020. Los 22 estados que faltaban tardaron 7
+minutos en producción, estado por estado:
+
+```bash
+for e in 01 02 03 ...; do
+  for c in municipios agebs censo_poblacion; do python -m mapo_core.cli $c --estado $e; done
+done
+```
+
+Crecieron la base unos 400 MB. Después hay que volver a correr las dos fuentes que se
+resumen por polígono de municipio al cargar, ERA5 e INEGI climas (`cli ambiental --fuente
+era5,inegi_climas`, unos 10 minutos); las demás cruzan los polígonos al consultar.
+
+La cobertura de municipios de Veracruz no es válida (polígonos encimados en la API de
+INEGI): `geom_mapa` queda vacía y el dibujo se simplifica al leer, sin huecos visibles a
+escala de estado.

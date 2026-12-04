@@ -48,7 +48,8 @@ Licencia: la de los productos Copernicus, que permite uso comercial y pide atrib
 - `fuente_era5_hora`: por zona, variable, mes y hora UTC, el promedio de los años con dato
   (`anios`). La mayor parte del país es UTC-6: las 21 UTC son las 15 h.
 
-Zonas: los 32 estados y los municipios cargados (902, de 10 estados). Cada zona promedia
+Zonas: los 32 estados y los 2,478 municipios (2,510 zonas desde el 2026-12-04; la carga
+tarda unos 7 minutos). Cada zona promedia
 las celdas cuyo centro cae dentro (`celdas`); una más chica que una celda usa la más
 cercana y `celdas` vale 0 (Guadalajara tiene 2 celdas de ERA5-Land y 0 de ERA5).
 
@@ -80,4 +81,3 @@ sirve; para velocidad media, es un mínimo.
 - Reanálisis: una celda de 11 o 28 km no ve la barranca, la isla de calor ni el viento
   entre edificios.
 - La lluvia exagera en el relieve del centro y se queda corta en la península (arriba).
-- Solo hay municipios de los 10 estados cargados; los demás, por estado.

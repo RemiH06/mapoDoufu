@@ -153,6 +153,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Códigos postales de SEPOMEX de los 32 estados, octubre de 2026, diciembre 2026](historial/2026-12-sepomex.md)
 - [Fuentes automáticas: revisión diaria, DENUE 11_2026 y respaldo al prender, diciembre 2026](historial/2026-12-fuentes-automaticas.md)
 - [Sesión 32: pendientes técnicos, diciembre 2026](historial/2026-12-pendientes-tecnicos.md)
+- [Sesión 33: el resto del país, diciembre 2026](historial/2026-12-resto-del-pais.md)
 
 ## Gaiarda
 

@@ -32,7 +32,7 @@ los crudos. Están en UTF-8 bien formado.
 
 Los municipios vienen por nombre en una celda ("Las Choapas; Acayucan; ... y
 Tlaco-talpan"). Se separan por `;` o `,` y se empatan contra el catálogo nacional del
-CNGMD 2025 (los 2,478; en Mapo solo hay polígonos de 10 estados), en este orden:
+CNGMD 2025 (los 2,478, los mismos que tienen polígono en Mapo desde el 2026-12-04), en este orden:
 
 1. **exacto**, sin acentos ni puntuación, también sin el guion de un corte de palabra;
 2. **parcial**, el único del estado que empieza con el nombre o lo contiene ("Cintalapa"
