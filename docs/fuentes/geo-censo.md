@@ -108,3 +108,19 @@ que se recarga ya lo hace solo.
 La cobertura de municipios de Veracruz no es válida (polígonos encimados en la API de
 INEGI): `geom_mapa` queda vacía y el dibujo se simplifica al leer, sin huecos visibles a
 escala de estado.
+
+## Manzanas (2026-12-05)
+
+- `python -m mapo_core.cli manzanas --estado 01,02,...` (`manzanas.py`): API de INEGI
+  `geo/mza/{ent}/{mun}`, un municipio por petición, tres a la vez. Trae el polígono del Marco
+  Geoestadístico de diciembre de 2025 con la población y las viviendas habitadas del censo
+  2020. Se guardan clave, AGEB, `pobtot`, `tvivhab` y polígono; lo demás del censo por
+  manzana no se carga.
+- Los 32 estados en unos 30 minutos: 2,539,214 manzanas, 2,397,758 con gente (97,939,422
+  personas). 1.2 GB con índices; 561 MB en el respaldo.
+- **Lo reservado:** INEGI no da la gente de las manzanas con pocas viviendas; queda NULL, no
+  cero. Las manzanas posteriores a 2020 tampoco la tienen.
+- 6,823 AGEB urbanas (1.3 millones de personas) no tienen ninguna manzana con gente; ahí
+  el perfil reparte por área.
+- Para volver a bajar un municipio, borrar su clave `manzanas:EEMMM` de
+  `descargas_checkpoint`.

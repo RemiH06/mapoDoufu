@@ -71,3 +71,21 @@ en 4 GiB y el respaldo del 2026-12-04 pesó 1.8 GB.
   Tulancingo le faltaba Santiago Tulantepec. Corregida contra el PDF: 421 municipios
   (`../fuentes/zonas.md`), con prueba de que cada metrópoli municipal tiene uno de su estado.
 - Capturas en pruebas (`estados33.js`): Jalisco, la ZMG y Juárez.
+
+## 5. Manzanas y la gente de las colonias (2026-12-05)
+
+- Medido antes de cargar, con Jalisco en pruebas: 141,004 manzanas, 63 MB y 28 MB en el
+  respaldo. El país se estimó en 13 a 17 veces eso; salió 1.2 GB y 561 MB
+  (`../fuentes/geo-censo.md`, "Manzanas"). El respaldo queda en unos 2.9 GB, bajo el tope
+  de 6 GiB.
+- El perfil y las zonas que se parecen reparten la gente de cada AGEB por sus manzanas
+  (`../producto/perfil.md`, "Cómo se estima una colonia o un dibujo"). En 1,166 colonias de
+  Guadalajara, Zapopan y Tlaquepaque el error mediano pasó de 47 a 17 % entre 100 y 500
+  habitantes, de 31 a 4 % hasta 1,500 y de 13 a 1 % hasta 5,000.
+- **Error encontrado en la prueba:** `LEAST` de Postgres ignora los NULL, así que una AGEB
+  sin manzanas con gente contaba entera en vez de caer al reparto por área.
+- `cli.py` estaba en su tope: las fuentes ambientales pasaron a `cli_ambiental.py`.
+- Las colonias comparables bajaron de 73,999 a 73,506: con la nueva cuenta, algunas quedan
+  bajo 500 habitantes.
+- El pipeline de colonias por direcciones (`../producto/colonias.md`) sigue sin hacerse:
+  CONAPO ya da las colonias del país con polígono.
