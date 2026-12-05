@@ -21,7 +21,12 @@ sus municipios. Solo existe en PDF.
   agregó en la sesión 29b; la tabla de la sesión 22 sigue sin ella, pero ninguna de las
   siete ciudades comparadas es esa.
 - Carga: `python -m mapo_core.cli metropolis` (reemplaza todo; se niega si no son 92).
-  Validado: 92 metrópolis, 423 municipios, 48, 22 y 22 por tipo, como el cuadro resumen.
+  Validado: 92 metrópolis, 421 municipios (345, 22 y 54 por tipo), como el documento.
+- **Corregida el 2026-12-05** (sesión 33): la tabla traía 423 porque las tres metrópolis
+  municipales de Tamaulipas (Ciudad Victoria, Matamoros, Nuevo Laredo) tenían de más a
+  Nogales, Sonora (26043), y a Tulancingo le faltaba Santiago Tulantepec (13056). Salió al
+  ver «Ciudad Victoria · Sonora, Tamaulipas» en las zonas que se parecen; se cotejó cada
+  metrópoli contra el cuadro 5.2 y el anexo del PDF.
 - La ZMG oficial de 2020 son 7 municipios (Guadalajara, Zapopan, Tlaquepaque, Tonalá,
   Tlajomulco, El Salto y Juanacatlán). El dataset de vivienda usa 10 (con Ixtlahuacán de
   los Membrillos, Zapotlanejo y Acatlán de Juárez, de delimitaciones anteriores): no son

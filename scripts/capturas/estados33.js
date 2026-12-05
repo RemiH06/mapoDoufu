@@ -1,7 +1,7 @@
 // Sesión 33: estados que no estaban cargados (municipios, AGEB y censo). /perfil, /mapa
 // y /riesgos en Juárez (Chihuahua) y Xalapa (Veracruz, cuya cobertura de municipios no
-// es válida y se simplifica al leer); el buscador con DENUE y la accesibilidad fuera de
-// Jalisco. Junta los avisos de "no hay" de cada pantalla.
+// es válida y se simplifica al leer); el buscador con DENUE, la accesibilidad y las zonas
+// que se parecen fuera de Jalisco y entre estados y metrópolis. Junta los avisos de "no hay" de cada pantalla.
 //
 //   node estados33.js <corrida>
 const fs = require("fs");
@@ -17,6 +17,9 @@ const CASOS = [
   ["accesibilidad-juarez", "/accesibilidad?zona=mun:08037&modo=pie&umbral=15&servicio=centro_salud", "#accesibilidad-resultado"],
   ["accesibilidad-toluca", "/accesibilidad?zona=mun:15106&modo=pie&umbral=10&servicio=parada_frecuente", "#accesibilidad-resultado"],
   ["mapa-servicios-juarez", "/mapa?zona=mun:08037&servicio=supermercado&modo=pie&umbral=15&ver=servicios", null],
+  ["similares-jalisco", "/perfil?zona=ent:14&parecidas=todas&margen=cerca", "#similares-resultado"],
+  ["similares-zmg", "/perfil?zona=zm:14.1.01&parecidas=todas&margen=cerca", "#similares-resultado"],
+  ["similares-juarez", "/perfil?zona=mun:08037&parecidas=todas&margen=cerca", "#similares-resultado"],
   ["buscador-toluca", "/buscador?zona=mun:15106&q=" + encodeURIComponent("dónde poner una papelería en Toluca"), "resolver"],
   ["buscador-juarez", "/buscador?zona=mun:08037&q=" + encodeURIComponent("cuántas farmacias hay en Juárez"), "resolver"],
 ];
@@ -38,7 +41,9 @@ const CASOS = [
       await quieto(p, 5000);
       const flash = await p.locator("#flash-group").innerText().catch(() => "");
       if (flash.trim()) textos.push(`## aviso ${nombre} ${tn}: ${flash.trim()}`);
-      await p.screenshot({ path: path.join(dir, `${nombre}-${tn}-${modo}.png`), fullPage: nombre.startsWith("perfil") });
+      const foto = path.join(dir, `${nombre}-${tn}-${modo}.png`);
+      if (nombre.startsWith("similares")) await p.locator("#similares").screenshot({ path: foto }).catch(() => {});
+      else await p.screenshot({ path: foto, fullPage: nombre.startsWith("perfil") });
       if (tn === "escritorio" && modo === "light") {
         const faltas = await p.locator("main").innerText().then((t) =>
           t.split("\n").filter((l) => /no hay|sin datos|no tiene|todavía/i.test(l)));

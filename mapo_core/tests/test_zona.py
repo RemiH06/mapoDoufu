@@ -68,6 +68,12 @@ def test_metropolis_del_paquete_son_las_92_del_documento():
     assert sorted(zmg["cvegeos"]) == ["14039", "14051", "14070", "14097", "14098", "14101", "14120"]
     # La que faltaba al sacar los cuadros del PDF.
     assert next(m for m in metros if m["clave"] == "03.2.02")["cvegeos"] == ["03008"]
+    # 421 municipios, cada uno en una sola; las metrópolis municipales tienen uno.
+    cvegeos = [c for m in metros for c in m["cvegeos"]]
+    assert len(cvegeos) == len(set(cvegeos)) == 421
+    assert all(len(m["cvegeos"]) == 1 for m in metros if m["tipo"] == "Metrópoli municipal")
+    assert all(c[:2] == m["clave"][:2] for m in metros if m["tipo"] == "Metrópoli municipal"
+               for c in m["cvegeos"])
 
 
 def _cuadro(lon, lat, lado):

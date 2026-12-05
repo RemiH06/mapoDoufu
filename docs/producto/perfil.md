@@ -132,10 +132,17 @@ Vallarta 4.9 s, Jalisco entero 6 s. Lo que pesaba:
 
 ## Zonas que se parecen
 
-`GET /perfil_zona/similares` (`mapo_core/similares.py`). Un municipio se compara con municipios;
-una colonia, un CP, un dibujo o un círculo, con colonias de 500 habitantes o más. Varios
-municipios, una metrópoli o un estado no tienen con qué compararse todavía, y se dice. Solo entra
-lo cargado con `cli similares` (hoy Jalisco: 125 municipios y 2,419 colonias).
+`GET /perfil_zona/similares` (`mapo_core/similares.py`). Cada zona se compara con las de su
+nivel en todo el país: un municipio con los 2,469 municipios; una colonia, un CP, un dibujo o un
+círculo, con las 73,999 colonias de 500 habitantes o más; un estado con los otros 31; una
+metrópoli con las 92 (`similares_agregados.py`). Varios municipios no tienen con qué compararse,
+y se dice.
+
+- **Estados y metrópolis** suman lo de sus municipios. Lo municipal (Censos Económicos,
+  delitos, IMSS, hacienda) solo se suma si está completo: si a un municipio le falta, la zona
+  queda sin ese dato. El IMSS de la Ciudad de México no viene por alcaldía, así que una
+  metrópoli con alcaldías queda sin salario; la hacienda se suma solo si todos reportan el
+  mismo año.
 
 - **Nada se junta en un puntaje.** Cada variable dice por su cuenta si la otra zona cae en la
   *banda* de esta. La lista va por cuántas variables caen; el empate lo decide la menor de las
@@ -156,8 +163,8 @@ lo cargado con `cli similares` (hoy Jalisco: 125 municipios y 2,419 colonias).
   y la Americana a Arcos Vallarta (18 de 26) y, en Puerto Vallarta, a Versalles (17).
 - La hacienda de cada municipio es de su último año reportado, que no es el mismo para todos.
 
-La tabla `similares_zonas` se calcula de las demás (`cli similares --estado 14`, 2.5 min en
-Aerilate): se vuelve a correr al recargar el censo, DENUE, la accesibilidad, los Censos
+La tabla `similares_zonas` se calcula de las demás (`cli similares --estado 14` por estado;
+sin `--estado`, estados y metrópolis, que van después de los 32): se vuelve a correr al recargar el censo, DENUE, la accesibilidad, los Censos
 Económicos, el IMSS, el SESNSP o EFIPEM. Un dibujo se calcula al vuelo con el mismo código.
 
 ## Enlace y notas

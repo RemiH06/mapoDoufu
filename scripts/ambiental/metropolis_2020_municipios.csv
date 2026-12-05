@@ -131,6 +131,7 @@ clave_metropoli,metropoli,cvegeo,municipio
 13.1.01,Zona metropolitana de Pachuca,13082,Zapotlán de Juárez
 13.1.01,Zona metropolitana de Pachuca,13083,Zempoala
 13.1.02,Zona metropolitana de Tulancingo,13016,Cuautepec de Hinojosa
+13.1.02,Zona metropolitana de Tulancingo,13056,Santiago Tulantepec de Lugo Guerrero
 13.1.02,Zona metropolitana de Tulancingo,13077,Tulancingo de Bravo
 13.3.03,Zona conurbada de Atitalaquia,13010,Atitalaquia
 13.3.03,Zona conurbada de Atitalaquia,13074,Tlaxcoapan
@@ -320,11 +321,8 @@ clave_metropoli,metropoli,cvegeo,municipio
 28.1.02,Zona metropolitana de Tampico,28038,Tampico
 28.1.02,Zona metropolitana de Tampico,30123,Pánuco
 28.1.02,Zona metropolitana de Tampico,30133,Pueblo Viejo
-28.2.03,Metrópoli municipal de Ciudad Victoria,26043,Nogales
 28.2.03,Metrópoli municipal de Ciudad Victoria,28041,Victoria
-28.2.04,Metrópoli municipal de Matamoros,26043,Nogales
 28.2.04,Metrópoli municipal de Matamoros,28022,Matamoros
-28.2.05,Metrópoli municipal de Nuevo Laredo,26043,Nogales
 28.2.05,Metrópoli municipal de Nuevo Laredo,28027,Nuevo Laredo
 29.1.01,Zona metropolitana de Tlaxcala-Apizaco,29001,Amaxac de Guerrero
 29.1.01,Zona metropolitana de Tlaxcala-Apizaco,29002,Apetatitlán de Antonio Carvajal
