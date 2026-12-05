@@ -144,8 +144,8 @@ veces la línea recta según el servicio.
 arma su OSRM a pie con `pie.sh` (la caja del estado con 0.15° de margen), levanta
 `osrm_pie` con esos datos, corre `cli accesibilidad` a pie y en auto, y lo baja. Los 30
 estados que faltaban tardaron una hora (de 1 a 6 minutos cada uno); el pico de
-`osrm-extract` fue de 548 MiB y los grafos ocupan 121 MB (Aguascalientes) a unos cientos
-por estado en `~/srv/mapo-osrm-pie-estados/`. `accesibilidad_minutos` pesa 701 MB.
+`osrm-extract` fue de 548 MiB. Los grafos se quedan en `~/srv/mapo-osrm-pie-estados/`
+para recalcular sin rehacerlos: 17 GB, de 121 MB (Aguascalientes) a 1.4 GB (Puebla). `accesibilidad_minutos` pesa 701 MB.
 
 - Lugares sin ruta a pie: a lo más 2.9 % (Quintana Roo, las islas); en auto, 0.3 %.
 - Las paradas como servicio se calculan en los 11 estados con paradas de un GTFS.
