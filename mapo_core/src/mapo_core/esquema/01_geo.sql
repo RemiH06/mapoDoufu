@@ -59,3 +59,18 @@ CREATE TABLE IF NOT EXISTS localidades (
 );
 CREATE INDEX IF NOT EXISTS idx_localidades_geom ON localidades USING GIST (geom);
 CREATE INDEX IF NOT EXISTS idx_localidades_mun  ON localidades (cve_ent, cve_mun);
+
+-- Manzanas del Marco Geoestadístico con la gente del censo 2020 (manzanas.py). pobtot y
+-- tvivhab son NULL donde INEGI reserva el dato (manzanas con pocas viviendas) y en las
+-- manzanas nuevas. ageb es la clave de 13 de su AGEB, la del censo.
+CREATE TABLE IF NOT EXISTS manzanas (
+    cvegeo   TEXT PRIMARY KEY,
+    cve_ent  TEXT NOT NULL,
+    cve_mun  TEXT NOT NULL,
+    ageb     TEXT NOT NULL,
+    pobtot   INTEGER,
+    tvivhab  INTEGER,
+    geom     geometry(MultiPolygon, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_manzanas_geom ON manzanas USING GIST (geom);
+CREATE INDEX IF NOT EXISTS idx_manzanas_ageb ON manzanas (ageb);

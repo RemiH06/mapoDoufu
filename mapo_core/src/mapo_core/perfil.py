@@ -18,7 +18,8 @@ import json
 
 from psycopg.rows import dict_row
 
-from mapo_core import accesibilidad, cngmd, consultas, efipem, eic2025, imss_asegurados, marginacion_urbana, rezago_social
+from mapo_core import (accesibilidad, cngmd, consultas, efipem, eic2025, imss_asegurados, manzanas, marginacion_urbana,
+                       rezago_social)
 from mapo_core import zona as zona_comun
 from mapo_core.enigh_resumen import DIAS_POR_TRIMESTRE, _percentil_ponderado, _promedio_ponderado
 
@@ -68,17 +69,18 @@ SECTORES = {
     "71": "Cultura y deporte", "72": "Alojamiento y comida", "81": "Otros servicios", "93": "Gobierno",
 }
 
-# Error mediano del reparto por área contra las manzanas del censo, según la gente que
-# resulta: 1,212 colonias de Guadalajara, Zapopan y Tlaquepaque. Bajo 100 personas pasa
-# de 200 %: no hay cifra que sirva.
-ERROR_REPARTO = ((100, None), (500, 43), (1_500, 29), (5_000, 13), (20_000, 5), (float("inf"), 3))
+# Error mediano del reparto por manzana contra la gente de las manzanas cuyo punto interior
+# cae en la zona, según la gente que resulta: 1,166 colonias con gente de Guadalajara, Zapopan y
+# Tlaquepaque (2026-12-05; por área, 47, 31, 13, 6 y 2 %). Bajo 100 personas, 26 % y una de cada
+# diez por más de 200 %: no sirve.
+ERROR_REPARTO = ((100, None), (500, 17), (1_500, 4), (5_000, 1), (float("inf"), 1))
 
 METODO_ENTEROS = "Censo 2020 de INEGI, total de cada municipio."
 METODO_REPARTO = (
-    "La gente de cada AGEB urbana se reparte por área: si la zona tiene la mitad de la AGEB, se lleva la mitad de"
-    " su gente. Las localidades sin AGEB cuentan enteras si su punto cae dentro. Es una estimación (CONAPO hace lo"
-    " mismo con sus colonias). Error mediano contra las manzanas del censo en 1,212 colonias de Guadalajara,"
-    " Zapopan y Tlaquepaque: 43 % entre 100 y 500 habitantes, 29 % hasta 1,500, 13 % hasta 5,000 y 5 % o menos arriba."
+    "La gente de cada AGEB urbana se reparte según la de sus manzanas que caen en la zona; una manzana partida"
+    " por el borde cuenta por área. Las localidades sin AGEB cuentan enteras si su punto cae dentro. Error mediano"
+    " en 1,166 colonias de Guadalajara, Zapopan y Tlaquepaque: 17 % entre 100 y 500 habitantes, 4 % hasta"
+    " 1,500 y 1 % arriba. INEGI reserva la gente de las manzanas con pocas viviendas: se reparte con la del resto."
 )
 CORTES_MIN = (15, 30)
 # Menos de esta parte de una AGEB es el borde de los polígonos, que no coinciden al metro.
@@ -180,9 +182,7 @@ async def lugares_por_area(conn, z: dict) -> list[dict]:
     return await filas_de(conn, f"""
         WITH {cte}
         SELECT a.cvegeo AS clave, 'ageb' AS tipo, {datos_sql('c.datos_json')} AS d,
-               CASE WHEN ST_Covers(z.geom, a.geom) THEN 1.0
-                    ELSE least(1.0, ST_Area(ST_Intersection(ST_MakeValid(a.geom), z.geom)) / nullif(ST_Area(a.geom), 0))
-               END::float AS peso
+               {manzanas.peso_sql('a', 'z')} AS peso
         FROM agebs a JOIN fuente_censo_poblacion c ON c.cvegeo = a.cvegeo AND c.nivel = 'ageb', z
         WHERE a.geom && z.geom AND ST_Intersects(a.geom, z.geom)
         UNION ALL

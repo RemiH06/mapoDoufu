@@ -12,6 +12,7 @@ import asyncio
 
 from mapo_core import (
     censo_downloader,
+    cli_ambiental,
     dataset_vivienda,
     denue_downloader,
     enigh_downloader,
@@ -23,6 +24,7 @@ from mapo_core import (
     iieg_oferta,
     imss_asegurados,
     iter_downloader,
+    manzanas,
     rubros,
     sesnsp_ingesta,
     shf_ipv,
@@ -506,43 +508,10 @@ async def _taxonomia(args) -> None:
         print(f"  {g}. {descripcion} ({len(claves)}): {', '.join(claves[:12])}{' ...' if len(claves) > 12 else ''}")
 
 
-AMBIENTALES = {
-    "acuiferos": ("ambiental_agua", "cargar_acuiferos"), "inegi_tematico": ("inegi_tematico", "cargar"),
-    "renameca": ("ambiental_agua", "cargar_renameca"), "sina": ("sina", "cargar"),
-    "repda": ("ambiental_agua", "cargar_repda"), "declaratorias": ("declaratorias", "cargar"),
-    "retc": ("ambiental_emisiones", "cargar_retc"), "marginacion": ("marginacion_urbana", "cargar"),
-    "siap": ("ambiental_municipal", "cargar_siap"), "renameca_historico": ("renameca_historico", "cargar"),
-    "firms": ("ambiental_emisiones", "cargar_firms"), "sismos_usgs": ("riesgo_geologico", "cargar_usgs"),
-    "uso_suelo": ("ambiental_territorio", "cargar_uso_suelo"), "geologia": ("riesgo_geologico", "cargar"),
-    "anp": ("ambiental_territorio", "cargar_anp"), "sep": ("sep_escuelas", "cargar"),
-    "sequia": ("ambiental_municipal", "cargar_sequia"),
-    "defunciones": ("ambiental_municipal", "cargar_defunciones"), "morbilidad": ("morbilidad", "cargar"),
-    "sinaica": ("sinaica", "cargar"), "era5": ("era5", "cargar"), "inegi_climas": ("inegi_climas", "cargar"),
-    "inegi_extremos": ("inegi_extremos", "cargar"), "ciclones": ("ciclones", "cargar")}
-
-
-async def _ambiental(args) -> None:
-    import importlib
-    import json
-    import time
-    from pathlib import Path
-
-    from mapo_core.crudos import CrudoFaltante
-
+async def _manzanas(args) -> None:
     await inicializar_esquema()
-    crudos = Path(args.crudos)
-    fuentes = args.fuente.split(",") if args.fuente else list(AMBIENTALES)
-    desconocidas = [f for f in fuentes if f not in AMBIENTALES]
-    if desconocidas:
-        raise SystemExit(f"Fuentes desconocidas: {', '.join(desconocidas)}. Hay: {', '.join(AMBIENTALES)}")
-    for fuente in fuentes:
-        modulo, funcion = AMBIENTALES[fuente]
-        inicio = time.monotonic()
-        try:
-            resumen = await getattr(importlib.import_module(f"mapo_core.{modulo}"), funcion)(crudos)
-        except CrudoFaltante as exc:
-            raise SystemExit(f"No se cargó {fuente}: {exc}") from None
-        print(f"{fuente} ({time.monotonic() - inicio:.0f} s): {json.dumps(resumen, ensure_ascii=False, default=str)}")
+    for e in args.estado.split(","):
+        print(e, await manzanas.descargar(e.strip().zfill(2)), flush=True)
 
 
 async def _status(_args) -> None:
@@ -582,6 +551,9 @@ def _construir_parser() -> argparse.ArgumentParser:
         "cobertura", help="Simplifica el dibujo de AGEB y municipios sin huecos entre vecinos (geom_mapa)")
     p_cob.add_argument("--estado", default=None, help="cve_ent, ej. 14 (default: todos los cargados)")
     p_cob.set_defaults(fn=_cobertura)
+    p_mza = subparsers.add_parser("manzanas", help="Manzanas con su gente del censo, por municipio (API de INEGI)")
+    p_mza.add_argument("--estado", required=True, help="cve_ent, o varios separados por coma")
+    p_mza.set_defaults(fn=_manzanas)
 
     p_censo = subparsers.add_parser("censo_poblacion", help="Descarga el censo de poblacion de un estado")
     p_censo.add_argument("--estado", required=True, help="cve_ent, ej. 14 (obligatorio)")
@@ -755,8 +727,8 @@ def _construir_parser() -> argparse.ArgumentParser:
     )
     p_amb.add_argument("--crudos", required=True,
                        help="Carpeta de scripts/crudos-ambientales.sh dentro del contenedor, ej. /app/data/crudos-ambiental")
-    p_amb.add_argument("--fuente", default=None, help=f"Separadas por coma (default: todas): {', '.join(AMBIENTALES)}")
-    p_amb.set_defaults(fn=_ambiental)
+    p_amb.add_argument("--fuente", default=None, help=f"Separadas por coma (default: todas): {', '.join(cli_ambiental.AMBIENTALES)}")
+    p_amb.set_defaults(fn=cli_ambiental.cargar)
 
     p_viv = subparsers.add_parser(
         "dataset_vivienda", help="Arma el dataset tipo Boston Housing por AGEB de una zona metropolitana"

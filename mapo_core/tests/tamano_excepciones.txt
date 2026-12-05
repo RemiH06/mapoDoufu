@@ -2,7 +2,7 @@
 # Solo se achica: al partir uno, se baja su número o se borra el renglón.
 536 src/mapo_core/accesibilidad.py
 662 src/mapo_core/buscador.py
-809 src/mapo_core/cli.py
+781 src/mapo_core/cli.py
 600 src/mapo_core/dataset_vivienda.py
 592 src/mapo_core/datos_geo.py
 659 src/mapo_core/perfil.py

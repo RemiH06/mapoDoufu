@@ -92,8 +92,10 @@ que se prueba no sirve sin más trabajo; CONAPO queda como nivel por omisión.
 
 ## Lo que falta
 
-- Implementarlo en `mapo_core` como fuente (manzanas en la base y tabla de
-  colonias con `metodo`), con pruebas.
+- Implementarlo en `mapo_core` como fuente (tabla de colonias con `metodo`), con
+  pruebas. Las manzanas ya están en la base (tabla `manzanas`, 2026-12-05) y la gente
+  de una colonia ya se reparte con ellas (`perfil.md`, "Cómo se estima una colonia o un
+  dibujo").
 - Registro de planos oficiales por municipio, como el de catastro.
 - Bajar el catálogo de SEPOMEX y los registros de escuelas y salud.
 - En Mapo: buscar una colonia por nombre y abrirla como zona en el mapa.

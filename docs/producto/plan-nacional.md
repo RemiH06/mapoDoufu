@@ -19,7 +19,7 @@ México y en qué orden. Lo que ya está hecho y cómo replicarlo a mano está e
 | Municipios, AGEB urbanas y censo por AGEB | Los 32 estados (2026-12-04) | Nada |
 | DENUE | Los 32 estados, edición 11_2026 (2026-12-04) | Nada |
 | Colonias | No existen con polígono en ninguna fuente nacional | Pipeline de `colonias.md`: oficial, OSM, votación de direcciones sobre manzanas o dibujo del equipo |
-| Manzanas | No están en la base | Polígonos del Marco Geoestadístico y censo por manzana de INEGI, por estado (Jalisco: 102,734 manzanas con censo). INEGI oculta valores en manzanas con pocas viviendas |
+| Manzanas | Los 32 estados desde el 2026-12-05 (`manzanas.py`): polígono, gente y viviendas habitadas | Lo demás del censo por manzana (222 indicadores) solo hace falta si una capa lo pide; INEGI reserva valores en manzanas con pocas viviendas |
 | OSM (agua, vías, parques, estaciones, amenidades) | Overpass por caja | Extracto de México de Geofabrik con fecha fija y `osmium` local: reproducible y sin depender del servidor público |
 | GHSL, NO2 (TROPOMI) | Por caja | Global: mosaicos de GHSL de México; rejilla de NO2 nacional a 0.05° |
 | Escuelas (SEP, PTRATIO) | `sep_cifras.py` por estado | Correrlo para los 32 |

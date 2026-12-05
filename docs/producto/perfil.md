@@ -45,31 +45,33 @@ Guadalajara entero, no de la zona").
 ## Cómo se estima una colonia o un dibujo
 
 Los municipios enteros usan el renglón de INEGI. Lo demás se estima: cada AGEB urbana reparte su
-gente por área (si la zona tiene la mitad, se lleva la mitad) y cada localidad sin AGEB cuenta
-entera si su punto cae dentro.
+gente según la de sus manzanas que caen en la zona (`manzanas.peso_sql`); una manzana partida por
+el borde cuenta por área. Cada localidad sin AGEB cuenta entera si su punto cae dentro. Una AGEB
+sin manzanas con gente se reparte por área, como antes del 2026-12-05.
 
-Se midió contra la población por manzana del censo 2020 (Marco Geoestadístico, API de INEGI):
-42,472 manzanas y 3,517,964 personas de Guadalajara, Zapopan y Tlaquepaque.
+Se midió contra la gente de las manzanas cuyo punto interior cae en la zona: 1,166 colonias con
+gente de Guadalajara, Zapopan y Tlaquepaque (2026-12-05).
 
-| Zona | Error mediano por área | Error mediano contando la AGEB por su punto |
-|---|---|---|
-| Colonias (1,212) | 20 % | 100 % |
-| de 100 a 500 habitantes | 43 % | 100 % |
-| de 500 a 1,500 | 29 % | 100 % |
-| de 1,500 a 5,000 | 13 % | 50 % |
-| de 5,000 a 20,000 | 5 % | 17 % |
-| de más de 20,000 | 3 % | 7 % |
-| Círculos de 500 m (150) | 10 % | 25 % |
-| Círculos de 1 km (150) | 4 % | 10 % |
+| Colonias según la gente que resulta | Por manzana, error mediano | Uno de cada diez falla por más de | Por área, error mediano |
+|---|---|---|---|
+| menos de 100 (54) | 26 % | 232 % | 326 % |
+| de 100 a 500 (234) | 17 % | 84 % | 47 % |
+| de 500 a 1,500 (303) | 4 % | 37 % | 31 % |
+| de 1,500 a 5,000 (369) | 1 % | 9 % | 13 % |
+| de 5,000 a 20,000 (195) | 0 % | 3 % | 6 % |
+| de más de 20,000 (11) | 0 % | 1 % | 2 % |
 
-- Por punto, la mayoría de las colonias se queda sin gente: son más chicas que una AGEB. Por eso
-  el perfil no usa la regla de `/riesgos` y `/accesibilidad`, que sirve para zonas grandes.
-- Es un error mediano: una de cada diez colonias falla por más de 88 %.
-- **La población que publica CONAPO por colonia no sirve para validar:** sale del mismo reparto
-  (coincide a decimales en 4,397 colonias de Jalisco).
+- Lo que queda de error es dónde cae una manzana partida por el borde. No mide lo que INEGI
+  reserva: la gente de las manzanas con pocas viviendas no viene, y su AGEB la reparte con la del
+  resto de sus manzanas.
 - En pantalla la gente y las viviendas van con ≈ y dos cifras significativas, con el error de su
-  tamaño. Bajo 100 personas (error de más de 200 %) se avisa que ninguna cifra es de fiar.
-- Para mejorarlo: cargar las manzanas. No están en Mapo.
+  tamaño (al menos 1 %). Bajo 100 personas se avisa que ninguna cifra es de fiar.
+- **La población que publica CONAPO por colonia no sirve para validar:** sale del reparto por
+  área (coincide a decimales en 4,397 colonias de Jalisco).
+- Por punto (la regla de `/riesgos` y `/accesibilidad`, que sirve para zonas grandes), la mayoría
+  de las colonias se queda sin gente: son más chicas que una AGEB.
+- **Antes, por área** (hasta el 2026-12-05): el error de la última columna; una de cada diez
+  colonias fallaba por más de 88 %.
 
 ## Plano y figuras
 

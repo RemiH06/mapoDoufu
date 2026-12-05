@@ -20,12 +20,13 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from mapo_core import manzanas
 from mapo_core import perfil as perfil_zona
 from mapo_core import zona as zona_comun
 from mapo_core.perfil import Censo, datos_sql, filas_de, params_muns, por_clave
 
 MAX_RESULTADOS = 12
-# Con menos gente, el reparto por área falla por 43 % o más (perfil.ERROR_REPARTO).
+# Con menos gente, el reparto falla por 17 % o más (perfil.ERROR_REPARTO).
 MIN_POBLACION_COLONIA = 500
 MIN_COMPARADAS = 20
 MARGENES = {"muy_cerca": 0.25, "cerca": 0.5, "holgado": 1.0}
@@ -248,11 +249,8 @@ async def cargar_estado(pool, cve_ent: str) -> dict:
                    (ST_Area(geom::geography) / 1e6)::float AS km2
             FROM colonias WHERE cve_ent = %(e)s AND geom IS NOT NULL""", {"e": cve_ent})
         pesos: dict[str, list[tuple[str, float]]] = {}
-        for f in await filas_de(conn, """
-                SELECT c.cve_col AS zona, a.cvegeo AS clave,
-                       CASE WHEN ST_Covers(c.geom, a.geom) THEN 1.0
-                            ELSE least(1.0, ST_Area(ST_Intersection(ST_MakeValid(a.geom), c.geom))
-                                            / nullif(ST_Area(a.geom), 0)) END::float AS peso
+        for f in await filas_de(conn, f"""
+                SELECT c.cve_col AS zona, a.cvegeo AS clave, {manzanas.peso_sql('a', 'c')} AS peso
                 FROM colonias c JOIN agebs a ON a.geom && c.geom AND ST_Intersects(a.geom, c.geom)
                 WHERE c.cve_ent = %(e)s
                 UNION ALL

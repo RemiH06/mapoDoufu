@@ -30,7 +30,7 @@ def test_las_sumas_y_promedios_llevan_el_peso_del_lugar():
 
 
 def test_el_error_del_reparto_depende_de_cuanta_gente_resulta():
-    assert [perfil.error_reparto(n) for n in (40, 300, 1_000, 3_000, 9_000, 50_000)] == [None, 43, 29, 13, 5, 3]
+    assert [perfil.error_reparto(n) for n in (40, 300, 1_000, 3_000, 9_000, 50_000)] == [None, 17, 4, 1, 1, 1]
 
 
 def test_servicios_separa_lo_lejos_lo_sin_ruta_y_lo_no_calculado():
@@ -94,7 +94,7 @@ async def test_una_colonia_reparte_la_gente_por_area_y_cuenta_solo_sus_negocios(
     r = await perfil.perfil(pool_de_una_conexion, zona_comun.validar("col:14039_0001"))
     assert r["zona"]["entera"] is False
     assert r["demografia"]["pobtot"] == 1250  # una AGEB y un cuarto de la otra
-    assert r["demografia"]["estimada"] and r["demografia"]["error_pct"] == 29
+    assert r["demografia"]["estimada"] and r["demografia"]["error_pct"] == 4
     assert r["comercio"]["total_negocios"] == 1
     assert r["comercio"]["sectores"] == [["Alojamiento y comida", 1]]
     internet = next(b for b in r["vivienda"]["bienes"] if b["clave"] == "VPH_INTER")
