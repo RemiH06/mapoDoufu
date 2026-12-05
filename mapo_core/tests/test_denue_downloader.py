@@ -5,6 +5,7 @@ import csv
 import io
 import zipfile
 
+import httpx
 import pytest
 
 from mapo_core import denue_downloader
@@ -117,6 +118,73 @@ def test_leer_zip_truena_con_otro_estado(tmp_path):
         list(leer_zip(ruta, "14"))
 
 
+def _csv(filas) -> bytes:
+    texto = io.StringIO()
+    csv.writer(texto, quoting=csv.QUOTE_ALL).writerow([c.upper() for c in CAMPOS])
+    csv.DictWriter(texto, fieldnames=[c.lower() for c in CAMPOS], quoting=csv.QUOTE_ALL).writerows(filas)
+    return texto.getvalue().encode("latin-1")
+
+
+def _zip_en_bytes(nombre, filas) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr(f"conjunto_de_datos/{nombre}", _csv(filas))
+        zf.writestr("metadatos/metadatos_denue.txt", "DENUE 11_2026")
+    return buf.getvalue()
+
+
+def test_leer_zip_lee_las_partes_y_truena_con_un_id_en_dos(tmp_path):
+    ruta = tmp_path / "denue_15_csv.zip"
+    with zipfile.ZipFile(ruta, "w") as zf:
+        zf.writestr("conjunto_de_datos/denue_inegi_15_1.csv", _csv([_fila("1", cve_ent="15")]))
+        zf.writestr("conjunto_de_datos/denue_inegi_15_2.csv", _csv([_fila("2", cve_ent="15")]))
+    assert [n["id"] for n in leer_zip(ruta, "15")] == ["1", "2"]
+
+    with zipfile.ZipFile(ruta, "w") as zf:
+        zf.writestr("conjunto_de_datos/denue_inegi_15_1.csv", _csv([_fila("1", cve_ent="15")]))
+        zf.writestr("conjunto_de_datos/denue_inegi_15_2.csv", _csv([_fila("1", cve_ent="15")]))
+    with pytest.raises(ArchivoInvalido, match="dos veces"):
+        list(leer_zip(ruta, "15"))
+
+
+# Lo que respondió INEGI el 2026-12-04: sin ZIP único para el 15, una página de
+# "no encontrada" con 200, y las partes _1 y _2.
+NO_ENCONTRADA = b"<!DOCTYPE html><html><head><title>Pagina no encontrada</title></head></html>"
+
+
+def _inegi(archivos: dict[str, bytes]):
+    pedidos = []
+
+    def handler(request):
+        nombre = request.url.path.rsplit("/", 1)[-1]
+        pedidos.append(nombre)
+        return httpx.Response(200, content=archivos.get(nombre, NO_ENCONTRADA))
+
+    return httpx.MockTransport(handler), pedidos
+
+
+async def test_descargar_zip_junta_las_partes_cuando_no_hay_zip_unico(tmp_path):
+    transporte, pedidos = _inegi({
+        "denue_15_1_csv.zip": _zip_en_bytes("denue_inegi_15_1.csv", [_fila("1", cve_ent="15")]),
+        "denue_15_2_csv.zip": _zip_en_bytes("denue_inegi_15_2.csv", [_fila("2", cve_ent="15"), _fila("3", cve_ent="15")]),
+    })
+    destino = tmp_path / "denue_15_csv.zip"
+
+    await denue_downloader.descargar_zip("15", destino, transport=transporte)
+
+    assert pedidos == ["denue_15_csv.zip", "denue_15_1_csv.zip", "denue_15_2_csv.zip", "denue_15_3_csv.zip"]
+    assert [n["id"] for n in leer_zip(destino, "15")] == ["1", "2", "3"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["denue_15_csv.zip"]
+
+
+async def test_descargar_zip_sin_zip_ni_partes_truena(tmp_path):
+    transporte, _ = _inegi({})
+
+    with pytest.raises(ArchivoInvalido, match="ni entero ni en partes"):
+        await denue_downloader.descargar_zip("99", tmp_path / "denue_99_csv.zip", transport=transporte)
+    assert list(tmp_path.iterdir()) == []
+
+
 async def _ids(conn):
     cursor = await conn.execute("SELECT id, tipo_plaza FROM fuente_denue_negocios WHERE cve_ent = '14' ORDER BY id")
     return await cursor.fetchall()
@@ -130,7 +198,6 @@ async def _viejo(conn, id_):
     )
 
 
-@pytest.mark.asyncio
 async def test_cargar_zip_reemplaza_el_estado_y_borra_lo_que_ya_no_viene(
     conn, pool_de_una_conexion, tmp_path, monkeypatch
 ):
@@ -151,7 +218,6 @@ async def test_cargar_zip_reemplaza_el_estado_y_borra_lo_que_ya_no_viene(
     assert dict(ids)["1"] == "MERCADO PUBLICO"
 
 
-@pytest.mark.asyncio
 async def test_cargar_zip_no_borra_si_falta_demasiado(conn, pool_de_una_conexion, tmp_path, monkeypatch):
     async def pool():
         return pool_de_una_conexion

@@ -1,5 +1,7 @@
 """Cargador de DENUE (negocios) desde la descarga masiva de INEGI: un ZIP
-por estado con un CSV de todos sus negocios.
+por estado con un CSV de todos sus negocios. Los estados grandes vienen en
+partes (`denue_15_1_csv.zip`, `denue_15_2_csv.zip`) y se juntan en un ZIP
+con un CSV por parte.
 
 Hasta la sesión 18 se paginaba `BuscarEntidad` de la API (vendorizado de
 Gaiarda). Se dejó porque la paginación no es estable: la misma página pedida
@@ -17,6 +19,7 @@ from __future__ import annotations
 
 import csv
 import io
+import shutil
 import tempfile
 import zipfile
 from pathlib import Path
@@ -26,6 +29,8 @@ import httpx
 from mapo_core.db import get_pool, marcar_hecho
 
 URL_TEMPLATE = "https://www.inegi.org.mx/contenidos/masiva/denue/denue_{cve_ent}_csv.zip"
+URL_PARTE = "https://www.inegi.org.mx/contenidos/masiva/denue/denue_{cve_ent}_{n}_csv.zip"
+MAX_PARTES = 9
 _TIMEOUT = 600.0
 # El CSV de INEGI viene en Latin-1 ("Zúñiga" se lee bien así).
 CODIFICACION = "latin-1"
@@ -101,38 +106,87 @@ _INSERTAR = f"""INSERT INTO fuente_denue_negocios AS n ({", ".join(_COLUMNAS)})
         actualizado = now()"""
 
 
+def _csvs(zf: zipfile.ZipFile) -> list[str]:
+    return sorted(n for n in zf.namelist() if n.startswith("conjunto_de_datos/") and n.endswith(".csv"))
+
+
 def leer_zip(ruta: Path, cve_ent: str):
-    """Renglones normalizados del CSV dentro del ZIP, sin cargarlo entero en
-    memoria (Jalisco son 215 MB de texto). Truena si un id se repite: el
-    archivo no está completo o no es el que se espera."""
+    """Renglones normalizados de los CSV dentro del ZIP (uno, o uno por parte),
+    sin cargarlos enteros en memoria (Jalisco son 215 MB de texto). Truena si
+    un id se repite, también entre partes: el archivo no está completo o no es
+    el que se espera."""
+    vistos: set[str] = set()
     with zipfile.ZipFile(ruta) as zf:
-        nombres = [n for n in zf.namelist() if n.startswith("conjunto_de_datos/") and n.endswith(".csv")]
-        if len(nombres) != 1:
-            raise ArchivoInvalido(f"Se esperaba un CSV en conjunto_de_datos/, hay {len(nombres)}.")
-        with zf.open(nombres[0]) as crudo:
-            vistos: set[str] = set()
-            lector = csv.DictReader(io.TextIOWrapper(crudo, encoding=CODIFICACION, newline=""))
-            # La edición 11_2026 trae los encabezados en mayúsculas (ID, TIPOCENCOM); las anteriores, no.
-            lector.fieldnames = [c.lower() for c in lector.fieldnames or []]
-            for fila in lector:
-                if fila.get("cve_ent") != cve_ent:
-                    raise ArchivoInvalido(f"El archivo trae negocios del estado {fila.get('cve_ent')}, no del {cve_ent}.")
-                normalizado = _normalizar(fila, cve_ent)
-                if normalizado is None:
-                    continue
-                if normalizado["id"] in vistos:
-                    raise ArchivoInvalido(f"El id {normalizado['id']} viene dos veces.")
-                vistos.add(normalizado["id"])
-                yield normalizado
+        nombres = _csvs(zf)
+        if not nombres:
+            raise ArchivoInvalido("No hay ningún CSV en conjunto_de_datos/.")
+        for nombre in nombres:
+            yield from _leer_csv(zf, nombre, cve_ent, vistos)
 
 
-async def descargar_zip(cve_ent: str, destino: Path) -> None:
-    async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
-        async with client.stream("GET", URL_TEMPLATE.format(cve_ent=cve_ent)) as respuesta:
-            respuesta.raise_for_status()
-            with open(destino, "wb") as f:
-                async for parte in respuesta.aiter_bytes():
-                    f.write(parte)
+def _leer_csv(zf: zipfile.ZipFile, nombre: str, cve_ent: str, vistos: set[str]):
+    with zf.open(nombre) as crudo:
+        lector = csv.DictReader(io.TextIOWrapper(crudo, encoding=CODIFICACION, newline=""))
+        # La edición 11_2026 trae los encabezados en mayúsculas (ID, TIPOCENCOM); las anteriores, no.
+        lector.fieldnames = [c.lower() for c in lector.fieldnames or []]
+        for fila in lector:
+            if fila.get("cve_ent") != cve_ent:
+                raise ArchivoInvalido(f"El archivo trae negocios del estado {fila.get('cve_ent')}, no del {cve_ent}.")
+            normalizado = _normalizar(fila, cve_ent)
+            if normalizado is None:
+                continue
+            if normalizado["id"] in vistos:
+                raise ArchivoInvalido(f"El id {normalizado['id']} viene dos veces.")
+            vistos.add(normalizado["id"])
+            yield normalizado
+
+
+async def _bajar(client: httpx.AsyncClient, url: str, destino: Path) -> bool:
+    """Baja `url` a `destino` si es un ZIP. Para un archivo que no existe, INEGI
+    responde 200 con una página de "no encontrada": eso da False."""
+    async with client.stream("GET", url) as respuesta:
+        if respuesta.status_code == 404:
+            return False
+        respuesta.raise_for_status()
+        with open(destino, "wb") as f:
+            async for parte in respuesta.aiter_bytes():
+                f.write(parte)
+    with open(destino, "rb") as f:
+        if f.read(2) == b"PK":
+            return True
+    destino.unlink()
+    return False
+
+
+def _juntar(partes: list[Path], destino: Path) -> None:
+    """Un ZIP con el CSV de cada parte, sin comprimir (es temporal). La huella de la
+    revisión semanal sale del CRC y el tamaño de cada CSV, que no cambian al juntar."""
+    with zipfile.ZipFile(destino, "w", zipfile.ZIP_STORED, allowZip64=True) as salida:
+        for parte in partes:
+            with zipfile.ZipFile(parte) as zf:
+                for nombre in _csvs(zf):
+                    with zf.open(nombre) as origen, salida.open(nombre, "w", force_zip64=True) as copia:
+                        shutil.copyfileobj(origen, copia, 1 << 20)
+
+
+async def descargar_zip(cve_ent: str, destino: Path, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    async with httpx.AsyncClient(timeout=_TIMEOUT, transport=transport) as client:
+        if await _bajar(client, URL_TEMPLATE.format(cve_ent=cve_ent), destino):
+            return
+        # El Estado de México (11_2026) no tiene ZIP único: viene en denue_15_1 y denue_15_2.
+        partes: list[Path] = []
+        for n in range(1, MAX_PARTES + 1):
+            ruta = destino.with_name(f"{destino.stem}.parte{n}.zip")
+            if not await _bajar(client, URL_PARTE.format(cve_ent=cve_ent, n=n), ruta):
+                break
+            partes.append(ruta)
+        if not partes:
+            raise ArchivoInvalido(f"INEGI no tiene el ZIP de DENUE del estado {cve_ent}, ni entero ni en partes.")
+        try:
+            _juntar(partes, destino)
+        finally:
+            for ruta in partes:
+                ruta.unlink()
 
 
 async def cargar_zip(ruta: Path, cve_ent: str) -> tuple[int, int | None]:

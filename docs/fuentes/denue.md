@@ -102,6 +102,22 @@ La primera revisión encontró la edición 11_2026 (publicada el 2026-11-25), qu
 - Jalisco: 403,409 negocios (antes 401,813), 14 que ya no vienen.
 - Los metadatos dicen `AccrualPeriodicity: ANUAL`.
 
+## Los 32 estados y el Estado de México en partes (2026-12-04, sesión 33)
+
+DENUE está cargado de todo el país, edición 11_2026, con `cli denue --estado NN` estado por
+estado (unos 40 s por estado chico, cerca de una hora los 32). Desde entonces la revisión de
+cada lunes baja los 32 zips (cerca de 1.5 GB) y solo recarga los que cambiaron; la primera
+vuelta los recarga todos una vez porque la carga por CLI no deja huella.
+
+**El Estado de México no tiene ZIP único:** `denue_15_csv.zip` responde 200 con una página
+de "no encontrada", y los negocios vienen en `denue_15_1_csv.zip` (520,000) y
+`denue_15_2_csv.zip` (301,567), con el mismo encabezado. `descargar_zip` prueba primero el
+ZIP único y, si no es ZIP, baja las partes `_1`, `_2`... hasta la primera que falte (tope de
+9) y las junta en un ZIP con un CSV por parte, sin comprimir. `leer_zip` lee todos los CSV de
+`conjunto_de_datos/` en orden, y un id repetido entre partes también detiene la carga. La
+huella de la revisión semanal sale del CRC y el tamaño de cada CSV, así que juntar no la
+cambia. Comprobado con el archivo real: 821,567 negocios, ningún id repetido.
+
 ## Paginación inestable de la API (medida el 2026-11-17)
 
 `BuscarEntidad/{condicion}/{entidad}/{inicio}/{fin}/{token}` regresa una
