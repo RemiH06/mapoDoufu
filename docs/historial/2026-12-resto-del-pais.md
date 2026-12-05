@@ -20,3 +20,23 @@ en 4 GiB y el respaldo del 2026-12-04 pesó 1.8 GB.
   Juárez y Xalapa, la coropleta del censo en Juárez, los municipios de Veracruz y
   `/riesgos` de Juárez: sin errores ni desplazamiento lateral. Lo único que falta en esos
   perfiles son los minutos a pie (paso 3) y las cifras que la fuente da solo por estado.
+
+## 2. DENUE de los 32 estados (2026-12-04)
+
+- **Tope del respaldo:** el receptor de la Pi pasó de 4 a 6 GiB por respaldo (decisión de
+  Remi). Con 7 respaldos son hasta 42 GiB, de 88 GB libres (`../despliegue.md`).
+- **Carga:** `cli denue --estado NN` de los 32, edición 11_2026, en un contenedor aparte, 40
+  minutos para 31 estados. Ninguna clase quedó sin rubro y no hubo borrados masivos.
+  Quedaron 6,148,247 negocios. DENUE pasó de 289 MB a 2.9 GB y la base, de 17 a
+  20 GB: menos de los 4 GB que se estimaron con Jalisco.
+- **Error encontrado:** el Estado de México no tiene ZIP único en la descarga masiva;
+  `denue_15_csv.zip` responde 200 con una página de "no encontrada". Viene en dos partes.
+  `descargar_zip` ahora junta las partes y `leer_zip` lee un CSV por parte
+  (`../fuentes/denue.md`). Con el archivo real: 821,567 negocios, que cuadra con los
+  renglones de las dos partes. Se desplegó por `verde` (`655aabc`) y se cargó en 6 minutos.
+- **Buscador:** abre en Jalisco y se elige otro estado en el membrete; ya no hay nada que
+  lo limite a Jalisco. Capturas en pruebas (`scripts/capturas/estados33.js`, con DENUE de
+  Chihuahua y del Estado de México copiado de producción): papelerías en Toluca (1,784,
+  coropleta por AGEB) y farmacias en Juárez (586, en el plano y con su patrón).
+- La primera revisión del lunes (2026-12-07) recarga los 32 una vez, porque la carga por
+  CLI no deja huella; después solo los que cambien.

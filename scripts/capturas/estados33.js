@@ -1,6 +1,7 @@
 // Sesión 33: estados que no estaban cargados (municipios, AGEB y censo). /perfil, /mapa
 // y /riesgos en Juárez (Chihuahua) y Xalapa (Veracruz, cuya cobertura de municipios no
-// es válida y se simplifica al leer). Junta los avisos de "no hay" de cada pantalla.
+// es válida y se simplifica al leer), y el buscador con DENUE fuera de Jalisco. Junta
+// los avisos de "no hay" de cada pantalla.
 //
 //   node estados33.js <corrida>
 const fs = require("fs");
@@ -13,6 +14,8 @@ const CASOS = [
   ["mapa-censo-juarez", "/mapa?zona=mun:08037&censo=pobtot&ver=coropleta", null],
   ["mapa-municipios-veracruz", "/mapa?zona=mun:30087&municipios=1&ver=coloreado", null],
   ["riesgos-juarez", "/riesgos?zona=mun:08037&vista=lista", "#riesgos-resultado"],
+  ["buscador-toluca", "/buscador?zona=mun:15106&q=" + encodeURIComponent("dónde poner una papelería en Toluca"), "resolver"],
+  ["buscador-juarez", "/buscador?zona=mun:08037&q=" + encodeURIComponent("cuántas farmacias hay en Juárez"), "resolver"],
 ];
 
 (async () => {
@@ -25,7 +28,10 @@ const CASOS = [
       p.on("pageerror", (e) => textos.push(`## error ${nombre} ${tn} ${modo}: ${e}`));
       await p.goto(BASE + ruta, { timeout: 120000 });
       await conectado(p);
-      if (espera) await p.locator(espera).waitFor({ timeout: 120000 }).catch(() => textos.push(`## sin ${espera}: ${nombre}`));
+      if (espera === "resolver") {
+        await p.locator("form[phx-submit=resolver] button", { hasText: "Resolver" }).click();
+        await quieto(p, 10000);
+      } else if (espera) await p.locator(espera).waitFor({ timeout: 120000 }).catch(() => textos.push(`## sin ${espera}: ${nombre}`));
       await quieto(p, 5000);
       const flash = await p.locator("#flash-group").innerText().catch(() => "");
       if (flash.trim()) textos.push(`## aviso ${nombre} ${tn}: ${flash.trim()}`);

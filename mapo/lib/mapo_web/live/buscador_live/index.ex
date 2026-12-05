@@ -330,8 +330,8 @@ defmodule MapoWeb.BuscadorLive.Index do
         {:error, _} -> nil
       end
 
-    # Por ahora solo Jalisco tiene DENUE y censo cargados; si hay más estados,
-    # se elige en el membrete.
+    # Jalisco por omisión (desde 2026-12-04 los 32 tienen DENUE y censo); otro
+    # estado se elige en el membrete.
     cve_ent =
       cond do
         Enum.any?(estados, &(elem(&1, 1) == "14")) -> "14"
