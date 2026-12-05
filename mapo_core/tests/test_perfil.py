@@ -181,7 +181,25 @@ def test_con_que_nivel_se_compara_cada_zona():
     nivel = lambda clave: similares.nivel_de(zona_comun.validar(clave))[0]  # noqa: E731
     assert nivel("mun:14039") == "municipio"
     assert nivel("col:14039_0001") == nivel("cp:44100") == nivel("cir:-103.35,20.67,800") == "colonia"
-    assert nivel("mun:14039,14120") is nivel("ent:14") is nivel("zm:14.1.01") is None
+    assert (nivel("ent:14"), nivel("zm:14.1.01")) == ("estado", "metropoli")
+    assert nivel("mun:14039,14120") is None
+    # Una metrópoli o un estado se comparan también en seguridad y hacienda.
+    assert similares.de_nivel("estado") == similares.de_nivel("municipio")
+
+
+def test_lo_municipal_de_una_zona_grande_se_suma_solo_si_esta_completo():
+    guadalajara = {"personal": 10, "vacb": 100.0, "puestos": 50.0, "masa": 500.0, "con_salario": 50.0,
+                   "robo_mil": 3.0, "lesiones_mil": 1.0, "familiar_mil": 0.0, "homicidio_100mil": 1.0,
+                   "ingresos": 1000, "predial": 100, "propios_monto": 400.0, "anio_hacienda": 2024}
+    # Sin puestos del IMSS, ni Censos Económicos, ni hacienda del mismo año.
+    chico = {"robo_mil": 1.0, "lesiones_mil": 0.0, "familiar_mil": 0.0, "homicidio_100mil": 0.0,
+             "ingresos": 10, "predial": 1, "propios_monto": 1.0, "anio_hacienda": 2023}
+    s = similares.sumar_municipales([guadalajara, chico])
+    assert (s["personal"], s["vacb"]) == (None, None)
+    assert (s["puestos"], s["salario"], s["robo_mil"]) == (50.0, 10.0, 4.0)
+    assert (s["ingresos"], s["predial"], s["propios"]) == (None, None, None)
+    s = similares.sumar_municipales([guadalajara, {**chico, "anio_hacienda": 2024}])
+    assert (s["ingresos"], s["predial"], s["propios"]) == (1010, 101, pytest.approx(100 * 401 / 1010))
 
 
 def test_el_porcentaje_de_un_punado_de_negocios_no_se_da():
@@ -250,6 +268,30 @@ async def test_cargar_estado_calcula_municipios_y_colonias(zona_chica, pool_de_u
     assert filas["colonia"][3]["internet"] == 80
     assert filas["municipio"][3]["poblacion"] == 2500
     assert filas["municipio"][3]["negocios_mil"] == pytest.approx(0.8)
+
+
+@pytest.mark.asyncio
+async def test_cargar_agregados_calcula_estados_y_metropolis_sin_tocar_los_municipios(zona_chica,
+                                                                                   pool_de_una_conexion):
+    class Pool:
+        def connection(self):
+            return pool_de_una_conexion.connection()
+
+    await zona_chica.execute("INSERT INTO metropolis (clave, nombre, tipo, cvegeos)"
+                             " VALUES ('14.1.01', 'Guadalajara', 'zona metropolitana', ARRAY['14039'])")
+    await similares.cargar_estado(Pool(), "14")
+    r = await similares.cargar_agregados(Pool())
+    assert (r["estados"], r["metropolis"]) == (1, 1)
+    # Volver a cargar el estado no borra al estado ni a la metrópoli.
+    await similares.cargar_estado(Pool(), "14")
+    cur = await zona_chica.execute("SELECT nivel, clave, detalle, pobtot, valores FROM similares_zonas")
+    filas = {f[0]: f for f in await cur.fetchall()}
+    assert set(filas) == {"municipio", "colonia", "estado", "metropoli"}
+    assert filas["estado"][1:4] == ("ent:14", "Estado", 2500)
+    assert filas["metropoli"][1:4] == ("zm:14.1.01", "Metrópoli · Jalisco", 2500)
+    # La zona entera da lo mismo que su único municipio.
+    for clave in ("internet", "negocios_mil", "poblacion"):
+        assert filas["metropoli"][4][clave] == pytest.approx(filas["municipio"][4][clave]), clave
 
 
 @pytest.mark.asyncio

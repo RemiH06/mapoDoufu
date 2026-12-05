@@ -211,7 +211,7 @@ async def _similares(args) -> None:
 
     await inicializar_esquema()
     try:
-        print(json.dumps(await similares.cargar_estado(await get_pool(), args.estado), ensure_ascii=False))
+        print(json.dumps(await similares.cargar(await get_pool(), args.estado), ensure_ascii=False))
     except similares.ConsultaInvalida as exc:
         raise SystemExit(str(exc)) from None
 
@@ -676,9 +676,9 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_acc.set_defaults(fn=_accesibilidad)
 
     p_sim = subparsers.add_parser(
-        "similares", help="Variables de municipios y colonias para buscar zonas parecidas (reemplaza el estado)"
+        "similares", help="Variables de zonas parecidas: sin --estado, los estados y metrópolis (después de los estados)"
     )
-    p_sim.add_argument("--estado", required=True, help="cve_ent de 2 dígitos")
+    p_sim.add_argument("--estado", help="cve_ent de 2 dígitos: sus municipios y colonias (reemplaza el estado)")
     p_sim.set_defaults(fn=_similares)
 
     p_tr = subparsers.add_parser(

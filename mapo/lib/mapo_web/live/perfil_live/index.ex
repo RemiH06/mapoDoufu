@@ -154,7 +154,8 @@ defmodule MapoWeb.PerfilLive.Index do
     """
   end
 
-  # Contra qué se compara: igual que similares.nivel_de en mapo_core.
+  # Qué áreas y filtros se ofrecen: una metrópoli o un estado (similares.nivel_de en
+  # mapo_core) llevan las mismas que un municipio.
   defp nivel(%{"tipo" => t}) when t in ~w(municipios metropoli estado), do: "municipio"
   defp nivel(_zona), do: "colonia"
 

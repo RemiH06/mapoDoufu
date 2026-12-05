@@ -41,7 +41,7 @@ defmodule MapoWeb.PerfilSimilares do
   attr :error, :string, default: nil
   attr :filtro, :map, required: true, doc: "`%{areas, margen, donde}`"
   attr :abierto, :string, default: nil
-  attr :nivel, :string, required: true, doc: "municipio | colonia"
+  attr :nivel, :string, required: true, doc: "municipio (también metrópoli y estado) | colonia"
   attr :ruta, :any, required: true, doc: "función: clave de zona -> ruta de su perfil"
 
   def similares(assigns) do
@@ -171,7 +171,7 @@ defmodule MapoWeb.PerfilSimilares do
           <span><i data-estado="sin_dato"></i> sin dato</span>
         </p>
         <p class="fuente">
-          Censo 2020, DENUE{if @resultado["nivel"] == "municipio",
+          Censo 2020, DENUE{if @resultado["nivel"] != "colonia",
             do:
               ", Censos Económicos 2024, IMSS, SESNSP (promedio de los tres últimos años completos) y EFIPEM"} y minutos a pie de Mapo · calculado el {@resultado[
             "calculado"
@@ -296,8 +296,9 @@ defmodule MapoWeb.PerfilSimilares do
     do: "#{v["etiqueta"]}: #{valor(v, celda["valor"])} contra #{valor(v, v["valor"])}"
 
   defp habitantes(nil, _nivel), do: "sin dato de habitantes"
-  defp habitantes(n, "municipio"), do: "#{cifra(n)} hab."
-  defp habitantes(n, _nivel), do: "#{MapoWeb.PerfilDocumentos.aprox(n)} hab."
+  # Solo la colonia reparte la gente por área: lo demás es el total del censo.
+  defp habitantes(n, "colonia"), do: "#{MapoWeb.PerfilDocumentos.aprox(n)} hab."
+  defp habitantes(n, _nivel), do: "#{cifra(n)} hab."
 
   defp frase_margen(0.25), do: "un cuarto de lo que mide"
   defp frase_margen(0.5), do: "la mitad de lo que mide"

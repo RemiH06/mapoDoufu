@@ -6,9 +6,10 @@ fracción del rango intercuartil de esa variable entre las zonas comparadas (en
 logaritmo las que abarcan órdenes de magnitud), y se da en sus unidades. Nada se pesa
 ni se promedia. Un dato que falta no cuenta ni como parecido ni como distinto.
 
-Un municipio se compara con municipios; una colonia, un CP o un dibujo, con colonias.
-Las variables de cada municipio y colonia se calculan una vez por estado
-(`cli similares`): son decenas de miles de cruces de AGEB con colonias.
+Un municipio se compara con municipios; una metrópoli o un estado, con los de su nivel;
+una colonia, un CP o un dibujo, con colonias. Las variables se calculan una vez
+(`cli similares`): por estado, sus municipios y colonias; sin estado, los estados y las
+metrópolis del país, como un dibujo y sumando lo que solo existe por municipio.
 """
 
 from __future__ import annotations
@@ -40,7 +41,9 @@ AREAS = {
     "seguridad": "Seguridad",
     "hacienda": "Hacienda",
 }
-NIVELES = {"municipio": ("municipio", "municipios"), "colonia": ("colonia", "colonias")}
+NIVELES = {"municipio": ("municipio", "municipios"), "colonia": ("colonia", "colonias"),
+           "metropoli": ("metrópoli", "metrópolis"), "estado": ("estado", "estados")}
+AGREGADOS = ("estado", "metropoli")
 
 
 class ConsultaInvalida(ValueError):
@@ -104,7 +107,7 @@ DELITOS = {"robo_mil": ("Robo", 1_000), "lesiones_mil": ("Lesiones", 1_000),
 
 
 def de_nivel(nivel: str) -> tuple[Variable, ...]:
-    return tuple(v for v in VARIABLES if nivel == "municipio" or not v.solo_municipio)
+    return tuple(v for v in VARIABLES if nivel != "colonia" or not v.solo_municipio)
 
 
 # ---------------------------------------------------------------- cálculo
@@ -158,7 +161,7 @@ async def _municipales(conn, muns: list[str]) -> dict[str, dict]:
             FROM fuente_imss_asegurados i WHERE {por_clave('i')}
               AND periodo = (SELECT max(periodo) FROM fuente_imss_asegurados x WHERE x.cve_ent = i.cve_ent)
             GROUP BY 1""", p):
-        salida[f["mun"]] |= {"puestos": f["puestos"],
+        salida[f["mun"]] |= {"puestos": f["puestos"], "masa": f["masa"], "con_salario": f["con_salario"],
                              "salario": f["masa"] / f["con_salario"] if f["con_salario"] else None}
     anios = [f["anio"] for f in await filas_de(conn, f"""
         SELECT anio FROM fuente_sesnsp_delitos_municipal WHERE {por_clave()}
@@ -176,8 +179,30 @@ async def _municipales(conn, muns: list[str]) -> dict[str, dict]:
                 {**p, "anios": anios, "n": len(anios), "tipos": list(tipos)}):
             salida[f["mun"]][tipos[f["tipo"]]] = f["al_anio"]
     for mun, h in (await perfil_zona.haciendas(conn, muns)).items():
-        salida[mun] |= {"propios": h["propios_pct"], "ingresos": h["total"], "predial": h["predial"]}
+        salida[mun] |= {"propios": h["propios_pct"], "ingresos": h["total"], "predial": h["predial"],
+                        "propios_monto": h["propios"], "anio_hacienda": h["anio"]}
     return salida
+
+
+def sumar_municipales(municipales: list[dict]) -> dict:
+    """Lo municipal de una zona grande. Censos Económicos y delitos, si todos sus municipios los tienen; IMSS,
+    con cero el municipio sin puestos (como el perfil); hacienda, si todos reportaron el mismo año."""
+    def todos(k):
+        xs = [m.get(k) for m in municipales]
+        return None if not xs or any(x is None for x in xs) else sum(xs)
+
+    def los_que_hay(k):
+        xs = [m[k] for m in municipales if m.get(k) is not None]
+        return sum(xs) if xs else None
+
+    anios = {m.get("anio_hacienda") for m in municipales}
+    ingresos = todos("ingresos") if len(anios) == 1 and None not in anios else None
+    masa, con_salario = los_que_hay("masa"), los_que_hay("con_salario")
+    return {"personal": todos("personal"), "vacb": todos("vacb"), "puestos": los_que_hay("puestos"),
+            "salario": masa / con_salario if masa is not None and con_salario else None,
+            **{k: todos(k) for k in DELITOS},
+            "ingresos": ingresos, "predial": todos("predial") if ingresos is not None else None,
+            "propios": 100 * todos("propios_monto") / ingresos if ingresos else None}
 
 
 def _sectores_por_zona(filas: list[dict]) -> dict[str, dict[str, int]]:
@@ -272,7 +297,8 @@ async def cargar_estado(pool, cve_ent: str) -> dict:
                           f"{zona_comun._clasif(c['clasif'])} · {c['nom_mun']}", cve_ent, c["mun"], pob, json.dumps(v)))
 
         async with conn.transaction():
-            await conn.execute("DELETE FROM similares_zonas WHERE cve_ent = %s", (cve_ent,))
+            await conn.execute("DELETE FROM similares_zonas WHERE cve_ent = %s AND nivel IN ('municipio', 'colonia')",
+                               (cve_ent,))
             async with conn.cursor() as cur:
                 async with cur.copy("COPY similares_zonas (nivel, clave, nombre, detalle, cve_ent, mun, pobtot,"
                                     " valores) FROM STDIN") as copia:
@@ -281,6 +307,46 @@ async def cargar_estado(pool, cve_ent: str) -> dict:
     return {"cve_ent": cve_ent, "municipios": sum(f[0] == "municipio" for f in filas),
             "colonias": sum(f[0] == "colonia" for f in filas), "colonias_sin_gente": sin_gente,
             "colonias_comparables": sum(f[0] == "colonia" and f[6] >= MIN_POBLACION_COLONIA for f in filas)}
+
+
+async def cargar_agregados(pool) -> dict:
+    """Reemplaza las variables de los estados y las metrópolis: el perfil de la zona entera y lo municipal sumado."""
+    async with pool.connection() as conn:
+        zonas = [{"tipo": "estado", "cve_ent": f["cve_ent"]}
+                 for f in await filas_de(conn, "SELECT cve_ent FROM entidades ORDER BY 1")]
+        zonas += [{"tipo": "metropoli", "clave": f["clave"]}
+                  for f in await filas_de(conn, "SELECT clave FROM metropolis ORDER BY 1")]
+        filas, sin_datos = [], []
+        for z in zonas:
+            b = await perfil_zona.base(conn, z)
+            if b is None:
+                sin_datos.append(zona_comun.clave(z))
+                continue
+            r = b["resuelta"]
+            denue = await perfil_zona.negocios(conn, z, b["muns"], True)
+            # Con un estado de la zona sin DENUE, el conteo saldría corto.
+            sectores = (None if denue is None or denue["estados_sin_denue"]
+                        else {"total": denue["total_negocios"], **dict(denue["sectores"])})
+            municipales = await _municipales(conn, b["muns"])
+            v = valores(b["censo"], b["km2"], sectores, b["servicios"],
+                        sumar_municipales([municipales[m] for m in b["muns"]]))
+            detalle = ("Estado" if z["tipo"] == "estado"
+                       else "Metrópoli · " + ", ".join(sorted({m["estado"] for m in r["municipios"] if m["estado"]})))
+            filas.append((z["tipo"], zona_comun.clave(z), r["nombre"], detalle, b["muns"][0][:2], b["muns"][0],
+                          b["censo"].total("POBTOT"), json.dumps(v)))
+        async with conn.transaction():
+            await conn.execute("DELETE FROM similares_zonas WHERE nivel = ANY(%s)", (list(AGREGADOS),))
+            async with conn.cursor() as cur:
+                async with cur.copy("COPY similares_zonas (nivel, clave, nombre, detalle, cve_ent, mun, pobtot,"
+                                    " valores) FROM STDIN") as copia:
+                    for f in filas:
+                        await copia.write_row(f)
+    return {"estados": sum(f[0] == "estado" for f in filas), "metropolis": sum(f[0] == "metropoli" for f in filas),
+            "sin_datos": sin_datos}
+
+
+async def cargar(pool, cve_ent: str | None) -> dict:
+    return await (cargar_estado(pool, cve_ent) if cve_ent else cargar_agregados(pool))
 
 
 # ---------------------------------------------------------------- consulta
@@ -324,9 +390,8 @@ def nivel_de(z: dict) -> tuple[str | None, str | None]:
         if len(z["cvegeos"]) == 1:
             return "municipio", None
         return None, "Los similares se buscan para un solo municipio, una colonia, un código postal o un dibujo."
-    if z["tipo"] in ("estado", "metropoli"):
-        otra = "otro estado" if z["tipo"] == "estado" else "otra metrópoli"
-        return None, f"No hay {otra} con todas sus fuentes cargadas con qué comparar."
+    if z["tipo"] in AGREGADOS:
+        return z["tipo"], None
     return "colonia", None
 
 
@@ -347,6 +412,9 @@ async def _referencia(conn, z: dict, nivel: str) -> dict | None:
                                  " WHERE nivel = %(n)s AND clave = %(c)s", {"n": nivel, "c": clave})
     if filas:
         return {**filas[0], "clave": clave}
+    if nivel in AGREGADOS:
+        # Falta correr `cli similares --agregados`.
+        return {"clave": clave, "nombre": clave, "mun": "", "pobtot": None, "valores": {}}
     b = await perfil_zona.base(conn, z)
     if b is None:
         return None
@@ -378,7 +446,7 @@ async def buscar(pool, z: dict, *, areas: list[str], margen: str = "cerca", dond
             {"e": sorted({f["cve_ent"] for f in todas})})]
     otras = [f for f in todas if f["clave"] != ref["clave"]]
     if len(otras) < MIN_COMPARADAS or not ref["valores"]:
-        return {"motivo": f"Todavía no hay {NIVELES[nivel][1]} con qué comparar en este estado.", "resultados": []}
+        return {"motivo": f"Todavía no hay {NIVELES[nivel][1]} con qué comparar.", "resultados": []}
 
     variables = [v for v in de_nivel(nivel) if not areas or v.area in areas]
     if not variables:
@@ -414,7 +482,7 @@ async def buscar(pool, z: dict, *, areas: list[str], margen: str = "cerca", dond
                        "chica": nivel == "colonia" and (ref["pobtot"] or 0) < MIN_POBLACION_COLONIA},
         "areas": [{"clave": a, "titulo": t} for a, t in AREAS.items() if any(v.area == a for v in de_nivel(nivel))],
         "comparadas": len(candidatas),
-        "estados": estados,
+        "estados": ["todo el país"] if len(estados) >= 32 else estados,
         "min_poblacion": MIN_POBLACION_COLONIA if nivel == "colonia" else None,
         "calculado": max(f["calculado"] for f in todas),
         "fraccion": MARGENES[margen],
