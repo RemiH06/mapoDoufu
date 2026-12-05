@@ -161,6 +161,10 @@ y se dice.
   bajo y el 10 % más alto de las comparadas.
 - **Comprobado a ojo:** Guadalajara se parece más a Zapopan (25 de 37), Autlán a El Grullo (28),
   y la Americana a Arcos Vallarta (18 de 26) y, en Puerto Vallarta, a Versalles (17).
+  Con el país, Juárez se parece más a Tijuana (28 de 36), Mexicali y Piedras Negras; la ZMG a
+  San Luis Potosí, Aguascalientes y Tijuana (19 de 27). Entre estados, la hacienda y los
+  servicios a pie quedan sin dato: los años de EFIPEM no coinciden y la accesibilidad no se
+  suma.
 - La hacienda de cada municipio es de su último año reportado, que no es el mismo para todos.
 
 La tabla `similares_zonas` se calcula de las demás (`cli similares --estado 14` por estado;

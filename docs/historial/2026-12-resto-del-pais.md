@@ -56,3 +56,18 @@ en 4 GiB y el respaldo del 2026-12-04 pesó 1.8 GB.
   México copiada de producción): `/accesibilidad` de Juárez (centro de salud) y de Toluca
   (paradas frecuentes) y el acetato de servicios de `/mapa` en Juárez. El único "todavía no
   se calcula" es la estación de transporte masivo, que solo existe para la ZMG.
+
+## 4. Zonas que se parecen en todo el país (2026-12-05)
+
+- `cli similares --estado` por cada uno de los 32: 2,469 municipios y 73,999 colonias, que
+  se comparan con las de todo el país, no solo con las de su estado.
+- Estados y metrópolis tienen ya con qué compararse (`similares_agregados.py`, `cli
+  similares` sin `--estado`): 32 y 92. Suman lo de sus municipios; lo municipal solo si está
+  completo (`../producto/perfil.md`, "Zonas que se parecen").
+- **IMSS de la Ciudad de México:** no viene por alcaldía. Una metrópoli con alcaldías
+  sacaba el salario solo de sus municipios del Estado de México; ahora queda sin dato.
+- **Error en la tabla de metrópolis:** las capturas mostraron «Ciudad Victoria · Sonora,
+  Tamaulipas». Tres metrópolis municipales de Tamaulipas traían a Nogales, Sonora, y a
+  Tulancingo le faltaba Santiago Tulantepec. Corregida contra el PDF: 421 municipios
+  (`../fuentes/zonas.md`), con prueba de que cada metrópoli municipal tiene uno de su estado.
+- Capturas en pruebas (`estados33.js`): Jalisco, la ZMG y Juárez.
