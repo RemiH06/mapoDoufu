@@ -43,7 +43,7 @@ AREAS = {
 }
 NIVELES = {"municipio": ("municipio", "municipios"), "colonia": ("colonia", "colonias"),
            "metropoli": ("metrópoli", "metrópolis"), "estado": ("estado", "estados")}
-AGREGADOS = ("estado", "metropoli")
+AGREGADOS = ("estado", "metropoli")  # similares_agregados.py
 
 
 class ConsultaInvalida(ValueError):
@@ -155,12 +155,17 @@ async def _municipales(conn, muns: list[str]) -> dict[str, dict]:
     for f in await filas_de(conn, f"""SELECT cve_ent || cve_mun AS mun, personal, vacb FROM fuente_ce2024_municipal
                                       WHERE sector = 'total' AND {por_clave()}""", p):
         salida[f["mun"]] |= {"personal": f["personal"], "vacb": f["vacb"]}
-    for f in await filas_de(conn, f"""
+    imss = await filas_de(conn, f"""
             SELECT cve_ent || cve_mun AS mun, sum(puestos)::float AS puestos, sum(masa_salarial)::float AS masa,
                    sum(puestos_con_salario)::float AS con_salario
             FROM fuente_imss_asegurados i WHERE {por_clave('i')}
               AND periodo = (SELECT max(periodo) FROM fuente_imss_asegurados x WHERE x.cve_ent = i.cve_ent)
-            GROUP BY 1""", p):
+            GROUP BY 1""", p)
+    # La Ciudad de México trae el IMSS en un solo renglón sin alcaldía: ahí no es cero.
+    con_imss = {f["mun"][:2] for f in imss}
+    for m in muns:
+        salida[m]["imss_estado"] = m[:2] in con_imss
+    for f in imss:
         salida[f["mun"]] |= {"puestos": f["puestos"], "masa": f["masa"], "con_salario": f["con_salario"],
                              "salario": f["masa"] / f["con_salario"] if f["con_salario"] else None}
     anios = [f["anio"] for f in await filas_de(conn, f"""
@@ -182,27 +187,6 @@ async def _municipales(conn, muns: list[str]) -> dict[str, dict]:
         salida[mun] |= {"propios": h["propios_pct"], "ingresos": h["total"], "predial": h["predial"],
                         "propios_monto": h["propios"], "anio_hacienda": h["anio"]}
     return salida
-
-
-def sumar_municipales(municipales: list[dict]) -> dict:
-    """Lo municipal de una zona grande. Censos Económicos y delitos, si todos sus municipios los tienen; IMSS,
-    con cero el municipio sin puestos (como el perfil); hacienda, si todos reportaron el mismo año."""
-    def todos(k):
-        xs = [m.get(k) for m in municipales]
-        return None if not xs or any(x is None for x in xs) else sum(xs)
-
-    def los_que_hay(k):
-        xs = [m[k] for m in municipales if m.get(k) is not None]
-        return sum(xs) if xs else None
-
-    anios = {m.get("anio_hacienda") for m in municipales}
-    ingresos = todos("ingresos") if len(anios) == 1 and None not in anios else None
-    masa, con_salario = los_que_hay("masa"), los_que_hay("con_salario")
-    return {"personal": todos("personal"), "vacb": todos("vacb"), "puestos": los_que_hay("puestos"),
-            "salario": masa / con_salario if masa is not None and con_salario else None,
-            **{k: todos(k) for k in DELITOS},
-            "ingresos": ingresos, "predial": todos("predial") if ingresos is not None else None,
-            "propios": 100 * todos("propios_monto") / ingresos if ingresos else None}
 
 
 def _sectores_por_zona(filas: list[dict]) -> dict[str, dict[str, int]]:
@@ -309,44 +293,10 @@ async def cargar_estado(pool, cve_ent: str) -> dict:
             "colonias_comparables": sum(f[0] == "colonia" and f[6] >= MIN_POBLACION_COLONIA for f in filas)}
 
 
-async def cargar_agregados(pool) -> dict:
-    """Reemplaza las variables de los estados y las metrópolis: el perfil de la zona entera y lo municipal sumado."""
-    async with pool.connection() as conn:
-        zonas = [{"tipo": "estado", "cve_ent": f["cve_ent"]}
-                 for f in await filas_de(conn, "SELECT cve_ent FROM entidades ORDER BY 1")]
-        zonas += [{"tipo": "metropoli", "clave": f["clave"]}
-                  for f in await filas_de(conn, "SELECT clave FROM metropolis ORDER BY 1")]
-        filas, sin_datos = [], []
-        for z in zonas:
-            b = await perfil_zona.base(conn, z)
-            if b is None:
-                sin_datos.append(zona_comun.clave(z))
-                continue
-            r = b["resuelta"]
-            denue = await perfil_zona.negocios(conn, z, b["muns"], True)
-            # Con un estado de la zona sin DENUE, el conteo saldría corto.
-            sectores = (None if denue is None or denue["estados_sin_denue"]
-                        else {"total": denue["total_negocios"], **dict(denue["sectores"])})
-            municipales = await _municipales(conn, b["muns"])
-            v = valores(b["censo"], b["km2"], sectores, b["servicios"],
-                        sumar_municipales([municipales[m] for m in b["muns"]]))
-            detalle = ("Estado" if z["tipo"] == "estado"
-                       else "Metrópoli · " + ", ".join(sorted({m["estado"] for m in r["municipios"] if m["estado"]})))
-            filas.append((z["tipo"], zona_comun.clave(z), r["nombre"], detalle, b["muns"][0][:2], b["muns"][0],
-                          b["censo"].total("POBTOT"), json.dumps(v)))
-        async with conn.transaction():
-            await conn.execute("DELETE FROM similares_zonas WHERE nivel = ANY(%s)", (list(AGREGADOS),))
-            async with conn.cursor() as cur:
-                async with cur.copy("COPY similares_zonas (nivel, clave, nombre, detalle, cve_ent, mun, pobtot,"
-                                    " valores) FROM STDIN") as copia:
-                    for f in filas:
-                        await copia.write_row(f)
-    return {"estados": sum(f[0] == "estado" for f in filas), "metropolis": sum(f[0] == "metropoli" for f in filas),
-            "sin_datos": sin_datos}
-
-
 async def cargar(pool, cve_ent: str | None) -> dict:
-    return await (cargar_estado(pool, cve_ent) if cve_ent else cargar_agregados(pool))
+    from mapo_core import similares_agregados
+
+    return await (cargar_estado(pool, cve_ent) if cve_ent else similares_agregados.cargar(pool))
 
 
 # ---------------------------------------------------------------- consulta

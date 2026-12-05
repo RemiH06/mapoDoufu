@@ -6,7 +6,7 @@ import pytest
 import pytest_asyncio
 from fastapi.testclient import TestClient
 
-from mapo_core import perfil, similares
+from mapo_core import perfil, similares, similares_agregados
 from mapo_core import zona as zona_comun
 from mapo_core.db import get_pool
 from mapo_core.perfil import Censo
@@ -188,18 +188,21 @@ def test_con_que_nivel_se_compara_cada_zona():
 
 
 def test_lo_municipal_de_una_zona_grande_se_suma_solo_si_esta_completo():
-    guadalajara = {"personal": 10, "vacb": 100.0, "puestos": 50.0, "masa": 500.0, "con_salario": 50.0,
+    guadalajara = {"imss_estado": True, "personal": 10, "vacb": 100.0, "puestos": 50.0, "masa": 500.0, "con_salario": 50.0,
                    "robo_mil": 3.0, "lesiones_mil": 1.0, "familiar_mil": 0.0, "homicidio_100mil": 1.0,
                    "ingresos": 1000, "predial": 100, "propios_monto": 400.0, "anio_hacienda": 2024}
     # Sin puestos del IMSS, ni Censos Económicos, ni hacienda del mismo año.
-    chico = {"robo_mil": 1.0, "lesiones_mil": 0.0, "familiar_mil": 0.0, "homicidio_100mil": 0.0,
+    chico = {"imss_estado": True, "robo_mil": 1.0, "lesiones_mil": 0.0, "familiar_mil": 0.0, "homicidio_100mil": 0.0,
              "ingresos": 10, "predial": 1, "propios_monto": 1.0, "anio_hacienda": 2023}
-    s = similares.sumar_municipales([guadalajara, chico])
+    s = similares_agregados.sumar_municipales([guadalajara, chico])
     assert (s["personal"], s["vacb"]) == (None, None)
     assert (s["puestos"], s["salario"], s["robo_mil"]) == (50.0, 10.0, 4.0)
     assert (s["ingresos"], s["predial"], s["propios"]) == (None, None, None)
-    s = similares.sumar_municipales([guadalajara, {**chico, "anio_hacienda": 2024}])
+    s = similares_agregados.sumar_municipales([guadalajara, {**chico, "anio_hacienda": 2024}])
     assert (s["ingresos"], s["predial"], s["propios"]) == (1010, 101, pytest.approx(100 * 401 / 1010))
+    # Un municipio de un estado sin IMSS por municipio (la CDMX) no cuenta como cero.
+    s = similares_agregados.sumar_municipales([guadalajara, {**chico, "imss_estado": False}])
+    assert (s["puestos"], s["salario"]) == (None, None)
 
 
 def test_el_porcentaje_de_un_punado_de_negocios_no_se_da():
@@ -280,7 +283,7 @@ async def test_cargar_agregados_calcula_estados_y_metropolis_sin_tocar_los_munic
     await zona_chica.execute("INSERT INTO metropolis (clave, nombre, tipo, cvegeos)"
                              " VALUES ('14.1.01', 'Guadalajara', 'zona metropolitana', ARRAY['14039'])")
     await similares.cargar_estado(Pool(), "14")
-    r = await similares.cargar_agregados(Pool())
+    r = await similares_agregados.cargar(Pool())
     assert (r["estados"], r["metropolis"]) == (1, 1)
     # Volver a cargar el estado no borra al estado ni a la metrópoli.
     await similares.cargar_estado(Pool(), "14")
