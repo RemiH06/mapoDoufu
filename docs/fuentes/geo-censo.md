@@ -100,6 +100,11 @@ Crecieron la base unos 400 MB. Después hay que volver a correr las dos fuentes 
 resumen por polígono de municipio al cargar, ERA5 e INEGI climas (`cli ambiental --fuente
 era5,inegi_climas`, unos 10 minutos); las demás cruzan los polígonos al consultar.
 
+Las paradas de GTFS y OSM toman su estado y municipio por polígono al cargar el feed: las de
+Aguascalientes, Baja California Sur, Michoacán, Oaxaca y Querétaro se habían quedado sin
+estado. Se reubicaron con el mismo `UPDATE` de `transporte.py` (16,294 paradas); un feed
+que se recarga ya lo hace solo.
+
 La cobertura de municipios de Veracruz no es válida (polígonos encimados en la API de
 INEGI): `geom_mapa` queda vacía y el dibujo se simplifica al leer, sin huecos visibles a
 escala de estado.

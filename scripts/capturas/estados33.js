@@ -1,7 +1,7 @@
 // Sesión 33: estados que no estaban cargados (municipios, AGEB y censo). /perfil, /mapa
 // y /riesgos en Juárez (Chihuahua) y Xalapa (Veracruz, cuya cobertura de municipios no
-// es válida y se simplifica al leer), y el buscador con DENUE fuera de Jalisco. Junta
-// los avisos de "no hay" de cada pantalla.
+// es válida y se simplifica al leer); el buscador con DENUE y la accesibilidad fuera de
+// Jalisco. Junta los avisos de "no hay" de cada pantalla.
 //
 //   node estados33.js <corrida>
 const fs = require("fs");
@@ -14,6 +14,9 @@ const CASOS = [
   ["mapa-censo-juarez", "/mapa?zona=mun:08037&censo=pobtot&ver=coropleta", null],
   ["mapa-municipios-veracruz", "/mapa?zona=mun:30087&municipios=1&ver=coloreado", null],
   ["riesgos-juarez", "/riesgos?zona=mun:08037&vista=lista", "#riesgos-resultado"],
+  ["accesibilidad-juarez", "/accesibilidad?zona=mun:08037&modo=pie&umbral=15&servicio=centro_salud", "#accesibilidad-resultado"],
+  ["accesibilidad-toluca", "/accesibilidad?zona=mun:15106&modo=pie&umbral=10&servicio=parada_frecuente", "#accesibilidad-resultado"],
+  ["mapa-servicios-juarez", "/mapa?zona=mun:08037&servicio=supermercado&modo=pie&umbral=15&ver=servicios", null],
   ["buscador-toluca", "/buscador?zona=mun:15106&q=" + encodeURIComponent("dónde poner una papelería en Toluca"), "resolver"],
   ["buscador-juarez", "/buscador?zona=mun:08037&q=" + encodeURIComponent("cuántas farmacias hay en Juárez"), "resolver"],
 ];

@@ -83,6 +83,10 @@ Con datos del 2026-11-20 (el de auto es del 2026-08-01). El perfil camina a 5 km
 Jalisco (13 % del pbf), `osrm-extract` pediría unos 18 GB: no cabe en los 16 GB del
 WSL de Pixilate. Por estado sí.
 
+Para todos los estados, un grafo por estado: `scripts/osrm/accesibilidad_estados.sh`
+(`../producto/accesibilidad.md`, "Los 32 estados"). El más grande pidió 548 MiB en
+`osrm-extract`.
+
 En producción es el servicio `osrm_pie` de `docker-compose.prod.yml`, con perfil
 `calculo`: no corre siempre, solo mientras `cli accesibilidad` calcula
 (`../despliegue.md`). `osrm-routed` no mira el perfil de la URL (`/table/v1/foot/` y

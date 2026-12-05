@@ -62,8 +62,9 @@ modo en `accesibilidad_cargas`). Consultar es leer la base.
   coordenada. Ese tramo, de ida y de llegada, se suma a 5 km/h (`acercamiento_kmh` en
   `osrm_client.duraciones_matriz`): una ranchería a 2 km del camino no queda a cero
   minutos de él.
-- **Red:** a pie, OSRM con `foot.lua` sobre Jalisco (OSM del 2026-11-20); en auto, el
-  OSRM de producción con `car.lua` (OSM del 2026-08-01), sin tráfico. Detalle en
+- **Red:** a pie, OSRM con `foot.lua` sobre la caja de cada estado con 0.15° de margen
+  (OSM del 2026-11-20); en auto, el OSRM de producción con `car.lua` (OSM del 2026-08-01),
+  sin tráfico. Detalle en
   `docs/fuentes/osrm.md`.
 - **Sin ruta:** si ninguno de los 10 tiene ruta por calle, el lugar queda en `null`: no
   cuenta ni cerca ni lejos y se dice cuánta gente es. En Jalisco, a pie, son 21 a 42
@@ -137,6 +138,22 @@ cercano a 5 km/h (cinco casos quedan por debajo menos de 0.5 %, por el redondeo 
 minutos y la proyección plana del árbol); el rodeo mediano por calle es 1.33 a 1.40
 veces la línea recta según el servicio.
 
+## Los 32 estados (2026-12-04)
+
+`scripts/osrm/accesibilidad_estados.sh 01 02 ...` corre en el servidor, un estado a la vez:
+arma su OSRM a pie con `pie.sh` (la caja del estado con 0.15° de margen), levanta
+`osrm_pie` con esos datos, corre `cli accesibilidad` a pie y en auto, y lo baja. Los 30
+estados que faltaban tardaron una hora (de 1 a 6 minutos cada uno); el pico de
+`osrm-extract` fue de 548 MiB y los grafos ocupan 121 MB (Aguascalientes) a unos cientos
+por estado en `~/srv/mapo-osrm-pie-estados/`. `accesibilidad_minutos` pesa 701 MB.
+
+- Lugares sin ruta a pie: a lo más 2.9 % (Quintana Roo, las islas); en auto, 0.3 %.
+- Las paradas como servicio se calculan en los 11 estados con paradas de un GTFS.
+- La estación de transporte masivo sigue siendo solo de la ZMG (`--estaciones`); en los
+  demás estados la pantalla dice que no se calcula.
+- Juárez, 15 minutos a pie: 85.3 % de la gente con ruta vive más lejos de un centro de
+  salud (1,289,689 de 1,512,389).
+
 ## Costo
 
 Jalisco completo (14,948 lugares; 4,891 para escuelas), en producción: los 9 servicios
@@ -148,8 +165,8 @@ México), más de los 16 GB del WSL de Pixilate: por estado sí cabe, nacional n
 
 ## Pendiente
 
-- Otros estados: necesitan su OSRM a pie (`scripts/osrm/pie.sh` con otra caja), y DENUE,
-  censo y AGEB cargados.
+- Estaciones de transporte masivo fuera de la ZMG (Metro y Metrobús de la Ciudad de
+  México, Metrorrey, Tren Ligero de Puebla...): hace falta su archivo como el de la ZMG.
 - Transporte: las paradas del GTFS ya entran (sesión 27, `transporte.md`), solo donde
   hay GTFS; las de OSM no, porque OSM no dice si la ruta opera.
 - Destinos de otro estado: hoy solo cuentan los del mismo estado; en las orillas el

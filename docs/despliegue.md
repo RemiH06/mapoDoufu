@@ -335,7 +335,11 @@ $C --profile calculo stop osrm_pie && $C --profile calculo rm -f osrm_pie
 ```
 
 Así quedó en `~/srv/calcular-accesibilidad.sh` (trabajo `mapo-accesibilidad` de
-`job.ps1`).
+`job.ps1`), que es solo de Jalisco. Los demás estados, cada uno con su grafo a pie:
+
+```bash
+bash scripts/osrm/accesibilidad_estados.sh 01 02 03   # una hora los 30 que no son Jalisco
+```
 
 Transporte público (`fuentes/gtfs.md`): los GTFS se bajan desde el contenedor (necesita la
 red `default`) a `~/srv/mapo-crudos/transporte/`, donde también queda el OPL de OSM. Las

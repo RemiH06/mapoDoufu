@@ -40,3 +40,19 @@ en 4 GiB y el respaldo del 2026-12-04 pesó 1.8 GB.
   coropleta por AGEB) y farmacias en Juárez (586, en el plano y con su patrón).
 - La primera revisión del lunes (2026-12-07) recarga los 32 una vez, porque la carga por
   CLI no deja huella; después solo los que cambien.
+
+## 3. Accesibilidad de los 32 estados (2026-12-04)
+
+- `scripts/osrm/accesibilidad_estados.sh`: por estado, su OSRM a pie (caja del estado con
+  0.15° de margen), `osrm_pie` arriba, `cli accesibilidad` a pie y en auto, y abajo. El
+  país entero a pie no cabe en la memoria del WSL; un estado a la vez pidió a lo más 548
+  MiB. Los 30 estados que faltaban, en una hora y sin fallos (`../producto/accesibilidad.md`,
+  "Los 32 estados").
+- **Error encontrado antes de calcular:** 16,294 paradas de GTFS y OSM estaban sin estado,
+  porque se ubican por polígono al cargar el feed y los estados de esos feeds no tenían
+  municipios. Se reubicaron; ahora las paradas cuentan como servicio en 11 estados.
+- Sin ruta a pie: a lo más 2.9 % de los lugares (Quintana Roo, las islas).
+- Capturas en pruebas (`estados33.js`, con la accesibilidad de Chihuahua y del Estado de
+  México copiada de producción): `/accesibilidad` de Juárez (centro de salud) y de Toluca
+  (paradas frecuentes) y el acetato de servicios de `/mapa` en Juárez. El único "todavía no
+  se calcula" es la estación de transporte masivo, que solo existe para la ZMG.
