@@ -26,7 +26,7 @@ from psycopg_pool import AsyncConnectionPool
 from shapely import wkb
 from shapely.geometry import mapping
 
-from mapo_core import iieg_oferta, rubros, vivienda_entorno
+from mapo_core import iieg_oferta, predial, rubros, vivienda_entorno
 
 # Personal ocupado estimado por estrato de DENUE: punto medio del rango. El
 # último estrato no tiene tope; 300 es una convención, se dice en el diccionario.
@@ -102,7 +102,7 @@ DICCIONARIO = [
     Columna("age_1975", "Parte de la superficie construida en 2020 que ya existía en 1975", "AGE (variante)", "JRC GHSL GHS-BUILT-S R2023A", "AGEB (píxeles de 100 m)", "igual que age, con la época 1975"),
     Columna("dis_km", "Distancia promedio en línea recta a los 5 centros de empleo, ponderada por su empleo", "DIS", "DENUE (personal estimado por estrato)", "AGEB", "focos de empleo en rejilla de 1 km separados al menos 4 km; ver centros_empleo.csv"),
     Columna("rad_km", "Distancia en línea recta a la vía rápida más cercana, km", "RAD", "OSM, highway=motorway|trunk", "AGEB", "desde el punto dentro de la AGEB (lon, lat); RAD de Boston es un índice de acceso, aquí la distancia"),
-    Columna("tax", "Predial anual por cada $10,000 de valor fiscal, para una propiedad de $1,000,000", "TAX", "Leyes de ingresos municipales (predial_tablas.csv)", "municipio", "6 × ((VF − LI) × T + CF) / VF × 10 000 con VF = 1 000 000 y el tramo de la tabla del municipio; ver tax_anio"),
+    Columna("tax", "Predial anual por cada $10,000 de valor fiscal, para una propiedad de $1,000,000", "TAX", "Leyes de ingresos municipales y leyes estatales de hacienda (predial_tablas.csv)", "municipio", "pagos × ((VF − LI) × T + CF) / VF × 10 000 con VF = 1 000 000 y el tramo de la tabla del municipio (o de su estado, si la ley es estatal); ver tax_anio"),
     Columna("tax_anio", "Año fiscal de la tabla de predial", "", "predial_tablas.csv", "municipio", "directo"),
     Columna("ptratio", "Alumnos por docente en educación básica pública del municipio", "PTRATIO", "SEP, DGPPyEE, Principales cifras (formato 911), vía scripts/vivienda/sep_cifras.py", "municipio", "alumnos / docentes, escolarizada, preescolar a secundaria, control público; ver ptratio_ciclo"),
     Columna("ptratio_todas", "Alumnos por docente en educación básica, públicas y privadas", "PTRATIO (variante)", "SEP, DGPPyEE, Principales cifras", "municipio", "alumnos / docentes, control todos"),
@@ -333,38 +333,6 @@ def asignar_ghsl(filas: list[dict], rasters: dict[int, Path | None]) -> None:
             r.close()
 
 
-TABLAS_PREDIAL = Path(__file__).parent / "predial_tablas.csv"
-# Boston usa una tasa por municipio. Aquí el predial es progresivo, así que la
-# tasa depende del valor: se fija una propiedad de referencia.
-VALOR_FISCAL_REFERENCIA = 1_000_000
-
-
-def tablas_predial(ruta: Path = TABLAS_PREDIAL) -> dict[str, dict]:
-    """{clave de municipio: {"anio", "tramos": [(límite inferior, cuota fija, tasa)]}}.
-    Una tabla `millar` es un solo tramo desde 0. Fuente y notas en el CSV."""
-    tablas: dict[str, dict] = {}
-    with open(ruta, encoding="utf-8") as f:
-        for fila in csv.DictReader(f):
-            t = tablas.setdefault(fila["municipio"], {"anio": int(fila["anio"]), "tramos": []})
-            t["tramos"].append((float(fila["limite_inferior"]), float(fila["cuota_fija"]), float(fila["tasa"])))
-    for t in tablas.values():
-        t["tramos"].sort()
-    return tablas
-
-
-def predial_anual(tramos: list[tuple[float, float, float]], valor_fiscal: float) -> float:
-    """((VF − LI) × T + CF) por bimestre, seis bimestres."""
-    li, cf, tasa = max((t for t in tramos if t[0] <= valor_fiscal), key=lambda t: t[0])
-    return 6 * ((valor_fiscal - li) * tasa + cf)
-
-
-def tax_por_municipio(cve_ent: str, tablas: dict[str, dict]) -> dict[str, tuple[float, int]]:
-    """{cve_mun: (predial anual por $10,000, año)} para los municipios del estado."""
-    v = VALOR_FISCAL_REFERENCIA
-    return {clave[2:]: (round(predial_anual(t["tramos"], v) / v * 10_000, 2), t["anio"])
-            for clave, t in tablas.items() if clave.startswith(cve_ent)}
-
-
 def asignar_no2(filas: list[dict], ruta: Path) -> None:
     """NOX: banda 1 (media) y 2 (observaciones) del GeoTIFF de no2_s5p.py en el punto de cada AGEB."""
     import rasterio
@@ -469,7 +437,7 @@ async def construir(pool: AsyncConnectionPool, cve_ent: str, municipios: list[st
     agebs = await _agebs(pool, cve_ent, municipios)
     negocios = await _negocios(pool, cve_ent, municipios)
     crimen = await _crimen(pool, cve_ent, municipios, anio_crimen)
-    tax = tax_por_municipio(cve_ent, tablas_predial())
+    tablas_predial = predial.tablas()
     ptratio = leer_ptratio(sep, cve_ent) if sep else {}
 
     no_minoristas = {c for s in SECTORES_NO_MINORISTAS for c in rubros.clases_de(sector=s)}
@@ -505,7 +473,7 @@ async def construir(pool: AsyncConnectionPool, cve_ent: str, municipios: list[st
             "pct_viv_3ymas_cuartos": _porcentaje(_num(d, "VPH_3YMASC"), con_carac),
             "pct_viv_2ymas_dorm": _porcentaje(_num(d, "VPH_2YMASD"), con_carac),
             "dis_km": distancia_ponderada_km(a["lon"], a["lat"], centros),
-            "tax": tax.get(a["cve_mun"], (None, None))[0], "tax_anio": tax.get(a["cve_mun"], (None, None))[1],
+            **dict(zip(("tax", "tax_anio"), predial.tax(tablas_predial, cve_ent, a["cve_mun"]))),
             **ptratio.get(a["cve_mun"], {"ptratio": None, "ptratio_todas": None, "ptratio_ciclo": None}),
             "pct_sin_secundaria": sin_secundaria(d),
             "pct_sin_servicios_salud": _porcentaje(_num(d, "PSINDER"), _num(d, "POBTOT")),

@@ -89,3 +89,28 @@ en 4 GiB y el respaldo del 2026-12-04 pesó 1.8 GB.
   bajo 500 habitantes.
 - El pipeline de colonias por direcciones (`../producto/colonias.md`) sigue sin hacerse:
   CONAPO ya da las colonias del país con polígono.
+
+## 6. Predial de las metrópolis (2026-12-05)
+
+- **Qué es:** la columna `tax` del dataset de vivienda (`../producto/dataset-vivienda.md`,
+  "TAX: predial"). No cambia la base ni el respaldo: las tablas viven en
+  `predial_tablas.csv`, que pasó de 78 a 174 tramos.
+- **Leyes estatales:** en cuatro estados la tarifa no es municipal, y con ellas entran 259
+  municipios de golpe: la CDMX (Código Fiscal, art. 130), el Edomex (Código Financiero,
+  art. 109), Nuevo León (Ley de Hacienda Municipal, art. 21 bis-8) y Chihuahua (Código
+  Municipal, art. 149). Esa tabla se guarda con la clave del estado; la de un municipio
+  manda sobre ella.
+- **Leyes municipales 2026:** Querétaro, Tijuana, León, Mérida, Puebla y Gómez Palacio.
+  Torreón no publica la suya en línea y queda pendiente, igual que Lerdo y Matamoros y los
+  municipios de las metrópolis que no son la capital.
+- **Tarifas anuales:** Jalisco y la CDMX cobran por bimestre; las demás son anuales. Una
+  columna `pagos` lo dice, y el cálculo salió de `dataset_vivienda.py` (que bajó de 600 a
+  568 líneas) a `predial.py`.
+- **Verificación:** todas las tablas cuadran tramo por tramo menos el primero de León, cuya
+  ley imprime 0.234 % donde su cuota del segundo tramo implica 0.243 %; se usa la impresa.
+  La CDMX se comprobó dos veces: la tarifa de la iniciativa es idéntica a la publicada en
+  la Gaceta Oficial. En Querétaro, `pdftotext -layout` corrió la columna de cuotas un
+  renglón y `-raw` la leyó bien.
+- **Resultado:** por cada $10,000 de una casa de $1,000,000, de 13.49 al año en Juanacatlán a
+  61.79 en la CDMX. Sin subsidios ni estímulos: los de la CDMX y el de Tijuana (2.46 en vez
+  de 4.29 al millar en 2025) bajan mucho lo que de verdad se paga.

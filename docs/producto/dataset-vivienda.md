@@ -60,7 +60,7 @@ predictor de precio.
 | AGE | `age`, `age_1975` | Parte de la superficie construida en 2020 dentro de la AGEB que ya existía en 1990 (y en 1975), GHSL GHS-BUILT-S, 100 m. En Boston era vivienda anterior a 1940 | Hecho |
 | DIS | `dis_km` | Distancia promedio a los 5 centros de empleo, ponderada por el empleo de cada uno. Hoy en línea recta; por calle con OSRM después | Hecho (línea recta) |
 | RAD | `rad_km` | Distancia en línea recta a la vía rápida más cercana (OSM `motorway` y `trunk`). RAD de Boston es un índice de acceso | Hecho (línea recta) |
-| TAX | `tax`, `tax_anio` | Predial anual por cada $10,000 de valor fiscal (la unidad de Boston) para una propiedad de $1,000,000, con la tabla de la ley de ingresos 2026 de cada municipio | Hecho |
+| TAX | `tax`, `tax_anio` | Predial anual por cada $10,000 de valor fiscal (la unidad de Boston) para una propiedad de $1,000,000, con la tabla 2026 del municipio o de la ley estatal | Hecho (ZMG, CDMX, Edomex, Nuevo León, Chihuahua y 6 metrópolis más) |
 | PTRATIO | `ptratio`, `ptratio_todas`, `ptratio_ciclo` | Alumnos por docente en educación básica escolarizada del municipio: públicas (como Boston) y todas. En Boston también era por municipio | Hecho (ciclo 2025-2026) |
 | LSTAT | `pct_sin_secundaria`, `pct_sin_servicios_salud`, `pct_piso_tierra`, `graproes` | Componentes separados, sin índice compuesto | Hecho |
 | (extra) | `pct_viv_deshabitadas`, `pct_viv_auto`, `pct_viv_internet` | Columnas que Boston no tiene y aquí sí hay | Hecho |
@@ -405,30 +405,57 @@ Tlajomulco, por sus canales.
 
 ## TAX: predial
 
-En Boston TAX es una tasa por municipio. En la ZMG el predial es una **tarifa
-progresiva** por tramos de valor fiscal, ((VF − LI) × T) + CF por bimestre, salvo en
-Zapotlanejo, Juanacatlán y Acatlán, que cobran una tasa al millar más una cuota
-fija. Por eso la tasa depende del valor, y `tax` se calcula para una propiedad de
+En Boston TAX es una tasa por municipio. Aquí el predial suele ser una **tarifa
+progresiva** por tramos de valor, ((VF − LI) × T) + CF, y a veces una tasa al millar sobre
+todo el valor. Por eso la tasa depende del valor, y `tax` se calcula para una propiedad de
 referencia de $1,000,000: predial anual / VF × 10 000.
 
 - **Tablas:** [`mapo_core/src/mapo_core/predial_tablas.csv`](../../mapo_core/src/mapo_core/predial_tablas.csv),
-  versionadas en el repo, una fila por tramo (límite inferior, cuota fija, tasa)
-  con nota donde la ley tiene una errata.
-- **Fuente:** las leyes de ingresos 2026 de la Biblioteca Virtual del Congreso de
-  Jalisco (`congresoweb.congresojal.gob.mx/BibliotecaVirtual/legislacion/Ingresos/Documentos_PDF-Ingresos/`,
-  archivos "Ley de Ingresos del Municipio de <nombre>, Jalisco para el ejercicio
-  Fiscal 2026-300126.pdf"). Las de 2020 no aparecieron: el buscador del Congreso
-  da error y Wayback solo guardó la tabla de Guadalajara desde 2021, que es igual
-  a la de 2026. Por eso `tax_anio` es 2026 y no el año del censo.
-- **Transcripción verificada:** al extraer el texto las columnas se mezclan, así
-  que cada tabla se comprobó con su propia aritmética: la cuota fija de un tramo
-  es la del anterior más el ancho del tramo por su tasa. Las 7 tablas progresivas
-  cuadran tramo por tramo (`test_tablas_de_predial_cuadran_tramo_a_tramo`).
-- **Valores (2026):** de 13.49 (Juanacatlán) a 19.45 (Ixtlahuacán) pesos al año
-  por cada $10,000; Guadalajara 15.24, Zapopan 13.87. Es 0.15 %, unas 20 veces
-  menos que el 3.3 % típico del Boston de 1970.
-- **Otra zona:** agregar las filas de sus municipios al CSV. Lo que no esté queda
-  vacío.
+  versionadas en el repo, una fila por tramo (límite inferior, cuota fija, tasa) y
+  `pagos`, cuántas veces al año se cobra esa cuota (6 si la tarifa es bimestral, 1 si es
+  anual). La primera fila de cada tabla lleva en `nota` la ley y el artículo; las
+  erratas también van ahí. El cálculo vive en `predial.py`.
+- **Clave de estado o de municipio:** donde la tarifa la fija una ley estatal para todos
+  sus municipios, la clave es la del estado (2 cifras); la de un municipio manda sobre
+  ella. Un municipio sin tabla queda vacío y no toma la de un vecino.
+- **Lo que no entra:** subsidios, estímulos y descuentos por pronto pago, cuotas mínimas,
+  y recargos a baldíos o a otros usos. `tax` es la tarifa de la ley para casa habitación
+  edificada.
+- **Transcripción verificada:** al extraer el texto las columnas se mezclan, así que cada
+  tabla se comprobó con su propia aritmética: la cuota fija de un tramo es la del
+  anterior más el ancho del tramo por su tasa
+  (`test_tablas_de_predial_cuadran_tramo_a_tramo`). Con `pdftotext -layout` la columna de
+  cuota fija de Querétaro salió desplazada un renglón; `-raw` la lee en orden.
+
+| Dónde | Ley (2026) | Forma | `tax` |
+|---|---|---|---|
+| 10 municipios de la ZMG | Leyes de ingresos municipales, Biblioteca Virtual del Congreso de Jalisco | Progresiva bimestral; Zapotlanejo, Juanacatlán y Acatlán, millar bimestral más cuota fija | 13.49 (Juanacatlán) a 19.45 (Ixtlahuacán); Guadalajara 15.24 |
+| Ciudad de México, 16 alcaldías | Código Fiscal, art. 130 (Gaceta Oficial del 19 de diciembre de 2025) | Progresiva bimestral, 16 rangos | 61.79 |
+| Estado de México, 125 municipios | Código Financiero, art. 109 (última reforma del 1 de octubre de 2026) | Progresiva anual, 13 rangos | 17.28 |
+| Nuevo León, 51 municipios | Ley de Hacienda para los Municipios, art. 21 bis-8 | 2 al millar anual | 20.00 |
+| Chihuahua, 67 municipios | Código Municipal, art. 149, fracción I | Progresiva anual, 5 rangos | 38.09 |
+| Querétaro | Ley de Ingresos, art. 14 | Progresiva anual, 25 rangos | 51.20 |
+| Tijuana | Ley de Ingresos, art. 4 | 4.29 al millar anual | 42.90 |
+| León | Ley de Ingresos, art. 5, fracción I | Progresiva anual, 12 tramos | 23.40 |
+| Mérida | Ley de Hacienda, art. 47 | Progresiva anual, 21 tramos | 18.90 |
+| Puebla | Ley de Ingresos, art. 4 | 1.6 al millar anual | 16.00 |
+| Gómez Palacio | Ley de Ingresos, art. 10 | 2 al millar anual | 20.00 |
+
+- **Erratas y lecturas:** Tlaquepaque escribe `10.410.87`; Ixtlahuacán empieza un tramo
+  en 820,936.01 tras uno que acaba en 820,933.00; Acatlán imprime "25%" en la columna
+  "al millar". León imprime 0.234 % en su primer tramo aunque la cuota fija del segundo
+  implica 0.243 % (la fracción II tiene el mismo desfase); se usa la impresa, que es la
+  que pide la fórmula de su ley, y la prueba de continuidad la salta.
+- **Jalisco, año:** las leyes de 2020 no aparecieron (el buscador del Congreso da error y
+  Wayback solo guardó la tabla de Guadalajara desde 2021, igual a la de 2026). Por eso
+  `tax_anio` es 2026 y no el año del censo.
+- **Lectura:** de 0.13 % a 0.62 % del valor al año. La CDMX y Querétaro cobran tres o cuatro
+  veces lo de Guadalajara en la tarifa, pero en la CDMX el programa anual de subsidios
+  baja mucho lo que paga la vivienda de valor bajo y medio, y eso no está aquí. Todo
+  queda muy debajo del 3.3 % típico del Boston de 1970.
+- **Faltan:** Torreón (su ley de ingresos 2026 no está en línea), Lerdo y Matamoros de La
+  Laguna, y los demás municipios de las metrópolis con ley municipal (Puebla-Tlaxcala,
+  Querétaro, León, Mérida, Tijuana): agregar sus filas al CSV.
 
 ## PTRATIO: alumnos por docente
 

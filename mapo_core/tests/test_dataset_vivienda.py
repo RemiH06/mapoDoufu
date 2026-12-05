@@ -3,6 +3,7 @@
 import math
 
 from mapo_core import dataset_vivienda as dv
+from mapo_core import predial
 
 
 def test_reservados_del_censo_quedan_vacios():
@@ -95,17 +96,50 @@ def test_chas_y_rad_desde_overpass(tmp_path):
 def test_tablas_de_predial_cuadran_tramo_a_tramo():
     # La cuota fija de cada tramo es la del anterior más su ancho por su tasa:
     # así se comprobó la transcripción de cada ley (docs/producto/dataset-vivienda.md).
-    for clave, t in dv.tablas_predial().items():
+    # León imprime 0.234 % en su primer tramo y su segundo arranca en una cuota que pide
+    # 0.243 %: se usa la tasa impresa, que es la que manda la fórmula de su ley.
+    errata = {("11020", 1552285.81)}
+    for clave, t in predial.tablas().items():
         for (li, cf, tasa), (li2, cf2, _) in zip(t["tramos"], t["tramos"][1:]):
+            if (clave, li2) in errata:
+                continue
             assert abs(cf + (li2 - li) * tasa - cf2) <= max(1.5, 0.002 * cf2), (clave, li2)
 
 
 def test_tax_de_guadalajara():
     # VF 1,000,000 cae en el tramo 776,142.91: (223,857.09 × 0.000254 + 197.15) × 6 = 1,524.06
-    tax = dv.tax_por_municipio("14", dv.tablas_predial())
-    assert tax["039"] == (15.24, 2026)
+    tablas = predial.tablas()
+    assert predial.tax(tablas, "14", "039") == (15.24, 2026)
     # Tasa al millar: 0.23 al millar más 38.40 por bimestre.
-    assert tax["124"][0] == round(6 * (1_000_000 * 0.00023 + 38.40) / 1_000_000 * 10_000, 2)
+    assert predial.tax(tablas, "14", "124")[0] == round(6 * (1_000_000 * 0.00023 + 38.40) / 1_000_000 * 10_000, 2)
+    # Un municipio de Jalisco sin tabla queda sin dato; no toma la de otro.
+    assert predial.tax(tablas, "14", "001") == (None, None)
+
+
+def test_tax_con_ley_estatal():
+    tablas = predial.tablas()
+    # Edomex, anual: rango 973,931, 1,656 + 26,069 × 0.002766 = 1,728.11.
+    assert predial.tax(tablas, "15", "106") == (17.28, 2026)
+    # CDMX, bimestral: rango 940,380.48, (942.60 + 59,619.52 × 0.0014625) × 6 = 6,178.76.
+    assert predial.tax(tablas, "09", "015") == (61.79, 2026)
+    # Nuevo León: 2 al millar anual.
+    assert predial.tax(tablas, "19", "039") == (20.0, 2026)
+    # Chihuahua (Juárez): rango 641,340, 2,015.64 + 358,660 × 0.005 = 3,808.94.
+    assert predial.tax(tablas, "08", "037") == (38.09, 2026)
+
+
+def test_tax_de_las_metropolis_con_ley_municipal():
+    tablas = predial.tablas()
+    # Querétaro: rango 969,335.09, 4,956.46 + 30,664.91 × 0.005334 = 5,120.03 al año.
+    assert predial.tax(tablas, "22", "014") == (51.2, 2026)
+    # Mérida: rango 800,000.01, 1,340.50 + 199,999.99 × 0.00275 = 1,890.50.
+    assert predial.tax(tablas, "31", "050") == (18.9, 2026)
+    # León, primer tramo con la tasa impresa: 1,000,000 × 0.00234.
+    assert predial.tax(tablas, "11", "020") == (23.4, 2026)
+    assert predial.tax(tablas, "21", "114") == (16.0, 2026)
+    assert predial.tax(tablas, "02", "004") == (42.9, 2026)
+    # Otro municipio de Puebla no toma la tabla de la capital.
+    assert predial.tax(tablas, "21", "119") == (None, None)
 
 
 def test_ptratio_publico_y_todas(tmp_path):

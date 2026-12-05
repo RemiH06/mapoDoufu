@@ -23,7 +23,7 @@ México y en qué orden. Lo que ya está hecho y cómo replicarlo a mano está e
 | OSM (agua, vías, parques, estaciones, amenidades) | Overpass por caja | Extracto de México de Geofabrik con fecha fija y `osmium` local: reproducible y sin depender del servidor público |
 | GHSL, NO2 (TROPOMI) | Por caja | Global: mosaicos de GHSL de México; rejilla de NO2 nacional a 0.05° |
 | Escuelas (SEP, PTRATIO) | `sep_cifras.py` por estado | Correrlo para los 32 |
-| Predial (TAX) | Tablas de 10 municipios de la ZMG | Una tabla por municipio desde su ley de ingresos (congreso de cada estado) |
+| Predial (TAX) | Desde el 2026-12-05: ZMG, CDMX, Edomex, Nuevo León y Chihuahua completos (ley estatal) y las capitales de 6 metrópolis más (`predial_tablas.csv`) | Torreón y los demás municipios de las metrópolis con ley municipal; el resto del país, municipio por municipio |
 | Valor catastral (MEDV) | GDL, Zapopan, Tonalá, Ixtlahuacán | El cuello de botella: ver abajo |
 
 ## Cuánto pesa el país (medido el 2026-11-17)
