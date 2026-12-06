@@ -258,8 +258,9 @@ defmodule MapoWeb.PerfilDocumentos do
   def vivienda(perfil, v),
     do: if(perfil["zona"]["entera"], do: cifra(round(v)), else: aprox(v))
 
-  defp superficie(km2) when km2 < 10, do: "#{cifra(km2 / 1, 2)} km²"
-  defp superficie(km2), do: "#{cifra(round(km2))} km²"
+  def superficie(nil), do: "sin dato"
+  def superficie(km2) when km2 < 10, do: "#{cifra(km2 / 1, 2)} km²"
+  def superficie(km2), do: "#{cifra(round(km2))} km²"
 
   def pct(nil), do: "sin dato"
   def pct(v) when v > 0 and v < 0.05, do: "<0.1 %"

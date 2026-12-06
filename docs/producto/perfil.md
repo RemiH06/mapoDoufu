@@ -183,3 +183,25 @@ Económicos, el IMSS, el SESNSP o EFIPEM. Un dibujo se calcula al vuelo con el m
 
 En Aerilate: una colonia 0.8 s, Guadalajara 1.7 s, la ZMG 5.6 s, Jalisco 21 s; los parecidos,
 menos de 1 s. En Pixilate: 0.25, 0.4, 1.4 y 6.6 s; los parecidos, 0.25 s o menos.
+
+## Ficha A4 (sesión 34)
+
+"Ficha A4", junto a "En el mapa", "Riesgos" y "Servicios", abre el diálogo de imprimir del
+navegador con el perfil en una hoja (o "Guardar como PDF"). No hay otra consulta: es el mismo
+perfil puesto en otra forma (`MapoWeb.PerfilFicha`), oculto en pantalla.
+
+- **Qué lleva:** nombre, municipios, fecha; personas, densidad, superficie y escolaridad; si
+  la zona es estimada, cuánto falla a ese tamaño; una tabla con dos o tres datos de cada
+  documento y de quién son (la misma frase que el documento: "De la zona", "De todo el
+  estado", "De Guadalajara entero, no de la zona"); lo que falta; las fuentes con su periodo
+  (las mismas citas de "Cómo citar", forma corta) y el enlace permanente del perfil.
+- **Lo que falta** se dice dos veces: "sin dato" en su renglón y en la lista "Lo que falta"
+  con su documento. Nunca un puntaje.
+- **Clima y ambiente** no va en una línea: cada apartado tiene su estación, su nivel y su
+  periodo, y resumirlos los mezclaría. La ficha remite al perfil completo.
+- **Imprimir:** `app.js` copia la ficha hasta arriba del `body` y la hoja de impresión
+  (`ficha.css`) oculta todo lo demás, en tinta negra sobre blanco aunque el tema sea oscuro;
+  al cerrar el diálogo, la copia se quita. Sin plano: un lienzo de MapLibre no se imprime
+  igual en todos los navegadores.
+- Validado con `scripts/capturas/ficha34.js` (Guadalajara, la colonia López Cotilla de
+  Tlaquepaque y la ZMG): una hoja A4 cada uno.

@@ -71,6 +71,26 @@ liveSocket.connect()
 const portada = document.getElementById("portada")
 if (portada) import("./portada").then(({iniciarPortada}) => iniciarPortada(portada))
 
+// Imprimir una sola pieza (la ficha A4 de /perfil): se copia hasta arriba del
+// body y la hoja de impresión oculta todo lo demás (perfil.css). Copiada, la
+// pieza no depende de dónde la ponga LiveView ni de lo que la rodee.
+window.addEventListener("mapo:imprimir", ({detail}) => {
+  const pieza = document.getElementById(detail?.id)
+  if (!pieza) return
+  const copia = Object.assign(document.createElement("div"), {id: "impresion"})
+  const clon = pieza.cloneNode(true)
+  clon.removeAttribute("id")
+  copia.append(clon)
+  document.body.append(copia)
+  document.body.classList.add("con-impresion")
+  const quitar = () => {
+    copia.remove()
+    document.body.classList.remove("con-impresion")
+  }
+  window.addEventListener("afterprint", quitar, {once: true})
+  window.print()
+})
+
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()
 // >> liveSocket.enableLatencySim(1000)  // enabled for duration of browser session

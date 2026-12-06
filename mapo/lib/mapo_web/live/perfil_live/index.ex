@@ -63,6 +63,7 @@ defmodule MapoWeb.PerfilLive.Index do
             <.link id="ir-mapa" navigate={ruta_en("/mapa", @zona)}>En el mapa</.link>
             <.link id="ir-riesgos" navigate={ruta_en("/riesgos", @zona)}>Riesgos</.link>
             <.link id="ir-servicios" navigate={ruta_en("/accesibilidad", @zona)}>Servicios</.link>
+            <MapoWeb.PerfilFicha.boton />
           </nav>
 
           <form :if={length(@equipos) > 1} id="equipo-form" phx-change="equipo" class="notas-de">
@@ -150,6 +151,7 @@ defmodule MapoWeb.PerfilLive.Index do
         nivel={nivel(@zona)}
         ruta={&ruta(%{zona: &1, filtro: nil})}
       />
+      <MapoWeb.PerfilFicha.ficha :if={@perfil} perfil={@perfil} />
     </Layouts.app>
     """
   end
