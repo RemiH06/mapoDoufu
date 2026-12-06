@@ -5,6 +5,10 @@ primeras: el entorno urbano 2020 por manzana, la traza y la mezcla por AGEB, y e
 dosel por manzana. Detalle en `../producto/caminabilidad.md` ("En Mapo") y
 `../fuentes/entorno-urbano.md`.
 
+Desplegada el 2026-12-06 (`002656b`) y cargada en producción ese día: 1,505,184 manzanas de
+entorno (67 s), 64,808 AGEB de traza (43,611 con mezcla, con el DENUE completo; 6 min) y
+429,739 manzanas de calor y dosel (3 s).
+
 ## Lo que se hizo
 
 - Tres tablas (`esquema/10_caminabilidad.sql`) con sus cargas (`entorno`, `caminabilidad`,
@@ -27,5 +31,8 @@ dosel por manzana. Detalle en `../producto/caminabilidad.md` ("En Mapo") y
 - Un trabajo largo lanzado por SSH moría al cerrar la sesión: va con `setsid nohup`.
 - En un `bash -s` por SSH, `docker compose exec -T` se come el resto del script desde la
   entrada; lleva `< /dev/null`.
+- El primer CI falló por una prueba que ya existía: la de limpieza de `Mapo.Limite` borraba
+  los contadores de la tabla común mientras otras pruebas corrían en paralelo, y el segundo
+  paso dejó entrar al sexto intento. Ahora limpia su propia tabla (`limpiar/2`).
 - La mezcla por sectores de Mapo sale más alta que la del estudio por sectores SCIAN; no es
   un error, cambian las categorías (queda escrito en el producto).
