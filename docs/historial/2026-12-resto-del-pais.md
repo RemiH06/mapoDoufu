@@ -132,3 +132,23 @@ en 4 GiB y el respaldo del 2026-12-04 pesó 1.8 GB.
 - **Verificación:** Guadalajara con rezago da 154 AGEB muy bajo, 265 bajo, 20 medio (74,250
   personas, el 5.4 % del perfil) y 3 sin dato; Iztapalapa trae los cinco grados; Juárez con
   marginación, 91 sin dato. Revisado en navegador en claro, oscuro y celular.
+
+## 8. Estaciones de transporte masivo del país (2026-12-05)
+
+- **Qué es:** el servicio "Estación de transporte masivo" de la accesibilidad, que era solo de
+  la ZMG, en seis estados (`../producto/accesibilidad.md`, "Transporte masivo"). Un archivo
+  del país (`transporte_masivo_mx.csv`, 965 puntos) que arma `transporte_masivo_mx.py`.
+- **Fuentes:** la CDMX desde sus GTFS, que ya estaban: los conteos de OSM no cuadraban (245
+  grupos de Metrobús contra 283 estaciones). Lo demás, de OSM, con una consulta por sistema,
+  porque cada red etiqueta distinto (la Ecovía como áreas, el Tuzobús con sus alimentadoras
+  bajo la misma red, RUTA con rutas comunes).
+- **Regla:** un sistema entra completo y cotejado o no entra. Quedaron fuera Mexibús, RUTA,
+  JuárezBús, SITT, Acabús, Optibús y ViveBús; Metrorrey sin sus líneas 4 y 6, que no abren.
+- **Código:** `destinos` ya no avisa por estaciones de otro estado, nombra solo las redes del
+  estado y si vienen de OSM o GTFS, y no junta andenes sin nombre. `accesibilidad_estados.sh`
+  pasa el archivo y acepta `SERVICIOS` y `MODOS`.
+- **Resultado:** a 15 minutos a pie, más lejos de una estación el 46.8 % de la gente de la
+  Ciudad de México, 67.5 % de Monterrey, 66.5 % de Pachuca y 85.9 % de Campeche.
+
+La sesión 33 queda cerrada. Lo que espera fuente (predial de Torreón, Lerdo, Matamoros y
+municipios que no son capital, valor catastral, los sistemas de fuera) sigue en `steps.md`.

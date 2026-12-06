@@ -16,7 +16,7 @@ servicio va por separado, con su grupo de población, su fuente y su método.
 | Hospital público | CLUES: hospitalización de las instituciones anteriores, IMSS e ISSSTE | Personas | pie, auto |
 | Preescolar, primaria, secundaria y bachillerato públicos | Catálogo de Centros de Trabajo de la SEP: escuelas y planteles públicos de cada nivel (`../fuentes/sep.md`) | Personas de 3 a 5, 6 a 11, 12 a 14 y 15 a 17 años | pie, auto |
 | Supermercado | DENUE: "Comercio al por menor en supermercados" | Personas | pie, auto |
-| Estación de transporte masivo | OSM: Mi Tren y Mi Macro (`transporte_masivo_zmg.csv`, de `scripts/vivienda/transporte_masivo.py`) | Personas | solo a pie |
+| Estación de transporte masivo | GTFS de la CDMX y OSM, en 13 sistemas de 6 estados (`transporte_masivo_mx.csv`; ver "Transporte masivo") | Personas | solo a pie |
 | Parada de transporte público | GTFS: toda parada con rutas (sesión 27, `transporte.md`) | Personas | solo a pie; solo municipios con GTFS |
 | Parada con paso cada 15 minutos o menos | GTFS: alguna ruta pasa 8 veces o más de 7 a 9 de un día hábil | Personas | solo a pie; solo municipios con GTFS |
 
@@ -149,10 +149,45 @@ para recalcular sin rehacerlos: 17 GB, de 121 MB (Aguascalientes) a 1.4 GB (Pueb
 
 - Lugares sin ruta a pie: a lo más 2.9 % (Quintana Roo, las islas); en auto, 0.3 %.
 - Las paradas como servicio se calculan en los 11 estados con paradas de un GTFS.
-- La estación de transporte masivo sigue siendo solo de la ZMG (`--estaciones`); en los
-  demás estados la pantalla dice que no se calcula.
+- La estación de transporte masivo se calcula en los seis estados con un sistema que entra
+  (abajo); en los demás la pantalla dice que no se calcula.
 - Juárez, 15 minutos a pie: 85.3 % de la gente con ruta vive más lejos de un centro de
   salud (1,289,689 de 1,512,389).
+
+## Transporte masivo
+
+`scripts/vivienda/transporte_masivo_mx.py` arma `mapo_core/data/osm/transporte_masivo_mx.csv`
+(en el servidor, `~/srv/mapo-crudos/osm/`) con solo biblioteca estándar. Es un archivo del
+país: cada estado toma las estaciones que caen en él, sin aviso por las de otro.
+`accesibilidad_estados.sh` lo pasa solo (`SERVICIOS=transporte_masivo MODOS=pie` para
+recalcular nada más eso).
+
+Un sistema entra completo y con su conteo cotejado contra uno publicado, o no entra: uno a
+medias haría parecer lejos a quien vive junto a una estación que falta. Riel, cable y
+autobús con carril confinado y estaciones; no las rutas alimentadoras ni el trolebús.
+
+| Sistema | De dónde | Estaciones |
+|---|---|---|
+| Metro, Tren Ligero, Cablebús y Suburbano (CDMX) | GTFS de SEMOVI, paradas de las rutas de cada agencia | 195, 18, 19 y 7, como las oficiales |
+| Metrobús | GTFS de Metrobús | 380 andenes por sentido; 283 estaciones oficiales |
+| El Insurgente | Su GTFS | 7 por sentido |
+| Suburbano, ramal al AIFA (abierto el 2026-04-26) | OSM, red "Ferrocarril Felipe Ángeles" | 7 |
+| Mexicable | OSM, estaciones de las líneas 1 y 2 (la "Línea 3" de OSM no opera) | 7 y 7 |
+| Metrorrey | OSM, paradas de las relaciones de las líneas 1 a 3 | 41 (las líneas 4 y 6 no abren antes de 2027) |
+| Ecovía (Monterrey) | OSM, estaciones | 39 (39 o 40 según la fuente) |
+| Tuzobús (Pachuca) | OSM, paradas de las relaciones troncales | 32 |
+| Tren Ligero de Campeche | OSM, andenes | 14 |
+| Mi Tren y Mi Macro (ZMG) | Las filas de `transporte_masivo_zmg.csv` | Las de siempre |
+
+Fuera, revisado el 2026-12-05: Mexibús (OSM trae 97 de unas 160 estaciones, casi nada de
+las líneas 3 y 4), RUTA de Puebla (OSM incompleto y con rutas comunes bajo la misma red),
+JuárezBús (sin conteo publicado contra qué cotejar), SITT y Acabús (OSM no cuadra y su
+operación es irregular), Optibús y ViveBús (OSM casi vacío).
+
+A pie, 15 minutos, gente que vive más lejos de una estación: Ciudad de México 46.8 %
+(4,312,325 de 9,209,808), Monterrey 67.5 %, Pachuca 66.5 %, Campeche 85.9 %, Guadalajara
+45.4 % (igual que antes). Cada estado tardó de 1 a 6 s. En Campeche 398 localidades quedan
+sin ruta: están a más de 140 km en línea recta, como pasa con el supermercado.
 
 ## Costo
 
@@ -165,8 +200,8 @@ México), más de los 16 GB del WSL de Pixilate: por estado sí cabe, nacional n
 
 ## Pendiente
 
-- Estaciones de transporte masivo fuera de la ZMG (Metro y Metrobús de la Ciudad de
-  México, Metrorrey, Tren Ligero de Puebla...): hace falta su archivo como el de la ZMG.
+- Los sistemas de transporte masivo que quedaron fuera, cuando OSM o un GTFS los traiga
+  completos; las líneas 4 y 6 de Metrorrey cuando abran.
 - Transporte: las paradas del GTFS ya entran (sesión 27, `transporte.md`), solo donde
   hay GTFS; las de OSM no, porque OSM no dice si la ruta opera.
 - Destinos de otro estado: hoy solo cuentan los del mismo estado; en las orillas el

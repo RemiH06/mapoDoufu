@@ -330,7 +330,7 @@ Para recalcular la accesibilidad (`producto/accesibilidad.md`):
 C="docker compose -p mapo-prod -f docker-compose.yml -f docker-compose.prod.yml"
 $C run --rm -v "$HOME/srv/mapo-crudos/clues:/crudos:ro" mapo_core   python -m mapo_core.cli clues /crudos/ESTABLECIMIENTO_SALUD_202610.xlsx
 $C --profile calculo up -d osrm_pie
-$C run --rm -v "$HOME/srv/mapo-crudos/osm:/osm:ro" mapo_core   python -u -m mapo_core.cli accesibilidad --estado 14 --estaciones /osm/transporte_masivo_zmg.csv
+$C run --rm -v "$HOME/srv/mapo-crudos/osm:/osm:ro" mapo_core   python -u -m mapo_core.cli accesibilidad --estado 14 --estaciones /osm/transporte_masivo_mx.csv
 $C --profile calculo stop osrm_pie && $C --profile calculo rm -f osrm_pie
 ```
 
@@ -339,7 +339,11 @@ Así quedó en `~/srv/calcular-accesibilidad.sh` (trabajo `mapo-accesibilidad` d
 
 ```bash
 bash scripts/osrm/accesibilidad_estados.sh 01 02 03   # una hora los 30 que no son Jalisco
+SERVICIOS=transporte_masivo MODOS=pie bash scripts/osrm/accesibilidad_estados.sh 09 15 19 13 04
 ```
+
+El archivo de estaciones del país (`producto/accesibilidad.md`, "Transporte masivo") va en
+`~/srv/mapo-crudos/osm/transporte_masivo_mx.csv`; el script lo monta solo.
 
 Transporte público (`fuentes/gtfs.md`): los GTFS se bajan desde el contenedor (necesita la
 red `default`) a `~/srv/mapo-crudos/transporte/`, donde también queda el OPL de OSM. Las
