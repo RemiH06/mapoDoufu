@@ -139,8 +139,8 @@ async def lugares(pool: AsyncConnectionPool, cve_ent: str) -> list[dict]:
 
 async def destinos(pool: AsyncConnectionPool, cve_ent: str, s: Servicio,
                    estaciones: Path | None = None) -> tuple[list[dict], str, list[str]]:
-    """(destinos, fuente con fecha, avisos). Un destino fuera de su lugar (del estado;
-    en el CLUES, de su municipio) se descarta y se dice: es una coordenada mal capturada."""
+    """(destinos, fuente con fecha, avisos). Un destino fuera de su lugar (del estado; en el CLUES, de su
+    municipio) es una coordenada mal capturada: se descarta y se dice. Las estaciones son del país."""
     avisos: list[str] = []
     async with pool.connection() as conn:
         cur = conn.cursor(row_factory=dict_row)
@@ -206,13 +206,13 @@ async def destinos(pool: AsyncConnectionPool, cve_ent: str, s: Servicio,
                    FROM unnest(%(lon)s::float8[], %(lat)s::float8[]) AS x(lon, lat), entidades e
                    WHERE e.cve_ent = %(e)s""",
                 {"e": cve_ent, "lon": [float(r["lon"]) for r in crudas], "lat": [float(r["lat"]) for r in crudas]})
-            dentro = [r["dentro"] for r in await cur.fetchall()]
-            filas = [{"id": f"{r['red']}|{r['nombre']}", "nombre": f"{r['nombre']} ({r['red']})",
-                      "lat": float(r["lat"]), "lon": float(r["lon"]), "dentro": d}
-                     for r, d in zip(crudas, dentro)]
+            crudas = [r for r, f in zip(crudas, await cur.fetchall()) if f["dentro"]]
+            filas = [{"id": f"{r['red']}|{r['nombre'] or r['lat'] + ',' + r['lon']}", "dentro": True,
+                      "nombre": f"{r['nombre']} ({r['red']})", "lat": float(r["lat"]), "lon": float(r["lon"])}
+                     for r in crudas]
             fecha = datetime.date.fromtimestamp(estaciones.stat().st_mtime).isoformat()
-            redes = sorted({r["red"] for r in crudas})
-            fuente = f"OpenStreetMap ({estaciones.name}, {fecha}): {', '.join(redes)}"
+            de = " y ".join(sorted({"GTFS" if r["origen"] == "gtfs" else "OpenStreetMap" for r in crudas}))
+            fuente = f"{de} ({estaciones.name}, {fecha}): {', '.join(sorted({r['red'] for r in crudas}))}"
     fuera = [f for f in filas if not f["dentro"]]
     if fuera:
         avisos.append(f"{len(fuera)} con la coordenada fuera de su lugar, descartados: "

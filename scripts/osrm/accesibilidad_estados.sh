@@ -8,6 +8,10 @@
 #   MAPO_DIR       clon de producción (~/srv/mapo)
 #   PIE_ESTADOS    carpeta con un grafo por estado (~/srv/mapo-osrm-pie-estados)
 #   PIE_PBF        pbf de México ya bajado (~/srv/mapo-osrm-pie/mexico-261120.osm.pbf)
+#   ESTACIONES     estaciones de transporte masivo del país
+#                  (~/srv/mapo-crudos/osm/transporte_masivo_mx.csv, de transporte_masivo_mx.py)
+#   SERVICIOS      solo esos servicios, separados por espacio (todos si no se dice)
+#   MODOS          solo esos modos (pie, auto; los dos si no se dice)
 # Un estado que falla se anota y se sigue con el siguiente; el código final dice si hubo
 # alguno. Volver a correrlo reusa los grafos ya hechos.
 set -uo pipefail
@@ -16,6 +20,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 MAPO_DIR="${MAPO_DIR:-$HOME/srv/mapo}"
 PIE_ESTADOS="${PIE_ESTADOS:-$HOME/srv/mapo-osrm-pie-estados}"
 PIE_PBF="${PIE_PBF:-$HOME/srv/mapo-osrm-pie/mexico-261120.osm.pbf}"
+ESTACIONES="${ESTACIONES:-$HOME/srv/mapo-crudos/osm/transporte_masivo_mx.csv}"
 C="docker compose -p mapo-prod -f $MAPO_DIR/docker-compose.yml -f $MAPO_DIR/docker-compose.prod.yml"
 fallos=()
 
@@ -49,7 +54,8 @@ for e in "$@"; do
   rm -f "$dir/$(basename "$PIE_PBF")"
   MAPO_OSRM_PIE_DATOS="$dir" $C --profile calculo up -d osrm_pie </dev/null
   if listo; then
-    $C run --rm -T mapo_core python -u -m mapo_core.cli accesibilidad --estado "$e" </dev/null || fallos+=("$e:calculo")
+    # shellcheck disable=SC2086  # SERVICIOS y MODOS son listas
+    $C run --rm -T -v "$(dirname "$ESTACIONES"):/osm:ro" mapo_core python -u -m mapo_core.cli accesibilidad       --estado "$e" --estaciones "/osm/$(basename "$ESTACIONES")" ${SERVICIOS:+--servicios $SERVICIOS}       ${MODOS:+--modos $MODOS} </dev/null || fallos+=("$e:calculo")
   else
     fallos+=("$e:osrm_pie")
   fi

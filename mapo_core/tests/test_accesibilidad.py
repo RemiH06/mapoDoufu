@@ -236,6 +236,24 @@ async def test_clues_descarta_coordenadas_fuera_de_su_municipio_salvo_por_nombre
     assert [d["id"] for d in imss] == ["JCIMS82"]
 
 
+@pytest.mark.asyncio
+async def test_estaciones_del_pais_solo_las_del_estado_sin_aviso(conn, pool_de_una_conexion, tmp_path):
+    await _estado(conn)
+    archivo = tmp_path / "transporte_masivo_mx.csv"
+    archivo.write_text(
+        "red,nombre,lon,lat,origen\n"
+        "Mi Tren,Juárez,1.0,1.0,estacion\n"
+        "Mi Tren,Juárez,1.0001,1.0,anden\n"  # el mismo nombre: una sola
+        "Tuzobús,,2.0,2.0,anden\n"
+        "Tuzobús,,2.5,2.0,anden\n"  # sin nombre: cada una la suya
+        "STC Metro,Zócalo,-99.13,19.43,gtfs\n",  # de otro estado: ni destino ni aviso
+        encoding="utf-8")
+    dest, fuente, avisos = await acc.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["transporte_masivo"], archivo)
+    assert sorted(d["id"] for d in dest) == ["Mi Tren|Juárez", "Tuzobús|2.0,2.0", "Tuzobús|2.0,2.5"]
+    assert avisos == []
+    assert fuente.startswith("OpenStreetMap (transporte_masivo_mx.csv,") and fuente.endswith("): Mi Tren, Tuzobús")
+
+
 async def _paradas(conn):
     """Un GTFS con dos paradas en Zapopan, en el mismo punto (como los feeds que dan
     una por ruta), una frecuente y otra no, y una de un feed de frecuencia de relleno."""
