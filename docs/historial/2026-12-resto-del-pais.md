@@ -114,3 +114,21 @@ en 4 GiB y el respaldo del 2026-12-04 pesó 1.8 GB.
 - **Resultado:** por cada $10,000 de una casa de $1,000,000, de 13.49 al año en Juanacatlán a
   61.79 en la CDMX. Sin subsidios ni estímulos: los de la CDMX y el de Tijuana (2.46 en vez
   de 4.29 al millar en 2025) bajan mucho lo que de verdad se paga.
+
+## 7. Rezago social y marginación en `/mapa` (2026-12-05)
+
+- **Qué es:** el acetato "Rezago y marginación": el grado de 2020 de cada AGEB urbana, de
+  CONEVAL o de CONAPO, uno a la vez (`../producto/escalas.md`, "Grados"). La ruta
+  `/grados/ageb` de `mapo_core` (`grados.py`) da las AGEB de la zona con su grado del 1 al
+  5; la que la fuente no publica trae `null`, nunca "muy bajo".
+- **Pintura:** cinco clases fijas con la escala de siempre (`Escala.construir`, cortes
+  manuales 1 a 4, naranja-rojo), así que el plano la pinta con el mismo código que la
+  coropleta. La leyenda cuenta AGEB y gente por grado y las que no tienen dato.
+- **Cita y enlace:** CONEVAL (`rezago`) o CONAPO (`imu`, nueva en el catálogo); `grado=` en
+  la URL. La marginación entra a las fuentes citables y a la ayuda de Configuración.
+- **Tamaño:** `mapa_tecnico.js` bajó de 871 a 829 líneas (los márgenes del plano pasaron a
+  `margen_plano.js`); `cita.ex` de 504 a 477 (los `anio: nil` sobraban); la plantilla de
+  `/mapa` de 202 a 188 (los botones de orden son un componente).
+- **Verificación:** Guadalajara con rezago da 154 AGEB muy bajo, 265 bajo, 20 medio (74,250
+  personas, el 5.4 % del perfil) y 3 sin dato; Iztapalapa trae los cinco grados; Juárez con
+  marginación, 91 sin dato. Revisado en navegador en claro, oscuro y celular.

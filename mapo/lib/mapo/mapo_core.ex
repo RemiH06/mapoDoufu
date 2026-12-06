@@ -84,6 +84,13 @@ defmodule Mapo.MapoCore do
   end
 
   @doc """
+  El grado de rezago social (`"rezago"`, CONEVAL) o de marginación urbana
+  (`"marginacion"`, CONAPO) de cada AGEB de una zona: `grado` y, de 1 a 5,
+  `valor_choropleth` (`nil` donde la fuente no lo publica).
+  """
+  def grados_agebs(fuente, zona), do: get("/grados/ageb", fuente: fuente, zona: zona)
+
+  @doc """
   Diagrama de Voronoi de los negocios de DENUE de una zona (clave de la zona
   común, docs/producto/zona.md), opcionalmente filtrados por `clase_actividad`,
   recortado a la zona. Los negocios cercanos de fuera también compiten: sus

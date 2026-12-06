@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field
 
-from mapo_core import consultas, datos_propios
+from mapo_core import consultas, datos_propios, grados
 from mapo_core.consultas import INDICADORES_CHOROPLETH, dibujo
 from mapo_core.consultas import TOLERANCIA_SIMPLIFICACION as _TOLERANCIA_SIMPLIFICACION
 from mapo_core.consultas import feature as _feature
@@ -133,3 +133,15 @@ async def censo_choropleth(
     else:
         features = await consultas.coropleta(pool, indicador, None, None, zona=zona_de(zona), extras=extra)
     return {"type": "FeatureCollection", "features": features}
+
+
+@router.get("/grados/ageb")
+async def grados_ageb(
+    fuente: Literal["rezago", "marginacion"],
+    zona: str = Query(max_length=6_000),
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """El grado de rezago social (CONEVAL) o de marginación urbana (CONAPO) de cada AGEB
+    de la zona, de 1 (muy bajo) a 5 (muy alto) en `valor_choropleth`; `null` donde la
+    fuente no lo publica."""
+    return {"type": "FeatureCollection", "features": await grados.agebs(pool, fuente, zona_de(zona))}

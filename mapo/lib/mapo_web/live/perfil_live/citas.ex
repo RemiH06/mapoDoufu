@@ -9,15 +9,6 @@ defmodule MapoWeb.PerfilLive.Citas do
   alias MapoWeb.Cita
   alias MapoWeb.Cifras
 
-  # La liga es la del archivo que se bajó (scripts/crudos-ambientales.tsv).
-  @imu %{
-    clave: "conapo_imu",
-    autor: "CONAPO",
-    autor_largo: "Consejo Nacional de Población",
-    titulo: "Índice de marginación urbana 2020",
-    url: "https://conapo.segob.gob.mx/work/models/CONAPO/Datos_Abiertos/Marginacion/IMU_2020.zip"
-  }
-
   @trimestres %{
     "trim1" => "primer trimestre",
     "trim2" => "segundo trimestre",
@@ -40,7 +31,7 @@ defmodule MapoWeb.PerfilLive.Citas do
   end
 
   defp fuentes(p, "demografia") do
-    [{"censo", "2020"}] ++ si(p["rezago_social"], {"rezago", "2020"}) ++ si(p["marginacion"], {@imu, "2020"})
+    [{"censo", "2020"}] ++ si(p["rezago_social"], {"rezago", "2020"}) ++ si(p["marginacion"], {"imu", "2020"})
   end
 
   defp fuentes(p, "vivienda") do

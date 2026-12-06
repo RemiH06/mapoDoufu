@@ -34,6 +34,12 @@ baja, 31.8 % media y 0.8 % (10,432 personas en 4 AGEB) alta. Con el rezago socia
 CONEVAL, el mismo municipio da 5.4 % en grado medio y ninguna AGEB alta: miden cosas
 parecidas con indicadores distintos, y por eso van por separado.
 
+## En `/mapa`
+
+El acetato "Rezago y marginación" pinta el grado de CONAPO de cada AGEB de la zona en cinco
+clases fijas (`../producto/escalas.md`, "Grados"); `grado=marginacion` en el enlace. Juárez
+(Chihuahua): 129 AGEB muy bajo, 175 bajo, 226 medio, 31 alto, 18 muy alto y 91 sin dato.
+
 ## Límites
 
 - Solo AGEB urbanas: la gente del campo no entra.

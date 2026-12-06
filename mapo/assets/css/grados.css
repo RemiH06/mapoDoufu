@@ -1,0 +1,20 @@
+/* Acetato "Rezago y marginación" de /mapa (MapoWeb.MapaLive.Grados): la muestra
+   de cada grado con el color del plano; en oscuro la paleta va al revés, como
+   en el plano (más es más claro). */
+
+@layer components {
+  .muestra-grado {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--line);
+    background: var(--c);
+  }
+  [data-theme="dark"] .muestra-grado {
+    background: var(--c-osc);
+  }
+  .muestra-grado.sin-dato {
+    background: transparent;
+    border-style: dashed;
+  }
+}

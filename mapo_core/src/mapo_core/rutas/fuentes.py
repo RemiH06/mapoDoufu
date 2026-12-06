@@ -25,6 +25,7 @@ TABLAS_CITABLES = {
     "ce2024": ("fuente_ce2024_municipal", True),
     "efipem": ("fuente_efipem_municipal", True),
     "rezago": ("fuente_rezago_social_ageb", True),
+    "marginacion": ("fuente_marginacion_ageb", True),
     "cngmd": ("fuente_cngmd_planeacion", True),
     "cngmd_gobierno": ("fuente_cngmd_gobierno", True),
 }

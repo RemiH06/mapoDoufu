@@ -63,7 +63,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [ciclones.md](fuentes/ciclones.md): trayectorias de los ciclones del Atlántico y del Pacífico (HURDAT2 de NOAA) cada 6 horas, con categoría y toque en tierra.
 - [inegi-tematico.md](fuentes/inegi-tematico.md): climas (Köppen-García, humedad del suelo, isotermas, isoyetas) y fisiografía (provincias, subprovincias, topoformas) de INEGI a 1:1 000 000.
 - [sina.md](fuentes/sina.md): tablas del SINA de Conagua bajadas a mano: agua renovable, grado de presión, disponibilidad por cuenca, riego, precipitación por región, cloración por municipio y emergencias hidroecológicas.
-- [marginacion-urbana.md](fuentes/marginacion-urbana.md): índice y grado de marginación urbana 2020 de CONAPO por AGEB, en la cédula de `/perfil` junto al rezago social.
+- [marginacion-urbana.md](fuentes/marginacion-urbana.md): índice y grado de marginación urbana 2020 de CONAPO por AGEB, en la cédula de `/perfil` junto al rezago social y como acetato de `/mapa`.
 - [inegi-climas.md](fuentes/inegi-climas.md): normales de Climas 1902-2011 de INEGI (rásters a 250 m, resumidos por estado y municipio) e índices de extremos climáticos de 1,494 estaciones del SMN con su tendencia.
 - [era5.md](fuentes/era5.md): temperatura, lluvia y viento de ERA5 (Copernicus) por estado y municipio, mes a mes desde 1995 y por hora del día, con su sesgo medido contra el SINA.
 - [sinaica.md](fuentes/sinaica.md): calidad del aire de las estaciones de SINAICA, datos horarios crudos resumidos por día, con su unidad y sin índice; cómo se bajan sin descarga masiva.
@@ -74,7 +74,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [gtfs.md](fuentes/gtfs.md): los 17 GTFS abiertos de México (dónde se buscaron, productor y licencia de cada uno), cómo se cuenta la frecuencia en hora pico, la frecuencia de relleno, y las rutas de OSM de todo el país como respaldo.
 - [censos-economicos.md](fuentes/censos-economicos.md): Censos Económicos 2024 por municipio y sector (unidades, personal, remuneraciones, ingresos, valor agregado de 2023), validados contra la monografía de INEGI.
 - [efipem.md](fuentes/efipem.md): finanzas públicas municipales de INEGI, ingresos y egresos por capítulo y predial, 2019 a 2023.
-- [rezago-social.md](fuentes/rezago-social.md): Grado de Rezago Social por AGEB urbana 2020 de CONEVAL, validado contra su comunicado.
+- [rezago-social.md](fuentes/rezago-social.md): Grado de Rezago Social por AGEB urbana 2020 de CONEVAL, validado contra su comunicado; en `/perfil` y como acetato de `/mapa`.
 - [cngmd.md](fuentes/cngmd.md): Censo Nacional de Gobiernos Municipales 2025: instrumentos de planeación territorial, catastro y predial y protección civil de cada municipio, validados contra los tabulados.
 - [zonas.md](fuentes/zonas.md): Metrópolis de México 2020, las colonias de CONAPO y los polígonos de CP de SEPOMEX; por qué el CP de CONAPO no sirve, medido contra DENUE.
 - [casetas.md](fuentes/casetas.md): tarifas vigentes de CAPUFE (del PDF oficial) y casetas de OSM, cómo se emparejan y cuándo una ruta cruza una.

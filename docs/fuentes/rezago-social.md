@@ -16,17 +16,14 @@ cédula censal: AGEB y personas en cada grado.
   indicadores quedan `null`, y su población a veces también; el perfil no la cuenta como
   cero.
 - **No es un puntaje de Mapo** ni una medición de pobreza (no usa ingreso): es el grado de
-  CONEVAL con su método, y el perfil lo dice. Junto a la marginación de CONAPO, cuando entre
-  a Mapo, irá aparte.
+  CONEVAL con su método, y el perfil lo dice. La marginación urbana de CONAPO va aparte
+  (`marginacion-urbana.md`).
+- **En `/mapa`:** el acetato "Rezago y marginación" pinta el grado de cada AGEB en cinco
+  clases fijas, con su leyenda (`../producto/escalas.md`, "Grados"); `grado=rezago` en el
+  enlace.
 
 ## Validación
 
 Contra el comunicado 07 de CONEVAL (2022-07-26): 61,430 AGEB urbanas; 3,947 con grado muy
 alto y 10,264 alto; 14.3 % muy bajo (8,769). Benito Juárez (Ciudad de México): sus 102
 AGEB en muy bajo, con 434,153 personas. Todo igual a lo cargado.
-
-## Pendiente
-
-- Como capa en `/mapa` (grado por AGEB): hoy el acetato del censo es solo de variables del
-  censo, con su cita; el grado necesita su propia leyenda de cinco clases.
-- La marginación de CONAPO por AGEB (ya usada en la comparación de ciudades) en Mapo.

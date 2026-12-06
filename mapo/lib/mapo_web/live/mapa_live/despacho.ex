@@ -10,6 +10,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias Mapo.Limite
   alias MapoWeb.MapaLive.Coloreado
   alias MapoWeb.MapaLive.Coropleta
+  alias MapoWeb.MapaLive.Grados
   alias MapoWeb.MapaLive.Isocronas
   alias MapoWeb.MapaLive.Meta
   alias MapoWeb.MapaLive.Propios
@@ -22,6 +23,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   @por_modulo [
     {Coloreado, ~w(mostrar_coloreado quitar_coloreado)},
     {Coropleta, ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)},
+    {Grados, ~w(mostrar_grados quitar_grados)},
     {Isocronas, ~w(agregar_isocrona cancelar_isocrona quitar_isocrona)},
     {Meta, ~w(meta_cambiar meta_calcular meta_punto meta_criterio meta_resaltar quitar_meta)},
     {Propios, ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)},
@@ -83,6 +85,36 @@ defmodule MapoWeb.MapaLive.Despacho do
     <.link :if={not @cuenta?} navigate={~p"/users/log-in"} class="enlace">
       Entra para descargar
     </.link>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :orden, :list, required: true
+
+  @doc "Subir o bajar un acetato puesto en la pila."
+  def orden(assigns) do
+    ~H"""
+    <div class="cinta-orden">
+      <button
+        type="button"
+        phx-click="mover"
+        phx-value-capa={@id}
+        phx-value-hacia="arriba"
+        disabled={hd(@orden) == @id}
+      >
+        Más arriba
+      </button>
+
+      <button
+        type="button"
+        phx-click="mover"
+        phx-value-capa={@id}
+        phx-value-hacia="abajo"
+        disabled={List.last(@orden) == @id}
+      >
+        Más abajo
+      </button>
+    </div>
     """
   end
 end

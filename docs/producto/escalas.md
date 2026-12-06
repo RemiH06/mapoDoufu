@@ -121,6 +121,23 @@ valores de cada AGEB y manda solo los cortes y los colores nuevos (`escala_corop
 `escala_vivienda`). Lo que se lee (indicador, lectura, segundo indicador) se aplica
 con "Actualizar".
 
+## Grados (rezago y marginación)
+
+El acetato "Rezago y marginación" de `/mapa` pinta el grado de 2020 de cada AGEB urbana de
+la zona: el de rezago social de CONEVAL o el de marginación urbana de CONAPO, uno a la vez
+(`../fuentes/rezago-social.md`, `../fuentes/marginacion-urbana.md`). Es un grado, no un
+número, así que no lleva escala que se elija:
+
+- **Cinco clases fijas,** una por grado (muy bajo a muy alto), en naranja-rojo: el mismo
+  color dice el mismo grado en cualquier zona del país. Con el tema oscuro la paleta se
+  voltea como en las demás capas.
+- **Leyenda:** por grado, cuántas AGEB y cuánta gente publica la fuente. Un grado cuya
+  población está reservada en todas sus AGEB sale sin personas, no con cero.
+- **Sin dato:** la AGEB que la fuente no publica queda sin color y se cuenta aparte; nunca
+  entra en "muy bajo".
+- **No se juntan:** CONEVAL y CONAPO miden con indicadores distintos; la cinta lo dice.
+- **Ficha:** al tocar una AGEB, su clave, el grado y la gente.
+
 ## Confianza como transparencia (vivienda)
 
 - **Intercensal:** cada municipio trae su coeficiente de variación. Menor a 15 %, la

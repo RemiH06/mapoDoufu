@@ -26,6 +26,7 @@ defmodule MapoWeb.ConfigLive.Ayuda do
     {"shf", "Índice de precios de la vivienda (SHF)", "fuentes/shf.md"},
     {"precio", "Precio de vivienda estimado por AGEB (Mapo)", "producto/precio-estimado.md"},
     {"rezago", "Rezago social por AGEB 2020 (CONEVAL)", "fuentes/rezago-social.md"},
+    {"marginacion", "Marginación urbana por AGEB 2020 (CONAPO)", "fuentes/marginacion-urbana.md"},
     {"efipem", "Finanzas públicas municipales (INEGI)", "fuentes/efipem.md"},
     {"cngmd", "Censo Nacional de Gobiernos Municipales 2025 (INEGI)", "fuentes/cngmd.md"}
   ]
@@ -35,7 +36,7 @@ defmodule MapoWeb.ConfigLive.Ayuda do
 
   @doc """
   `[{nombre, enlace al documento, fecha o nil}]`, con `carga` = la función que
-  pregunta la fecha de una tabla (MapoCore.carga/1). Las 13 a la vez.
+  pregunta la fecha de una tabla (MapoCore.carga/1). Las 14 a la vez.
   """
   def cargar_cortes(carga) do
     @fuentes

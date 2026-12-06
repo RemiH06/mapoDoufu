@@ -1,11 +1,12 @@
 import {localeCifras} from "./preferencias"
-import {crearPlano, alListo, clics, css, oscuro, escapar, fuente, quitar, indexar, bordes, recuadroDePuntos, relleno, ficha} from "./plano"
+import {crearPlano, alListo, clics, css, oscuro, escapar, fuente, quitar, indexar, bordes, recuadroDePuntos, ficha} from "./plano"
 import {Marcas} from "./marcas"
 import {ESTADOS_BBOX} from "./estados_bbox"
 import {conZona} from "./zona_plano"
 import {cargarPeligros, pintarPeligro, textoPeligro, esPuntos} from "./peligros"
 import {pintarServicio} from "./servicios_capa"
 import {prepararHoja} from "./hoja"
+import {margenMesa, margenPapeles} from "./margen_plano"
 
 // La url viene del archivo de alguien: solo se vuelve liga si es http(s).
 const valorFicha = (columna, valor) =>
@@ -47,7 +48,7 @@ const valorPrecio = ({fuente, valor, rango_bajo, rango_alto, anio_tabla, cobertu
 // /buscador usa este mismo hook: le manda las mismas capas, mas "puntos"
 // (un punto por negocio) y "pedir_ubicacion" para el punto de partida.
 
-const ENFOQUE = {propios: "consumo", puntos: "comercio", zonas: "comercio", focos: "comercio", coropleta: "demografia", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
+const ENFOQUE = {propios: "consumo", puntos: "comercio", zonas: "comercio", focos: "comercio", coropleta: "demografia", grados: "demografia", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
 // Opacidad de la pelicula por clase: mas valor, mas tinta (sin escala del servidor).
 const TINTA_QUINTIL = [0.12, 0.26, 0.42, 0.6, 0.8]
 // Con una paleta, cada clase lleva su color y todas la misma opacidad.
@@ -73,12 +74,6 @@ const tinta = nombre => css(nombre)
 function clase(valor, cortes) {
   if (valor === null || valor === undefined) return -1
   return cortes.filter(c => valor > c).length
-}
-
-// Caja en pantalla de un papel encima del plano, o null si no se ve.
-const caja = sel => {
-  const r = document.querySelector(sel)?.getBoundingClientRect()
-  return r && r.width > 0 ? r : null
 }
 
 const porClase = (valores, otro = 0, prop = "k") => ["match", ["get", prop], ...valores.flatMap((v, k) => [k, v]), otro]
@@ -140,6 +135,7 @@ export const MapaTecnico = {
     this.handleEvent("escala_coropleta", cuando(estilo => this._reescalar("coropleta", estilo)))
     this.handleEvent("escala_vivienda", cuando(estilo => this._reescalar("vivienda", estilo)))
     this.handleEvent("escala_servicios", cuando(estilo => this._reescalar("servicios", estilo)))
+    this.handleEvent("capa_grados", cuando(datos => this._recibir("grados", datos)))
     this.handleEvent("capa_voronoi", cuando(datos => this._recibir("voronoi", datos)))
     this.handleEvent("capa_vivienda", cuando(datos => this._recibir("vivienda", datos)))
     this.handleEvent("capa_coloreado", cuando(datos => this._recibir("coloreado", datos)))
@@ -287,60 +283,9 @@ export const MapaTecnico = {
     }
   },
 
-  // /buscador (data-margen) trae papeles fijos encima del plano: la pregunta
-  // y la respuesta. Se miden al encuadrar para que lo encuadrado quede en el
-  // hueco entre ellos: a los lados en escritorio y acostado, arriba y abajo
-  // en celular. Si el hueco queda muy chico, se ignora la respuesta.
+  // Lo encuadrado queda en el hueco que dejan los papeles (margen_plano.js).
   _margen(recuadro) {
-    if (!("margen" in this.el.dataset)) return this._margenMesa(recuadro)
-    const W = window.innerWidth, H = window.innerHeight
-    const pregunta = caja(".pregunta"), respuesta = caja(".respuesta")
-    const cabecera = caja(".membrete")
-    const arriba = (cabecera ? cabecera.bottom : 0) + 12
-    if (W <= 760) {
-      const tope = pregunta ? pregunta.bottom + 12 : arriba
-      let abajo = respuesta ? H - respuesta.top + 12 : 20
-      if (H - tope - abajo < 160) abajo = 20
-      return relleno([20, tope], [20, abajo])
-    }
-    // Cada papel empuja el margen del lado donde está su centro.
-    let izq = 20, der = 20
-    for (const r of [pregunta, respuesta]) {
-      if (!r) continue
-      if ((r.left + r.right) / 2 < W / 2) izq = Math.max(izq, r.right + 20)
-      else der = Math.max(der, W - r.left + 20)
-    }
-    if (W - izq - der < 200) der = 20
-    return relleno([izq, arriba], [der, 20])
-  },
-
-  // /mapa: lo encuadrado queda entre la cabecera y la cinta abierta (o la
-  // charola). Acostado, la cinta va a la izquierda y empuja ese lado.
-  // Con una cinta ancha y alta (leyendas, escala) hay dos huecos, arriba y a su
-  // derecha: se usa en el que los datos (`recuadro`) salen más grandes.
-  _margenMesa(recuadro) {
-    // Todo se mide desde la caja del plano: en escritorio empieza a la derecha
-    // de la cinta, así que la cinta ya no le quita espacio.
-    const plano = this.el.getBoundingClientRect()
-    const W = plano.width, H = plano.height
-    const desde = r => r && {left: r.left - plano.left, right: r.right - plano.left, top: r.top - plano.top, bottom: r.bottom - plano.top, width: r.width}
-    const cabecera = desde(caja(".membrete")), cinta = desde(caja(".cinta:not([hidden])"))
-    const charola = desde(caja(".charola"))
-    const tope = Math.max(20, (cabecera ? cabecera.bottom : 0) + 20)
-    const piso = charola ? Math.min(H, charola.top) : H
-    let izq = 20, abajo = H - piso + 20
-    if (cinta && cinta.right > 0 && cinta.width < W * 0.6) izq = cinta.right + 20
-    else if (cinta && cinta.right > 0) {
-      const huecos = []
-      if (cinta.top - tope >= 140) huecos.push({izq, abajo: H - cinta.top + 20})
-      if (W - cinta.right - 80 >= 200) huecos.push({izq: cinta.right + 20, abajo})
-      const zoom = h => recuadro ? this.map.cameraForBounds(recuadro, {padding: relleno([h.izq, tope], [60, h.abajo])})?.zoom ?? 0 : 0
-      const mejor = huecos.reduce((a, b) => !a || zoom(b) > zoom(a) ? b : a, null)
-      if (mejor) ({izq, abajo} = mejor)
-    }
-    if (H - tope - abajo < 120) abajo = 20
-    if (W - izq - 60 < 200) izq = 20
-    return relleno([izq, tope], [60, abajo])
+    return "margen" in this.el.dataset ? margenPapeles() : margenMesa(this.el, this.map, recuadro)
   },
 
   _repintar() {
@@ -799,6 +744,19 @@ export const MapaTecnico = {
     map.addLayer({id: `${p}toque`, type: "fill", source: `${p}f`, filter: poligono, paint: {"fill-color": color, "fill-opacity": 0}})
     this.clic.en(`${p}toque`, abrir)
     this.clic.en(`${p}puntos`, abrir)
+  },
+
+  // Rezago o marginación por AGEB (MapoWeb.MapaLive.Grados): el grado de 1 a 5
+  // en cinco clases fijas, el mismo color para el mismo grado en todo el país.
+  _grados({geojson, escala, titulo}, color, p) {
+    const relleno = this._quintiles(p, geojson, escala, color)
+    const abrir = (f, lugar) => {
+      const q = geojson.features[f.properties._i].properties
+      const gente = q.pobtot === null || q.pobtot === undefined ? "" : `<br>${cifraFicha(q.pobtot)} personas`
+      ficha(this.map, this.ml, lugar, `<b>AGEB ${escapar(q.cvegeo.slice(-4))}</b><br>${escapar(titulo)}: ${escapar(q.grado || "sin dato")}${gente}`)
+    }
+    this.clic.en(relleno, abrir)
+    this.clic.en(`${p}toque`, abrir)
   },
 
   _servicios(datos, color, p) {

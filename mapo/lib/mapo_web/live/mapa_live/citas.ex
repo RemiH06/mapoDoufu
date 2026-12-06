@@ -32,6 +32,19 @@ defmodule MapoWeb.MapaLive.Citas do
     ]
   end
 
+  def citas(a, "grados", enlace) do
+    {fuente, que} = MapoWeb.MapaLive.Grados.cita(a.grados_fuente)
+
+    [
+      Cita.armar(fuente,
+        que: "#{que} por AGEB urbana, #{lugar(a)}",
+        datos: "2020",
+        version: carga(a.grados_fuente, a),
+        enlace: enlace
+      )
+    ]
+  end
+
   def citas(a, "vivienda", enlace) do
     meta = a.vivienda_meta
     ind = meta["indicador"]
@@ -262,6 +275,9 @@ defmodule MapoWeb.MapaLive.Citas do
 
   defp fuente_puesta(%{servicios_meta: %{} = meta}, "servicios"),
     do: meta |> servicio_puesto() |> Map.get("fuente") |> String.split(" ") |> hd()
+
+  defp fuente_puesta(%{grados_fuente: f}, "grados") when is_binary(f),
+    do: f |> MapoWeb.MapaLive.Grados.cita() |> elem(0) |> Cita.autor()
 
   defp fuente_puesta(%{meta_resultado: %{"criterios" => criterios}}, "meta") do
     criterios

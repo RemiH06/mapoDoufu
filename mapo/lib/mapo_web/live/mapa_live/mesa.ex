@@ -31,6 +31,12 @@ defmodule MapoWeb.MapaLive.Mesa do
       fuente: "INEGI · Censo 2020",
       enfoque: "demografia"
     },
+    # Un grado por AGEB, de una institución a la vez: nunca se juntan.
+    "grados" => %{
+      nombre: "Rezago y marginación",
+      fuente: "CONEVAL · CONAPO",
+      enfoque: "demografia"
+    },
     "vivienda" => %{
       nombre: "Vivienda",
       fuente: "SHF · SNIIV · INEGI",
@@ -78,6 +84,7 @@ defmodule MapoWeb.MapaLive.Mesa do
   def activa?(assigns, "transporte"), do: assigns.transporte_activa?
   def activa?(assigns, "riesgos"), do: assigns.riesgos_meta != nil
   def activa?(assigns, "servicios"), do: assigns.servicios_meta != nil
+  def activa?(assigns, "grados"), do: assigns.grados_fuente != nil
   def activa?(assigns, "meta"), do: assigns.meta_resultado != nil
 
   def activas(assigns), do: Enum.filter(assigns.orden, &activa?(assigns, &1))
