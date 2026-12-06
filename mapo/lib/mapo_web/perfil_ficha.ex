@@ -159,6 +159,7 @@ defmodule MapoWeb.PerfilFicha do
       {"seguridad", "municipios", seguridad(p["seguridad"])},
       {"laboral", "municipios", laboral(p["empleo_formal"])},
       {"hacienda", "municipios", hacienda(p["hacienda"])},
+      {"calle", "zona", calle(p["calle"])},
       {"ambiente", nil, ambiente(p)}
     ]
     |> Enum.map(fn {clave, de, datos} ->
@@ -265,6 +266,22 @@ defmodule MapoWeb.PerfilFicha do
   end
 
   defp hacienda(_), do: [{"Ingresos del municipio (EFIPEM)", nil}]
+
+  # Lo que vio el censo en la banqueta y la traza: sin puntaje, dos datos sueltos.
+  defp calle(c) do
+    banqueta = Enum.find((c && c["entorno"]) || [], &(&1["clave"] == "banqueta"))
+    red = c && c["red"]
+
+    [
+      {"Gente con banqueta en todos los frentes de su manzana", banqueta && todos(banqueta)},
+      {"Cruces de calles por km²", red && red["cruces_km2"] && cifra(red["cruces_km2"])}
+    ]
+  end
+
+  defp todos(%{"todos" => t, "algunos" => a, "ninguno" => n}) when t + a + n > 0,
+    do: pct(t / (t + a + n) * 100)
+
+  defp todos(_), do: nil
 
   # Cada apartado de la bitácora tiene su estación, su nivel y su periodo: en una
   # línea no cabe sin mezclarlos.

@@ -24,6 +24,14 @@ defmodule Mapo.NotasTest do
     assert_received {:nota_creada, ^nota}
   end
 
+  test "cada documento de /perfil acepta notas" do
+    scope = user_scope_fixture()
+    team = team_fixture(scope)
+
+    for {documento, _, _, _} <- MapoWeb.PerfilDocumentos.documentos(),
+        do: assert({:ok, _} = Notas.create_nota(scope, team.id, attrs(%{"documento" => documento})))
+  end
+
   test "create_nota/3 rejects an unknown document, an empty text and a bad clave" do
     scope = user_scope_fixture()
     team = team_fixture(scope)

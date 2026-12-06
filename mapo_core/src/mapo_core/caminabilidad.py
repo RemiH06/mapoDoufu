@@ -1,0 +1,250 @@
+"""Caminabilidad por manzana y por AGEB (docs/producto/caminabilidad.md): cada componente por
+separado y con su método, nunca un puntaje que los junte.
+
+    python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente caminabilidad
+    python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_manzana
+
+- Por manzana: el entorno urbano de INEGI (`entorno_urbano.py`), y la temperatura de superficie
+  y el dosel donde hay rásteres (siete metrópolis, `scripts/caminabilidad/ambiente_manzanas.py`).
+- Por AGEB: cruces de calles por km² y calles sin salida (OSM,
+  `scripts/caminabilidad/nodos_red.py`), perímetro mediano de sus manzanas y la mezcla de sus
+  negocios de DENUE. Una manzana sola tiene dos a cuatro cruces: por eso van por AGEB.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+from pathlib import Path
+
+from psycopg_pool import AsyncConnectionPool
+
+from mapo_core import crudos as c
+from mapo_core import rubros
+from mapo_core import zona as zona_comun
+from mapo_core.consultas import TOLERANCIA_SIMPLIFICACION, dibujo, feature
+from mapo_core.db import get_pool
+
+NODOS = "caminabilidad/nodos_red.csv.gz"
+AMBIENTE = "caminabilidad/ambiente_manzanas.csv"
+MINIMO_NODOS = 3_000_000  # el país, el 2026-12-06: 5.3 millones
+MINIMO_AMBIENTE = 300_000  # siete metrópolis: cerca de 800 mil manzanas
+# Dos nodos a esta distancia o menos son el mismo cruce: una avenida de dos cuerpos o una
+# glorieta dan varios. Lo mismo que consolidate_intersections de OSMnx.
+JUNTAR_M = 12
+# Con menos negocios la mezcla no dice nada: queda sin dato.
+MINIMO_NEGOCIOS = 10
+# Arriba de esto, una capa por manzana pesa más de lo que el plano mueve con fluidez.
+MAX_MANZANAS = 30_000
+
+
+class ConsultaInvalida(ValueError):
+    """La zona pide más manzanas de las que se pintan."""
+
+
+# Clave del indicador: (nivel, expresión SQL, unidad). Constantes: nunca del usuario.
+INDICADORES = {
+    "banqueta": ("manzana", "e.banqueta", "%"),
+    "rampa": ("manzana", "e.rampa", "%"),
+    "paso_peatonal": ("manzana", "e.paso_peatonal", "%"),
+    "arboles": ("manzana", "e.arboles", "%"),
+    "alumbrado": ("manzana", "e.alumbrado", "%"),
+    "restriccion_peatones": ("manzana", "e.restriccion_peatones", "%"),
+    "recubrimiento": ("manzana", "e.recubrimiento", "%"),
+    "temperatura": ("manzana", "round(am.lst_c::numeric, 1)", "°C"),
+    "dosel": ("manzana", "round(am.dosel_franja_pct::numeric, 1)", "%"),
+    "cruces": ("ageb", "round((k.cruces / nullif(k.km2, 0))::numeric)", "por km²"),
+    "puntas": ("ageb", "round((100.0 * k.puntas / nullif(k.cruces + k.puntas, 0))::numeric)", "%"),
+    "mezcla": ("ageb", "round(k.mezcla::numeric, 2)", ""),
+    "perimetro": ("ageb", "round(k.perimetro_manzana_m::numeric)", "m"),
+}
+# Los del entorno que van a la cédula de /perfil, en su orden.
+ENTORNO_PERFIL = ("banqueta", "rampa", "paso_peatonal", "arboles", "alumbrado", "restriccion_peatones")
+
+
+# ---------------------------------------------------------------- carga
+
+async def cargar(crudos: Path) -> dict:
+    """Red y mezcla por AGEB, en una transacción: si algo falla, queda lo de antes."""
+    ruta = crudos / NODOS
+    if not ruta.exists():
+        raise c.CrudoFaltante(f"No está {ruta}: correr scripts/caminabilidad/nodos_red.py")
+    sectores = sorted(rubros.sectores())
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.transaction():
+        await conn.execute("CREATE TEMP TABLE nodos_red (id bigint, lon float8, lat float8, grado int) ON COMMIT DROP")
+        async with conn.cursor().copy("COPY nodos_red FROM STDIN WITH (FORMAT csv, HEADER true)") as copia:
+            with gzip.open(ruta, "rb") as f:
+                while bloque := f.read(1 << 20):
+                    await copia.write(bloque)
+        (n,) = await (await conn.execute("SELECT count(*) FROM nodos_red")).fetchone()
+        if n < MINIMO_NODOS:
+            raise c.CrudoFaltante(f"solo {n} nodos de la red: se esperan más de {MINIMO_NODOS}")
+        await conn.execute("CREATE TEMP TABLE clase_sector (clase text PRIMARY KEY, sector text) ON COMMIT DROP")
+        async with conn.cursor().copy("COPY clase_sector FROM STDIN") as copia:
+            for nombre, clase in rubros.clases().items():
+                await copia.write_row((nombre, clase.sector))
+        await conn.execute("DELETE FROM fuente_caminabilidad_ageb")
+        await conn.execute(_SQL_RED, {"juntar": JUNTAR_M, "k": len(sectores), "minimo": MINIMO_NEGOCIOS})
+        (agebs, con_cruces, con_mezcla) = await (await conn.execute(
+            "SELECT count(*), count(*) FILTER (WHERE cruces > 0), count(mezcla) FROM fuente_caminabilidad_ageb")).fetchone()
+    return {"nodos": n, "agebs": agebs, "con_cruces": con_cruces, "con_mezcla": con_mezcla}
+
+
+# Cada nodo en la AGEB que lo cubre. Los cruces se juntan dentro de su AGEB (en metros, con la
+# cónica de México, EPSG:6372). La mezcla es la entropía de los sectores de Mapo de los
+# negocios, dividida entre la de todos los sectores por igual: 0 es un solo sector, 1 todos.
+_SQL_RED = """
+    WITH n AS (
+        SELECT id, max(grado) AS grado, ST_SetSRID(ST_MakePoint(min(lon), min(lat)), 4326) AS g
+        FROM nodos_red GROUP BY id),
+    na AS (
+        SELECT a.cvegeo, n.grado, n.g FROM n JOIN agebs a ON a.geom && n.g AND ST_Covers(a.geom, n.g)),
+    cl AS (
+        SELECT cvegeo, ST_ClusterDBSCAN(ST_Transform(g, 6372), %(juntar)s, 1) OVER (PARTITION BY cvegeo) AS k
+        FROM na WHERE grado >= 3),
+    red AS (SELECT cvegeo, count(DISTINCT k) AS cruces FROM cl GROUP BY cvegeo),
+    puntas AS (SELECT cvegeo, count(*) AS puntas FROM na WHERE grado = 1 GROUP BY cvegeo),
+    per AS (
+        SELECT ageb, percentile_cont(0.5) WITHIN GROUP (ORDER BY ST_Perimeter(geom::geography)) AS p
+        FROM manzanas GROUP BY ageb),
+    neg AS (
+        SELECT a.cvegeo, cs.sector, count(*) AS n
+        FROM fuente_denue_negocios d
+        JOIN clase_sector cs ON cs.clase = d.clase_actividad
+        JOIN agebs a ON a.geom && ST_SetSRID(ST_MakePoint(d.lon, d.lat), 4326)
+             AND ST_Covers(a.geom, ST_SetSRID(ST_MakePoint(d.lon, d.lat), 4326))
+        WHERE d.lon IS NOT NULL AND d.lat IS NOT NULL
+        GROUP BY a.cvegeo, cs.sector),
+    mez AS (
+        SELECT cvegeo, sum(n) AS negocios, count(*) AS sectores,
+               -sum(p * ln(p)) / ln(%(k)s) AS mezcla
+        FROM (SELECT cvegeo, n, n::float / sum(n) OVER (PARTITION BY cvegeo) AS p FROM neg) q
+        GROUP BY cvegeo)
+    INSERT INTO fuente_caminabilidad_ageb
+        (cvegeo, cve_ent, cve_mun, km2, cruces, puntas, perimetro_manzana_m, negocios, sectores, mezcla)
+    SELECT a.cvegeo, a.cve_ent, a.cve_mun, ST_Area(a.geom::geography) / 1e6,
+           coalesce(red.cruces, 0), coalesce(puntas.puntas, 0), per.p,
+           coalesce(mez.negocios, 0), coalesce(mez.sectores, 0),
+           CASE WHEN mez.negocios >= %(minimo)s THEN round(mez.mezcla::numeric, 3) END
+    FROM agebs a
+    LEFT JOIN red USING (cvegeo) LEFT JOIN puntas USING (cvegeo) LEFT JOIN mez USING (cvegeo)
+    LEFT JOIN per ON per.ageb = a.cvegeo
+"""
+
+
+def leer_ambiente(ruta: Path) -> list[list]:
+    def num(v: str) -> float | None:
+        return float(v) if v not in ("", "nan") else None
+
+    with open(ruta, encoding="utf-8", newline="") as f:
+        filas = [[r["cvegeo"], r["metropoli"], num(r["lst_c"]), int(r["px_lst"]), num(r["dosel_franja_pct"]),
+                  num(r["dosel_manzana_pct"])] for r in csv.DictReader(f)]
+    if any(len(r[0]) != 16 for r in filas):
+        raise c.CrudoFaltante(f"{ruta.name}: hay claves de manzana que no son de 16")
+    return filas
+
+
+async def cargar_ambiente(crudos: Path) -> dict:
+    ruta = crudos / AMBIENTE
+    if not ruta.exists():
+        raise c.CrudoFaltante(f"No está {ruta}: correr scripts/caminabilidad/ambiente_manzanas.py")
+    filas = leer_ambiente(ruta)
+    if len(filas) < MINIMO_AMBIENTE:
+        raise c.CrudoFaltante(f"solo {len(filas)} manzanas con temperatura y dosel")
+    n = await c.reemplazar("fuente_ambiente_manzana", ["cvegeo", "metropoli", "lst_c", "px_lst", "dosel_franja_pct",
+                                                      "dosel_manzana_pct"], filas)
+    return {"manzanas": n, "metropolis": len({f[1] for f in filas})}
+
+
+# ---------------------------------------------------------------- /mapa
+
+async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[dict]:
+    """Cada manzana o AGEB de la zona con el valor del indicador en `valor_choropleth`;
+    `null` donde no hay dato (lo rural no tiene entorno urbano; sin rásteres, sin calor)."""
+    nivel, expr, _ = INDICADORES[indicador]
+    alias = "m" if nivel == "manzana" else "a"
+    cte, donde, params = zona_comun.filtro_agebs(zona, alias)
+    previo = f"WITH {cte} " if cte else ""
+    async with pool.connection() as conn:
+        if nivel == "manzana":
+            (n,) = await (await conn.execute(f"{previo}SELECT count(*) FROM manzanas m WHERE {donde}", params)).fetchone()
+            if n > MAX_MANZANAS:
+                raise ConsultaInvalida(f"La zona tiene {n:,} manzanas y por manzana se pintan hasta {MAX_MANZANAS:,}:"
+                                       " elige un municipio o una colonia.")
+            sql = f"""{previo}SELECT m.cvegeo, ST_AsGeoJSON(m.geom, 5), {expr}, m.pobtot
+                FROM manzanas m
+                LEFT JOIN fuente_entorno_manzana e ON e.cvegeo = m.cvegeo
+                LEFT JOIN fuente_ambiente_manzana am ON am.cvegeo = m.cvegeo
+                WHERE {donde} ORDER BY m.cvegeo"""
+        else:
+            sql = f"""{previo}SELECT a.cvegeo, ST_AsGeoJSON({dibujo('a')}, 5), {expr}, NULL::int
+                FROM agebs a LEFT JOIN fuente_caminabilidad_ageb k ON k.cvegeo = a.cvegeo
+                WHERE {donde} ORDER BY a.cvegeo"""
+        filas = await (await conn.execute(sql, params | {"tolerancia": TOLERANCIA_SIMPLIFICACION})).fetchall()
+    return [feature(cvegeo, cvegeo, geom, {"nivel": nivel, "valor_choropleth": None if v is None else float(v),
+                                           "pobtot": pob})
+            for cvegeo, geom, v, pob in filas if geom is not None]
+
+
+# ---------------------------------------------------------------- /perfil
+
+async def resumen(conn, zona: dict) -> dict | None:
+    """Lo de la zona para la cédula de /perfil: gente por manzana con todos, algunos o ningún
+    frente con cada elemento; la red y la mezcla de sus AGEB; y calor y dosel si los hay."""
+    cte, donde, params = zona_comun.filtro_agebs(zona, "m")
+    previo = f"WITH {cte} " if cte else ""
+    tramos = ", ".join(
+        f"sum(coalesce(m.pobtot, 0)) FILTER (WHERE e.{c} = 100) AS {c}_todos,"
+        f" sum(coalesce(m.pobtot, 0)) FILTER (WHERE e.{c} > 0 AND e.{c} < 100) AS {c}_algunos,"
+        f" sum(coalesce(m.pobtot, 0)) FILTER (WHERE e.{c} = 0) AS {c}_ninguno"
+        for c in ENTORNO_PERFIL)
+    cur = await conn.execute(f"""{previo}SELECT count(*) AS manzanas, count(e.cvegeo) AS con_entorno,
+               sum(m.pobtot) AS personas, sum(m.pobtot) FILTER (WHERE e.cvegeo IS NOT NULL) AS personas_entorno,
+               count(am.cvegeo) AS con_ambiente,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY am.lst_c) AS lst,
+               percentile_cont(0.1) WITHIN GROUP (ORDER BY am.lst_c) AS lst_p10,
+               percentile_cont(0.9) WITHIN GROUP (ORDER BY am.lst_c) AS lst_p90,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY am.dosel_franja_pct) AS dosel, {tramos}
+        FROM manzanas m
+        LEFT JOIN fuente_entorno_manzana e ON e.cvegeo = m.cvegeo
+        LEFT JOIN fuente_ambiente_manzana am ON am.cvegeo = m.cvegeo
+        WHERE {donde}""", params)
+    cols = [d.name for d in cur.description]
+    f = dict(zip(cols, await cur.fetchone(), strict=True))
+    if not f["manzanas"]:
+        return None
+    salida = {"anio": 2020, "manzanas": f["manzanas"], "con_entorno": f["con_entorno"],
+              "personas": f["personas"], "personas_entorno": f["personas_entorno"],
+              "entorno": [{"clave": c, "todos": f[f"{c}_todos"] or 0, "algunos": f[f"{c}_algunos"] or 0,
+                           "ninguno": f[f"{c}_ninguno"] or 0} for c in ENTORNO_PERFIL] if f["con_entorno"] else None,
+              "ambiente": {"manzanas": f["con_ambiente"], "temperatura_c": _r(f["lst"]),
+                           "temperatura_p10": _r(f["lst_p10"]), "temperatura_p90": _r(f["lst_p90"]),
+                           "dosel_franja_pct": _r(f["dosel"])} if f["con_ambiente"] else None}
+    salida["red"] = await _red(conn, zona)
+    return salida
+
+
+def _r(x) -> float | None:
+    return None if x is None else round(float(x), 1)
+
+
+async def _red(conn, zona: dict) -> dict | None:
+    cte, donde, params = zona_comun.filtro_agebs(zona, "a")
+    previo = f"WITH {cte} " if cte else ""
+    cur = await conn.execute(f"""{previo}SELECT count(*) AS agebs, sum(k.km2) AS km2, sum(k.cruces) AS cruces,
+               sum(k.puntas) AS puntas, sum(k.negocios) AS negocios,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY k.mezcla) AS mezcla,
+               count(k.mezcla) AS con_mezcla,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY k.perimetro_manzana_m) AS perimetro
+        FROM agebs a JOIN fuente_caminabilidad_ageb k ON k.cvegeo = a.cvegeo WHERE {donde}""", params)
+    cols = [d.name for d in cur.description]
+    f = dict(zip(cols, await cur.fetchone(), strict=True))
+    if not f["agebs"]:
+        return None
+    vias = f["cruces"] + f["puntas"]
+    return {"agebs": f["agebs"], "cruces_km2": round(f["cruces"] / f["km2"]) if f["km2"] else None,
+            "puntas_pct": round(100 * f["puntas"] / vias) if vias else None,
+            "perimetro_manzana_m": None if f["perimetro"] is None else round(f["perimetro"]),
+            "negocios": f["negocios"], "mezcla": None if f["mezcla"] is None else round(f["mezcla"], 2),
+            "agebs_con_mezcla": f["con_mezcla"]}

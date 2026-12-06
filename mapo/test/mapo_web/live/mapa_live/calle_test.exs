@@ -1,0 +1,113 @@
+defmodule MapoWeb.MapaLive.CalleTest do
+  use MapoWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
+  import MapoWeb.MapaHelpers
+
+  setup :register_and_log_in_user
+
+  defp lugar(cvegeo, nivel, v, pob) do
+    %{
+      "type" => "Feature",
+      "properties" => %{
+        "cvegeo" => cvegeo,
+        "nivel" => nivel,
+        "valor_choropleth" => v,
+        "pobtot" => pob
+      },
+      "geometry" => %{
+        "type" => "Polygon",
+        "coordinates" => [[[-103.4, 20.6], [-103.39, 20.6], [-103.39, 20.61], [-103.4, 20.6]]]
+      }
+    }
+  end
+
+  defp mapo_core(conn) do
+    case {conn.request_path, conn.params["indicador"]} do
+      {"/caminabilidad", "banqueta"} ->
+        assert conn.params["zona"] == "mun:14039"
+
+        Req.Test.json(conn, %{
+          "type" => "FeatureCollection",
+          "features" => [
+            lugar("1403900010010001", "manzana", 100, 80),
+            lugar("1403900010010002", "manzana", 100, nil),
+            lugar("1403900010010003", "manzana", 40, 20),
+            lugar("1403900010010004", "manzana", nil, 5)
+          ]
+        })
+
+      {"/caminabilidad", "cruces"} ->
+        Req.Test.json(conn, %{
+          "type" => "FeatureCollection",
+          "features" =>
+            for(
+              {c, v} <- [{"1", 60.0}, {"2", 158.0}, {"3", 284.0}],
+              do: lugar("140390001001" <> c, "ageb", v, nil)
+            )
+        })
+
+      {"/caminabilidad", "temperatura"} ->
+        conn
+        |> Plug.Conn.put_status(422)
+        |> Req.Test.json(%{
+          "detail" => "la zona tiene 41,000 manzanas; el tope es 30,000, elige una más chica"
+        })
+
+      {"/fuentes/carga", _} ->
+        Req.Test.json(conn, %{"cargada" => "2026-12-06"})
+    end
+  end
+
+  test "los frentes van en tres clases fijas con su gente, su cita y su enlace", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    html = lv |> form("#calle_capa_form", calle_capa: %{indicador: "banqueta"}) |> render_submit()
+
+    # Una manzana sin población publicada no se cuenta como cero personas.
+    assert html =~ "Todos los frentes: 2 manzanas, 80 personas"
+    assert html =~ "Algunos frentes: 1 manzanas, 20 personas"
+    assert html =~ "Sin dato: 1 manzanas"
+    refute html =~ "Ningún frente:"
+
+    assert_push_event(lv, "capa_calle", %{
+      activa: true,
+      titulo: "Banqueta",
+      unidad: "% de los frentes",
+      escala: %{cortes: [0.5, 99.5]}
+    })
+
+    assert_patch(lv) =~ "calle=banqueta"
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "Banqueta por manzana, Guadalajara")
+    assert has_element?(lv, "#cita-calle", "entorno urbano")
+
+    render_click(lv, "quitar_calle", %{})
+    assert_push_event(lv, "capa_calle", %{activa: false})
+  end
+
+  test "lo de AGEB va en cuantiles con su rango y cita OSM", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    html = render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "cruces"}})
+    assert html =~ "AGEB"
+    refute html =~ "personas"
+    assert_push_event(lv, "capa_calle", %{activa: true, titulo: "Cruces de calles por km²"})
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "OpenStreetMap")
+  end
+
+  test "el tope de manzanas se dice y un indicador fuera de catálogo no pide nada", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    html = render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "temperatura"}})
+    assert html =~ "41,000 manzanas"
+
+    lv = montar_con_municipio(conn, fn _conn -> raise "no debería llamarse" end)
+    render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "puntaje"}})
+    refute has_element?(lv, "#citar-calle")
+  end
+
+  test "el enlace pone el acetato", %{conn: conn} do
+    stub_estados_y_municipio(&mapo_core/1)
+    {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&calle=cruces")
+    assert_push_event(lv, "capa_calle", %{activa: true, titulo: "Cruces de calles por km²"})
+  end
+end

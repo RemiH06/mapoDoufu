@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field
 
-from mapo_core import consultas, datos_propios, grados
+from mapo_core import caminabilidad, consultas, datos_propios, grados
 from mapo_core.consultas import INDICADORES_CHOROPLETH, dibujo
 from mapo_core.consultas import TOLERANCIA_SIMPLIFICACION as _TOLERANCIA_SIMPLIFICACION
 from mapo_core.consultas import feature as _feature
@@ -145,3 +145,18 @@ async def grados_ageb(
     de la zona, de 1 (muy bajo) a 5 (muy alto) en `valor_choropleth`; `null` donde la
     fuente no lo publica."""
     return {"type": "FeatureCollection", "features": await grados.agebs(pool, fuente, zona_de(zona))}
+
+
+@router.get("/caminabilidad")
+async def caminabilidad_capa(
+    indicador: Literal[tuple(caminabilidad.INDICADORES)],  # type: ignore[valid-type]
+    zona: str = Query(max_length=6_000),
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """Un componente de caminabilidad por manzana o por AGEB de la zona en `valor_choropleth`
+    (`null` sin dato); `nivel` dice cuál. Por manzana, hasta `MAX_MANZANAS`: si no, 422."""
+    try:
+        features = await caminabilidad.capa(pool, indicador, zona_de(zona))
+    except caminabilidad.ConsultaInvalida as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"type": "FeatureCollection", "features": features}

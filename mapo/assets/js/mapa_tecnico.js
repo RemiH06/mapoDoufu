@@ -48,7 +48,7 @@ const valorPrecio = ({fuente, valor, rango_bajo, rango_alto, anio_tabla, cobertu
 // /buscador usa este mismo hook: le manda las mismas capas, mas "puntos"
 // (un punto por negocio) y "pedir_ubicacion" para el punto de partida.
 
-const ENFOQUE = {propios: "consumo", puntos: "comercio", zonas: "comercio", focos: "comercio", coropleta: "demografia", grados: "demografia", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
+const ENFOQUE = {propios: "consumo", puntos: "comercio", zonas: "comercio", focos: "comercio", coropleta: "demografia", grados: "demografia", calle: "movilidad", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
 // Opacidad de la pelicula por clase: mas valor, mas tinta (sin escala del servidor).
 const TINTA_QUINTIL = [0.12, 0.26, 0.42, 0.6, 0.8]
 // Con una paleta, cada clase lleva su color y todas la misma opacidad.
@@ -130,20 +130,12 @@ export const MapaTecnico = {
     // La zona del membrete (selector común): su contorno se queda como guía.
     this.zonaComun = conZona(this, cuando, {margen: recuadro => this._margen(recuadro)})
 
-    this.handleEvent("capa_coropleta", cuando(datos => this._recibir("coropleta", datos)))
+    for (const id of ["coropleta", "grados", "calle", "voronoi", "vivienda", "coloreado", "isocrona", "transporte", "riesgos", "servicios", "meta"])
+      this.handleEvent(`capa_${id}`, cuando(datos => this._recibir(id, datos)))
     // Otra escala sobre los mismos datos: se repinta sin reencuadrar.
     this.handleEvent("escala_coropleta", cuando(estilo => this._reescalar("coropleta", estilo)))
     this.handleEvent("escala_vivienda", cuando(estilo => this._reescalar("vivienda", estilo)))
     this.handleEvent("escala_servicios", cuando(estilo => this._reescalar("servicios", estilo)))
-    this.handleEvent("capa_grados", cuando(datos => this._recibir("grados", datos)))
-    this.handleEvent("capa_voronoi", cuando(datos => this._recibir("voronoi", datos)))
-    this.handleEvent("capa_vivienda", cuando(datos => this._recibir("vivienda", datos)))
-    this.handleEvent("capa_coloreado", cuando(datos => this._recibir("coloreado", datos)))
-    this.handleEvent("capa_isocrona", cuando(datos => this._recibir("isocrona", datos)))
-    this.handleEvent("capa_transporte", cuando(datos => this._recibir("transporte", datos)))
-    this.handleEvent("capa_riesgos", cuando(datos => this._recibir("riesgos", datos)))
-    this.handleEvent("capa_servicios", cuando(datos => this._recibir("servicios", datos)))
-    this.handleEvent("capa_meta", cuando(datos => this._recibir("meta", datos)))
     // Prender, apagar o resaltar un criterio repinta sin reencuadrar.
     this.handleEvent("meta_estado", cuando(({activos, resalte}) => {
       if (!this.datos.meta) return
@@ -748,12 +740,16 @@ export const MapaTecnico = {
 
   // Rezago o marginación por AGEB (MapoWeb.MapaLive.Grados): el grado de 1 a 5
   // en cinco clases fijas, el mismo color para el mismo grado en todo el país.
-  _grados({geojson, escala, titulo}, color, p) {
+  _grados(d, color, p) { this._porLugar(d, color, p, q => escapar(q.grado || "sin dato")) },
+  // Calle a pie (MapoWeb.MapaLive.Calle): un indicador por manzana o por AGEB.
+  _calle(d, color, p) { this._porLugar(d, color, p, q => q.valor_choropleth === null ? "sin dato" : `${cifraFicha(q.valor_choropleth)} ${escapar(d.unidad)}`) },
+  _porLugar({geojson, escala, titulo}, color, p, valor) {
     const relleno = this._quintiles(p, geojson, escala, color)
     const abrir = (f, lugar) => {
       const q = geojson.features[f.properties._i].properties
       const gente = q.pobtot === null || q.pobtot === undefined ? "" : `<br>${cifraFicha(q.pobtot)} personas`
-      ficha(this.map, this.ml, lugar, `<b>AGEB ${escapar(q.cvegeo.slice(-4))}</b><br>${escapar(titulo)}: ${escapar(q.grado || "sin dato")}${gente}`)
+      const quien = q.nivel === "manzana" ? `Manzana ${escapar(q.cvegeo.slice(-3))}` : `AGEB ${escapar(q.cvegeo.slice(-4))}`
+      ficha(this.map, this.ml, lugar, `<b>${quien}</b><br>${escapar(titulo)}: ${valor(q)}${gente}`)
     }
     this.clic.en(relleno, abrir)
     this.clic.en(`${p}toque`, abrir)

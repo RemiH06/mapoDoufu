@@ -1,6 +1,7 @@
 defmodule MapoWeb.MapaLive.Index do
   use MapoWeb, :live_view
 
+  import MapoWeb.MapaLive.Calle, only: [cinta_calle: 1, poner_calle: 2, calle_de_url: 2]
   import MapoWeb.MapaLive.Charola
   import MapoWeb.MapaLive.CintaMarcas
   import MapoWeb.MapaLive.Citas
@@ -43,7 +44,7 @@ defmodule MapoWeb.MapaLive.Index do
 
   # Los acetatos que se citan: los de fuentes públicas. "Tus datos" es del
   # equipo y nunca va en un enlace permanente (docs/producto/citar.md).
-  @citables ~w(meta coropleta grados vivienda voronoi coloreado isocrona transporte riesgos servicios)
+  @citables ~w(meta coropleta grados calle vivienda voronoi coloreado isocrona transporte riesgos servicios)
 
   @impl true
   def render(assigns) do
@@ -153,6 +154,12 @@ defmodule MapoWeb.MapaLive.Index do
           form={@grados_form}
           puesta={@grados_fuente}
           resumen={@grados_resumen}
+        />
+        <.cinta_calle
+          :if={id == "calle"}
+          form={@calle_form}
+          puesto={@calle_indicador}
+          resumen={@calle_resumen}
         />
         <.cinta_servicios
           :if={id == "servicios"}
@@ -292,6 +299,9 @@ defmodule MapoWeb.MapaLive.Index do
        grados_form: to_form(%{"fuente" => "rezago"}, as: "grados_capa"),
        grados_fuente: nil,
        grados_resumen: nil,
+       calle_form: to_form(%{"indicador" => "banqueta"}, as: "calle_capa"),
+       calle_indicador: nil,
+       calle_resumen: nil,
        # nil: los cortes de omisión salen del umbral (mitad, umbral y doble).
        servicios_opciones: nil,
        servicios_valores: nil,
@@ -330,6 +340,7 @@ defmodule MapoWeb.MapaLive.Index do
          "voronoi",
          "servicios",
          "vivienda",
+         "calle",
          "grados",
          "coropleta",
          "coloreado"
@@ -643,6 +654,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> riesgos_de_url(params)
     |> servicios_de_url(params)
     |> grados_de_url(params["grado"])
+    |> calle_de_url(params["calle"])
     |> isocrona_de_url(params["alcance"])
     |> meta_de_url(params)
     |> ver_de_url(params["ver"])
@@ -723,6 +735,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> then(&if(a.meta_resultado, do: poner_meta(&1, a.meta, false), else: &1))
     |> then(&if(a.coloreado_activa?, do: poner_coloreado(&1), else: &1))
     |> then(&if(a.grados_fuente, do: poner_grados(&1, a.grados_fuente), else: &1))
+    |> then(&if(a.calle_indicador, do: poner_calle(&1, a.calle_indicador), else: &1))
     |> then(&if(a.vivienda_activa?, do: poner_vivienda(&1, a.vivienda_form.params), else: &1))
   end
 

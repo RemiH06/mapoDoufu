@@ -2,8 +2,8 @@ defmodule Mapo.Notas.NotaPerfil do
   use Ecto.Schema
   import Ecto.Changeset
 
-  # Los ocho documentos de /perfil, por su enfoque.
-  @documentos ~w(demografia vivienda servicios comercio consumo seguridad laboral hacienda)
+  # Los documentos de /perfil, por su enfoque (MapoWeb.PerfilDocumentos.documentos/0).
+  @documentos ~w(demografia vivienda servicios comercio consumo seguridad laboral hacienda calle ambiente)
 
   schema "notas_perfil" do
     field :zona, :string

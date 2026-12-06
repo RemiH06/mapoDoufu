@@ -8,6 +8,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   use MapoWeb, :html
 
   alias Mapo.Limite
+  alias MapoWeb.MapaLive.Calle
   alias MapoWeb.MapaLive.Coloreado
   alias MapoWeb.MapaLive.Coropleta
   alias MapoWeb.MapaLive.Grados
@@ -21,6 +22,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias MapoWeb.MapaLive.Vivienda
 
   @por_modulo [
+    {Calle, ~w(mostrar_calle quitar_calle)},
     {Coloreado, ~w(mostrar_coloreado quitar_coloreado)},
     {Coropleta, ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)},
     {Grados, ~w(mostrar_grados quitar_grados)},

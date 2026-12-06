@@ -7,7 +7,7 @@ archivo 631 assets/css/logistica.css
 archivo 998 assets/css/mapa.css
 archivo 889 assets/css/mesa.css
 archivo 897 assets/css/perfil.css
-archivo 829 assets/js/mapa_tecnico.js
+archivo 825 assets/js/mapa_tecnico.js
 archivo 506 assets/js/marcas.js
 archivo 582 lib/mapo_web/cotejo.ex
 archivo 528 lib/mapo_web/escala.ex

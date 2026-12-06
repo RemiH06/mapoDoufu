@@ -28,6 +28,9 @@ TABLAS_CITABLES = {
     "marginacion": ("fuente_marginacion_ageb", True),
     "cngmd": ("fuente_cngmd_planeacion", True),
     "cngmd_gobierno": ("fuente_cngmd_gobierno", True),
+    "entorno": ("fuente_entorno_manzana", True),
+    "caminabilidad": ("fuente_caminabilidad_ageb", True),
+    "ambiente_manzana": ("fuente_ambiente_manzana", False),
 }
 
 

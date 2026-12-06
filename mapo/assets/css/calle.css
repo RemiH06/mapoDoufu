@@ -1,0 +1,60 @@
+/* La libreta de levantamiento de /perfil (sesión 36, docs/producto/caminabilidad.md):
+   cómo es caminar la zona, en tres apartados. Va aparte de perfil.css, que ya está
+   en su tope de tamaño. */
+
+@layer components {
+  .d-calle {
+    grid-column: span 12;
+    --giro: 0.15deg;
+  }
+  .esqueleto.d-calle {
+    min-height: 360px;
+  }
+  .libreta {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: 8px 32px;
+    align-items: start;
+  }
+  .libreta > .anexo > p {
+    font-size: 14px;
+  }
+  .calle-frentes {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 6px 0;
+  }
+  .calle-frentes th,
+  .calle-frentes td {
+    padding: 3px 0 3px 10px;
+    border-bottom: 1px dotted var(--line);
+    text-align: right;
+  }
+  .calle-frentes th[scope="row"],
+  .calle-frentes thead th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  .calle-frentes th {
+    font-family: var(--cond);
+    font-weight: 500;
+    color: var(--text2);
+  }
+  .calle-frentes td.num {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1000px) {
+    .libreta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .d-calle {
+      grid-column: 1 / -1;
+    }
+  }
+}

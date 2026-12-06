@@ -30,7 +30,7 @@
 - [mapa-completo.md](producto/mapa-completo.md): exportar `/mapa` como lámina en PNG, PDF o SVG (carta, A4, tabloide, 1080x1350), en planta o explotada (una hoja por acetato): qué lleva, de dónde sale la leyenda, la atribución de OSM, el modo infografía con logo que no se sube y las tipografías servidas por Mapo.
 - [metas.md](producto/metas.md): metas guiadas en `/mapa` (restaurante, sucursal, brechas de servicios, gente cerca de un peligro, transporte contra densidad): cada criterio por separado con sí, no o sin dato por lugar, la intersección que se arma prendiendo criterios y lo que dice cada plantilla de sus límites.
 - [descargas.md](producto/descargas.md): los datos de los acetatos puestos en CSV, TSV, XLSX, GeoJSON, GeoPackage, Shapefile, GeoParquet o SQL, gratis por zona, con las fuentes dentro del archivo, y cómo se validó cada formato.
-- [caminabilidad.md](producto/caminabilidad.md): estudio en la ZMG de qué llega a manzana (entorno urbano 2020 por frente, calor, dosel, altura de Open Buildings 2.5D y sombra sobre la banqueta), qué solo a AGEB (cruces, mezcla de DENUE, viento) y qué no se midió; nada construido todavía.
+- [caminabilidad.md](producto/caminabilidad.md): qué llega a manzana (entorno urbano 2020 por frente, calor, dosel, altura de Open Buildings 2.5D y sombra sobre la banqueta), qué solo a AGEB (cruces, mezcla de DENUE, viento) y qué no se midió; desde la sesión 36, el entorno, la traza, la mezcla, el calor y el dosel en Mapo (acetato "Calle a pie", documento de `/perfil`, cargas y validación).
 - [mapa-sin-cuenta.md](producto/mapa-sin-cuenta.md): `/mapa` abierto sin cuenta: qué se puede, qué no (datos propios, marcas, descargas) y los topes de consultas por IP.
 
 ## Arquitectura
@@ -52,6 +52,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [osrm.md](fuentes/osrm.md): ruteo por carretera, demo público contra servidor propio, y el perfil a pie por estado.
 - [ambientales.md](fuentes/ambientales.md): agua, acuíferos, descargas, emisiones, uso de suelo, incendios y más, en crudo, y cómo recortarlas a una zona como paquete para SIG.
 - [localidades.md](fuentes/localidades.md): las 189,432 localidades del Censo 2020 (ITER) de todo el país, con su punto, validadas contra los totales; destino de la distancia en Mapo.
+- [entorno-urbano.md](fuentes/entorno-urbano.md): lo que vio el Censo 2020 en cada frente de manzana (banqueta, rampa, árboles...), los cruces de calles de OSM y la mezcla de DENUE por AGEB, y el calor y el dosel por manzana de siete metrópolis: de dónde salen y cómo se cargan.
 - [edificios.md](fuentes/edificios.md): huellas de edificios de Overture Maps (OSM, Microsoft y Google) recortadas a una caja, con su validación contra el censo por manzana y cuántos traen altura en México (1.7 %, casi todos en Tijuana).
 - [iieg-oferta.md](fuentes/iieg-oferta.md): precios de oferta de vivienda del IIEG por anuncio y colonia, seis municipios de la ZMG; el MEDV del dataset de vivienda desde la v8.
 - [shf.md](fuentes/shf.md): índice SHF de precios de la vivienda, trimestral desde 2005, por estado, 8 zonas metropolitanas y 74 municipios; qué municipios forman cada zona y con cuántos avalúos.
@@ -157,6 +158,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 33: el resto del país, diciembre 2026](historial/2026-12-resto-del-pais.md)
 - [Sesión 34: vista explotada, ficha A4 y altura de edificios, diciembre 2026](historial/2026-12-visuales-archimap.md)
 - [Sesión 35: estudio de caminabilidad y ambiente por manzana, diciembre 2026](historial/2026-12-caminabilidad.md)
+- [Sesión 36: caminabilidad en Mapo, diciembre 2026](historial/2026-12-calle-a-pie.md)
 
 ## Gaiarda
 

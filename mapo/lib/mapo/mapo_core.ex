@@ -91,6 +91,14 @@ defmodule Mapo.MapoCore do
   def grados_agebs(fuente, zona), do: get("/grados/ageb", fuente: fuente, zona: zona)
 
   @doc """
+  Un indicador de caminabilidad (`banqueta`, `temperatura`, `cruces`...) por manzana o
+  por AGEB de una zona, con `valor_choropleth` (`nil` sin dato), `nivel` y `pobtot`.
+  Por manzana, una zona de más de 30,000 regresa 422 con el motivo.
+  """
+  def caminabilidad(indicador, zona),
+    do: get("/caminabilidad", [indicador: indicador, zona: zona], receive_timeout: 60_000)
+
+  @doc """
   Diagrama de Voronoi de los negocios de DENUE de una zona (clave de la zona
   común, docs/producto/zona.md), opcionalmente filtrados por `clase_actividad`,
   recortado a la zona. Los negocios cercanos de fuera también compiten: sus

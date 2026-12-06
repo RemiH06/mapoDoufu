@@ -31,7 +31,8 @@ defmodule MapoWeb.PerfilLive.Citas do
   end
 
   defp fuentes(p, "demografia") do
-    [{"censo", "2020"}] ++ si(p["rezago_social"], {"rezago", "2020"}) ++ si(p["marginacion"], {"imu", "2020"})
+    [{"censo", "2020"}] ++
+      si(p["rezago_social"], {"rezago", "2020"}) ++ si(p["marginacion"], {"imu", "2020"})
   end
 
   defp fuentes(p, "vivienda") do
@@ -76,6 +77,7 @@ defmodule MapoWeb.PerfilLive.Citas do
   end
 
   defp fuentes(p, "ambiente"), do: MapoWeb.PerfilDocumentos.Bitacora.fuentes(p["ambiente"])
+  defp fuentes(p, "calle"), do: MapoWeb.PerfilDocumentos.Calle.fuentes(p["calle"])
 
   defp fuentes(_p, _documento), do: []
 

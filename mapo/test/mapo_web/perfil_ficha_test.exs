@@ -39,7 +39,11 @@ defmodule MapoWeb.PerfilFichaTest do
         "salario_diario" => 619.0,
         "periodo" => "2024-12-01"
       },
-      "hacienda" => %{"anio" => 2023, "total_ingresos" => 11_358_708_621, "propios_pct" => 38.8}
+      "hacienda" => %{"anio" => 2023, "total_ingresos" => 11_358_708_621, "propios_pct" => 38.8},
+      "calle" => %{
+        "entorno" => [%{"clave" => "banqueta", "todos" => 3, "algunos" => 1, "ninguno" => 0}],
+        "red" => %{"cruces_km2" => 158}
+      }
     }
   end
 
@@ -57,6 +61,7 @@ defmodule MapoWeb.PerfilFichaTest do
     assert html =~
              "Precio de oferta (mediana de anuncios, IIEG) (Vivienda); Delitos denunciados (Incidencia delictiva)."
 
+    assert html =~ "Gente con banqueta en todos los frentes de su manzana: <b>75.0 %</b>"
     assert html =~ "Censo de Población y Vivienda 2020"
     assert html =~ "/perfil?zona=col"
   end

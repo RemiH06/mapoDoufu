@@ -1,7 +1,7 @@
 defmodule Mapo.Notas do
   @moduledoc """
   Notas del equipo sobre los documentos de `/perfil`: cada una cuelga de un
-  equipo, una zona (su clave de la zona común) y uno de los ocho documentos. No son geometricas
+  equipo, una zona (su clave de la zona común) y uno de los documentos. No son geometricas
   (por eso no van en `anotaciones`, que son marcas sobre el plano).
 
   Igual que las anotaciones, son un pizarron del equipo: cualquier miembro

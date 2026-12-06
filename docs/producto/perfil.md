@@ -2,7 +2,7 @@
 
 `/perfil` describe cualquier zona de la [zona común](zona.md): un estado, un municipio o
 varios, una metrópoli, una colonia, un código postal, un dibujo o un círculo (sesión 29h; antes,
-solo un municipio). Arriba, la zona con su plano y seis cifras; abajo, nueve documentos, uno por
+solo un municipio). Arriba, la zona con su plano y seis cifras; abajo, diez documentos, uno por
 enfoque; al final, las zonas que se le parecen. Ningún documento se resume en un puntaje.
 
 ## Qué dato es de quién
@@ -20,6 +20,7 @@ Guadalajara entero, no de la zona").
 | Incidencia delictiva | SESNSP | el municipio |
 | Empleo | IMSS; ENOE | el municipio; el estado |
 | Hacienda | EFIPEM; CNGMD (planeación, catastro y predial, protección civil) | el municipio |
+| Calle a pie | Entorno urbano del Censo 2020; OSM y DENUE por AGEB; Landsat y dosel de Meta y WRI en siete metrópolis ([caminabilidad.md](caminabilidad.md)) | la zona (por manzana); la traza y la mezcla, sus AGEB urbanas |
 | Clima y ambiente | INEGI, ERA5, SINA, SINAICA, RENAMECA, Anuario de Morbilidad | cada apartado dice el suyo (abajo) |
 
 - **Varios municipios se suman** (delitos, puestos, unidades). La hacienda va por municipio con
@@ -177,7 +178,8 @@ Económicos, el IMSS, el SESNSP o EFIPEM. Un dibujo se calcula al vuelo con el m
 
 - `/perfil?zona=<clave>`; con parecidos, `&parecidas=<áreas o todas>&margen=...&donde=...`. Los
   enlaces con `cve_ent` y `cve_mun` siguen abriendo.
-- Las notas del equipo cuelgan del equipo, la zona (su clave) y el documento.
+- Las notas del equipo cuelgan del equipo, la zona (su clave) y el documento. Desde la sesión 36 se aceptan
+  en todos los documentos; antes, las de "Clima y ambiente" no se guardaban.
 
 ## Tiempos
 

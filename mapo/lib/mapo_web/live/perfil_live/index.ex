@@ -1,7 +1,7 @@
 defmodule MapoWeb.PerfilLive.Index do
   @moduledoc """
   Perfil de una zona de la zona común (un estado, municipios, una metrópoli, una
-  colonia, un CP o un dibujo): el plano con la gente por AGEB, nueve papeles, uno
+  colonia, un CP o un dibujo): el plano con la gente por AGEB, diez papeles, uno
   por enfoque y cada uno con su piel, su fuente y su nivel, y las zonas que se le
   parecen. Nada se resume en un puntaje. La zona y la búsqueda de parecidos van
   en la URL. Ver docs/producto/perfil.md.
@@ -28,6 +28,7 @@ defmodule MapoWeb.PerfilLive.Index do
   @max_consultas 60
   @ventana 3600
   @filtro %{areas: [], margen: "cerca", donde: "todo"}
+  @sin_buscar "No se pudo buscar. Inténtalo de nuevo en un momento."
 
   @impl true
   def render(assigns) do
@@ -56,7 +57,7 @@ defmodule MapoWeb.PerfilLive.Index do
           <p :if={@error} class="aviso" role="alert">{@error}</p>
 
           <p :if={is_nil(@zona)} class="falta">
-            Un estado, un municipio o varios, una metrópoli, una colonia o lo que dibujes en el plano. Nueve documentos, uno por enfoque; ninguno se resume en un puntaje.
+            Un estado, un municipio o varios, una metrópoli, una colonia o lo que dibujes en el plano. Diez documentos, uno por enfoque; ninguno se resume en un puntaje.
           </p>
 
           <nav :if={@perfil} class="perfil-ir" aria-label="Esta zona en otras vistas">
@@ -136,6 +137,9 @@ defmodule MapoWeb.PerfilLive.Index do
         <PerfilDocumentos.Cuenta.cuenta perfil={@perfil}>
           <Pie.pie documento="hacienda" {pie(assigns)} />
         </PerfilDocumentos.Cuenta.cuenta>
+        <PerfilDocumentos.Calle.calle perfil={@perfil}>
+          <Pie.pie documento="calle" {pie(assigns)} />
+        </PerfilDocumentos.Calle.calle>
         <PerfilDocumentos.Bitacora.bitacora perfil={@perfil}>
           <Pie.pie documento="ambiente" {pie(assigns)} />
         </PerfilDocumentos.Bitacora.bitacora>
@@ -453,12 +457,7 @@ defmodule MapoWeb.PerfilLive.Index do
     do: {:noreply, assign(socket, similares: resultado, buscando: false, abierto: nil)}
 
   def handle_async(:similares, _fallo, socket),
-    do:
-      {:noreply,
-       assign(socket,
-         buscando: false,
-         error_similares: "No se pudo buscar. Inténtalo de nuevo en un momento."
-       )}
+    do: {:noreply, assign(socket, buscando: false, error_similares: @sin_buscar)}
 
   # `consultada` se suelta: volver a elegir la misma zona la pide otra vez.
   defp fallo(socket, mensaje),

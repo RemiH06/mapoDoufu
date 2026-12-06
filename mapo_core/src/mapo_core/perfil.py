@@ -18,8 +18,8 @@ import json
 
 from psycopg.rows import dict_row
 
-from mapo_core import (accesibilidad, cngmd, consultas, efipem, eic2025, imss_asegurados, manzanas, marginacion_urbana,
-                       rezago_social)
+from mapo_core import (accesibilidad, caminabilidad, cngmd, consultas, efipem, eic2025, imss_asegurados, manzanas,
+                       marginacion_urbana, rezago_social)
 from mapo_core import zona as zona_comun
 from mapo_core.enigh_resumen import DIAS_POR_TRIMESTRE, _percentil_ponderado, _promedio_ponderado
 
@@ -644,7 +644,7 @@ async def perfil(pool, z: dict) -> dict | None:
             "plano": await plano(conn, z, resuelta, entera),
             "movilidad": await eic2025.movilidad(conn, resuelta["municipios"]),
             "gobierno": await cngmd.gobierno(conn, muns),
-        }
+            "calle": await caminabilidad.resumen(conn, z)}
         if uno is None:
             salida |= {"empleo_formal": await empleo(conn, muns),
                        "hacienda": await hacienda_varios(conn, resuelta["municipios"]),

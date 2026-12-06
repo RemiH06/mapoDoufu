@@ -1,8 +1,9 @@
-# Caminabilidad y ambiente por manzana (estudio)
+# Caminabilidad y ambiente por manzana
 
 Estudio de la sesión 35 (2026-12-06), medido en la ZMG con datos reales antes de construir
 nada: qué componente de caminabilidad y de ambiente llega a manzana, cuál solo a AGEB y cuál
-no llega. Nada de esto está en Mapo todavía. Regla de siempre: cada componente por separado,
+no llega. La sesión 36 (2026-12-06) llevó a Mapo los tres primeros puntos (sección "En
+Mapo", al final); la altura de edificios, la sombra y el viento siguen en estudio. Regla de siempre: cada componente por separado,
 con su método; si algún día hay un "índice", es una referencia con pesos visibles y los
 componentes al lado, nunca un número solo.
 
@@ -225,16 +226,99 @@ banqueta con rampa, 0.55; cruces por km² con perímetro de manzana, -0.58 (lo e
 manzanas chicas dan más cruces). Calor contra cualquier otro, de -0.27 a 0.10. Cada uno dice
 algo que los demás no, que es la razón de mostrarlos por separado.
 
-## Qué haría falta para llevarlo a Mapo
+## En Mapo (sesión 36)
 
-Decisión de Remi; nada está construido. Lo que se podría, en orden de costo:
+Tres tablas (`mapo_core/src/mapo_core/esquema/10_caminabilidad.sql`), un acetato de `/mapa`
+y un documento de `/perfil`. Cada indicador va solo; ninguno se junta con otro.
 
-1. Entorno urbano por manzana como tabla nueva (32 zips chicos, una carga): banqueta, rampa,
-   paso peatonal, árboles, alumbrado (leído como "ninguno"), restricción de paso, puestos.
-   Acetato de `/mapa` y cédula de `/perfil`.
-2. Cruces por km², calles sin salida y mezcla de DENUE por AGEB, de la red a pie y del DENUE
-   que ya están cargados.
-3. Temperatura y dosel por manzana, con el número de píxeles.
-4. Altura de Google por edificio de Overture (los edificios en 3D) y sombra por manzana,
-   ciudad por ciudad, con la tabla de validación a la vista.
+### Cargas
+
+```bash
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente entorno
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente caminabilidad      # después de DENUE
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_manzana
+```
+
+- **`entorno`** (`entorno_urbano.py`): los 32 zips de `entorno/` (`scripts/crudos-ambientales.tsv`)
+  a `fuente_entorno_manzana`, una fila por manzana con frentes que son calle. Cada elemento es
+  el % de esos frentes que lo tienen, entre los que traen sí o no; si ninguno trae dato,
+  `null`. El recubrimiento es pavimento, concreto, empedrado o adoquín. Sin los 32 zips o con
+  menos de un millón de manzanas no carga. 1,505,184 manzanas en un minuto. Contra el resumen
+  por manzana de INEGI (`TI_MANZANA`), banqueta en todos los frentes y en ninguno: Ciudad de
+  México 60.4 y 9.6 % (INEGI 59.8 y 9.6), Jalisco 48.0 y 16.7 (47.4 y 16.7), Oaxaca 8.4 y 64.9
+  (8.2 y 64.9). Coinciden a menos de un punto.
+- **`caminabilidad`** (`caminabilidad.py`): primero `scripts/caminabilidad/nodos_red.py` lee las
+  redes a pie por estado de OSRM (`~/srv/mapo-osrm-pie-estados/NN/pie.osm.pbf` y la de
+  Jalisco) con DuckDB y deja en `caminabilidad/nodos_red.csv.gz` los nodos de calle que no son
+  de paso (5.3 millones, un minuto). La carga los junta a 12 m (`ST_ClusterDBSCAN` en
+  EPSG:6372) y cuenta por AGEB los cruces (tres tramos o más) y las puntas (un tramo), más el
+  perímetro mediano de sus manzanas y la mezcla de DENUE: la entropía de los 21 sectores de
+  Mapo (`rubros/sectores.csv`) entre ln 21, solo en AGEB con 10 negocios o más. Tres minutos,
+  64,808 AGEB. En la ZMG: cruces por km² p10, mediana y p90 de 60, 158 y 284 (estudio: 59, 155
+  y 282) y perímetro mediano de 312 m, igual. La mezcla sale más alta que en el estudio (0.57,
+  0.76 y 0.84 contra 0.20, 0.53 y 0.68): el estudio usaba los sectores SCIAN, donde el
+  comercio al por menor (la mitad de los negocios) es uno solo; Mapo lo parte en abarrotes,
+  ropa, hogar, autos y otros. Las dos son entropía; los números no se comparan entre sí.
+- **`ambiente_manzana`**: `scripts/caminabilidad/ambiente_manzanas.py` calcula la temperatura
+  de superficie (con el número de píxeles) y el dosel de la franja de 15 m y de dentro de cada
+  manzana en las siete metrópolis que tienen sus rásteres de `scripts/ambiental/ciudades.sh`:
+  Guadalajara, Monterrey, Valle de México, Puebla, León, Mérida y Hermosillo. Lee el dosel por
+  ventanas para que el Valle de México quepa en memoria; en la ZMG da lo mismo que el estudio
+  (diferencia máxima 0.005). 429,739 manzanas en unos 40 minutos; la carga, tres segundos.
+  Fuera de esas metrópolis no hay renglón y la pantalla dice dónde sí hay.
+
+| Metrópoli | Manzanas | Sin píxel de temperatura | Temperatura mediana | Dosel de franja mediano |
+|---|---|---|---|---|
+| Guadalajara | 61,499 | 2,853 | 42.5 °C | 1.9 % |
+| Monterrey | 74,839 | 3,309 | 39.3 °C | 3.6 % |
+| Valle de México | 188,572 | 21,965 | 40.1 °C | 0.8 % |
+| Puebla | 34,342 | 1,257 | 39.6 °C | 0.1 % |
+| León | 25,515 | 2,030 | 40.6 °C | 0.7 % |
+| Mérida | 24,527 | 1,041 | 41.9 °C | 6.6 % |
+| Hermosillo | 20,445 | 1,967 | 43.8 °C | 2.7 % |
+
+### API
+
+`GET /caminabilidad?indicador=&zona=`: el GeoJSON de un indicador por manzana (`banqueta`,
+`rampa`, `paso_peatonal`, `arboles`, `alumbrado`, `restriccion_peatones`, `recubrimiento`,
+`temperatura`, `dosel`) o por AGEB urbana (`cruces` por km², `puntas` en %, `perimetro` en
+m, `mezcla` de 0 a 1), con `valor_choropleth` (`null` sin dato), `nivel` y `pobtot`. Por
+manzana, una zona de más de 30,000 manzanas regresa 422 con el motivo. El perfil de cualquier
+zona trae `calle` (`perfil.py`).
+
+### Acetato "Calle a pie" de `/mapa`
+
+Un indicador a la vez (`MapoWeb.MapaLive.Calle`). Lo de los frentes va en tres clases fijas
+(ningún frente, algunos, todos), con cortes en 0.5 y 99.5 y la misma paleta en todo el país;
+la temperatura en cuantiles de naranja a rojo, el dosel en cuantiles de amarillo a azul y lo
+de AGEB en cuantiles de cividis. La leyenda dice cuántas manzanas o AGEB y, por manzana,
+cuánta gente hay en cada clase; lo que no trae dato va aparte con borde punteado. La ficha da
+la manzana o la AGEB, el valor con su unidad y la gente. En el enlace, `calle=<indicador>`. La
+cita es la de la fuente del indicador: el entorno urbano del censo, Landsat (USGS), el dosel
+de Meta y WRI, OpenStreetMap o DENUE, con la fecha de la tabla.
+
+### Documento "Calle a pie" de `/perfil`
+
+La libreta de levantamiento, con la piel de movilidad (`MapoWeb.PerfilDocumentos.Calle`), en
+tres apartados:
+
+- **Lo que vio el censo en cada frente:** para banqueta, rampa, paso peatonal, árboles,
+  alumbrado y paso restringido, el % de la gente cuya manzana lo tiene en todos, algunos o
+  ningún frente, entre la gente de las manzanas con ese dato; y cuánta gente de la zona vive
+  en manzanas que el censo recorrió. Sin recorrido, lo dice.
+- **Traza y negocios:** cruces por km², calles sin salida, perímetro mediano de manzana y la
+  mezcla mediana, de las AGEB urbanas que toca la zona.
+- **Calor y sombra:** la temperatura mediana de las manzanas, con el rango de 8 de cada 10, y
+  el dosel mediano de la franja. Fuera de las siete metrópolis, dice cuáles las tienen.
+
+La ficha A4 lleva la gente con banqueta en todos los frentes y los cruces por km². Sus citas
+son solo las de lo que salió.
+
+## Lo que falta
+
+4. Altura de Google por edificio de Overture (los edificios en 3D, con teselas propias) y
+   sombra por manzana como tabla, ciudad por ciudad, con la tabla de validación a la vista.
+   Alturas a 4 m.
 5. Viento por AGEB del Global Wind Atlas, una vez leída su licencia.
+6. Calor y dosel en más metrópolis: hace falta correr `scripts/ambiental/ciudades.sh` en cada
+   una y luego `ambiente_manzanas.py`.

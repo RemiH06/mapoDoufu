@@ -249,6 +249,13 @@ docker logs -f mapo-carga-ambiental
 
 En Pixilate las diez tardan unos 7 minutos (2026-11-19).
 
+Las de caminabilidad (sesión 36, `producto/caminabilidad.md`) piden antes sus archivos
+derivados en `ambiental/caminabilidad/`: `nodos_red.csv.gz` (`scripts/caminabilidad/nodos_red.py`)
+y `ambiente_manzanas.csv` (`scripts/caminabilidad/ambiente_manzanas.py`). `caminabilidad` va
+después de DENUE. Con `--fuente entorno,caminabilidad,ambiente_manzana` tardan unos cinco
+minutos. Antes de cargarlas, la imagen nueva ya crea las tablas vacías: el documento "Calle a
+pie" dice "sin dato" hasta la carga, sin error.
+
 ## Respaldos
 
 `scripts/respaldo.sh` saca un `pg_dump -Fc` completo a
