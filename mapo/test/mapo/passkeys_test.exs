@@ -34,8 +34,11 @@ defmodule Mapo.PasskeysTest do
     user = user_fixture()
     {_reto, user, opciones} = Passkeys.reto_registro(Scope.for_user(user))
 
+    # Es el handle aleatorio, ni el id ni el correo. Con `=~` contra el id fallaba al azar:
+    # 22 caracteres al azar traen un dígito como "4" muy seguido.
     assert byte_size(user.passkey_handle) == 16
-    refute opciones.user.id =~ to_string(user.id)
+    assert opciones.user.id == Base.url_encode64(user.passkey_handle, padding: false)
+    refute opciones.user.id in [to_string(user.id), user.email]
     assert opciones.authenticatorSelection.userVerification == "required"
   end
 
