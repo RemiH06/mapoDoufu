@@ -45,19 +45,8 @@ defmodule MapoWeb.MapaLive.Citas do
     ]
   end
 
-  def citas(a, "calle", enlace) do
-    i = a.calle_indicador
-    {nombre, _, _} = MapoWeb.MapaLive.Calle.indicador(i)
-
-    [
-      Cita.armar(MapoWeb.MapaLive.Calle.cita(i),
-        que:
-          "#{nombre} por #{if i in ~w(cruces puntas perimetro mezcla), do: "AGEB", else: "manzana"}, #{lugar(a)}",
-        version: carga(MapoWeb.MapaLive.Calle.tabla(i), a),
-        enlace: enlace
-      )
-    ]
-  end
+  def citas(a, "calle", enlace),
+    do: citas_calle(a.calle_indicador, a, enlace) ++ citas_3d(a, enlace)
 
   def citas(a, "vivienda", enlace) do
     meta = a.vivienda_meta
@@ -293,6 +282,9 @@ defmodule MapoWeb.MapaLive.Citas do
   defp fuente_puesta(%{grados_fuente: f}, "grados") when is_binary(f),
     do: f |> MapoWeb.MapaLive.Grados.cita() |> elem(0) |> Cita.autor()
 
+  defp fuente_puesta(%{calle_indicador: nil, calle_3d: true}, "calle"),
+    do: "Overture Maps, Google Research"
+
   defp fuente_puesta(%{calle_indicador: i}, "calle") when is_binary(i) do
     case MapoWeb.MapaLive.Calle.cita(i) do
       %{autor: autor} -> autor
@@ -346,4 +338,30 @@ defmodule MapoWeb.MapaLive.Citas do
         else: "#{d.formula} (#{d.unidad})"
     end)
   end
+
+  defp citas_calle(nil, _a, _enlace), do: []
+
+  defp citas_calle(i, a, enlace) do
+    {nombre, _, tipo} = MapoWeb.MapaLive.Calle.indicador(i)
+
+    [
+      Cita.armar(MapoWeb.MapaLive.Calle.cita(i),
+        que: "#{nombre} por #{if tipo == :ageb, do: "AGEB", else: "manzana"}, #{lugar(a)}",
+        version: carga(MapoWeb.MapaLive.Calle.tabla(i), a),
+        enlace: enlace
+      )
+    ]
+  end
+
+  # Los edificios en 3D: las huellas de Overture y la altura de Google.
+  defp citas_3d(%{calle_3d: true}, enlace) do
+    for {r, que} <- [{"overture", "Huellas de edificios"}, {"edificios", "Altura de edificios"}],
+        do:
+          Cita.armar(MapoWeb.PerfilDocumentos.Calle.ref(r),
+            que: "#{que} en 3D, siete metrópolis",
+            enlace: enlace
+          )
+  end
+
+  defp citas_3d(_a, _enlace), do: []
 end

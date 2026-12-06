@@ -1,7 +1,9 @@
 defmodule MapoWeb.MapaLive.Index do
   use MapoWeb, :live_view
 
-  import MapoWeb.MapaLive.Calle, only: [cinta_calle: 1, poner_calle: 2, calle_de_url: 2]
+  import MapoWeb.MapaLive.Calle,
+    only: [cinta_calle: 1, poner_calle: 2, calle_de_url: 2, edificios_de_url: 2]
+
   import MapoWeb.MapaLive.Charola
   import MapoWeb.MapaLive.CintaMarcas
   import MapoWeb.MapaLive.Citas
@@ -160,6 +162,7 @@ defmodule MapoWeb.MapaLive.Index do
           form={@calle_form}
           puesto={@calle_indicador}
           resumen={@calle_resumen}
+          edificios={@calle_3d}
         />
         <.cinta_servicios
           :if={id == "servicios"}
@@ -302,6 +305,7 @@ defmodule MapoWeb.MapaLive.Index do
        calle_form: to_form(%{"indicador" => "banqueta"}, as: "calle_capa"),
        calle_indicador: nil,
        calle_resumen: nil,
+       calle_3d: false,
        # nil: los cortes de omisión salen del umbral (mitad, umbral y doble).
        servicios_opciones: nil,
        servicios_valores: nil,
@@ -655,6 +659,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> servicios_de_url(params)
     |> grados_de_url(params["grado"])
     |> calle_de_url(params["calle"])
+    |> edificios_de_url(params["edificios"])
     |> isocrona_de_url(params["alcance"])
     |> meta_de_url(params)
     |> ver_de_url(params["ver"])

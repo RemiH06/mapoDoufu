@@ -47,6 +47,16 @@ defmodule MapoWeb.MapaLive.CalleTest do
             )
         })
 
+      {"/caminabilidad", "sombra_dic_09"} ->
+        Req.Test.json(conn, %{
+          "type" => "FeatureCollection",
+          "features" =>
+            for(
+              {c, v} <- [{"1", 5.0}, {"2", 30.0}, {"3", 80.0}],
+              do: lugar("140390001001000" <> c, "manzana", v, 10)
+            )
+        })
+
       {"/caminabilidad", "temperatura"} ->
         conn
         |> Plug.Conn.put_status(422)
@@ -95,6 +105,23 @@ defmodule MapoWeb.MapaLive.CalleTest do
     assert has_element?(lv, "#cita-calle", "OpenStreetMap")
   end
 
+  test "la sombra va en cortes fijos y cita a Google", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+
+    html =
+      render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "sombra_dic_09"}})
+
+    assert html =~ "Frentes de manzana (censo 2020)"
+
+    assert_push_event(lv, "capa_calle", %{
+      titulo: "Sombra en la banqueta, diciembre, 9 h",
+      escala: %{cortes: [10, 25, 50, 75]}
+    })
+
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "Open Buildings")
+  end
+
   test "el tope de manzanas se dice y un indicador fuera de catálogo no pide nada", %{conn: conn} do
     lv = montar_con_municipio(conn, &mapo_core/1)
     html = render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "temperatura"}})
@@ -103,6 +130,26 @@ defmodule MapoWeb.MapaLive.CalleTest do
     lv = montar_con_municipio(conn, fn _conn -> raise "no debería llamarse" end)
     render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "puntaje"}})
     refute has_element?(lv, "#citar-calle")
+  end
+
+  test "los edificios en 3D se prenden sin indicador, van al enlace y citan a Overture y Google",
+       %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    html = render_click(lv, "edificios_3d", %{})
+    assert_push_event(lv, "edificios_3d", %{activa: true})
+    assert html =~ "Quitar edificios en 3D" and html =~ "error de 4.2 m"
+    assert_patch(lv) =~ "edificios=1"
+
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "Overture")
+    assert has_element?(lv, "#cita-calle", "Open Buildings")
+
+    render_click(lv, "edificios_3d", %{})
+    assert_push_event(lv, "edificios_3d", %{activa: false})
+
+    stub_estados_y_municipio(&mapo_core/1)
+    {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1")
+    assert_push_event(lv, "edificios_3d", %{activa: true})
   end
 
   test "el enlace pone el acetato", %{conn: conn} do

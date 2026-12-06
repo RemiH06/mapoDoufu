@@ -144,8 +144,11 @@ El acetato "Calle a pie" ([caminabilidad.md](caminabilidad.md)) tampoco lleva es
 elija. Lo que vio el censo en los frentes va en tres clases fijas: ningún frente (0 %),
 algunos (de 1 a 99 %) y todos (100 %), en amarillo a azul, iguales en todo el país. La
 temperatura, el dosel y lo de AGEB van en cinco cuantiles de la zona, cada uno con su paleta
-(naranja a rojo, amarillo a azul, cividis), y la leyenda dice el rango de cada clase. Sin dato
-va aparte, nunca como cero.
+(naranja a rojo, amarillo a azul, cividis), y la leyenda dice el rango de cada clase. La
+altura de los edificios, en cuantiles de viridis. La sombra de los edificios va en cortes
+fijos (10, 25, 50 y 75 % de la banqueta), en cividis, los mismos a toda hora y en todo el
+país: con cuantiles, junio a mediodía (casi cero en todos lados) se vería tan pintado como
+diciembre a las 9. Sin dato va aparte, nunca como cero.
 
 ## Confianza como transparencia (vivienda)
 

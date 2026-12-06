@@ -7,6 +7,7 @@ import {cargarPeligros, pintarPeligro, textoPeligro, esPuntos} from "./peligros"
 import {pintarServicio} from "./servicios_capa"
 import {prepararHoja} from "./hoja"
 import {margenMesa, margenPapeles} from "./margen_plano"
+import {conEdificios} from "./edificios_3d"
 
 // La url viene del archivo de alguien: solo se vuelve liga si es http(s).
 const valorFicha = (columna, valor) =>
@@ -98,7 +99,7 @@ export const MapaTecnico = {
     this.modoMarcas = false
     this.origen = null
 
-    this.listo = crearPlano(this.el, {escala: "bottom-left", alTema: () => { this._repintar(); this.zonaComun.repintar() }, margen: () => this._margen()})
+    this.listo = crearPlano(this.el, {escala: "bottom-left", alTema: () => { this._repintar(); this.zonaComun.repintar(); this.edificios() }, margen: () => this._margen()})
       .then(({map, ml}) => {
         this.map = map
         this.ml = ml
@@ -133,9 +134,8 @@ export const MapaTecnico = {
     for (const id of ["coropleta", "grados", "calle", "voronoi", "vivienda", "coloreado", "isocrona", "transporte", "riesgos", "servicios", "meta"])
       this.handleEvent(`capa_${id}`, cuando(datos => this._recibir(id, datos)))
     // Otra escala sobre los mismos datos: se repinta sin reencuadrar.
-    this.handleEvent("escala_coropleta", cuando(estilo => this._reescalar("coropleta", estilo)))
-    this.handleEvent("escala_vivienda", cuando(estilo => this._reescalar("vivienda", estilo)))
-    this.handleEvent("escala_servicios", cuando(estilo => this._reescalar("servicios", estilo)))
+    for (const id of ["coropleta", "vivienda", "servicios"]) this.handleEvent(`escala_${id}`, cuando(estilo => this._reescalar(id, estilo)))
+    this.edificios = conEdificios(this, cuando)
     // Prender, apagar o resaltar un criterio repinta sin reencuadrar.
     this.handleEvent("meta_estado", cuando(({activos, resalte}) => {
       if (!this.datos.meta) return

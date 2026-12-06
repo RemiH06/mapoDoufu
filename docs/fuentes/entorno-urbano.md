@@ -42,3 +42,14 @@ Mapo, sus validaciones y lo que se midió antes de construir: `../producto/camin
   dominio público) y dosel de Meta y WRI (CC BY 4.0). Salida
   `caminabilidad/ambiente_manzanas.csv`; carga `--fuente ambiente_manzana` a
   `fuente_ambiente_manzana`. Solo las siete metrópolis con rásteres.
+
+## Altura, sombra de edificios y viento
+
+- **Altura:** Open Buildings 2.5D Temporal de Google (2023, efectiva a 4 m; CC BY 4.0 u
+  ODbL, a elegir), bucket público `open-buildings-temporal-data`. `scripts/caminabilidad/edificios.py`
+  calcula la sombra por manzana y la altura de cada edificio de Overture (ODbL); carga
+  `--fuente sombra` a `fuente_sombra_manzana`. Validada contra OSM en la ZMG: error absoluto
+  mediano de 1.2 m, subestima los de 12 a 30 m.
+- **Viento:** Global Wind Atlas 4.0 del DTU (CC BY 4.0, con la cita y el texto que piden;
+  `../producto/caminabilidad.md`, "Viento"), velocidad media a 10 m, unos 270 m. Carga
+  `--fuente viento` a `fuente_viento_ageb`, por AGEB urbana.

@@ -6,7 +6,7 @@ import zipfile
 import pytest
 from fastapi.testclient import TestClient
 
-from mapo_core import caminabilidad, crudos, entorno_urbano
+from mapo_core import caminabilidad, crudos, entorno_urbano, sombra, viento
 from mapo_core import zona as zona_comun
 from mapo_core.db import get_pool
 from mapo_core.server import app
@@ -87,6 +87,12 @@ async def _manzanas(conn):
                            " 4, 0, %s, 50, 25)", (clave, banqueta))
     await conn.execute("INSERT INTO fuente_ambiente_manzana (cvegeo, metropoli, lst_c, px_lst, dosel_franja_pct)"
                        " VALUES ('1403900010010001', '14.1.01', 40.04, 3, 2.5)")
+    await conn.execute("INSERT INTO fuente_sombra_manzana (cvegeo, metropoli, px_banqueta, edificio_pct,"
+                       " altura_media_m, altura_max_m, sombra_jun_12, sombra_dic_09) VALUES"
+                       " ('1403900010010001', '14.1.01', 80, 60, 7.24, 12, 1.5, 44), "
+                       " ('1403900010010002', '14.1.01', 50, 0, NULL, NULL, 0, 0)")
+    await conn.execute("INSERT INTO fuente_viento_ageb (cvegeo, cve_ent, cve_mun, viento_ms, px)"
+                       " VALUES ('1403900010010', '14', '039', 2.43, 9)")
 
 
 async def test_la_capa_por_manzana_trae_el_valor_y_null_sin_dato(conn, pool_de_una_conexion):
@@ -152,3 +158,47 @@ async def test_la_ruta_valida_el_indicador_y_dice_el_tope(conn, pool_de_una_cone
     finally:
         app.dependency_overrides.clear()
 
+
+
+def test_lee_la_sombra_con_vacios_como_sin_dato(tmp_path):
+    ruta = tmp_path / "s.csv"
+    ruta.write_text(",".join(sombra.COLUMNAS) + "\n"
+                    "1403900010010001,14.1.01,80,60.0,7.2,12.0,1,2,3,40,20,30\n"
+                    "1403900010010002,14.1.01,0,,,,,,,,,\n", encoding="utf-8")
+    assert sombra.leer(ruta) == [["1403900010010001", "14.1.01", 80, 60.0, 7.2, 12.0, 1, 2, 3, 40, 20, 30],
+                                 ["1403900010010002", "14.1.01", 0, *[None] * 9]]
+
+
+def test_el_viento_es_la_media_de_los_pixeles_dentro_o_el_del_centro():
+    """Un ráster de 0.01° con valores 1 a 16: una AGEB cubre cuatro centros de píxel; otra,
+    chica, no cubre ninguno y toma el píxel donde cae; la que queda fuera se queda sin dato."""
+    import numpy as np
+    from rasterio.io import MemoryFile
+    from rasterio.transform import from_origin
+    from shapely.geometry import box
+
+    datos = np.arange(1, 17, dtype="float32").reshape(4, 4)
+    with MemoryFile() as m, m.open(driver="GTiff", width=4, height=4, count=1, dtype="float32", crs="EPSG:4326",
+                                   transform=from_origin(-103.40, 20.64, 0.01, 0.01), nodata=-9999) as r:
+        r.write(datos, 1)
+        filas = viento.por_ageb(r, [("1403900010010", box(-103.40, 20.62, -103.38, 20.64)),
+                                    ("1403900010020", box(-103.369, 20.609, -103.368, 20.608 + 0.0015)),
+                                    ("1403900010030", box(-100.0, 19.0, -99.99, 19.01))])
+    assert filas[0] == ["1403900010010", "14", "039", (1 + 2 + 5 + 6) / 4, 4]
+    assert filas[1] == ["1403900010020", "14", "039", 16.0, 0]
+    assert filas[2][3:] == [None, 0]
+
+
+async def test_altura_sombra_y_viento_en_la_capa_y_la_cedula(conn, pool_de_una_conexion):
+    await _manzanas(conn)
+    zona = zona_comun.validar("mun:14039")
+    a = await caminabilidad.capa(pool_de_una_conexion, "altura", zona)
+    assert [f["properties"]["valor_choropleth"] for f in a] == [7.2, None, None]
+    s = await caminabilidad.capa(pool_de_una_conexion, "sombra_dic_09", zona)
+    assert [f["properties"]["valor_choropleth"] for f in s] == [44.0, 0.0, None]
+    v = await caminabilidad.capa(pool_de_una_conexion, "viento", zona)
+    assert [f["properties"]["valor_choropleth"] for f in v] == [2.4, None]
+    r = await caminabilidad.resumen(conn, zona)
+    assert r["sombra"]["manzanas"] == 2 and r["sombra"]["altura_m"] == 7.2
+    assert r["sombra"]["sombra_dic_09"] == 22.0 and r["sombra"]["sombra_jun_09"] is None
+    assert r["viento"] == {"agebs": 1, "viento_ms": 2.4, "min_ms": 2.4, "max_ms": 2.4}

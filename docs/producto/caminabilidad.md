@@ -2,8 +2,8 @@
 
 Estudio de la sesión 35 (2026-12-06), medido en la ZMG con datos reales antes de construir
 nada: qué componente de caminabilidad y de ambiente llega a manzana, cuál solo a AGEB y cuál
-no llega. La sesión 36 (2026-12-06) llevó a Mapo los tres primeros puntos (sección "En
-Mapo", al final); la altura de edificios, la sombra y el viento siguen en estudio. Regla de siempre: cada componente por separado,
+no llega. La sesión 36 (2026-12-06) llevó a Mapo los tres primeros puntos y la 37, la altura
+de edificios, su sombra y el viento (secciones "En Mapo", al final). Regla de siempre: cada componente por separado,
 con su método; si algún día hay un "índice", es una referencia con pesos visibles y los
 componentes al lado, nunca un número solo.
 
@@ -202,9 +202,21 @@ Global Wind Atlas, velocidad media a 10 m, GeoTIFF de México de 228 MB a 0.0025
 270 m), en `https://gwa.cdn.nazkamapps.com/country_tifs_v4/MEX_wind-speed_10m.tif` (a donde
 redirige `globalwindatlas.info/api/gis/country/MEX/wind-speed/10`). Por AGEB de la ZMG:
 mediana de 10 píxeles; p10 1.6 m/s, mediana 1.85, p90 2.37. Llega a AGEB. A manzana no: un
-píxel cubre varias manzanas y el modelo no ve los edificios; haría falta CFD por zona. La
-licencia (CC BY 4.0 según su sitio) falta leerla en sus términos, porque la página de
-descargas es una aplicación de JavaScript.
+píxel cubre varias manzanas y el modelo no ve los edificios; haría falta CFD por zona.
+
+Licencia, leída en sus términos de uso (`globalwindatlas.info/en/about/TermsOfUse`, una
+aplicación de JavaScript, abierta con un navegador): **CC BY 4.0**. Piden citar a Davis et al.
+(2023), *The Global Wind Atlas: A high-resolution dataset of climatologies and associated
+web-based application*, BAMS 104(8), E1507-E1525, doi 10.1175/BAMS-D-21-0075.1, y este texto:
+
+> Data obtained from the Global Wind Atlas version 4.0, a free, web-based application
+> developed, owned and operated by the Technical University of Denmark (DTU). The Global Wind
+> Atlas version 4.0 is released in partnership with the World Bank Group, utilizing data
+> provided by Vortex, using funding provided by the Energy Sector Management Assistance
+> Program (ESMAP). For additional information: https://globalwindatlas.info
+
+No se puede dar a entender respaldo ni relación con el DTU, ni usar sus logos, y la
+aplicación no admite robots: el GeoTIFF se baja una vez, a mano.
 
 ## Lo que no se midió
 
@@ -314,11 +326,118 @@ tres apartados:
 La ficha A4 lleva la gente con banqueta en todos los frentes y los cruces por km². Sus citas
 son solo las de lo que salió.
 
+## En Mapo (sesión 37): edificios, sombra y viento
+
+Dos tablas más (`esquema/11_sombra_viento.sql`), ocho indicadores más en el acetato, un
+apartado más en el documento y los edificios en 3D.
+
+### Cargas
+
+```bash
+uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso mosaicos
+uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso sombra
+uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso overture
+uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso teselas
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sombra,viento
+```
+
+- **`mosaicos`:** los mosaicos de 2023 de Open Buildings que tocan la caja de cada metrópoli,
+  leídos por HTTP en su reducción de 4 m y guardados como altura en decímetros. Unos 2 s por
+  mosaico (de 29 en la ZMG a 89 en el Valle de México).
+- **`sombra`:** por ventanas de 8.2 km con 400 m de margen (la sombra de una torre de 100 m
+  con el sol a 14°), cada manzana con su % de área con edificio, altura media y máxima, y el %
+  de su banqueta (el anillo de un píxel, 4 m, alrededor) a la sombra de los edificios el 21 de
+  junio y el 21 de diciembre a las 9, 12 y 15 h, hora local (Hermosillo sin horario de
+  verano, Mérida en la zona del sureste). Suelo plano, sin árboles. La ZMG, 90 s. Sale
+  `SALIDA/CIUDAD/sombra_manzanas.csv`; las siete juntas van a
+  `caminabilidad/sombra_manzanas.csv` de los crudos y se cargan con `--fuente sombra` a
+  `fuente_sombra_manzana` (`sombra.py`).
+- **Validada contra el estudio a 2 m** (banqueta de los tres cuadros de 2 km, en %):
+
+  | Cuadro | Jun 9 h | Jun 12 h | Jun 15 h | Dic 9 h | Dic 12 h | Dic 15 h |
+  |---|---|---|---|---|---|---|
+  | Andares, a 4 m | 12.7 | 0.5 | 1.2 | 29.7 | 5.7 | 7.1 |
+  | Andares, estudio | 14.0 | 0.7 | 1.7 | 31.6 | 8.2 | 7.5 |
+  | Centro, a 4 m | 17.6 | 0.3 | 0.6 | 44.1 | 16.1 | 19.9 |
+  | Centro, estudio | 17.4 | 1.3 | 1.3 | 45.1 | 20.7 | 20.6 |
+  | Oblatos, a 4 m | 8.2 | 0.0 | 0.4 | 31.9 | 2.5 | 5.7 |
+  | Oblatos, estudio | 10.7 | 0.1 | 0.7 | 32.4 | 3.6 | 4.1 |
+
+  A 4 m sale de 1 a 5 puntos más baja: una sombra más corta que un píxel no se ve. Por eso
+  junio a mediodía, con el sol casi encima, da casi cero en todos lados.
+- **`overture`:** cada edificio de Overture (edición 2026-11-18.0) en la caja, con la altura
+  media de los píxeles de Google con edificio dentro de su huella si cubren al menos la mitad;
+  en huellas de menos de un píxel, el del centro. Sin eso, sin altura (se dibuja plano y en
+  gris). 11.5 millones de edificios en unos 40 minutos, 64 % con altura (de 61.5 % en Puebla a
+  69.4 % en Hermosillo); a los demás Google no los ve en la mitad de su huella, casi siempre
+  por chicos. `teselas` junta las siete en `edificios.pmtiles` con tippecanoe (zoom 14 a 16,
+  en un contenedor de Debian con tope de 3 GB; 539 MB, unos 5 minutos), que va junto a
+  `mexico.pmtiles` en la carpeta del plano (`MAPO_PLANO_DATOS`).
+
+  | Metrópoli | Edificios | Con altura |
+  |---|---|---|
+  | Guadalajara | 1,547,938 | 67.3 % |
+  | Monterrey | 1,592,614 | 67.9 % |
+  | Valle de México | 5,369,993 | 63.8 % |
+  | Puebla | 1,279,534 | 61.5 % |
+  | León | 517,608 | 63.0 % |
+  | Mérida | 771,455 | 62.5 % |
+  | Hermosillo | 409,664 | 69.4 % |
+- **`viento`** (`viento.py`): el GeoTIFF del Global Wind Atlas (`viento/` en
+  `scripts/crudos-ambientales.tsv`, bajado a mano) leído estado por estado; cada AGEB urbana
+  con la media de los píxeles cuyo centro cae dentro o, si ninguno cae, el de su punto
+  interior. Pide 50,000 AGEB con dato. Carga 64,590 de 64,808 AGEB en 8 s; en la ZMG da p10,
+  mediana y p90 de 1.59, 1.85 y 2.40 m/s (estudio: 1.6, 1.85 y 2.37). Las 218 sin dato son
+  de Torreón: el GeoTIFF trae un hueco (sin valor) de unos 20 por 15 km sobre la ciudad, del
+  lado de Coahuila; se quedan en "sin dato".
+
+Las siete metrópolis, 429,739 manzanas en unos 10 minutos (sin contar los mosaicos). Medianas
+de las manzanas; "sin franja" son las que no tienen ni un píxel de banqueta propio (pegadas a
+otra, o tan chicas que el anillo se lo quedan las vecinas):
+
+| Metrópoli | Sin altura | Sin franja | Área con edificio | Altura media | p99 | Sombra jun 9 h | Sombra dic 9 h | Sombra dic 15 h |
+|---|---|---|---|---|---|---|---|---|
+| Guadalajara | 2,910 | 633 | 45.6 % | 4.6 m | 12.2 m | 6.2 % | 24.7 % | 5.0 % |
+| Monterrey | 5,054 | 315 | 48.0 % | 4.7 m | 12.4 m | 2.6 % | 27.1 % | 8.2 % |
+| Valle de México | 12,186 | 16,388 | 47.1 % | 5.0 m | 16.2 m | 4.9 % | 23.2 % | 10.2 % |
+| Puebla | 808 | 66 | 32.8 % | 4.6 m | 12.4 m | 3.5 % | 15.0 % | 5.8 % |
+| León | 1,866 | 1,129 | 43.4 % | 4.4 m | 10.6 m | 4.4 % | 18.8 % | 4.5 % |
+| Mérida | 962 | 35 | 30.1 % | 3.6 m | 8.8 m | 0.0 % | 4.9 % | 6.5 % |
+| Hermosillo | 1,364 | 0 | 39.6 % | 3.8 m | 8.5 m | 0.0 % | 14.5 % | 3.3 % |
+
+Mérida y Hermosillo, de casas de un piso y calles anchas, casi no tienen sombra de edificios
+en la mañana; el Valle de México es el más alto y el que más manzanas pegadas tiene.
+
+### API, acetato y documento
+
+`GET /caminabilidad` acepta además `altura` (m), `sombra_jun_09` a `sombra_dic_15` (% de la
+banqueta) por manzana y `viento` (m/s) por AGEB. El perfil trae en `calle` las medianas de
+`sombra` (altura y las seis horas) y `viento` (mediana, mínimo y máximo de sus AGEB).
+
+En el acetato los indicadores van agrupados por fuente (frentes del censo; calor, árboles y
+edificios; traza, negocios y viento). La sombra va en cortes fijos (10, 25, 50 y 75 %), los
+mismos a toda hora, para que junio y diciembre se comparen a simple vista; la altura en
+cuantiles de viridis; el viento, con lo de AGEB. Citan a Google Open Buildings y al Global
+Wind Atlas (DTU).
+
+**Edificios en 3D:** un botón del mismo acetato, que no depende de la zona ni del indicador
+(`assets/js/edificios_3d.js`). Desde el zoom 14 levanta cada edificio con su altura, de
+color por las clases de la validación (menos de 6 m, 6 a 12, 12 a 30 y 30 o más, en
+morados que ninguna coropleta usa, para distinguirlos del acetato de abajo), con el error
+mediano de cada clase en la leyenda, encima de los acetatos y debajo de los nombres. El botón
+inclina el plano a 55° y lo acerca al zoom 15; desde un enlace solo se prende la capa (el
+encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las siete metrópolis. En el enlace, `edificios=1`. Cita a
+Overture (ODbL) y a Google.
+
+El documento "Calle a pie" suma el apartado **Edificios, sombra y viento**: la altura
+mediana, una tabla de junio y diciembre a las 9, 12 y 15 h con la mediana de la banqueta a la
+sombra, y el viento mediano de sus AGEB con su rango y el crédito que pide el DTU.
+
 ## Lo que falta
 
-4. Altura de Google por edificio de Overture (los edificios en 3D, con teselas propias) y
-   sombra por manzana como tabla, ciudad por ciudad, con la tabla de validación a la vista.
-   Alturas a 4 m.
-5. Viento por AGEB del Global Wind Atlas, una vez leída su licencia.
-6. Calor y dosel en más metrópolis: hace falta correr `scripts/ambiental/ciudades.sh` en cada
-   una y luego `ambiente_manzanas.py`.
+1. Calor, dosel, altura y sombra en más metrópolis: correr `scripts/ambiental/ciudades.sh` en
+   cada una, luego `ambiente_manzanas.py` y `edificios.py`.
+2. Sombra de verdad: sumar los árboles (el dosel de Meta trae altura de copa) y el relieve, y
+   validarla con una foto o una visita.
+3. Edificios en 3D fuera de las siete metrópolis: los mosaicos y las teselas son por ciudad;
+   el país entero serían unos 60 millones de edificios.

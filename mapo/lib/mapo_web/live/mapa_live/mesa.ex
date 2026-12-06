@@ -87,7 +87,7 @@ defmodule MapoWeb.MapaLive.Mesa do
   def activa?(assigns, "riesgos"), do: assigns.riesgos_meta != nil
   def activa?(assigns, "servicios"), do: assigns.servicios_meta != nil
   def activa?(assigns, "grados"), do: assigns.grados_fuente != nil
-  def activa?(assigns, "calle"), do: assigns.calle_indicador != nil
+  def activa?(assigns, "calle"), do: assigns.calle_indicador != nil or assigns.calle_3d
   def activa?(assigns, "meta"), do: assigns.meta_resultado != nil
 
   def activas(assigns), do: Enum.filter(assigns.orden, &activa?(assigns, &1))

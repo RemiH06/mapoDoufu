@@ -4,11 +4,12 @@ separado y con su método, nunca un puntaje que los junte.
     python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente caminabilidad
     python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_manzana
 
-- Por manzana: el entorno urbano de INEGI (`entorno_urbano.py`), y la temperatura de superficie
-  y el dosel donde hay rásteres (siete metrópolis, `scripts/caminabilidad/ambiente_manzanas.py`).
+- Por manzana: el entorno urbano de INEGI (`entorno_urbano.py`), y la temperatura de superficie,
+  el dosel (`scripts/caminabilidad/ambiente_manzanas.py`) y la sombra de los edificios
+  (`sombra.py`) donde hay rásteres: siete metrópolis.
 - Por AGEB: cruces de calles por km² y calles sin salida (OSM,
   `scripts/caminabilidad/nodos_red.py`), perímetro mediano de sus manzanas y la mezcla de sus
-  negocios de DENUE. Una manzana sola tiene dos a cuatro cruces: por eso van por AGEB.
+  negocios de DENUE, y el viento (`viento.py`). Una manzana sola tiene dos a cuatro cruces: por eso van por AGEB.
 """
 
 from __future__ import annotations
@@ -42,6 +43,8 @@ class ConsultaInvalida(ValueError):
     """La zona pide más manzanas de las que se pintan."""
 
 
+# Sombra de los edificios sobre la franja de banqueta: junio y diciembre, a las 9, 12 y 15 h.
+HORAS_SOMBRA = ("sombra_jun_09", "sombra_jun_12", "sombra_jun_15", "sombra_dic_09", "sombra_dic_12", "sombra_dic_15")
 # Clave del indicador: (nivel, expresión SQL, unidad). Constantes: nunca del usuario.
 INDICADORES = {
     "banqueta": ("manzana", "e.banqueta", "%"),
@@ -57,6 +60,9 @@ INDICADORES = {
     "puntas": ("ageb", "round((100.0 * k.puntas / nullif(k.cruces + k.puntas, 0))::numeric)", "%"),
     "mezcla": ("ageb", "round(k.mezcla::numeric, 2)", ""),
     "perimetro": ("ageb", "round(k.perimetro_manzana_m::numeric)", "m"),
+    "altura": ("manzana", "round(s.altura_media_m::numeric, 1)", "m"),
+    **{h: ("manzana", f"round(s.{h}::numeric, 1)", "%") for h in HORAS_SOMBRA},
+    "viento": ("ageb", "round(v.viento_ms::numeric, 1)", "m/s"),
 }
 # Los del entorno que van a la cédula de /perfil, en su orden.
 ENTORNO_PERFIL = ("banqueta", "rampa", "paso_peatonal", "arboles", "alumbrado", "restriccion_peatones")
@@ -176,10 +182,12 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
                 FROM manzanas m
                 LEFT JOIN fuente_entorno_manzana e ON e.cvegeo = m.cvegeo
                 LEFT JOIN fuente_ambiente_manzana am ON am.cvegeo = m.cvegeo
+                LEFT JOIN fuente_sombra_manzana s ON s.cvegeo = m.cvegeo
                 WHERE {donde} ORDER BY m.cvegeo"""
         else:
             sql = f"""{previo}SELECT a.cvegeo, ST_AsGeoJSON({dibujo('a')}, 5), {expr}, NULL::int
                 FROM agebs a LEFT JOIN fuente_caminabilidad_ageb k ON k.cvegeo = a.cvegeo
+                LEFT JOIN fuente_viento_ageb v ON v.cvegeo = a.cvegeo
                 WHERE {donde} ORDER BY a.cvegeo"""
         filas = await (await conn.execute(sql, params | {"tolerancia": TOLERANCIA_SIMPLIFICACION})).fetchall()
     return [feature(cvegeo, cvegeo, geom, {"nivel": nivel, "valor_choropleth": None if v is None else float(v),
@@ -191,7 +199,8 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
 
 async def resumen(conn, zona: dict) -> dict | None:
     """Lo de la zona para la cédula de /perfil: gente por manzana con todos, algunos o ningún
-    frente con cada elemento; la red y la mezcla de sus AGEB; y calor y dosel si los hay."""
+    frente con cada elemento; la red, la mezcla y el viento de sus AGEB; y calor, dosel, altura
+    y sombra de los edificios si los hay. Medianas de las manzanas con dato."""
     cte, donde, params = zona_comun.filtro_agebs(zona, "m")
     previo = f"WITH {cte} " if cte else ""
     tramos = ", ".join(
@@ -199,16 +208,20 @@ async def resumen(conn, zona: dict) -> dict | None:
         f" sum(coalesce(m.pobtot, 0)) FILTER (WHERE e.{c} > 0 AND e.{c} < 100) AS {c}_algunos,"
         f" sum(coalesce(m.pobtot, 0)) FILTER (WHERE e.{c} = 0) AS {c}_ninguno"
         for c in ENTORNO_PERFIL)
+    sombras = ", ".join(f"percentile_cont(0.5) WITHIN GROUP (ORDER BY s.{h}) AS {h}" for h in HORAS_SOMBRA)
     cur = await conn.execute(f"""{previo}SELECT count(*) AS manzanas, count(e.cvegeo) AS con_entorno,
                sum(m.pobtot) AS personas, sum(m.pobtot) FILTER (WHERE e.cvegeo IS NOT NULL) AS personas_entorno,
                count(am.cvegeo) AS con_ambiente,
                percentile_cont(0.5) WITHIN GROUP (ORDER BY am.lst_c) AS lst,
                percentile_cont(0.1) WITHIN GROUP (ORDER BY am.lst_c) AS lst_p10,
                percentile_cont(0.9) WITHIN GROUP (ORDER BY am.lst_c) AS lst_p90,
-               percentile_cont(0.5) WITHIN GROUP (ORDER BY am.dosel_franja_pct) AS dosel, {tramos}
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY am.dosel_franja_pct) AS dosel,
+               count(s.cvegeo) AS con_sombra,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY s.altura_media_m) AS altura, {sombras}, {tramos}
         FROM manzanas m
         LEFT JOIN fuente_entorno_manzana e ON e.cvegeo = m.cvegeo
         LEFT JOIN fuente_ambiente_manzana am ON am.cvegeo = m.cvegeo
+        LEFT JOIN fuente_sombra_manzana s ON s.cvegeo = m.cvegeo
         WHERE {donde}""", params)
     cols = [d.name for d in cur.description]
     f = dict(zip(cols, await cur.fetchone(), strict=True))
@@ -220,8 +233,11 @@ async def resumen(conn, zona: dict) -> dict | None:
                            "ninguno": f[f"{c}_ninguno"] or 0} for c in ENTORNO_PERFIL] if f["con_entorno"] else None,
               "ambiente": {"manzanas": f["con_ambiente"], "temperatura_c": _r(f["lst"]),
                            "temperatura_p10": _r(f["lst_p10"]), "temperatura_p90": _r(f["lst_p90"]),
-                           "dosel_franja_pct": _r(f["dosel"])} if f["con_ambiente"] else None}
+                           "dosel_franja_pct": _r(f["dosel"])} if f["con_ambiente"] else None,
+              "sombra": {"manzanas": f["con_sombra"], "altura_m": _r(f["altura"]),
+                         **{h: _r(f[h]) for h in HORAS_SOMBRA}} if f["con_sombra"] else None}
     salida["red"] = await _red(conn, zona)
+    salida["viento"] = await _viento(conn, zona)
     return salida
 
 
@@ -248,3 +264,14 @@ async def _red(conn, zona: dict) -> dict | None:
             "perimetro_manzana_m": None if f["perimetro"] is None else round(f["perimetro"]),
             "negocios": f["negocios"], "mezcla": None if f["mezcla"] is None else round(f["mezcla"], 2),
             "agebs_con_mezcla": f["con_mezcla"]}
+
+
+async def _viento(conn, zona: dict) -> dict | None:
+    cte, donde, params = zona_comun.filtro_agebs(zona, "a")
+    previo = f"WITH {cte} " if cte else ""
+    cur = await conn.execute(f"""{previo}SELECT count(v.viento_ms),
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY v.viento_ms),
+               min(v.viento_ms), max(v.viento_ms)
+        FROM agebs a JOIN fuente_viento_ageb v ON v.cvegeo = a.cvegeo WHERE {donde}""", params)
+    n, med, lo, hi = await cur.fetchone()
+    return {"agebs": n, "viento_ms": _r(med), "min_ms": _r(lo), "max_ms": _r(hi)} if n else None

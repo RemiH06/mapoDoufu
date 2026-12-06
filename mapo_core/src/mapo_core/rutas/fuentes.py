@@ -31,6 +31,8 @@ TABLAS_CITABLES = {
     "entorno": ("fuente_entorno_manzana", True),
     "caminabilidad": ("fuente_caminabilidad_ageb", True),
     "ambiente_manzana": ("fuente_ambiente_manzana", False),
+    "sombra": ("fuente_sombra_manzana", False),
+    "viento": ("fuente_viento_ageb", True),
 }
 
 

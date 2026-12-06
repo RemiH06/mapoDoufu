@@ -3,8 +3,8 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
   La libreta de levantamiento: cómo es caminar la zona, sin puntaje
   (docs/producto/caminabilidad.md). Lo que vio el censo en cada frente de manzana
   (Entorno Urbano 2020), la red de calles de OpenStreetMap y la mezcla de negocios
-  del DENUE por AGEB, y el calor y la sombra de árboles por manzana en las
-  metrópolis con rásteres. Uno de los papeles de `/perfil` (`MapoWeb.PerfilDocumentos`).
+  del DENUE por AGEB, el calor, el dosel, la altura de los edificios y su sombra
+  por manzana en las metrópolis con rásteres, y el viento por AGEB. Uno de los papeles de `/perfil` (`MapoWeb.PerfilDocumentos`).
   """
 
   use MapoWeb, :html
@@ -46,6 +46,29 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
       anio: "2024",
       titulo: "High Resolution Canopy Height Maps (Tolan et al., CC BY 4.0)",
       url: "https://doi.org/10.1016/j.rse.2023.113888"
+    },
+    "edificios" => %{
+      clave: "google_open_buildings_25d",
+      autor: "Google Research",
+      anio: "2023",
+      titulo: "Open Buildings 2.5D Temporal, altura de edificios 2023 (Sirko et al., CC BY 4.0)",
+      url: "https://sites.research.google/gr/open-buildings/temporal/"
+    },
+    "viento" => %{
+      clave: "dtu_gwa4",
+      autor: "DTU",
+      autor_largo: "Technical University of Denmark",
+      anio: "2023",
+      titulo:
+        "Global Wind Atlas 4.0, velocidad media del viento a 10 m (Davis et al., BAMS, CC BY 4.0)",
+      url: "https://globalwindatlas.info"
+    },
+    "overture" => %{
+      clave: "overture_buildings",
+      autor: "Overture Maps Foundation",
+      anio: "2026",
+      titulo: "Overture Maps, tema buildings, edición 2026-11-18.0 (ODbL 1.0)",
+      url: "https://docs.overturemaps.org/guides/buildings/"
     }
   }
 
@@ -187,16 +210,83 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
             </p>
           <% end %>
         </section>
+
+        <.edificios s={@c["sombra"]} v={@c["viento"]} metropolis={@metropolis} />
       </div>
       <p :if={is_nil(@c)} class="falta">No hay manzanas del censo en esta zona.</p>
 
       <p class="fuente">
-        INEGI · Entorno urbano 2020 · OpenStreetMap · DENUE{@amb && " · Landsat · Meta y WRI"}
+        INEGI · Entorno urbano 2020 · OpenStreetMap · DENUE{@amb && " · Landsat · Meta y WRI"}{@c &&
+          @c["sombra"] && " · Google Open Buildings"}{@c && @c["viento"] &&
+          " · Global Wind Atlas (DTU)"}
       </p>
       {render_slot(@inner_block)}
     </article>
     """
   end
+
+  @horas [{"9 h", "09"}, {"12 h", "12"}, {"15 h", "15"}]
+  @meses [{"Junio", "jun"}, {"Diciembre", "dic"}]
+
+  attr :s, :map, default: nil
+  attr :v, :map, default: nil
+  attr :metropolis, :string, required: true
+
+  # Altura, sombra de los edificios sobre la banqueta y viento: sus propias fuentes y su nota.
+  defp edificios(assigns) do
+    assigns = assign(assigns, horas: @horas, meses: @meses)
+
+    ~H"""
+    <section class="anexo" aria-labelledby="t-calle-edificios">
+      <h3 id="t-calle-edificios">Edificios, sombra y viento</h3>
+      <%= if @s do %>
+        <p>
+          Parte de la banqueta a la sombra de los edificios, mediana de {cuantos(
+            @s["manzanas"],
+            "manzana",
+            "manzanas"
+          )}. Altura media de los edificios: {metros(@s["altura_m"])}.
+        </p>
+        <table class="calle-frentes">
+          <thead>
+            <tr>
+              <th scope="col">Hora local</th>
+              <th :for={{h, _} <- @horas} scope="col">{h}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={{mes, m} <- @meses}>
+              <th scope="row">{mes}</th>
+              <td :for={{_, h} <- @horas} class="num">{pct(@s["sombra_#{m}_#{h}"])}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="falta">
+          Solo la de los edificios, no la de los árboles ni la del relieve: alturas de Google de
+          2023 a 4 m (error absoluto mediano de 1.2 m; subestima los de 12 a 30 m), sobre una
+          franja de 4 m alrededor de la manzana.
+        </p>
+      <% else %>
+        <p class="falta">Altura y sombra solo están para las metrópolis de {@metropolis}.</p>
+      <% end %>
+      <dl :if={@v} class="casillas">
+        <.casilla
+          titulo="Viento medio a 10 m"
+          valor={"#{cifra(@v["viento_ms"] / 1, 1)} m/s"}
+          nota={"mediana de #{cuantos(@v["agebs"], "AGEB", "AGEB")}, de #{cifra(@v["min_ms"] / 1, 1)} a #{cifra(@v["max_ms"] / 1, 1)}"}
+        />
+      </dl>
+      <p :if={@v} class="falta">
+        Promedio de largo plazo a cielo abierto, en celdas de unos 270 m: no ve los edificios.
+        Del Global Wind Atlas 4.0, de la Universidad Técnica de Dinamarca (DTU) con el Banco
+        Mundial, datos de Vortex y fondos de ESMAP.
+      </p>
+    </section>
+    """
+  end
+
+  defp metros(nil), do: "sin dato"
+  defp metros(m), do: "#{cifra(m / 1, 1)} m"
 
   # % de las personas con dato de cada elemento: así "sin dato" no se cuenta como "no".
   defp filas(nil), do: nil
@@ -234,7 +324,9 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
       si(c["red"], {"osm", nil}) ++
       si(c["red"], {"denue", nil}) ++
       si(c["ambiente"], {@refs["landsat"], "2025"}) ++
-      si(c["ambiente"], {@refs["dosel"], nil})
+      si(c["ambiente"], {@refs["dosel"], nil}) ++
+      si(c["sombra"], {@refs["edificios"], "2023"}) ++
+      si(c["viento"], {@refs["viento"], nil})
   end
 
   defp si(nil, _), do: []

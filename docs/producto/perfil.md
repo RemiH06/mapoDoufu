@@ -20,7 +20,7 @@ Guadalajara entero, no de la zona").
 | Incidencia delictiva | SESNSP | el municipio |
 | Empleo | IMSS; ENOE | el municipio; el estado |
 | Hacienda | EFIPEM; CNGMD (planeación, catastro y predial, protección civil) | el municipio |
-| Calle a pie | Entorno urbano del Censo 2020; OSM y DENUE por AGEB; Landsat y dosel de Meta y WRI en siete metrópolis ([caminabilidad.md](caminabilidad.md)) | la zona (por manzana); la traza y la mezcla, sus AGEB urbanas |
+| Calle a pie | Entorno urbano del Censo 2020; OSM y DENUE por AGEB; Landsat, dosel de Meta y WRI y altura y sombra de Google Open Buildings en siete metrópolis; viento del Global Wind Atlas por AGEB ([caminabilidad.md](caminabilidad.md)) | la zona (por manzana); la traza, la mezcla y el viento, sus AGEB urbanas |
 | Clima y ambiente | INEGI, ERA5, SINA, SINAICA, RENAMECA, Anuario de Morbilidad | cada apartado dice el suyo (abajo) |
 
 - **Varios municipios se suman** (delitos, puestos, unidades). La hacienda va por municipio con

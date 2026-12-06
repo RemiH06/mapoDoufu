@@ -85,3 +85,5 @@ entorno	Censo2020_CEU_tla_csv.zip	https://www.inegi.org.mx/contenidos/programas/
 entorno	Censo2020_CEU_ver_csv.zip	https://www.inegi.org.mx/contenidos/programas/ccpv/2020/microdatos/ceu/Censo2020_CEU_ver_csv.zip
 entorno	Censo2020_CEU_yuc_csv.zip	https://www.inegi.org.mx/contenidos/programas/ccpv/2020/microdatos/ceu/Censo2020_CEU_yuc_csv.zip
 entorno	Censo2020_CEU_zac_csv.zip	https://www.inegi.org.mx/contenidos/programas/ccpv/2020/microdatos/ceu/Censo2020_CEU_zac_csv.zip
+# Global Wind Atlas 4.0 (DTU, CC BY 4.0): velocidad media a 10 m de México. Se baja una vez, a mano: sus términos no permiten robots en la aplicación.
+viento	MEX_wind-speed_10m.tif	https://gwa.cdn.nazkamapps.com/country_tifs_v4/MEX_wind-speed_10m.tif

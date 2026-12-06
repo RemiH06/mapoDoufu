@@ -2,10 +2,12 @@ defmodule MapoWeb.MapaLive.Calle do
   @moduledoc """
   El acetato "Calle a pie" de /mapa (docs/producto/caminabilidad.md): un
   indicador a la vez, por manzana (lo que vio el censo en sus frentes, el calor y
-  el dosel) o por AGEB (la traza y la mezcla de negocios). Nunca un puntaje que
-  los junte. Lo de los frentes va en tres clases fijas (ningún frente, algunos,
-  todos), las mismas en todo el país; lo demás, en cuantiles de la zona. Los
-  eventos le llegan de `MapoWeb.MapaLive.Index`.
+  el dosel, la altura de los edificios y su sombra) o por AGEB (la traza, la mezcla
+  de negocios y el viento). Nunca un puntaje que los junte. Lo de los frentes va en
+  tres clases fijas (ningún frente, algunos, todos), y la sombra en cortes fijos,
+  los mismos en todo el país y a toda hora; lo demás, en cuantiles de la zona.
+  Aparte, los edificios en 3D (`assets/js/edificios_3d.js`), que no dependen de la
+  zona. Los eventos le llegan de `MapoWeb.MapaLive.Index`.
   """
 
   use MapoWeb, :html
@@ -29,16 +31,38 @@ defmodule MapoWeb.MapaLive.Calle do
     {"recubrimiento", "Calle pavimentada o empedrada", "%", :frentes},
     {"temperatura", "Temperatura del suelo", "°C", :manzana},
     {"dosel", "Dosel junto a la manzana", "%", :manzana},
+    {"altura", "Altura media de los edificios", "m", :manzana},
+    {"sombra_jun_09", "Sombra en la banqueta, junio, 9 h", "%", :manzana},
+    {"sombra_jun_12", "Sombra en la banqueta, junio, 12 h", "%", :manzana},
+    {"sombra_jun_15", "Sombra en la banqueta, junio, 15 h", "%", :manzana},
+    {"sombra_dic_09", "Sombra en la banqueta, diciembre, 9 h", "%", :manzana},
+    {"sombra_dic_12", "Sombra en la banqueta, diciembre, 12 h", "%", :manzana},
+    {"sombra_dic_15", "Sombra en la banqueta, diciembre, 15 h", "%", :manzana},
     {"cruces", "Cruces de calles por km²", "", :ageb},
     {"puntas", "Calles sin salida", "%", :ageb},
     {"perimetro", "Perímetro de manzana", "m", :ageb},
-    {"mezcla", "Mezcla de negocios (0 a 1)", "", :ageb}
+    {"mezcla", "Mezcla de negocios (0 a 1)", "", :ageb},
+    {"viento", "Viento medio a 10 m", "m/s", :ageb}
   ]
   @claves Enum.map(@indicadores, &elem(&1, 0))
   @frentes ["Ningún frente", "Algunos frentes", "Todos los frentes"]
+  # Las clases de edificios_3d.js, con el error de la validación (docs/producto/caminabilidad.md).
+  @alturas [
+    {"Menos de 6 m", "#d8daeb", ", error de 0.9 m"},
+    {"6 a 12 m", "#b2abd2", ", error de 1.4 m"},
+    {"12 a 30 m", "#8073ac", ", error de 4.2 m (se quedan cortos)"},
+    {"30 m o más", "#542788", ", error de 7.9 m"},
+    {"Sin altura medida (planos)", "#bdbdbd", ""}
+  ]
+  @grupos [
+    frentes: "Frentes de manzana (censo 2020)",
+    manzana: "Calor, árboles y edificios (siete metrópolis)",
+    ageb: "Traza, negocios y viento (por AGEB)"
+  ]
 
   # Frentes: 0, de 1 a 99 y 100, en amarillo a azul. El calor, de naranja a rojo; el
-  # dosel, en verdes; lo de AGEB, en cividis. Con paleta, la leyenda lleva el color del
+  # dosel, en verdes; la altura, en viridis; la sombra, en cortes fijos para comparar
+  # horas y meses; lo de AGEB, en cividis. Con paleta, la leyenda lleva el color del
   # plano (con la tinta de la capa saldría en blanco).
   @escalas %{
     "frentes" => %{
@@ -56,6 +80,14 @@ defmodule MapoWeb.MapaLive.Calle do
       cortes: []
     },
     "dosel" => %{paleta: "ylgnbu", metodo: "cuantiles", clases: 5, invertir: false, cortes: []},
+    "altura" => %{paleta: "viridis", metodo: "cuantiles", clases: 5, invertir: false, cortes: []},
+    "sombra" => %{
+      paleta: "cividis",
+      metodo: "manual",
+      clases: 5,
+      invertir: false,
+      cortes: [10, 25, 50, 75]
+    },
     "ageb" => %{paleta: "cividis", metodo: "cuantiles", clases: 5, invertir: false, cortes: []}
   }
 
@@ -70,9 +102,14 @@ defmodule MapoWeb.MapaLive.Calle do
   attr :form, :any, required: true
   attr :puesto, :string, default: nil
   attr :resumen, :map, default: nil
+  attr :edificios, :boolean, default: false
 
   def cinta_calle(assigns) do
-    assigns = assign(assigns, opciones: Enum.map(@indicadores, fn {c, n, _, _} -> {n, c} end))
+    opciones =
+      for {tipo, grupo} <- @grupos,
+          do: {grupo, for({c, n, _, ^tipo} <- @indicadores, do: {n, c})}
+
+    assigns = assign(assigns, opciones: opciones, alturas: @alturas)
 
     ~H"""
     <.form for={@form} id="calle_capa_form" phx-submit="mostrar_calle" class="cinta-campos">
@@ -96,8 +133,8 @@ defmodule MapoWeb.MapaLive.Calle do
 
     <p class="cinta-texto">
       Uno a la vez y sin juntarlos en un puntaje. Los frentes son lo que vio el censo en
-      2020 (solo en localidades de 2,500 habitantes y más); el calor y el dosel, por manzana en
-      siete metrópolis; la traza y la mezcla, por AGEB.
+      2020 (solo en localidades de 2,500 habitantes y más); el calor, el dosel y los edificios,
+      por manzana en siete metrópolis; la traza, la mezcla y el viento, por AGEB.
     </p>
 
     <ul :if={@resumen} class="cinta-clases" aria-label="Clases">
@@ -110,6 +147,20 @@ defmodule MapoWeb.MapaLive.Calle do
         Sin dato: {cifra(@resumen.sin_dato)} {@resumen.unidades}
       </li>
     </ul>
+
+    <.button type="button" phx-click="edificios_3d" class="boton" aria-pressed={"#{@edificios}"}>
+      {if @edificios, do: "Quitar edificios en 3D", else: "Edificios en 3D"}
+    </.button>
+    <ul :if={@edificios} class="cinta-clases" aria-label="Altura de los edificios">
+      <li :for={{nombre, color, error} <- @alturas}>
+        <span class="muestra-grado" style={"--c: #{color}; --c-osc: #{color}"} aria-hidden="true"></span>
+        {nombre}{error}
+      </li>
+    </ul>
+    <p :if={@edificios} class="cinta-texto">
+      Desde el zoom 14, en las siete metrópolis. Huellas de Overture con la altura de Google
+      Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
+    </p>
     """
   end
 
@@ -118,6 +169,9 @@ defmodule MapoWeb.MapaLive.Calle do
 
   def evento("mostrar_calle", %{"calle_capa" => %{"indicador" => i}}, socket),
     do: {:noreply, socket |> poner_calle(i) |> sincronizar_url()}
+
+  def evento("edificios_3d", _params, socket),
+    do: {:noreply, edificios(socket, !socket.assigns.calle_3d)}
 
   def evento("quitar_calle", _params, socket) do
     {:noreply,
@@ -173,10 +227,24 @@ defmodule MapoWeb.MapaLive.Calle do
 
   defp escala_de(_clave, :frentes), do: "frentes"
   defp escala_de(_clave, :ageb), do: "ageb"
+  defp escala_de("sombra_" <> _, :manzana), do: "sombra"
   defp escala_de(clave, :manzana), do: clave
+
+  def edificios(socket, activa) do
+    socket
+    |> assign(calle_3d: activa)
+    |> push_event("edificios_3d", %{activa: activa, encuadrar: true})
+    |> actualizar_mesa()
+    |> sincronizar_url()
+  end
 
   def calle_de_url(socket, clave) when clave in @claves, do: poner_calle(socket, clave)
   def calle_de_url(socket, _), do: socket
+
+  def edificios_de_url(socket, "1"),
+    do: socket |> assign(calle_3d: true) |> push_event("edificios_3d", %{activa: true})
+
+  def edificios_de_url(socket, _), do: socket
 
   @doc """
   Cuántas manzanas o AGEB hay en cada clase, con su color y, por manzana, su
@@ -238,6 +306,8 @@ defmodule MapoWeb.MapaLive.Calle do
       {_, _, :frentes} -> MapoWeb.PerfilDocumentos.Calle.ref("entorno")
       _ when clave == "temperatura" -> MapoWeb.PerfilDocumentos.Calle.ref("landsat")
       _ when clave == "dosel" -> MapoWeb.PerfilDocumentos.Calle.ref("dosel")
+      _ when clave == "viento" -> MapoWeb.PerfilDocumentos.Calle.ref("viento")
+      {_, _, :manzana} -> MapoWeb.PerfilDocumentos.Calle.ref("edificios")
       _ when clave == "mezcla" -> "denue"
       _ -> "osm"
     end
@@ -247,7 +317,9 @@ defmodule MapoWeb.MapaLive.Calle do
   def tabla(clave) do
     case indicador(clave) do
       {_, _, :frentes} -> "entorno"
-      {_, _, :manzana} -> "ambiente_manzana"
+      _ when clave == "viento" -> "viento"
+      _ when clave in ~w(temperatura dosel) -> "ambiente_manzana"
+      {_, _, :manzana} -> "sombra"
       _ -> "caminabilidad"
     end
   end

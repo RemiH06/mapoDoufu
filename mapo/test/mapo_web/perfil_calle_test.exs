@@ -26,6 +26,8 @@ defmodule MapoWeb.PerfilCalleTest do
       %{"clave" => "rampa", "todos" => 0, "algunos" => 0, "ninguno" => 0}
     ],
     "ambiente" => nil,
+    "sombra" => nil,
+    "viento" => nil,
     "red" => %{
       "agebs" => 2,
       "cruces_km2" => 158,
@@ -76,5 +78,29 @@ defmodule MapoWeb.PerfilCalleTest do
     assert Enum.any?(citas, &(&1.apa =~ "entorno urbano"))
 
     assert Citas.de(%{"zona" => @zona, "calle" => nil}, "calle", "x") == []
+  end
+
+  test "con edificios y viento muestra la sombra por mes y hora y cita a Google y al DTU" do
+    s = %{
+      "manzanas" => 12,
+      "altura_m" => 6.4,
+      "sombra_jun_09" => 31.0,
+      "sombra_jun_12" => 2.0,
+      "sombra_jun_15" => 28.5,
+      "sombra_dic_09" => 55.0,
+      "sombra_dic_12" => nil,
+      "sombra_dic_15" => 47.0
+    }
+
+    v = %{"agebs" => 3, "viento_ms" => 2.4, "min_ms" => 2.1, "max_ms" => 3.0}
+    c = %{@calle | "sombra" => s, "viento" => v}
+    h = html(c)
+    assert h =~ "6.4 m" and h =~ "55.0 %" and h =~ "sin dato"
+    assert h =~ "2.4 m/s" and h =~ "de 2.1 a 3.0" and h =~ "DTU"
+
+    citas = Citas.de(%{"zona" => @zona, "calle" => c}, "calle", "x")
+    assert Enum.any?(citas, &(&1.apa =~ "Open Buildings"))
+    assert Enum.any?(citas, &(&1.apa =~ "Global Wind Atlas"))
+    refute html(@calle) =~ "m/s"
   end
 end
