@@ -1,0 +1,240 @@
+# Caminabilidad y ambiente por manzana (estudio)
+
+Estudio de la sesión 35 (2026-12-06), medido en la ZMG con datos reales antes de construir
+nada: qué componente de caminabilidad y de ambiente llega a manzana, cuál solo a AGEB y cuál
+no llega. Nada de esto está en Mapo todavía. Regla de siempre: cada componente por separado,
+con su método; si algún día hay un "índice", es una referencia con pesos visibles y los
+componentes al lado, nunca un número solo.
+
+Los scripts están en `scripts/caminabilidad/` y corren en Pixilate (la carpeta de trabajo fue
+`~/srv/mapo-estudios/caminabilidad35`):
+
+```bash
+E="uv run --script scripts/caminabilidad/estudio.py --base BASE --ciudades CIUDADES"
+$E --paso manzanas; $E --paso ceu; $E --paso raster; $E --paso red; $E --paso mezcla
+S="uv run --script scripts/caminabilidad/sombra.py --base BASE"
+$S --paso mosaicos; $S --paso overture; $S --paso alturas; $S --paso sombra --zona centro
+```
+
+`CIUDADES` es la salida de `scripts/ambiental/ciudades.sh` (AGEB, dosel y temperatura de la
+ZMG, `comparacion-ciudades.md`). `red` necesita la red a pie de OSM como `BASE/pie.osm.pbf`
+(`scripts/osrm/pie.sh`). La ZMG aquí son los siete municipios de `ciudad.json` (Guadalajara,
+Zapopan, Tlaquepaque, Tonalá, Tlajomulco, El Salto e Ixtlahuacán de los Membrillos):
+61,499 manzanas del Marco Geoestadístico de la API de INEGI, 1,987 AGEB. Cada paso tarda
+segundos; `alturas`, poco más de un minuto; `red`, dos.
+
+## Resumen
+
+| Tema | Fuente | Llega a | Notas |
+|---|---|---|---|
+| Banqueta, rampa, paso peatonal, árboles, alumbrado, restricción de paso, puestos | Entorno Urbano 2020 (INEGI), por frente | Manzana | Localidades de 2,500 habitantes y más y cabeceras: 83 % de la gente de Jalisco |
+| Conectividad (cruces por km², calles sin salida, tamaño de manzana) | OSM, red a pie | AGEB (o círculo alrededor de la manzana) | Los cruces de una avenida de dos cuerpos se juntan |
+| Mezcla de usos | DENUE | Manzana (presencia) y AGEB (mezcla) | El punto suele caer en la calle: manzana más cercana a 30 m |
+| Densidad | Censo 2020 por manzana | Manzana | Ya cargado en Mapo |
+| Calor de superficie | Landsat, 30 m | Manzana, con aviso | 4.6 % de las manzanas no tiene ni un píxel |
+| Sombra de árboles | Dosel de Meta y WRI, 10 m | Manzana (franja de 15 m) | Cuadra con lo que vio el censo |
+| Altura de edificios | Open Buildings 2.5D Temporal (Google), 4 m | Manzana | Cubre México; subestima los de 12 a 30 m |
+| Sombra de edificios | Esa altura más la posición del sol | Manzana (banqueta) | Barato: lo caro es leer las alturas |
+| Viento | Global Wind Atlas, 270 m | AGEB | A manzana haría falta CFD: no llega |
+| Vistas y ruido | | No medido | Ver abajo |
+
+## Infraestructura peatonal: Entorno Urbano 2020
+
+**Qué es.** El censo 2020 recorrió cada frente de manzana de las localidades amanzanadas de
+2,500 habitantes y más y de las cabeceras municipales (levantamiento del 3 al 14 de febrero
+de 2020) y anotó si en ese lado hay banqueta, guarnición, rampa para silla de ruedas, paso
+peatonal, semáforo peatonal, alumbrado, árboles o palmeras, letrero, puesto semifijo o
+ambulante, transporte colectivo, parada, ciclovía, restricción del paso, y el recubrimiento.
+Metadatos en la Red Nacional de Metadatos de INEGI, catálogo 941.
+
+**Dónde se baja.** No está en "Datos abiertos": son los microdatos de "Resultados sobre
+características del entorno urbano", un zip por estado con abreviatura de tres letras,
+`https://www.inegi.org.mx/contenidos/programas/ccpv/2020/microdatos/ceu/Censo2020_CEU_{abr}_csv.zip`
+(`jal`, `cdmx`, `mex`, `nl`...; `eum` es el nacional), y el diccionario en
+`.../ccpv/2020/doc/Censo2020_CEU_descriptor_bd.xlsx`. La página del censo arma esos enlaces
+con JavaScript; la lista sale de la API de descarga masiva de INEGI
+(`app/api/descarga/componente/descargamasiva/lista/archivoscompaginacion?...&idBiinegi=3001`).
+El zip de Jalisco pesa 7.5 MB.
+
+**Qué trae.** Dos tablas, sin geometría:
+
+- `TR_VIALIDAD_EU_14.csv`: un renglón por frente (487,437 en Jalisco), con `ENT`, `MUN`,
+  `LOC`, `AGEB`, `MZA` y `CVEFT` (número de frente). Cada elemento vale 1 (sí), 3 (no), 8 (no
+  aplica: el frente es un rasgo, como barda, baldío o arroyo) o 9 (no especificado). La clave
+  de manzana de 16 dígitos se arma juntando las cinco primeras.
+- `TI_MANZANA_EU_14.csv`: INEGI ya resumido por manzana (95,850 en Jalisco): para cada
+  elemento, 1 todas las vialidades, 2 alguna, 3 ninguna, y los conteos de vialidades con y sin.
+
+**Lo medido en la ZMG.** 261,012 frentes, 243,264 de ellos calle, en 50,327 manzanas. 4.65 %
+de los frentes de calle viene completo como no especificado (todas sus preguntas a la vez).
+Por manzana, la parte de sus frentes de calle con cada elemento:
+
+| Elemento | Mediana | Manzanas con todos sus frentes | Con ninguno |
+|---|---|---|---|
+| Banqueta | 100 % | 54.5 % | 12.6 % |
+| Guarnición | 100 % | 50.8 % | 16.3 % |
+| Recubrimiento (pavimento, concreto, empedrado o adoquín) | 100 % | 73.2 % | 11.3 % |
+| Árboles o palmeras | 75 % | 35.7 % | 11.4 % |
+| Alumbrado público | 50 % | 18.0 % | 12.2 % |
+| Rampa para silla de ruedas | 14 % | 20.4 % | 47.4 % |
+| Paso peatonal | 0 % | 27.3 % | 50.6 % |
+| Transporte colectivo | 0 % | 0.9 % | 65.6 % |
+| Semáforo peatonal | 0 % | 0.2 % | 93.2 % |
+| Restricción del paso a peatones | 0 % | 2.3 % | 87.0 % |
+
+- **Cotejado contra INEGI:** el resumen propio por frente da lo mismo que `TI_MANZANA` (todas,
+  alguna, ninguna) con diferencias de un punto o dos, que salen de quitar del denominador los
+  frentes 8 y 9. Banqueta en todas las vialidades: 53.4 % según INEGI, 56.1 % el propio.
+- **El alumbrado se lee al revés.** La pregunta es si hay alumbrado "en este lado de la
+  manzana": un poste en la acera de enfrente cuenta para la otra manzana. Por eso solo 18 %
+  tiene alumbrado en todos sus lados; lo que dice algo es "ninguno" (12 %).
+- **Empate con las manzanas de Mapo:** 49,811 de las 61,499 manzanas del marco de 2025
+  (81.0 %), con 92.3 % de la gente. Las que faltan son posteriores a 2020 o de localidades
+  menores sin recorrido. 94 claves del entorno no existen en el marco de 2025.
+- **Cobertura del país:** en Jalisco, 6.93 de 8.35 millones de personas (83 %) viven en
+  manzanas con entorno urbano. Lo rural no tiene; ahí `null`, no cero.
+- **Edad:** febrero de 2020. Es la única fuente nacional por frente; INEGI no la ha repetido.
+
+## Conectividad: red a pie de OSM
+
+`paso red` cuenta, por AGEB, los nodos de la red donde se juntan tres tramos o más (cruces) y
+los de un solo tramo (calles sin salida). Dos redes: todo lo que se camina y solo calles (sin
+servicio, andadores, senderos, escaleras ni ciclovías). Una avenida de dos cuerpos o una
+glorieta dan varios nodos por cruce; se juntan los que quedan a 12 m o menos.
+
+| Por AGEB (1,987) | p10 | Mediana | p90 |
+|---|---|---|---|
+| Cruces por km², calles, juntos | 59 | 155 | 282 |
+| Cruces por km², calles, sin juntar | 66 | 171 | 318 |
+| Cruces por km², todo lo que se camina, juntos | 87 | 184 | 309 |
+| Calles sin salida (% de los nodos que no son de paso) | 0 | 14 | 33 |
+| Perímetro mediano de manzana (m) | 210 | 312 | 490 |
+
+Juntar los nodos baja la mediana 9 %. La medida es por AGEB porque una manzana sola tiene
+dos a cuatro cruces; para una manzana, lo justo sería un círculo de 400 m alrededor.
+
+## Mezcla de usos: DENUE
+
+227,535 negocios de DENUE (la descarga masiva vigente de Jalisco) en los siete municipios. Solo la
+mitad cae dentro de un polígono de manzana: el punto suele quedar en la banqueta o la calle.
+Asignados a la manzana más cercana a 30 m o menos quedan 99.9 %. 57.1 % de las manzanas tiene
+al menos un negocio. La mezcla por AGEB es la entropía de los sectores SCIAN (dos dígitos) de
+sus negocios, de 0 (un solo sector) a 1: mediana 0.53, p10 0.20, p90 0.68.
+
+## Calor y sombra de árboles
+
+- **Temperatura de superficie** (Landsat, mediana de la temporada seca de 2025, la de
+  `comparacion-ciudades.md`): la manzana mediana tiene 5 píxeles de 30 m; 2,853 manzanas
+  (4.6 %) no tienen ninguno con el centro dentro. A manzana se puede, con el número de
+  píxeles al lado y `null` donde no hay.
+- **Dosel** (10 m, árboles de 3 m o más): en la franja de 15 m alrededor de cada manzana
+  (banqueta y media calle; cada píxel va a la manzana más cercana). Contra lo que vio el
+  censo en esa banqueta, en las 48,007 manzanas con tres frentes de calle o más: Spearman
+  0.23, y la franja tiene mediana de 0.2 % de dosel donde el censo no vio árboles en ningún
+  lado, 1.9 % donde vio en algunos y 3.4 % donde vio en todos. Van en el mismo sentido pero
+  no miden lo mismo: el censo cuenta un árbol o una palmera, el dosel su copa vista desde
+  arriba. Los dos sirven, por separado.
+- Temperatura contra dosel de la franja: Spearman -0.21.
+
+## Altura de edificios: Open Buildings 2.5D Temporal
+
+Overture solo trae altura en 0.36 % de los edificios fuera de Baja California
+(`../fuentes/edificios.md`). **Open Buildings 2.5D Temporal de Google sí cubre México**:
+ráster anual de 2016 a 2023 con presencia de edificio, altura sobre el terreno (hasta 100 m)
+y conteo fraccional, resolución efectiva de 4 m (se publica a 0.5 m), sacado de Sentinel-2.
+Licencia CC BY 4.0 u ODbL, a elegir. Google avisa que validó la altura solo en Norteamérica,
+Europa y Japón y que en el sur global puede fallar en edificios altos.
+
+- **Dónde está.** Bucket público `open-buildings-temporal-data` (sin cuenta de Earth Engine).
+  Manifiestos por celda S2 y zona UTM en `v1/manifests/` (para la ZMG, `85_EPSG_32613` y
+  `87_EPSG_32613` de 2023); mosaicos de 12.5 km en `v1/geotiffs/`, GeoTIFF de tres bandas con
+  reducciones internas. La ZMG son 29 mosaicos, 10.5 GB a 0.5 m; `paso alturas` lee solo la
+  reducción de 4 m de cada uno por HTTP, sin bajarlos (73 s en total).
+- **Por manzana:** mediana de 36.5 % del área con edificio, altura media 4.6 m, p99 12.2 m.
+- **Validado** contra los 11,916 edificios de OSM con altura o pisos dentro de la caja
+  (vía Overture; 3 m por piso si solo trae pisos). Google ve edificio en la mitad o más de la
+  huella de 83.6 % de ellos; en esos 8,572:
+
+  | Altura en OSM | Edificios | Google (mediana) | OSM (mediana) | Error absoluto mediano |
+  |---|---|---|---|---|
+  | Menos de 6 m | 3,263 | 4.6 m | 4.0 m | 0.9 m |
+  | 6 a 12 m | 4,482 | 5.5 m | 6.0 m | 1.4 m |
+  | 12 a 30 m | 758 | 8.9 m | 12.0 m | 4.2 m |
+  | 30 m o más | 69 | 39.7 m | 40.0 m | 7.9 m |
+
+  En total, error medio -0.8 m y absoluto mediano 1.2 m; Spearman 0.47. Subestima los
+  edificios medianos y la media por huella baja por los bordes (píxeles mezclados con calle).
+  La altura de OSM tampoco es verdad de campo.
+- **Sirve también para los edificios en 3D** que la sesión 34 dejó sin fuente: la altura
+  mediana de Google dentro de cada huella de Overture, con la advertencia de la tabla.
+
+## Sombra de edificios sobre la banqueta
+
+`paso sombra` lee las alturas a 2 m en un cuadro de 2 km, calcula la posición del sol con
+pvlib y marca en sombra cada píxel que tiene, en dirección del sol, uno más alto que la
+línea de la sombra (suelo plano, solo edificios). La banqueta es la franja de 4 m alrededor
+de cada manzana. A las 9, 12 y 15 h de los solsticios de 2025:
+
+| Zona (2 km de lado) | Edificio | 21 jun 9 h | 21 jun 12 h | 21 jun 15 h | 21 dic 9 h | 21 dic 12 h | 21 dic 15 h |
+|---|---|---|---|---|---|---|---|
+| Andares y Puerta de Hierro (torres hasta 100 m) | 23 % | 14.0 % | 0.7 % | 1.7 % | 31.6 % | 8.2 % | 7.5 % |
+| Centro de Guadalajara | 53 % | 17.4 % | 1.3 % | 1.3 % | 45.1 % | 20.7 % | 20.6 % |
+| Oblatos | 43 % | 10.7 % | 0.1 % | 0.7 % | 32.4 % | 3.6 % | 4.1 % |
+
+(porcentaje de la banqueta en sombra). En junio, a mediodía el sol está a 77° y los edificios
+casi no dan sombra; en diciembre a las 9 h, con el sol a 18°, la mitad de las manzanas del
+centro tiene más de la mitad de su banqueta a la sombra. Revisado a ojo en las imágenes
+(`sombra_{zona}.png`): en diciembre a las 9 h la sombra cae al noroeste y a mediodía al
+norte.
+
+- **Costo:** el cálculo tarda menos de medio segundo por hora y cuadro de 4 km²; leer las
+  alturas a 2 m por HTTP, unos 25 s por cuadro. Para la ZMG entera se leerían los 29 mosaicos
+  con un margen de 300 m (la sombra de una torre de 100 m con el sol a 18°): del orden de
+  media hora por ciudad. El país entero no de una vez, sino ciudad por ciudad.
+- **Lo que falta para que sea sombra de verdad:** los árboles (el dosel de 1 m de Meta trae
+  altura de copa y se podría sumar como obstáculo), el relieve (suelo plano; en la ZMG casi
+  no importa, en ciudades de ladera sí) y validar contra una foto o una visita.
+
+## Viento
+
+Global Wind Atlas, velocidad media a 10 m, GeoTIFF de México de 228 MB a 0.0025° (unos
+270 m), en `https://gwa.cdn.nazkamapps.com/country_tifs_v4/MEX_wind-speed_10m.tif` (a donde
+redirige `globalwindatlas.info/api/gis/country/MEX/wind-speed/10`). Por AGEB de la ZMG:
+mediana de 10 píxeles; p10 1.6 m/s, mediana 1.85, p90 2.37. Llega a AGEB. A manzana no: un
+píxel cubre varias manzanas y el modelo no ve los edificios; haría falta CFD por zona. La
+licencia (CC BY 4.0 según su sitio) falta leerla en sus términos, porque la página de
+descargas es una aplicación de JavaScript.
+
+## Lo que no se midió
+
+- **Global Solar Atlas:** su página de descarga es JavaScript y no se confirmó la URL ni la
+  licencia. Dentro de una ciudad la radiación de 250 m a 1 km cambia poco; lo que cambia
+  calle por calle es la sombra, que ya está arriba.
+- **Vistas (cielo visible, cuenca visual):** con las alturas de Google es el mismo cálculo de
+  la sombra repetido en 16 a 32 direcciones: segundos por cuadro de 4 km². Se puede por zona o
+  bajo pedido; para todo el país no hace falta.
+- **Ruido:** México no tiene mapa nacional. Lo posible es un modelo de emisión por tipo de vía
+  con los aforos de Datos Viales de la SICT en carreteras, más aeropuertos y vías de tren,
+  marcado como estimado; en calles sin aforo, `null`. No se probó.
+- **Atropellamientos:** ATUS es municipal; solo algunas ciudades los publican con ubicación.
+
+## Los componentes no se repiten
+
+Spearman por AGEB (1,926 con todo): el par más parecido es banqueta con árboles (0.59);
+banqueta con rampa, 0.55; cruces por km² con perímetro de manzana, -0.58 (lo esperado: las
+manzanas chicas dan más cruces). Calor contra cualquier otro, de -0.27 a 0.10. Cada uno dice
+algo que los demás no, que es la razón de mostrarlos por separado.
+
+## Qué haría falta para llevarlo a Mapo
+
+Decisión de Remi; nada está construido. Lo que se podría, en orden de costo:
+
+1. Entorno urbano por manzana como tabla nueva (32 zips chicos, una carga): banqueta, rampa,
+   paso peatonal, árboles, alumbrado (leído como "ninguno"), restricción de paso, puestos.
+   Acetato de `/mapa` y cédula de `/perfil`.
+2. Cruces por km², calles sin salida y mezcla de DENUE por AGEB, de la red a pie y del DENUE
+   que ya están cargados.
+3. Temperatura y dosel por manzana, con el número de píxeles.
+4. Altura de Google por edificio de Overture (los edificios en 3D) y sombra por manzana,
+   ciudad por ciudad, con la tabla de validación a la vista.
+5. Viento por AGEB del Global Wind Atlas, una vez leída su licencia.

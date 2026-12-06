@@ -71,8 +71,10 @@ contiene su centro.
 - De las 1,346 celdas con 10,000 edificios o más, 13 pasan de 10 % con altura y 6 de 50 %,
   todas en Tijuana.
 - **Decisión:** con esto no hay edificios en 3D por altura ni sombra fuera de Tijuana. La
-  altura tendría que salir de otra fuente (un modelo de superficie menos el terreno, o la
-  capa de altura del dataset de vivienda en la ZMG); ver `steps.md`.
+  otra fuente apareció en la sesión 35: Open Buildings 2.5D Temporal de Google cubre México
+  con altura a 4 m, validada en la ZMG contra los edificios de OSM con altura (error
+  absoluto mediano de 1.2 m; subestima los de 12 a 30 m). Ver
+  `../producto/caminabilidad.md`, "Altura de edificios".
 
 ## Límites
 
