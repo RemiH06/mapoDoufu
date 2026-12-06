@@ -33,13 +33,17 @@ defmodule Mapo.LimiteTest do
   end
 
   test "la limpieza borra ventanas terminadas y deja la vigente" do
-    clave = {:prueba, make_ref()}
-    assert Limite.permitir?(clave, 1, 3600)
+    # En su propia tabla: limpiar la común le reiniciaba el tope a las pruebas en paralelo
+    # (el segundo paso dejó entrar al sexto intento en el CI del 2026-12-06).
+    tabla = :ets.new(:limite_prueba, [:set, :public])
+    ahora = System.system_time(:second)
+    vigente = {{:prueba, :a}, 3600, div(ahora, 3600)}
+    vieja = {{:prueba, :b}, 3600, div(ahora, 3600) - 2}
+    :ets.insert(tabla, [{vigente, 1}, {vieja, 1}])
 
-    Limite.limpiar(0)
-    refute Limite.permitir?(clave, 1, 3600)
+    Limite.limpiar(ahora, tabla)
 
-    Limite.limpiar(System.system_time(:second) + 7200)
-    assert Limite.permitir?(clave, 1, 3600)
+    assert :ets.lookup(tabla, vigente) == [{vigente, 1}]
+    assert :ets.lookup(tabla, vieja) == []
   end
 end

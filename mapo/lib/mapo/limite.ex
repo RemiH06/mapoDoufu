@@ -87,10 +87,11 @@ defmodule Mapo.Limite do
   end
 
   @doc false
-  # Borra las ventanas ya terminadas: (ventana + 1) * segundos < ahora.
-  def limpiar(ahora) do
+  # Borra las ventanas ya terminadas: (ventana + 1) * segundos < ahora. La prueba usa su
+  # propia tabla: limpiar la común borraba los contadores de las que corren a la vez.
+  def limpiar(ahora, tabla \\ @tabla) do
     fin = {:*, {:+, :"$2", 1}, :"$1"}
-    :ets.select_delete(@tabla, [{{{:_, :"$1", :"$2"}, :_}, [{:<, fin, ahora}], [true]}])
+    :ets.select_delete(tabla, [{{{:_, :"$1", :"$2"}, :_}, [{:<, fin, ahora}], [true]}])
   end
 
   defp programar_limpieza, do: Process.send_after(self(), :limpiar, @limpieza)
