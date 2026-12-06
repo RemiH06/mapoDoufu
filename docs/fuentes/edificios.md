@@ -48,6 +48,32 @@ Caja del CP 45615, Tlaquepaque (-103.40, 20.52, -103.29, 20.62), versión
 - 58 de 6,879 manzanas con viviendas no tienen ningún edificio: huecos del
   modelo o construcción posterior a la imagen.
 
+## Cobertura de altura en México (2026-12-06)
+
+Medida una vez, porque de ella dependían los edificios en 3D de `/mapa` y la sombra por
+manzana. `scripts/ambiental/edificios_cobertura.py` cuenta, por celda de 0.1° y por fuente,
+cuántos edificios de la versión 2026-11-18.0 traen `height` o `num_floors` (lee solo esas
+columnas; 6 minutos en Pixilate con DuckDB a 1.5 GB). Cada celda se asignó al estado que
+contiene su centro.
+
+| | Edificios | Con altura o pisos | % |
+|---|---|---|---|
+| México | 64,373,333 | 1,065,491 | 1.66 |
+| Sin Baja California | 62,462,079 | 224,802 | 0.36 |
+| De Google Open Buildings | 38,167,647 | 7,541 | 0.02 |
+| De Microsoft ML Buildings | 22,439,395 | 24,997 | 0.11 |
+| De OpenStreetMap | 3,734,582 | 1,015,832 | 27.2 |
+
+- **79 % de los que traen altura están en Baja California** (840,689 de 1,911,254, 44 %),
+  casi todos en Tijuana: cuatro celdas pasan de 78 %, de un import de OSM. Le siguen
+  Tamaulipas (1.6 %), el Estado de México (1.0 %) y Chihuahua (1.0 %); 23 estados no
+  llegan a 0.3 %. La CDMX, 0.54 %; Jalisco, 0.30 %.
+- De las 1,346 celdas con 10,000 edificios o más, 13 pasan de 10 % con altura y 6 de 50 %,
+  todas en Tijuana.
+- **Decisión:** con esto no hay edificios en 3D por altura ni sombra fuera de Tijuana. La
+  altura tendría que salir de otra fuente (un modelo de superficie menos el terreno, o la
+  capa de altura del dataset de vivienda en la ZMG); ver `steps.md`.
+
 ## Límites
 
 - La fecha de la imagen de cada fuente no viene por edificio: Microsoft y Google

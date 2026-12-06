@@ -21,13 +21,13 @@
 - [escalas.md](producto/escalas.md): escala de color por clases (paleta, método, clases, invertir), lecturas del censo (conteo en círculos, tasas, combinados con su fórmula), dos indicadores (círculos, 3x3, altura) y la confianza como transparencia.
 - [isocronas.md](producto/isocronas.md): alcances en auto apilados en `/mapa` (hasta cinco), con la gente dentro de cada uno, en todos y en alguno, y cómo se cuenta.
 - [transporte.md](producto/transporte.md): acetato "Transporte público" en `/mapa` (rutas del GTFS con cada cuánto pasan en hora pico, o de OSM sin horarios) y las paradas como servicio en `/accesibilidad`.
-- [perfil.md](producto/perfil.md): `/perfil` de cualquier zona: qué nivel tiene cada dato, cómo se estima una colonia (medido contra manzanas) y cómo se buscan zonas parecidas sin puntaje.
+- [perfil.md](producto/perfil.md): `/perfil` de cualquier zona: qué nivel tiene cada dato, cómo se estima una colonia (medido contra manzanas), cómo se buscan zonas parecidas sin puntaje y la ficha A4 para imprimir.
 - [zona.md](producto/zona.md): la zona común de todas las vistas (estado, municipios, metrópoli, colonia, CP, dibujo o círculo), su clave en la URL, la zona guardada en la cuenta y cómo calcula cada vista con ella.
 - [logistica.md](producto/logistica.md): `/logistica`, rutas con flota mixta, varios depósitos, horario y vehículos permitidos por parada, combustible y casetas por ruta, y la zona de reparto (cuántos vehículos hacen falta, con tres sorteos).
 - [marcas.md](producto/marcas.md): marcas del equipo en la sesión y en `/mapa`: las cinco formas y sus topes, la nota larga y el lápiz por persona.
 - [datos-propios.md](producto/datos-propios.md): archivos del equipo (tabla, vectorial, ráster) como acetato, su cruce con fuentes públicas, la distancia entre capas y el valor de un ráster: formatos, límites, ubicación, procedencia, permisos y qué se guarda.
 - [configuracion.md](producto/configuracion.md): `/configuracion` con barra lateral, modo sudo por apartado, seguridad (segundo factor, passkeys, sesiones, registro) y las preferencias de la cuenta (tema, menos movimiento, alto contraste, daltonismo, cifras y fechas): qué guarda cada una y dónde se aplica.
-- [mapa-completo.md](producto/mapa-completo.md): exportar `/mapa` como lámina en PNG, PDF o SVG (carta, A4, tabloide, 1080x1350): qué lleva, de dónde sale la leyenda, la atribución de OSM, el modo infografía con logo que no se sube y las tipografías servidas por Mapo.
+- [mapa-completo.md](producto/mapa-completo.md): exportar `/mapa` como lámina en PNG, PDF o SVG (carta, A4, tabloide, 1080x1350), en planta o explotada (una hoja por acetato): qué lleva, de dónde sale la leyenda, la atribución de OSM, el modo infografía con logo que no se sube y las tipografías servidas por Mapo.
 - [metas.md](producto/metas.md): metas guiadas en `/mapa` (restaurante, sucursal, brechas de servicios, gente cerca de un peligro, transporte contra densidad): cada criterio por separado con sí, no o sin dato por lugar, la intersección que se arma prendiendo criterios y lo que dice cada plantilla de sus límites.
 - [descargas.md](producto/descargas.md): los datos de los acetatos puestos en CSV, TSV, XLSX, GeoJSON, GeoPackage, Shapefile, GeoParquet o SQL, gratis por zona, con las fuentes dentro del archivo, y cómo se validó cada formato.
 - [mapa-sin-cuenta.md](producto/mapa-sin-cuenta.md): `/mapa` abierto sin cuenta: qué se puede, qué no (datos propios, marcas, descargas) y los topes de consultas por IP.
@@ -51,7 +51,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [osrm.md](fuentes/osrm.md): ruteo por carretera, demo público contra servidor propio, y el perfil a pie por estado.
 - [ambientales.md](fuentes/ambientales.md): agua, acuíferos, descargas, emisiones, uso de suelo, incendios y más, en crudo, y cómo recortarlas a una zona como paquete para SIG.
 - [localidades.md](fuentes/localidades.md): las 189,432 localidades del Censo 2020 (ITER) de todo el país, con su punto, validadas contra los totales; destino de la distancia en Mapo.
-- [edificios.md](fuentes/edificios.md): huellas de edificios de Overture Maps (OSM, Microsoft y Google) recortadas a una caja, con su validación contra el censo por manzana.
+- [edificios.md](fuentes/edificios.md): huellas de edificios de Overture Maps (OSM, Microsoft y Google) recortadas a una caja, con su validación contra el censo por manzana y cuántos traen altura en México (1.7 %, casi todos en Tijuana).
 - [iieg-oferta.md](fuentes/iieg-oferta.md): precios de oferta de vivienda del IIEG por anuncio y colonia, seis municipios de la ZMG; el MEDV del dataset de vivienda desde la v8.
 - [shf.md](fuentes/shf.md): índice SHF de precios de la vivienda, trimestral desde 2005, por estado, 8 zonas metropolitanas y 74 municipios; qué municipios forman cada zona y con cuántos avalúos.
 - [sniiv.md](fuentes/sniiv.md): créditos y subsidios para vivienda por municipio y año (SNIIV), por organismo, destino y segmento de valor.
@@ -154,6 +154,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Fuentes automáticas: revisión diaria, DENUE 11_2026 y respaldo al prender, diciembre 2026](historial/2026-12-fuentes-automaticas.md)
 - [Sesión 32: pendientes técnicos, diciembre 2026](historial/2026-12-pendientes-tecnicos.md)
 - [Sesión 33: el resto del país, diciembre 2026](historial/2026-12-resto-del-pais.md)
+- [Sesión 34: vista explotada, ficha A4 y altura de edificios, diciembre 2026](historial/2026-12-visuales-archimap.md)
 
 ## Gaiarda
 
