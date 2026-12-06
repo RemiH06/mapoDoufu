@@ -17,10 +17,9 @@ export function recuadroVisible(map) {
 }
 
 // Otro plano, fuera de la pantalla, con el estilo y los datos del de la
-// persona, del tamaño del marco y a la resolución de salida. Regresa el
-// lienzo copiado, cuántos metros mide una unidad abajo del marco, las marcas
-// en unidades del marco y el recuadro que cubre.
-export async function fotografiar(map, ancho, alto, razon, vista) {
+// persona, del tamaño del marco y a la resolución de salida. `trabajo(clon)`
+// corre con el plano ya cargado; al terminar, el plano se tira.
+async function conClon(map, ancho, alto, razon, vista, trabajo) {
   const {ml} = await cargar()
   const tope = maximoLienzo()
   razon = Math.min(razon, tope / Math.max(ancho, alto))
@@ -56,36 +55,79 @@ export async function fotografiar(map, ancho, alto, razon, vista) {
       clon.once("load", () => clon.once("idle", () => { clearTimeout(reloj); listo() }))
       clon.on("error", e => console.warn("lamina:", e.error?.message))
     })
-    // Se copia dentro del cuadro en que se pinta: después, algunos navegadores ya
-    // limpiaron el búfer de WebGL aunque se pida conservarlo.
-    const lienzo = clon.getCanvas()
-    const copia = Object.assign(document.createElement("canvas"), {width: lienzo.width, height: lienzo.height})
-    const ctx = copia.getContext("2d", {willReadFrequently: true})
-    await new Promise(listo => {
-      clon.once("render", () => {
-        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg") || "#fff"
+    return await trabajo(clon)
+  } finally {
+    clon.remove()
+    el.remove()
+  }
+}
+
+// Se copia dentro del cuadro en que se pinta: después, algunos navegadores ya
+// limpiaron el búfer de WebGL aunque se pida conservarlo. Con `fondo`, sobre
+// ese color; sin él, transparente.
+function copiar(clon, fondo) {
+  const lienzo = clon.getCanvas()
+  const copia = Object.assign(document.createElement("canvas"), {width: lienzo.width, height: lienzo.height})
+  const ctx = copia.getContext("2d", {willReadFrequently: true})
+  return new Promise(listo => {
+    clon.once("render", () => {
+      if (fondo) {
+        ctx.fillStyle = fondo
         ctx.fillRect(0, 0, copia.width, copia.height)
-        ctx.drawImage(lienzo, 0, 0)
-        listo()
-      })
-      clon.triggerRepaint()
+      }
+      ctx.drawImage(lienzo, 0, 0)
+      listo({copia, ctx})
     })
-    if (lienzoVacio(ctx, copia.width, copia.height))
-      throw new Error("el navegador no dejó leer la imagen del plano. Pasa con la protección contra huellas digitales (Firefox o LibreWolf con resistFingerprinting, Brave): permite leer el lienzo en este sitio o usa otro navegador.")
+    clon.triggerRepaint()
+  })
+}
+
+const papel = () => getComputedStyle(document.documentElement).getPropertyValue("--bg") || "#fff"
+
+const ERROR_LIENZO = "el navegador no dejó leer la imagen del plano. Pasa con la protección contra huellas digitales (Firefox o LibreWolf con resistFingerprinting, Brave): permite leer el lienzo en este sitio o usa otro navegador."
+
+// Regresa el lienzo copiado, cuántos metros mide una unidad abajo del marco,
+// las marcas en unidades del marco y el recuadro que cubre.
+export function fotografiar(map, ancho, alto, razon, vista) {
+  return conClon(map, ancho, alto, razon, vista, async clon => {
+    const {copia, ctx} = await copiar(clon, papel())
+    if (lienzoVacio(ctx, copia.width, copia.height)) throw new Error(ERROR_LIENZO)
     // La escala se mide abajo, donde va la barra; inclinado no hay una sola.
     const y = alto - 30
-    const metros = inclinado ? null : distancia(clon.unproject([20, y]).toArray(), clon.unproject([120, y]).toArray()) / 100
+    const metros = vista.pitch > 0 ? null : distancia(clon.unproject([20, y]).toArray(), clon.unproject([120, y]).toArray()) / 100
     const propias = map.getContainer().laminaMapo?.marcas?.() || []
     const marcas = [...(map._marcasMapo?.paraLamina() || []), ...propias].map(m => {
       const p = clon.project(m.lugar)
       return {...m, x: p.x, y: p.y}
     }).filter(m => m.x >= 0 && m.y >= 0 && m.x <= ancho && m.y <= alto)
-    const b = clon.getBounds()
-    return {lienzo: copia, metros, marcas, recuadro: [[b.getWest(), b.getSouth()], [b.getEast(), b.getNorth()]]}
-  } finally {
-    clon.remove()
-    el.remove()
-  }
+    return {lienzo: copia, metros, marcas, recuadro: cajaDe(clon.getBounds())}
+  })
+}
+
+// Vista explotada (docs/producto/mapa-completo.md): una foto por hoja, con
+// solo sus capas prendidas. La de abajo es el mapa base (con el contorno de
+// la zona) sobre papel; cada acetato (`a-<id>:`) y las marcas a mano van
+// transparentes. `ids` es la pila de arriba abajo; regresa las hojas de abajo
+// arriba, solo las que tienen algo.
+export function fotografiarHojas(map, ancho, alto, razon, vista, ids) {
+  return conClon(map, ancho, alto, razon, vista, async clon => {
+    const hojaDe = capa => capa.startsWith("a-") ? capa.slice(2, capa.indexOf(":")) : capa.startsWith("marcas") ? "marcas" : "base"
+    const capas = clon.getStyle().layers.map(l => ({id: l.id, hoja: hojaDe(l.id), visible: l.layout?.visibility !== "none"}))
+    const orden = ["base", ...[...ids].reverse(), "marcas"]
+    const hojas = []
+    for (const hoja of orden) {
+      const suyas = capas.filter(c => c.hoja === hoja && c.visible)
+      if (!suyas.length) continue
+      for (const c of capas) if (c.visible) clon.setLayoutProperty(c.id, "visibility", c.hoja === hoja ? "visible" : "none")
+      await new Promise(listo => clon.once("idle", listo))
+      const {copia, ctx} = await copiar(clon, hoja === "base" ? papel() : null)
+      if (hoja === "base" && lienzoVacio(ctx, copia.width, copia.height)) throw new Error(ERROR_LIENZO)
+      // Un acetato sin nada en el recuadro (las marcas de una sesión vacía) no es hoja.
+      if (hoja !== "base" && transparente(ctx, copia.width, copia.height)) continue
+      hojas.push({id: hoja, lienzo: copia})
+    }
+    return {hojas, metros: null, marcas: [], recuadro: cajaDe(clon.getBounds())}
+  })
 }
 
 // Un plano de verdad nunca es de un solo color: tiene calles, letras y límites.
@@ -96,6 +138,12 @@ function lienzoVacio(ctx, w, h) {
   const distintos = new Set()
   for (let i = 0; i < d.length && distintos.size < 8; i += paso) distintos.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2])
   return distintos.size < 8
+}
+
+function transparente(ctx, w, h) {
+  const d = ctx.getImageData(0, 0, w, h).data
+  for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return false
+  return true
 }
 
 let tamanoMaximo = null

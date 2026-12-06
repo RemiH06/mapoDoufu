@@ -16,6 +16,10 @@ defmodule MapoWeb.Descarga do
 
   attr :titulo_datos, :string, default: "Acetatos"
 
+  attr :explotada, :boolean,
+    default: false,
+    doc: "ofrece la vista explotada (una hoja por acetato); solo en planos con acetatos"
+
   attr :ayuda_datos, :string,
     default:
       "Lo que está puesto en el plano, en la zona elegida, tal como se dibujó: cada valor con su fuente, sin combinar."
@@ -77,7 +81,6 @@ defmodule MapoWeb.Descarga do
             <span aria-hidden="true">×</span>
           </button>
         </div>
-
         <div id="panel-mapa" role="tabpanel" aria-labelledby="pestana-mapa" class="completo-caja">
           <form class="completo-form" data-form-mapa>
             <fieldset class="completo-grupo">
@@ -143,6 +146,7 @@ defmodule MapoWeb.Descarga do
                 <label><input type="radio" name="modo" value="tecnico" checked /> Técnico</label>
                 <label><input type="radio" name="modo" value="infografia" /> Infografía</label>
               </fieldset>
+              <.vista :if={@explotada} />
               <div class="completo-infografia" data-infografia hidden>
                 <label class="completo-campo">
                   <span class="etiqueta">Letra del título</span>
@@ -233,6 +237,20 @@ defmodule MapoWeb.Descarga do
         </div>
       </dialog>
     </div>
+    """
+  end
+
+  # En planta o explotada (docs/producto/mapa-completo.md, "Vista explotada").
+  defp vista(assigns) do
+    ~H"""
+    <fieldset class="completo-segmentos">
+      <legend class="sr-only">Cómo se ve el plano</legend>
+      <label><input type="radio" name="vista" value="planta" checked /> En planta</label>
+      <label><input type="radio" name="vista" value="explotada" /> Explotada</label>
+    </fieldset>
+    <p class="completo-ayuda">
+      Explotada: cada acetato en una hoja aparte, apiladas sobre el mapa base.
+    </p>
     """
   end
 end

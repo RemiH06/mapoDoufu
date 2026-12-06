@@ -59,6 +59,7 @@ export function leerLeyendas() {
     const cinta = document.getElementById(`cinta-${pestana.dataset.capa}`)
     if (!cinta) continue
     const bloque = {
+      id: pestana.dataset.capa,
       titulo: limpio(cinta.querySelector(".cinta-titulo h2")?.textContent),
       partes: [],
     }

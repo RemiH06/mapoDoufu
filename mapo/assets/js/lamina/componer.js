@@ -1,6 +1,7 @@
 import {MEXICO} from "../plano"
 import {color, leerLeyendas, varCSS} from "./leyenda"
 import {altoTexto, esc, letra, n, partir, textoSVG} from "./texto"
+import {hojasSVG} from "./explotada"
 
 // La lámina como SVG: tamaños de página, piezas (escala, norte, ubicación,
 // bloques de leyenda) y el acomodo de todo según el tamaño y la orientación.
@@ -214,9 +215,15 @@ export async function componer(opciones, servidor, foto, frontera, leyenda = lee
 
   // El plano, recortado a su marco, con las marcas encima. En la vista previa
   // no hay imagen: el papel deja un hueco y debajo va el plano que se mueve.
+  // En la explotada, las hojas apiladas en vez del plano.
   const imagen = tomada.url
+  const hojas = tomada.hojas
   let svg = ""
-  if (imagen) {
+  if (hojas) {
+    const nombres = id => id === "base" ? "Mapa base" : id === "marcas" ? "Marcas a mano"
+      : bloques.find(b => b.id === id)?.titulo || id
+    svg += hojasSVG({hojas, nombres, x: xp, y: yp, ancho: anchoPlano, alto: altoPlano, w: tomada.w, h: tomada.h, L, c, k: plan.k})
+  } else if (imagen) {
     svg += `<clipPath id="lamina-marco"><rect x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}"/></clipPath>`
     svg += `<image x="${n(xp)}" y="${n(yp)}" width="${n(anchoPlano)}" height="${n(altoPlano)}" href="${imagen}" preserveAspectRatio="none" clip-path="url(#lamina-marco)"/>`
   }
@@ -234,19 +241,19 @@ export async function componer(opciones, servidor, foto, frontera, leyenda = lee
 
   // Escala y norte, abajo a la izquierda del plano, sobre una placa de papel.
   const barra = escalaGrafica(tomada.metros, Math.min(150, anchoPlano * 0.3) * plan.k, L.cifra, c.tinta, c.papel)
-  const placaW = 30 * plan.k + (barra.ancho ? barra.ancho + 26 * plan.k : 0) + 12
+  const placaW = (hojas ? 165 : 30) * plan.k + (barra.ancho ? barra.ancho + 26 * plan.k : 0) + 12
   const placaH = Math.max(34 * plan.k, barra.alto + 14)
   const px = xp + 8, py = yp + altoPlano - placaH - 8
   svg += `<rect x="${n(px)}" y="${n(py)}" width="${n(placaW)}" height="${n(placaH)}" fill="${c.papel}" fill-opacity="0.88" stroke="${c.linea}" stroke-width="0.5"/>`
-  svg += `<g transform="translate(${n(px + 8)} ${n(py + 5)}) scale(${n(plan.k)})">${norte(letra("IBM Plex Sans Condensed", 700, 7), c.tinta, c.papel)}</g>`
+  if (!hojas) svg += `<g transform="translate(${n(px + 8)} ${n(py + 5)}) scale(${n(plan.k)})">${norte(letra("IBM Plex Sans Condensed", 700, 7), c.tinta, c.papel)}</g>`
   if (barra.ancho) svg += `<g transform="translate(${n(px + 30 * plan.k + 14)} ${n(py + (placaH - barra.alto) / 2 + 2)})">${barra.svg}</g>`
-  else if (tomada.metros === null) svg += textoSVG(["Vista inclinada: sin escala"], px + 30 * plan.k + 10, py + placaH / 2 - L.cifra.tam / 2, L.cifra, c.tenue)
+  else if (tomada.metros === null) svg += textoSVG([hojas ? "Vista explotada: sin escala ni norte" : "Vista inclinada: sin escala"], hojas ? px + 8 : px + 30 * plan.k + 10, py + placaH / 2 - L.cifra.tam / 2, L.cifra, c.tenue)
 
   // Mapa de ubicación.
   const ub = ubicacion(frontera, tomada.recuadro, plan.ubicacion.ancho, c.tinta, c.tenue, c.acento, c.papel)
   svg += `<g transform="translate(${n(plan.ubicacion.x)} ${n(plan.ubicacion.y)})">${textoSVG(["Ubicación"], 0, 0, L.seccion, c.tinta)}<g transform="translate(0 ${n(L.seccion.tam * 1.5)})">${ub.svg}</g></g>`
 
-  const fondo = imagen
+  const fondo = imagen || hojas
     ? `<rect width="${n(W)}" height="${n(H)}" fill="${c.papel}"/>`
     : `<path fill-rule="evenodd" fill="${c.papel}" d="M0 0H${n(W)}V${n(H)}H0Z M${n(xp)} ${n(yp)}h${n(anchoPlano)}v${n(altoPlano)}h${n(-anchoPlano)}Z"/>`
   const rayas = `<pattern id="lamina-rayas" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${c.linea}" stroke-width="1"/></pattern>`

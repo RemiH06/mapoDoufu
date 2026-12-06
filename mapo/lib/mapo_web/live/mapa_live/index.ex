@@ -220,7 +220,7 @@ defmodule MapoWeb.MapaLive.Index do
         </dd>
       </dl>
 
-      <MapoWeb.Descarga.dialogo :if={@cuenta?} plano="mapa-tecnico" />
+      <MapoWeb.Descarga.dialogo :if={@cuenta?} plano="mapa-tecnico" explotada />
       <MapoWeb.MenuRubros.menu
         :if={@rubros_catalogo}
         id="menu-rubros-mapa"

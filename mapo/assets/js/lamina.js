@@ -1,7 +1,7 @@
 import {cargar, bordes} from "./plano"
 import {componer, pagina} from "./lamina/componer"
 import {pedirDatos, tablasPuestas} from "./lamina/datos"
-import {cajaDe, fotoPrevia, fotografiar, planoVivo, recuadroVisible, vistaDe} from "./lamina/foto"
+import {cajaDe, fotoPrevia, fotografiar, fotografiarHojas, planoVivo, recuadroVisible, vistaDe} from "./lamina/foto"
 import {caja, leerLeyendas} from "./lamina/leyenda"
 import {cargarTipografias, leerLogo, lienzoDe, pdfDe, pngDe, svgCompleto} from "./lamina/salida"
 
@@ -126,6 +126,7 @@ export const Lamina = {
       this.generacion++
       this.vivo?.remove()
       this.vivo = null
+      this.cacheHojas = null
       this.hoja.replaceChildren()
     })
   },
@@ -139,6 +140,27 @@ export const Lamina = {
   opciones() {
     const o = Object.fromEntries([...new FormData(this.form).entries()].filter(([k]) => k !== "logo"))
     return {...o, logo: o.modo === "infografia" ? this.logo : null}
+  },
+
+  explotada() {
+    return this.opciones().vista === "explotada" && !!this.el.querySelector("[name=vista]")
+  },
+
+  // La pila de acetatos de arriba abajo, para las hojas de la explotada.
+  pila() {
+    return this.leyenda().bloques.map(b => b.id).filter(Boolean)
+  },
+
+  // Las hojas de la vista previa tardan: se reusan mientras no cambien el
+  // área, el tamaño del marco ni la pila.
+  async hojasPrevia(ancho, alto) {
+    const pila = this.pila()
+    const clave = JSON.stringify([this.vista.bounds, ancho, alto, pila])
+    if (this.cacheHojas?.clave !== clave) {
+      const f = await fotografiarHojas(this.plano(), ancho, alto, 1, this.vista, pila)
+      this.cacheHojas = {clave, valor: {...f, w: ancho, h: alto, hojas: f.hojas.map(h => ({id: h.id, url: h.lienzo.toDataURL("image/png")}))}}
+    }
+    return this.cacheHojas.valor
   },
 
   // La orientación no aplica a la de redes; lo de infografía, solo en ella.
@@ -214,6 +236,18 @@ export const Lamina = {
     try {
       await cargarTipografias(opciones)
       const {frontera} = await cargar()
+      // La explotada se ve ya compuesta (con fotos a 96 ppp); el área se mueve en planta.
+      const explotada = this.explotada()
+      this.capaViva.hidden = explotada
+      if (explotada) {
+        this.avisar("Armando las hojas...")
+        const lamina = await componer(opciones, this.servidor, (w, h) => this.hojasPrevia(w, h), frontera, this.leyenda())
+        if (yo !== this.generacion) return
+        this.hoja.innerHTML = sinDeclaracion(await svgCompleto(lamina, {incrustar: false}))
+        this.avisar("Para mover el área, vuelve a «En planta».")
+        return
+      }
+      if (this.estado.textContent.startsWith("Para mover el área")) this.avisar("")
       const primera = !this.vivo
       // La primera vez no hay plano vivo: la composición dice dónde va el marco
       // y la escala sale en la segunda vuelta.
@@ -273,10 +307,18 @@ export const Lamina = {
       const {frontera} = await cargar()
       const map = this.plano()
       const vista = this.vista
-      const foto = async (ancho, alto) => {
-        const f = await fotografiar(map, ancho, alto, pag.factor, vista)
-        return {...f, url: formato === "png" ? f.lienzo.toDataURL("image/png") : f.lienzo.toDataURL("image/jpeg", 0.9)}
-      }
+      const foto = this.explotada()
+        // Las hojas salen más chicas que el marco: basta 70 % de la resolución.
+        // Los acetatos llevan transparencia: van en PNG; el mapa base, en JPEG.
+        ? async (ancho, alto) => {
+          const f = await fotografiarHojas(map, ancho, alto, pag.factor * 0.7, vista, this.pila())
+          const url = h => h.id === "base" && formato !== "png" ? h.lienzo.toDataURL("image/jpeg", 0.9) : h.lienzo.toDataURL("image/png")
+          return {...f, w: ancho, h: alto, hojas: f.hojas.map(h => ({id: h.id, url: url(h)}))}
+        }
+        : async (ancho, alto) => {
+          const f = await fotografiar(map, ancho, alto, pag.factor, vista)
+          return {...f, url: formato === "png" ? f.lienzo.toDataURL("image/png") : f.lienzo.toDataURL("image/jpeg", 0.9)}
+        }
       const lamina = await componer(opciones, this.servidor, foto, frontera, this.leyenda())
       let blob
       if (formato === "svg") blob = new Blob([await svgCompleto(lamina)], {type: "image/svg+xml"})

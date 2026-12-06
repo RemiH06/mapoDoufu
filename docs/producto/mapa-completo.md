@@ -94,6 +94,43 @@ Las fuentes de la lámina son solo las de lo que se ve (`capas` de la leyenda
 contra `fuentes_por_capa` del evento `lamina`). "Toda la zona" encuadra la zona
 consultada (en logística, la de reparto o todas las paradas).
 
+## Vista explotada (sesión 34)
+
+En `/mapa`, el grupo Estilo ofrece "En planta" (lo de siempre) o "Explotada": cada
+acetato puesto en una hoja aparte, apiladas en axonometría sobre el mapa base, con su
+nombre a la izquierda y una guía a la esquina de su hoja. Es una vista de presentación y
+de exportación; el mapa de trabajo no cambia.
+
+- **Cómo se arma** (`lamina/foto.js`, `fotografiarHojas`): el mismo plano fuera de
+  pantalla que la vista en planta, fotografiado una vez por hoja con solo sus capas
+  prendidas. La de abajo es el mapa base con el contorno de la zona, sobre papel; cada
+  acetato (`a-<id>:`) y las marcas a mano van transparentes. Una hoja sin nada en el
+  recuadro (las marcas de una sesión vacía) no sale. La pila es la de la leyenda, de
+  arriba abajo.
+- **Cómo se compone** (`lamina/explotada.js`): cada foto pasa por una transformación
+  afín (giro de 30° y aplaste vertical de 0.5, axonometría 2:1) y sube una separación
+  sobre la de abajo; la separación se ajusta al número de hojas para que todo quepa en
+  el marco. Cada hoja de acetato lleva un velo de papel al 18 % y su contorno.
+- **Por qué fotos y no `fill-extrusion`:** la idea de la sesión 32 era dibujar cada capa
+  como un volumen delgado en MapLibre. `fill-extrusion` no acepta opacidad por objeto ni
+  líneas o puntos, así que las coropletas con tinta por clase, el transporte y los
+  círculos habrían salido con otros colores o habría que reconstruirlos como polígonos.
+  La foto de cada hoja trae los colores tal cual se ven, sirve para cualquier acetato,
+  incluidos los que se agreguen después, y en el SVG cada hoja es una imagen aparte que
+  se puede mover o apagar en Inkscape.
+- **Salida:** las hojas se fotografían a 70 % de la resolución de la lámina (salen más
+  chicas que el marco); el mapa base va en JPEG y los acetatos en PNG, por su
+  transparencia. Carta en PNG, 2.3 MB; SVG, 3.8 MB; PDF, 1.1 MB (Guadalajara con
+  transporte, rezago y censo).
+- **Vista previa:** se ve ya compuesta, con fotos a 96 ppp que se reusan mientras no
+  cambien el área, el marco ni la pila. El área se mueve en planta: en explotada el
+  plano vivo se oculta y el estado lo dice.
+- **Sin escala ni norte:** en axonometría no hay una sola escala y el norte gira; la
+  placa lo dice. Las notas y puntos de las marcas (que en planta se dibujan encima) no
+  salen; los trazos sí, en su hoja.
+- Validado con `scripts/capturas/explotada34.js` (carta y tabloide, claro y oscuro, PNG,
+  SVG y PDF, de vuelta a planta) sin errores en la página.
+
 ## Infografía
 
 Además de lo técnico: franja y subtítulo del color del equipo, título más
