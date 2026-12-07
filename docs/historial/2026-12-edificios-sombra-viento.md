@@ -5,6 +5,10 @@ Google Open Buildings 2.5D (2023, a 4 m) para la sombra de los edificios sobre l
 por manzana y para los edificios en 3D, y el viento del Global Wind Atlas por AGEB. Detalle
 en `../producto/caminabilidad.md` ("En Mapo (sesión 37)").
 
+Desplegada el 2026-12-06 (`1edd3fa`) y cargada en producción ese día: 429,739 manzanas de
+sombra (9 s) y 64,590 de 64,808 AGEB de viento (10 s); `edificios.pmtiles` junto a
+`mexico.pmtiles` en la carpeta del plano.
+
 ## Lo que se hizo
 
 - `scripts/caminabilidad/edificios.py` con cuatro pasos: `mosaicos` (Open Buildings de las
