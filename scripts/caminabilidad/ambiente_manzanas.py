@@ -107,7 +107,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ciudades", type=Path, required=True)
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("ciudad", nargs="*", default=["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo"])
+    ap.add_argument("ciudad", nargs="*", default=["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags"])
     a = ap.parse_args()
     partes = []
     for nombre in a.ciudad:

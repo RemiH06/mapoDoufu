@@ -49,8 +49,11 @@ VENTANA = 2048  # píxeles de 4 m: 8.2 km
 MARGEN = 100  # 400 m
 FRANJA = 1.0  # píxeles: la banqueta es el anillo de 4 m alrededor de la manzana
 HORAS = [(mes, h) for mes in ("06", "12") for h in (9, 12, 15)]
-ZONA_HORARIA = {"26": "America/Hermosillo", "31": "America/Merida"}
-CIUDADES = ["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo"]
+# Por clave de metrópoli o, si no está, por estado. Tijuana y Juárez cambian de horario en
+# verano: el 21 de junio va con el de verano.
+ZONA_HORARIA = {"26": "America/Hermosillo", "31": "America/Merida", "02": "America/Tijuana",
+                "08.2.03": "America/Ciudad_Juarez"}
+CIUDADES = ["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags"]
 
 
 def _ciudad(ciudades: Path, nombre: str) -> dict:
@@ -173,7 +176,8 @@ def _sol(c: dict) -> pd.DataFrame:
     import pvlib
 
     o, s, e, n = c["caja"]
-    zona = ZONA_HORARIA.get(c["clave_metropoli"][:2], "America/Mexico_City")
+    clave = c["clave_metropoli"]
+    zona = ZONA_HORARIA.get(clave, ZONA_HORARIA.get(clave[:2], "America/Mexico_City"))
     tiempos = pd.DatetimeIndex([f"2025-{m}-21 {h}:00" for m, h in HORAS], tz=zona)
     return pvlib.solarposition.get_solarposition(tiempos, (s + n) / 2, (o + e) / 2)
 

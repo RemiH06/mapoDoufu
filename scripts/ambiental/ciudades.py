@@ -46,6 +46,13 @@ CIUDADES = {
     "mer": ("31.1.01", "Mérida", 32616, "distinta"),
     "hmo": ("26.2.03", "Hermosillo", 32612, "distinta"),
     "cdmx": ("09.1.01", "Ciudad de México", 32614, "distinta"),
+    # Sesión 38: para llevar calor, dosel y sombra a más metrópolis de Mapo.
+    "qro": ("22.1.01", "Querétaro", 32614, "ampliacion"),
+    "tij": ("02.1.01", "Tijuana", 32611, "ampliacion"),
+    "jua": ("08.2.03", "Juárez", 32613, "ampliacion"),
+    "slp": ("24.1.01", "San Luis Potosí", 32614, "ampliacion"),
+    "tol": ("15.1.01", "Toluca", 32614, "ampliacion"),
+    "ags": ("01.1.01", "Aguascalientes", 32613, "ampliacion"),
 }
 
 # Variables del censo 2020 por AGEB (nombres de INEGI) que viajan a la tabla.

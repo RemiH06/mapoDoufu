@@ -6,7 +6,7 @@ separado y con su método, nunca un puntaje que los junte.
 
 - Por manzana: el entorno urbano de INEGI (`entorno_urbano.py`), y la temperatura de superficie,
   el dosel (`scripts/caminabilidad/ambiente_manzanas.py`) y la sombra de los edificios
-  (`sombra.py`) donde hay rásteres: siete metrópolis.
+  (`sombra.py`) donde hay rásteres: trece metrópolis.
 - Por AGEB: cruces de calles por km² y calles sin salida (OSM,
   `scripts/caminabilidad/nodos_red.py`), perímetro mediano de sus manzanas y la mezcla de sus
   negocios de DENUE, y el viento (`viento.py`). Una manzana sola tiene dos a cuatro cruces: por eso van por AGEB.
@@ -29,7 +29,7 @@ from mapo_core.db import get_pool
 NODOS = "caminabilidad/nodos_red.csv.gz"
 AMBIENTE = "caminabilidad/ambiente_manzanas.csv"
 MINIMO_NODOS = 3_000_000  # el país, el 2026-12-06: 5.3 millones
-MINIMO_AMBIENTE = 300_000  # siete metrópolis: cerca de 800 mil manzanas
+MINIMO_AMBIENTE = 300_000  # trece metrópolis desde la sesión 38
 # Dos nodos a esta distancia o menos son el mismo cruce: una avenida de dos cuerpos o una
 # glorieta dan varios. Lo mismo que consolidate_intersections de OSMnx.
 JUNTAR_M = 12

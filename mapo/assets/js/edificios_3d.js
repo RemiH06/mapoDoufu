@@ -1,7 +1,7 @@
 // Edificios en 3D, del acetato "Calle a pie" (docs/producto/caminabilidad.md,
 // "Edificios en 3D"): las huellas de Overture con la altura de Google Open
 // Buildings 2.5D (2023, a 4 m), en mosaicos propios (edificios.pmtiles, solo de
-// las siete metrópolis). Sin altura medida, van planos y en gris: no se inventa.
+// las trece metrópolis). Sin altura medida, van planos y en gris: no se inventa.
 // Va aparte de mapa_tecnico.js, que ya está en su tope de tamaño.
 
 const CAPA = "e3d:edificios"

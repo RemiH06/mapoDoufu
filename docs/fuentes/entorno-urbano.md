@@ -41,7 +41,7 @@ Mapo, sus validaciones y lo que se midió antes de construir: `../producto/camin
   `scripts/ambiental/ciudades.sh` (`imagenes.md`): temperatura de superficie de Landsat (USGS,
   dominio público) y dosel de Meta y WRI (CC BY 4.0). Salida
   `caminabilidad/ambiente_manzanas.csv`; carga `--fuente ambiente_manzana` a
-  `fuente_ambiente_manzana`. Solo las siete metrópolis con rásteres.
+  `fuente_ambiente_manzana`. Solo las trece metrópolis con rásteres.
 
 ## Altura, sombra de edificios y viento
 

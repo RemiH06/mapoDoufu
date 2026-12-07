@@ -358,7 +358,7 @@ defmodule MapoWeb.MapaLive.Citas do
     for {r, que} <- [{"overture", "Huellas de edificios"}, {"edificios", "Altura de edificios"}],
         do:
           Cita.armar(MapoWeb.PerfilDocumentos.Calle.ref(r),
-            que: "#{que} en 3D, siete metrópolis",
+            que: "#{que} en 3D, trece metrópolis",
             enlace: enlace
           )
   end

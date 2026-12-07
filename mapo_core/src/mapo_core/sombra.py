@@ -18,7 +18,7 @@ from mapo_core import crudos as c
 ARCHIVO = "caminabilidad/sombra_manzanas.csv"
 HORAS = ["sombra_jun_09", "sombra_jun_12", "sombra_jun_15", "sombra_dic_09", "sombra_dic_12", "sombra_dic_15"]
 COLUMNAS = ["cvegeo", "metropoli", "px_banqueta", "edificio_pct", "altura_media_m", "altura_max_m", *HORAS]
-MINIMO = 300_000  # siete metrópolis: cerca de 800 mil manzanas
+MINIMO = 300_000  # trece metrópolis desde la sesión 38
 
 
 def leer(ruta: Path) -> list[list]:

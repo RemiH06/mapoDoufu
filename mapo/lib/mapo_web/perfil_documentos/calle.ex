@@ -21,7 +21,8 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
     {"restriccion_peatones", "Paso restringido a peatones"}
   ]
 
-  @metropolis "Guadalajara, Monterrey, Valle de México, Puebla, León, Mérida y Hermosillo"
+  @metropolis "Guadalajara, Monterrey, Valle de México, Puebla, León, Mérida, Hermosillo, Querétaro,
+               Tijuana, Juárez, San Luis Potosí, Toluca y Aguascalientes"
 
   @refs %{
     "entorno" => %{

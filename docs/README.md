@@ -52,7 +52,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [osrm.md](fuentes/osrm.md): ruteo por carretera, demo público contra servidor propio, y el perfil a pie por estado.
 - [ambientales.md](fuentes/ambientales.md): agua, acuíferos, descargas, emisiones, uso de suelo, incendios y más, en crudo, y cómo recortarlas a una zona como paquete para SIG.
 - [localidades.md](fuentes/localidades.md): las 189,432 localidades del Censo 2020 (ITER) de todo el país, con su punto, validadas contra los totales; destino de la distancia en Mapo.
-- [entorno-urbano.md](fuentes/entorno-urbano.md): lo que vio el Censo 2020 en cada frente de manzana (banqueta, rampa, árboles...), los cruces de calles de OSM y la mezcla de DENUE por AGEB, el calor, el dosel, la altura y la sombra de edificios por manzana de siete metrópolis, y el viento por AGEB: de dónde salen y cómo se cargan.
+- [entorno-urbano.md](fuentes/entorno-urbano.md): lo que vio el Censo 2020 en cada frente de manzana (banqueta, rampa, árboles...), los cruces de calles de OSM y la mezcla de DENUE por AGEB, el calor, el dosel, la altura y la sombra de edificios por manzana de trece metrópolis, y el viento por AGEB: de dónde salen y cómo se cargan.
 - [edificios.md](fuentes/edificios.md): huellas de edificios de Overture Maps (OSM, Microsoft y Google) recortadas a una caja, con su validación contra el censo por manzana y cuántos traen altura en México (1.7 %, casi todos en Tijuana).
 - [iieg-oferta.md](fuentes/iieg-oferta.md): precios de oferta de vivienda del IIEG por anuncio y colonia, seis municipios de la ZMG; el MEDV del dataset de vivienda desde la v8.
 - [shf.md](fuentes/shf.md): índice SHF de precios de la vivienda, trimestral desde 2005, por estado, 8 zonas metropolitanas y 74 municipios; qué municipios forman cada zona y con cuántos avalúos.
@@ -160,6 +160,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 35: estudio de caminabilidad y ambiente por manzana, diciembre 2026](historial/2026-12-caminabilidad.md)
 - [Sesión 36: caminabilidad en Mapo, diciembre 2026](historial/2026-12-calle-a-pie.md)
 - [Sesión 37: edificios en 3D, sombra y viento, diciembre 2026](historial/2026-12-edificios-sombra-viento.md)
+- [Sesión 38: calor, dosel y sombra en seis metrópolis más, diciembre 2026](historial/2026-12-seis-metropolis.md)
 
 ## Gaiarda
 

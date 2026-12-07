@@ -277,7 +277,8 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_m
   Guadalajara, Monterrey, Valle de México, Puebla, León, Mérida y Hermosillo. Lee el dosel por
   ventanas para que el Valle de México quepa en memoria; en la ZMG da lo mismo que el estudio
   (diferencia máxima 0.005). 429,739 manzanas en unos 40 minutos; la carga, tres segundos.
-  Fuera de esas metrópolis no hay renglón y la pantalla dice dónde sí hay.
+  Fuera de esas metrópolis no hay renglón y la pantalla dice dónde sí hay. La sesión 38 sumó
+  seis más (sección "Seis metrópolis más"): 567,775 manzanas en trece.
 
 | Metrópoli | Manzanas | Sin píxel de temperatura | Temperatura mediana | Dosel de franja mediano |
 |---|---|---|---|---|
@@ -288,6 +289,12 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_m
 | León | 25,515 | 2,030 | 40.6 °C | 0.7 % |
 | Mérida | 24,527 | 1,041 | 41.9 °C | 6.6 % |
 | Hermosillo | 20,445 | 1,967 | 43.8 °C | 2.7 % |
+| Querétaro | 25,965 | 1,505 | 41.0 °C | 0.0 % |
+| Tijuana | 31,300 | 3,396 | 35.2 °C | 0.2 % |
+| Juárez | 24,860 | 651 | 37.4 °C | 1.3 % |
+| San Luis Potosí | 16,874 | 2,093 | 39.0 °C | 0.0 % |
+| Toluca | 22,102 | 990 | 39.4 °C | 0.2 % |
+| Aguascalientes | 16,935 | 1,654 | 41.5 °C | 0.2 % |
 
 ### API
 
@@ -349,7 +356,7 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sombra,vie
   de su banqueta (el anillo de un píxel, 4 m, alrededor) a la sombra de los edificios el 21 de
   junio y el 21 de diciembre a las 9, 12 y 15 h, hora local (Hermosillo sin horario de
   verano, Mérida en la zona del sureste). Suelo plano, sin árboles. La ZMG, 90 s. Sale
-  `SALIDA/CIUDAD/sombra_manzanas.csv`; las siete juntas van a
+  `SALIDA/CIUDAD/sombra_manzanas.csv`; todas juntas van a
   `caminabilidad/sombra_manzanas.csv` de los crudos y se cargan con `--fuente sombra` a
   `fuente_sombra_manzana` (`sombra.py`).
 - **Validada contra el estudio a 2 m** (banqueta de los tres cuadros de 2 km, en %):
@@ -370,7 +377,7 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sombra,vie
   en huellas de menos de un píxel, el del centro. Sin eso, sin altura (se dibuja plano y en
   gris). 11.5 millones de edificios en unos 40 minutos, 64 % con altura (de 61.5 % en Puebla a
   69.4 % en Hermosillo); a los demás Google no los ve en la mitad de su huella, casi siempre
-  por chicos. `teselas` junta las siete en `edificios.pmtiles` con tippecanoe (zoom 14 a 16,
+  por chicos. `teselas` junta todas en `edificios.pmtiles` con tippecanoe (zoom 14 a 16,
   en un contenedor de Debian con tope de 3 GB; 539 MB, unos 5 minutos), que va junto a
   `mexico.pmtiles` en la carpeta del plano (`MAPO_PLANO_DATOS`).
 
@@ -408,6 +415,29 @@ otra, o tan chicas que el anillo se lo quedan las vecinas):
 Mérida y Hermosillo, de casas de un piso y calles anchas, casi no tienen sombra de edificios
 en la mañana; el Valle de México es el más alto y el que más manzanas pegadas tiene.
 
+### Seis metrópolis más (sesión 38)
+
+El 2026-12-07 se sumaron Querétaro, Tijuana, Juárez, San Luis Potosí, Toluca y
+Aguascalientes, con los mismos scripts (`ciudades.sh`, `ambiente_manzanas.py` y los pasos de
+`edificios.py`), en Pixilate y con tope de 3 GB: una hora de rásteres (Landsat, Sentinel y
+dosel), dos minutos de calor y dosel por manzana, cinco de sombra y unos 25 de Overture. Las
+claves de las 138,036 manzanas casan al 100 % con las de Mapo. Tijuana y Juárez cambian de
+horario en verano: la sombra del 21 de junio va a su hora de verano (`ZONA_HORARIA`). Con las
+trece, `edificios.pmtiles` pesa 763 MB.
+
+| Metrópoli | Edificios | Con altura | Sin franja | Área con edificio | Altura media | Sombra dic 9 h |
+|---|---|---|---|---|---|---|
+| Querétaro | 581,568 | 58.2 % | 374 | 39.1 % | 4.6 m | 20.4 % |
+| Tijuana | 1,520,873 | 57.3 % | 2,127 | 29.5 % | 4.8 m | 9.2 % |
+| Juárez | 789,473 | 67.9 % | 0 | 35.7 % | 3.7 m | 9.1 % |
+| San Luis Potosí | 297,199 | 63.3 % | 348 | 49.0 % | 4.5 m | 25.0 % |
+| Toluca | 1,210,278 | 57.3 % | 419 | 26.4 % | 4.4 m | 14.7 % |
+| Aguascalientes | 493,269 | 65.0 % | 730 | 45.1 % | 4.5 m | 21.9 % |
+
+(medianas por manzana). Tijuana y Juárez tienen poca sombra en diciembre a las 9: están más al
+norte, pero su sol de las 9 de invierno ya va más alto que en el centro, por el huso
+horario, y sus casas son bajas.
+
 ### API, acetato y documento
 
 `GET /caminabilidad` acepta además `altura` (m), `sombra_jun_09` a `sombra_dic_15` (% de la
@@ -426,7 +456,7 @@ color por las clases de la validación (menos de 6 m, 6 a 12, 12 a 30 y 30 o má
 morados que ninguna coropleta usa, para distinguirlos del acetato de abajo), con el error
 mediano de cada clase en la leyenda, encima de los acetatos y debajo de los nombres. El botón
 inclina el plano a 55° y lo acerca al zoom 15; desde un enlace solo se prende la capa (el
-encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las siete metrópolis. En el enlace, `edificios=1`. Cita a
+encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las trece metrópolis. En el enlace, `edificios=1`. Cita a
 Overture (ODbL) y a Google.
 
 El documento "Calle a pie" suma el apartado **Edificios, sombra y viento**: la altura
@@ -435,9 +465,11 @@ sombra, y el viento mediano de sus AGEB con su rango y el crédito que pide el D
 
 ## Lo que falta
 
-1. Calor, dosel, altura y sombra en más metrópolis: correr `scripts/ambiental/ciudades.sh` en
-   cada una, luego `ambiente_manzanas.py` y `edificios.py`.
+1. Calor, dosel, altura y sombra en más metrópolis (hay trece): agregarla en `CIUDADES` de
+   `scripts/ambiental/ciudades.py` y `edificios.py`, correr `ciudades.sh`,
+   `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
+   rehacer las teselas. Unos 25 minutos por ciudad mediana.
 2. Sombra de verdad: sumar los árboles (el dosel de Meta trae altura de copa) y el relieve, y
    validarla con una foto o una visita.
-3. Edificios en 3D fuera de las siete metrópolis: los mosaicos y las teselas son por ciudad;
+3. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.

@@ -11,7 +11,7 @@ aqui="$(cd "$(dirname "$0")" && pwd)"
 base="${1:?falta la carpeta BASE}"
 shift
 ciudades=("$@")
-[ $# -eq 0 ] && ciudades=(zmg mty pue leo mer hmo cdmx)
+[ $# -eq 0 ] && ciudades=(zmg mty pue leo mer hmo cdmx qro tij jua slp tol ags)
 anio=2025
 uv="${UV:-uv}"
 py() { "$uv" run -q --script "$aqui/ciudades.py" --base "$base" "$@"; }

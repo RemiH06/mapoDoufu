@@ -56,7 +56,7 @@ defmodule MapoWeb.MapaLive.Calle do
   ]
   @grupos [
     frentes: "Frentes de manzana (censo 2020)",
-    manzana: "Calor, árboles y edificios (siete metrópolis)",
+    manzana: "Calor, árboles y edificios (trece metrópolis)",
     ageb: "Traza, negocios y viento (por AGEB)"
   ]
 
@@ -134,7 +134,7 @@ defmodule MapoWeb.MapaLive.Calle do
     <p class="cinta-texto">
       Uno a la vez y sin juntarlos en un puntaje. Los frentes son lo que vio el censo en
       2020 (solo en localidades de 2,500 habitantes y más); el calor, el dosel y los edificios,
-      por manzana en siete metrópolis; la traza, la mezcla y el viento, por AGEB.
+      por manzana en trece metrópolis; la traza, la mezcla y el viento, por AGEB.
     </p>
 
     <ul :if={@resumen} class="cinta-clases" aria-label="Clases">
@@ -158,7 +158,7 @@ defmodule MapoWeb.MapaLive.Calle do
       </li>
     </ul>
     <p :if={@edificios} class="cinta-texto">
-      Desde el zoom 14, en las siete metrópolis. Huellas de Overture con la altura de Google
+      Desde el zoom 14, en las trece metrópolis. Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
     """

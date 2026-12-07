@@ -257,7 +257,7 @@ minutos. Antes de cargarlas, la imagen nueva ya crea las tablas vacías: el docu
 pie" dice "sin dato" hasta la carga, sin error.
 
 Las de la sesión 37: `--fuente sombra` pide `caminabilidad/sombra_manzanas.csv`
-(`scripts/caminabilidad/edificios.py --paso sombra`, las siete metrópolis juntas) y
+(`scripts/caminabilidad/edificios.py --paso sombra`, las metrópolis juntas) y
 `--fuente viento`, `viento/MEX_wind-speed_10m.tif` (bajado a mano del Global Wind Atlas,
 `scripts/crudos-ambientales.tsv`). Los edificios en 3D piden `edificios.pmtiles` (`--paso
 teselas`) en la carpeta del plano, junto a `mexico.pmtiles`; sin él, el botón no dibuja nada.
