@@ -5,6 +5,10 @@ Hecha el 2026-12-07. Calor, dosel, altura y sombra de edificios por manzana, y e
 siete de la sesión 37. Detalle y cifras en `../producto/caminabilidad.md` ("Seis metrópolis
 más").
 
+Desplegada el 2026-12-07 (`ba7332f`) y cargada en producción ese día: 567,775 manzanas de
+calor y dosel (6 s) y de sombra (10 s); `edificios.pmtiles` de trece ciudades (763 MB) en el
+plano. En producción, la sombra de Tijuana da 24,919 manzanas con dato y 2,097 sin franja.
+
 ## Lo que se hizo
 
 - Las seis en `CIUDADES` de `scripts/ambiental/ciudades.py`, `ambiente_manzanas.py` y
