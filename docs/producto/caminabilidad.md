@@ -510,6 +510,32 @@ Los enlaces viejos con `calle=sombra_dic_09` siguen siendo de edificios solos; l
 llevan `calle=sombra_total_dic_09`. Tabla `fuente_sombra_total_manzana`
 (`esquema/13_sombra_total.sql`), fuente `sombra_total` en `/datos`.
 
+Las trece (cargadas en producción el 2026-12-08: 567,775 manzanas). Banqueta bajo copa en
+promedio y con alguna copa; sombra a las 9 h de diciembre, mediana de las manzanas; relieve,
+% de las manzanas con algo de banqueta a la sombra de un cerro a esa hora:
+
+| Metrópoli | Manzanas | Bajo copa (media) | Con copa | Edificios | Árboles | Todo junto | Relieve |
+|---|---|---|---|---|---|---|---|
+| Mérida | 24,527 | 9.4 % | 73.8 % | 4.9 | 10.2 | 19.7 | 0.0 % |
+| Monterrey | 74,839 | 6.9 % | 65.6 % | 27.1 | 9.6 | 40.7 | 1.1 % |
+| Valle de México | 188,572 | 4.8 % | 40.9 % | 23.2 | 1.4 | 31.0 | 1.2 % |
+| Guadalajara | 61,499 | 4.6 % | 53.9 % | 24.7 | 6.1 | 34.0 | 0.3 % |
+| Hermosillo | 20,445 | 3.9 % | 60.4 % | 14.5 | 8.6 | 26.8 | 0.5 % |
+| León | 25,515 | 2.9 % | 36.8 % | 18.8 | 0.0 | 25.3 | 0.2 % |
+| Juárez | 24,860 | 2.8 % | 51.1 % | 9.1 | 3.0 | 15.4 | 0.1 % |
+| Puebla | 34,342 | 2.5 % | 31.2 % | 15.0 | 0.0 | 19.6 | 0.0 % |
+| Toluca | 22,102 | 2.5 % | 37.9 % | 14.7 | 0.0 | 19.4 | 1.1 % |
+| Aguascalientes | 16,935 | 2.2 % | 27.3 % | 21.9 | 0.0 | 28.6 | 0.2 % |
+| San Luis Potosí | 16,874 | 2.1 % | 25.1 % | 25.0 | 0.0 | 29.5 | 0.5 % |
+| Tijuana | 31,300 | 1.7 % | 33.9 % | 9.2 | 0.0 | 14.7 | 1.1 % |
+| Querétaro | 25,965 | 1.4 % | 25.9 % | 20.4 | 0.0 | 23.8 | 0.4 % |
+
+Una mediana de 0 en árboles no es falla de lectura: el ráster de copa tiene árboles en todas
+(de 1.3 % del área en Tijuana a 65 % en Mérida), pero en esas ciudades menos de la mitad de
+las manzanas tiene alguna copa sobre su banqueta. El relieve pesa en pocas manzanas (las de
+ladera de Monterrey, Tijuana, Toluca y el Valle de México), pero ahí puede tapar la banqueta
+entera a primera hora. Todo junto en la ZMG tardó 15 minutos; el Valle de México, 29.
+
 Falta validarla con una foto o una visita.
 
 ## Lo que falta

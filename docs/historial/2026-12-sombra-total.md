@@ -1,6 +1,8 @@
 # Sesión 41: sombra con árboles y relieve
 
-Hecha entre el 2026-12-07 y el 2026-12-08. La sombra de la banqueta por manzana suma la de los
+Hecha entre el 2026-12-07 y el 2026-12-08, desplegada (`4451ecb`) y cargada en producción
+la madrugada del 8 (las trece metrópolis, 567,775 manzanas, por una cadena nocturna en
+Pixilate: de 12:52 a 3:21). La sombra de la banqueta por manzana suma la de los
 árboles (altura de copa de Meta y WRI, 1 m) y la del relieve (Copernicus GLO-30), cada una por
 separado y todo junto. Método y cifras de la ZMG en `../producto/caminabilidad.md`, "Sombra con
 árboles y relieve".
@@ -28,3 +30,5 @@ separado y todo junto. Método y cifras de la ZMG en `../producto/caminabilidad.
   de la ZMG.
 - `pytest` (pruebas nuevas de lectura y de la capa) y `mix precommit` (667), con una prueba del
   selector, la clave pedida, las tres citas y el enlace.
+- En producción, Guadalajara da 13,416 manzanas con dato en la sombra de todo junto, las
+  mismas que en la de edificios.
