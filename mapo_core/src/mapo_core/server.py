@@ -17,6 +17,7 @@ from mapo_core.rutas import (
     fuentes,
     geo,
     interno,
+    inventario,
     isocronas,
     logistica,
     metas,
@@ -78,6 +79,6 @@ def salud() -> dict[str, str]:
 
 for _modulo in (
     geo, datos, logistica, isocronas, voronoi, coloreado, perfil, buscador,
-    vivienda, fuentes, zona, accesibilidad, transporte, riesgos, metas, interno,
+    vivienda, fuentes, zona, accesibilidad, transporte, riesgos, metas, interno, inventario,
 ):
     app.include_router(_modulo.router)

@@ -1,0 +1,162 @@
+defmodule MapoWeb.InventarioLiveTest do
+  use MapoWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
+
+  setup :register_and_log_in_user
+
+  @catalogo %{
+    "temas" => ["Población y territorio", "Salud"],
+    "fuentes" => [
+      %{
+        "clave" => "censo_ageb",
+        "nombre" => "Censo 2020 por AGEB urbana",
+        "tema" => "Población y territorio",
+        "origen" => "INEGI",
+        "nivel" => "ageb",
+        "unidad" => nil,
+        "nota" => nil
+      },
+      %{
+        "clave" => "clues",
+        "nombre" => "Establecimientos de salud (CLUES)",
+        "tema" => "Salud",
+        "origen" => "Secretaría de Salud",
+        "nivel" => "registros",
+        "unidad" => "establecimientos",
+        "nota" => nil
+      },
+      %{
+        "clave" => "morbilidad",
+        "nombre" => "Enfermedades de origen hídrico",
+        "tema" => "Salud",
+        "origen" => "Secretaría de Salud",
+        "nivel" => "estado",
+        "unidad" => nil,
+        "nota" => nil
+      }
+    ]
+  }
+
+  defp fila(clave, alcance, extra \\ %{}),
+    do:
+      Map.merge(
+        %{
+          "clave" => clave,
+          "alcance" => alcance,
+          "con" => nil,
+          "total" => nil,
+          "cargada" => nil,
+          "en_estado" => nil
+        },
+        extra
+      )
+
+  defp ficha("14", "039") do
+    %{
+      "lugar" => %{
+        "cve_ent" => "14",
+        "cve_mun" => "039",
+        "nombre" => "Guadalajara",
+        "estado" => "Jalisco"
+      },
+      "temas" => @catalogo["temas"],
+      "calculado_en" => "2026-12-07T10:00:00+00:00",
+      "fuentes" => [
+        fila("censo_ageb", "lugar", %{"con" => 431, "total" => 434, "cargada" => "2026-12-04"}),
+        fila("clues", nil, %{"en_estado" => true}),
+        fila("morbilidad", "estado", %{"con" => 1, "total" => 1})
+      ]
+    }
+  end
+
+  defp ficha(nil, nil) do
+    %{
+      "lugar" => %{"cve_ent" => nil, "cve_mun" => nil, "nombre" => "México", "estado" => nil},
+      "temas" => @catalogo["temas"],
+      "calculado_en" => nil,
+      "fuentes" => [
+        fila("censo_ageb", "lugar", %{"con" => 32, "total" => 32}),
+        fila("clues", nil),
+        fila("morbilidad", "lugar", %{"con" => 31, "total" => 32})
+      ]
+    }
+  end
+
+  setup do
+    Req.Test.stub(Mapo.MapoCore, fn conn ->
+      q = Plug.Conn.fetch_query_params(conn).query_params
+
+      case conn.request_path do
+        "/inventario/catalogo" ->
+          Req.Test.json(conn, @catalogo)
+
+        "/inventario/lugar" ->
+          Req.Test.json(conn, ficha(q["cve_ent"], q["cve_mun"]))
+
+        "/inventario/cobertura" ->
+          Req.Test.json(conn, %{
+            "fuente" => q["fuente"],
+            "nivel" => "ageb",
+            "pais" => nil,
+            "lugares" => %{}
+          })
+
+        geo when geo in ["/geo/estados", "/geo/municipios"] ->
+          Req.Test.json(conn, %{"type" => "FeatureCollection", "features" => []})
+      end
+    end)
+
+    :ok
+  end
+
+  test "el país: cada fuente en cuántos estados, y lo que no está cargado", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/datos")
+    html = render_async(view)
+
+    assert html =~ "Datos de México"
+    assert has_element?(view, "#fuente-censo_ageb .inv-estado", "En 32 de 32 estados")
+    assert has_element?(view, "#fuente-clues.falta .inv-estado", "No cargada")
+    assert has_element?(view, "#fuente-morbilidad .inv-estado", "En 31 de 32 estados")
+    # Las opciones del selector van por tema.
+    assert has_element?(view, ~s|#fuente optgroup[label="Salud"] option[value="clues"]|)
+  end
+
+  test "un municipio: parte de sus AGEB, lo del estado y lo que falta aquí", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/datos?fuente=clues&lugar=14039")
+    render_async(view)
+
+    assert has_element?(view, "#t-hoja", "Datos de Guadalajara")
+    assert has_element?(view, "#migas a", "Jalisco")
+    assert has_element?(view, "#fuente-censo_ageb .inv-estado", "431 de 434 AGEB urbanas (99 %)")
+
+    assert has_element?(
+             view,
+             "#fuente-censo_ageb .procedencia",
+             "INEGI, cargada el 4 de diciembre de 2026"
+           )
+
+    assert has_element?(view, "#fuente-clues .inv-estado", "Sin dato aquí; sí hay en el estado")
+    assert has_element?(view, "#fuente-morbilidad .inv-estado", "Del estado entero")
+    assert has_element?(view, ~s|#fuente-clues button[aria-pressed="true"]|)
+  end
+
+  test "elegir otra fuente y tocar un lugar cambian la URL", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/datos")
+    render_async(view)
+
+    view |> element("#fuente-clues button") |> render_click()
+    assert_patch(view, ~p"/datos?#{[fuente: "clues"]}")
+
+    render_hook(view, "elegir", %{"clave" => "14039"})
+    assert_patch(view, ~p"/datos?#{[fuente: "clues", lugar: "14039"]}")
+  end
+
+  test "una fuente o un lugar inválidos caen en lo de inicio", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/datos?fuente=x;DROP&lugar=1a")
+    render_async(view)
+
+    assert has_element?(view, ~s|#fuente-censo_ageb button[aria-pressed="true"]|)
+    assert has_element?(view, "#t-hoja", "Datos de México")
+  end
+end

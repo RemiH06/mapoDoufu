@@ -63,6 +63,9 @@ ambientales en crudo).
   pie); en el de Jalisco, además, volver a correr `scripts/transporte/auditoria_zmg.py`
   y copiar su `padron_zmg.csv`. No se hace solo: la accesibilidad necesita el OSRM a
   pie, que solo se levanta para calcular.
+- **`/datos` sin recalcular:** cada recarga rehace la cobertura de su fuente en
+  `datos_cobertura` (`docs/producto/datos.md`); si eso falla, la carga se queda y el
+  aviso lo dice.
 - **DENUE recargado:** clases nuevas sin rubro (hay que agregarlas a
   `rubros/clases.csv`) y si no se borró a nadie por faltar más del 10 %.
 

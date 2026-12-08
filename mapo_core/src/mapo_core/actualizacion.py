@@ -38,6 +38,8 @@ from typing import Any
 
 from psycopg_pool import AsyncConnectionPool
 
+from mapo_core import inventario
+
 MINIMO = 0.8
 DIARIO: tuple[int, ...] = ()
 LUNES = (1,)
@@ -271,6 +273,15 @@ async def ultimas(pool: AsyncConnectionPool) -> dict[str, dict]:
         return {f: {"revisado_en": r.isoformat(), "resultado": res} for f, r, res in await cursor.fetchall()}
 
 
+# Qué fuentes del inventario de /datos cambia cada recarga.
+_INVENTARIO = {"gtfs": ["gtfs", "rutas"], "denue": ["denue"], "combustible": ["combustible"],
+               "shf": ["shf_municipio", "shf_estado"], "sniiv": ["sniiv"]}
+
+
+def inventario_de(clave: str) -> list[str]:
+    return _INVENTARIO.get(clave.split(":")[0], [])
+
+
 async def _huella_previa(pool: AsyncConnectionPool, fuente: Fuente) -> str | None:
     async with pool.connection() as conn:
         cursor = await conn.execute(
@@ -300,6 +311,11 @@ async def revisar(pool: AsyncConnectionPool, fuente: Fuente) -> dict:
         if not isinstance(exc, MuyPocas):
             detalle["traza"] = traceback.format_exc(limit=6)[-4000:]
     avisos = _avisos_de_detalle(fuente.clave, detalle) if resultado == "recargada" else []
+    if resultado == "recargada":
+        try:
+            await inventario.recalcular(pool, inventario_de(fuente.clave))
+        except Exception as exc:  # noqa: BLE001  la carga ya quedó; solo /datos se atrasa
+            avisos.append(f"no se pudo recalcular /datos: {exc}")
     if fuente.avisos:
         try:
             avisos += await fuente.avisos(pool, resultado)

@@ -31,6 +31,7 @@
 - [metas.md](producto/metas.md): metas guiadas en `/mapa` (restaurante, sucursal, brechas de servicios, gente cerca de un peligro, transporte contra densidad): cada criterio por separado con sí, no o sin dato por lugar, la intersección que se arma prendiendo criterios y lo que dice cada plantilla de sus límites.
 - [descargas.md](producto/descargas.md): los datos de los acetatos puestos en CSV, TSV, XLSX, GeoJSON, GeoPackage, Shapefile, GeoParquet o SQL, gratis por zona, con las fuentes dentro del archivo, y cómo se validó cada formato.
 - [caminabilidad.md](producto/caminabilidad.md): qué llega a manzana (entorno urbano 2020 por frente, calor, dosel, altura de Open Buildings 2.5D y sombra sobre la banqueta), qué solo a AGEB (cruces, mezcla de DENUE, viento) y qué no se midió; desde la sesión 36, el entorno, la traza, la mezcla, el calor y el dosel en Mapo (acetato "Calle a pie", documento de `/perfil`, cargas y validación).
+- [datos.md](producto/datos.md): `/datos`, qué fuentes hay en cada estado y municipio y qué parte de sus AGEB o manzanas cubren: plano pintado por una fuente elegida (nunca por un conteo de fuentes), ficha por tema que dice lo que falta, y cómo se recalcula tras cada carga.
 - [mapa-sin-cuenta.md](producto/mapa-sin-cuenta.md): `/mapa` abierto sin cuenta: qué se puede, qué no (datos propios, marcas, descargas) y los topes de consultas por IP.
 
 ## Arquitectura
@@ -161,6 +162,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 36: caminabilidad en Mapo, diciembre 2026](historial/2026-12-calle-a-pie.md)
 - [Sesión 37: edificios en 3D, sombra y viento, diciembre 2026](historial/2026-12-edificios-sombra-viento.md)
 - [Sesión 38: calor, dosel y sombra en seis metrópolis más, diciembre 2026](historial/2026-12-seis-metropolis.md)
+- [Sesión 39: `/datos`, qué datos hay en cada estado y municipio, diciembre 2026](historial/2026-12-datos.md)
 
 ## Gaiarda
 

@@ -114,7 +114,9 @@ hecha de **capas públicas**: las mismas para todos, con su procedencia a un cli
 - **Catálogo:** una tabla de capas con tema, fuente, fecha del dato, nivel
   (estado, municipio, AGEB, manzana, punto, ráster), licencia, cobertura (polígono
   de lo que ya está cargado) y procedencia. Una vista es un filtro del catálogo por
-  tema, así que agregar un tema no pide código nuevo.
+  tema, así que agregar un tema no pide código nuevo. Desde la sesión 39 hay un primer
+  catálogo con tema, nivel, procedencia y cobertura por estado y municipio (`datos.md`);
+  aún sin licencia ni polígono de cobertura, y las vistas no lo leen.
 - **Vectoriales:** en PostGIS, servidas por caja visible y con umbral de zoom
   (manzanas solo de cerca), como ya se sirven las AGEB.
 - **Rásters:** COG en disco, servidos en teselas por `mapo_core` leyendo solo la

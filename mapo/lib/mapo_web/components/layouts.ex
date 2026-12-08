@@ -47,7 +47,7 @@ defmodule MapoWeb.Layouts do
   attr :seccion, :string,
     default: nil,
     doc:
-      "la sección del membrete que va marcada: \"buscador\", \"mapa\", \"perfil\", \"logistica\", \"riesgos\", \"accesibilidad\" o \"equipos\""
+      "la sección del membrete que va marcada: \"buscador\", \"mapa\", \"perfil\", \"logistica\", \"riesgos\", \"accesibilidad\", \"datos\" o \"equipos\""
 
   slot :inner_block, required: true
 
@@ -173,6 +173,7 @@ defmodule MapoWeb.Layouts do
       {"logistica", "Logística", ~p"/logistica"},
       {"riesgos", "Riesgos", ~p"/riesgos"},
       {"accesibilidad", "Servicios", ~p"/accesibilidad"},
+      {"datos", "Datos", ~p"/datos"},
       {"equipos", "Equipos", ~p"/teams"}
     ]
   end

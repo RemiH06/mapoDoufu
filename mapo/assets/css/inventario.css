@@ -1,0 +1,52 @@
+/* /datos: qué datos hay en cada lugar. La hoja de /riesgos con una lista por
+   tema; lo que falta, en gris y sin quitarlo de la lista. */
+
+@layer components {
+  #inventario-map .maplibregl-ctrl-top-right {
+    top: 64px;
+    right: 10px;
+  }
+  .inv-migas {
+    font-family: var(--cond);
+    margin-bottom: 8px;
+  }
+  .inv-migas a {
+    text-decoration: underline;
+  }
+  .inv-tema {
+    margin-top: 14px;
+  }
+  .inv-tema h2 {
+    font-family: var(--cond);
+    font-size: 15px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+  }
+  .inv-fuente {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 10px;
+    padding: 4px 0;
+  }
+  .inv-fuente .enlace {
+    text-align: left;
+  }
+  .inv-fuente .enlace[aria-pressed="true"] {
+    font-weight: 700;
+  }
+  .inv-estado {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .inv-fuente .procedencia {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .inv-fuente.falta .inv-estado {
+    color: var(--text2);
+    font-style: italic;
+  }
+}

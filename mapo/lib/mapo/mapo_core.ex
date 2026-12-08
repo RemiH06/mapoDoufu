@@ -221,6 +221,22 @@ defmodule Mapo.MapoCore do
     end
   end
 
+  @doc "Inventario de `/datos` (docs/producto/datos.md): temas y fuentes del catálogo."
+  def inventario_catalogo, do: get("/inventario/catalogo", [])
+
+  @doc "Cobertura de una fuente por estado o, con `cve_ent`, por municipio de ese estado."
+  def inventario_cobertura(fuente, cve_ent),
+    do: get("/inventario/cobertura", maybe_put([fuente: fuente], :cve_ent, cve_ent))
+
+  @doc "Ficha de un lugar (país, estado o municipio): cada fuente con lo que tiene ahí."
+  def inventario_lugar(cve_ent, cve_mun),
+    do:
+      get("/inventario/lugar", [] |> maybe_put(:cve_ent, cve_ent) |> maybe_put(:cve_mun, cve_mun))
+
+  @doc "Polígonos simplificados de los estados o, con `cve_ent`, de sus municipios."
+  def dibujo(nil), do: get("/geo/estados", [])
+  def dibujo(cve_ent), do: get("/geo/municipios", cve_ent: cve_ent)
+
   @doc "SHF, SNIIV, Intercensal 2025 y ENVI de un municipio, cada una con su nivel."
   def vivienda_ficha(cve_ent, cve_mun),
     do: get("/vivienda/ficha", cve_ent: cve_ent, cve_mun: cve_mun)

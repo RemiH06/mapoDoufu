@@ -24,6 +24,7 @@ from mapo_core import (
     iieg_oferta,
     imss_asegurados,
     iter_downloader,
+    inventario,
     manzanas,
     rubros,
     sesnsp_ingesta,
@@ -516,21 +517,13 @@ async def _manzanas(args) -> None:
 
 async def _status(_args) -> None:
     await inicializar_esquema()
-    pool = await get_pool()
-    tablas = [
-        "entidades", "municipios", "agebs", "localidades", "fuente_censo_poblacion", "fuente_denue_negocios",
-        "fuente_enigh_concentradohogar", "fuente_sesnsp_delitos_municipal", "fuente_enoe_tasa_desocupacion",
-        "fuente_shf_ipv", "fuente_sniiv_financiamiento", "fuente_eic2025_vivienda", "fuente_eic2025_movilidad",
-        "fuente_envi2020_entidad", "fuente_precio_estimado", "fuente_acuiferos", "fuente_acuiferos_ordenamientos",
-        "fuente_piezometria", "fuente_renameca_sitios", "fuente_repda_descargas", "fuente_retc_establecimientos",
-        "fuente_retc_emisiones", "fuente_siap_agricola", "fuente_firms_focos", "fuente_uso_suelo", "fuente_anp",
-        "fuente_sequia_municipal", "fuente_defunciones_municipal", "fuente_imss_asegurados", "fuente_sinaica_diario",
-    ]
-    async with pool.connection() as conn:
-        for tabla in tablas:
+    async with (await get_pool()).connection() as conn:
+        cursor = await conn.execute(
+            r"""SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND (tablename LIKE 'fuente\_%'
+                OR tablename IN ('entidades', 'municipios', 'agebs', 'localidades', 'manzanas')) ORDER BY 1""")
+        for (tabla,) in await cursor.fetchall():
             cursor = await conn.execute(f"SELECT count(*) FROM {tabla}")
-            (total,) = await cursor.fetchone()
-            print(f"{tabla}: {total} filas")
+            print(f"{tabla}: {(await cursor.fetchone())[0]} filas")
 
 
 def _construir_parser() -> argparse.ArgumentParser:
@@ -760,6 +753,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_viv.set_defaults(fn=_dataset_vivienda)
 
     subparsers.add_parser("status", help="Cuenta filas por tabla").set_defaults(fn=_status)
+    inventario.registrar(subparsers)
 
     return parser
 
@@ -769,6 +763,8 @@ async def _main_async() -> None:
     args = parser.parse_args()
     try:
         await args.fn(args)
+        if args.comando not in inventario.SIN_RECALCULO:  # /datos, al día tras cada carga
+            await inventario.recalcular(await get_pool())
     finally:
         await cerrar_pool()
 

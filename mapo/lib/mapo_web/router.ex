@@ -116,6 +116,7 @@ defmodule MapoWeb.Router do
       live "/logistica", LogisticaLive.Index, :index
       live "/riesgos", RiesgosLive.Index, :index
       live "/accesibilidad", AccesibilidadLive.Index, :index
+      live "/datos", InventarioLive.Index, :index
     end
 
     post "/users/update-password", UserSessionController, :update_password
