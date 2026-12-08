@@ -57,7 +57,7 @@ export const InventarioMapa = {
   _valor(clave) {
     if (this.nivel === "nacional") return this.pais
     // Una fuente con un dato por estado se ve igual en todos sus municipios.
-    if (this.nivel === "estado" && this.cve_ent) return this.lugares[this.cve_ent]
+    if (this.por_estado && this.cve_ent) return this.lugares[this.cve_ent]
     return this.lugares[clave]
   },
 

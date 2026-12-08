@@ -198,6 +198,7 @@ defmodule MapoWeb.InventarioLive.Index do
         fuente: f["nombre"],
         nivel: f["nivel"],
         unidad: f["unidad"],
+        por_estado: cobertura["por_estado"],
         lugares: cobertura["lugares"],
         pais: cobertura["pais"]
       })

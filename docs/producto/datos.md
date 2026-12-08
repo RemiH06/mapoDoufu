@@ -59,6 +59,11 @@ cuentan como municipio. Una clave de AGEB que no está en el marco no suma. Caso
 - **Escuelas (SEP):** la SEP da el municipio por nombre; se empata sin acentos dentro del
   estado. Cruzar los 366 mil puntos contra los polígonos tardaba más de diez minutos. En la
   base de pruebas empataron 365,887 de 366,205; las demás cuentan solo en el estado.
+- **Calidad del aire (SINAICA):** el `municipioId` que da SINAICA no es la clave de INEGI
+  (en producción no empataba ninguno); el municipio sale de dónde cae la estación.
+- **Códigos postales:** la tabla solo trae el estado. En un municipio se muestran como dato
+  del estado ("1,295 códigos postales en el estado") y el plano de un estado los pinta
+  parejo; antes de esto salían "sin dato aquí" en todo municipio.
 - **Predial:** sale de `predial_tablas.csv`, no de una tabla; una tarifa de ley estatal
   cuenta para todos los municipios del estado.
 - **Accesibilidad:** cuenta las AGEB con minutos a algún servicio.

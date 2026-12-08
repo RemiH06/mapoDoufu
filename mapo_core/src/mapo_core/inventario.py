@@ -46,6 +46,8 @@ class Fuente:
     base: str
     unidad: str | None = None  # qué se cuenta en las de registros
     nota: str | None = None
+    # Registros que solo traen el estado: en un municipio se muestran como dato del estado.
+    solo_estado: bool = False
     parametros: Callable[[], dict] = field(default=dict)
 
 
@@ -88,7 +90,8 @@ CATALOGO: list[Fuente] = [
     Fuente("colonias", "Colonias con polígono", "Población y territorio", "CONAPO y otras", "registros",
            "SELECT cve_ent, cve_mun, cve_col, actualizado FROM colonias", unidad="colonias"),
     Fuente("codigos_postales", "Códigos postales con polígono", "Población y territorio", "SEPOMEX", "registros",
-           "SELECT cve_ent, NULL, cp, actualizado FROM codigos_postales", unidad="códigos postales"),
+           "SELECT cve_ent, NULL, cp, actualizado FROM codigos_postales", unidad="códigos postales",
+           solo_estado=True),
     # Economía y empleo
     Fuente("denue", "Negocios (DENUE)", "Economía y empleo", "INEGI", "registros",
            "SELECT cve_ent, cve_mun, id, actualizado FROM fuente_denue_negocios", unidad="negocios"),
@@ -180,7 +183,8 @@ CATALOGO: list[Fuente] = [
     Fuente("extremos", "Extremos climáticos por estación", "Clima y aire", "INEGI y SMN", "registros",
            _geo("fuente_inegi_extremos", "estacion"), unidad="estaciones"),
     Fuente("sinaica", "Estaciones de calidad del aire", "Clima y aire", "SINAICA", "registros",
-           "SELECT cve_ent, cve_mun, id::text, actualizado FROM fuente_sinaica_estaciones", unidad="estaciones"),
+           # El municipioId de SINAICA no es la clave de INEGI: no empataba ninguno.
+           _geo("fuente_sinaica_estaciones", "id"), unidad="estaciones"),
     Fuente("emisiones", "Emisiones de establecimientos (RETC)", "Clima y aire", "SEMARNAT", "registros",
            _geo("fuente_retc_establecimientos", "nra"), unidad="registros"),
     # Agua
@@ -307,14 +311,16 @@ async def cobertura(pool: AsyncConnectionPool, fuente: str, cve_ent: str | None)
     """Lo que pinta el plano: por estado o, con `cve_ent`, por municipio de ese estado.
     Una fuente nacional cubre todo; una estatal, vista por municipio, es la del estado."""
     f = POR_CLAVE[fuente]
+    por_estado = f.nivel == "estado" or f.solo_estado
     async with pool.connection() as conn:
         if f.nivel == "nacional":
             cursor = await conn.execute(
                 "SELECT con_dato, total, cargada::text FROM datos_cobertura WHERE fuente = %s AND cve_ent = ''",
                 (fuente,))
             fila = await cursor.fetchone()
-            return {"fuente": fuente, "nivel": f.nivel, "pais": _valor(fila) if fila else None, "lugares": {}}
-        if cve_ent is None or f.nivel == "estado":
+            return {"fuente": fuente, "nivel": f.nivel, "por_estado": False, "pais": _valor(fila) if fila else None,
+                    "lugares": {}}
+        if cve_ent is None or por_estado:
             sql = "SELECT cve_ent, con_dato, total, cargada::text FROM datos_cobertura WHERE fuente = %s AND cve_mun = ''"
             params: tuple = (fuente,)
         else:
@@ -323,9 +329,9 @@ async def cobertura(pool: AsyncConnectionPool, fuente: str, cve_ent: str | None)
             params = (fuente, cve_ent)
         cursor = await conn.execute(sql, params)
         lugares = {clave: _valor(resto) for clave, *resto in await cursor.fetchall()}
-    if f.nivel == "estado" and cve_ent is not None:
+    if por_estado and cve_ent is not None:
         lugares = {cve_ent: lugares[cve_ent]} if cve_ent in lugares else {}
-    return {"fuente": fuente, "nivel": f.nivel, "pais": None, "lugares": lugares}
+    return {"fuente": fuente, "nivel": f.nivel, "por_estado": por_estado, "pais": None, "lugares": lugares}
 
 
 def _valor(fila) -> dict:
@@ -383,6 +389,6 @@ def _en_lugar(f: Fuente, filas: dict, cve_ent: str | None, cve_mun: str | None, 
     if fila and fila["con"] > 0:
         return salida | {"alcance": "lugar", **fila}
     estatal = filas.get((cve_ent, ""))
-    if cve_mun and f.nivel == "estado" and estatal:
+    if cve_mun and (f.nivel == "estado" or f.solo_estado) and estatal and estatal["con"] > 0:
         return salida | {"alcance": "estado", **estatal}
     return salida | {"en_estado": bool(estatal and estatal["con"] > 0)} if cve_mun else salida

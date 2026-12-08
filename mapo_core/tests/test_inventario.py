@@ -44,6 +44,9 @@ async def _fuentes(conn):
                VALUES (%s, 'X', 'X', '99', %s, '0001', 't', 't', 't', 'n', 'EN OPERACION', '1', 'U', '', true,
                        '2026-10')""", (clues, mun))
     await conn.execute("INSERT INTO fuente_anp (id, nombre) VALUES ('anp-prueba', 'Prueba')")
+    # Los CP solo traen el estado.
+    await conn.execute("""INSERT INTO codigos_postales (cp, cve_ent, geom)
+                          VALUES ('99999', '99', ST_Multi(ST_MakeEnvelope(0, 0, 1, 1, 4326)))""")
 
 
 @pytest.mark.asyncio
@@ -79,7 +82,7 @@ async def test_recalcula_cada_nivel(conn, pool_de_una_conexion, monkeypatch):
 async def test_ficha_y_plano(conn, cliente, pool_de_una_conexion):
     await _marco(conn)
     await _fuentes(conn)
-    await inventario.recalcular(pool_de_una_conexion, ["censo_ageb", "enoe", "clues", "anp", "denue"])
+    await inventario.recalcular(pool_de_una_conexion, ["censo_ageb", "enoe", "clues", "anp", "denue", "codigos_postales"])
 
     ficha = cliente.get("/inventario/lugar", params={"cve_ent": "99", "cve_mun": "002"}).json()
     assert ficha["lugar"] == {"cve_ent": "99", "cve_mun": "002", "nombre": "Dos", "estado": "Prueba"}
@@ -88,6 +91,7 @@ async def test_ficha_y_plano(conn, cliente, pool_de_una_conexion):
     assert (por["censo_ageb"]["alcance"], por["censo_ageb"]["con"], por["censo_ageb"]["total"]) == ("lugar", 1, 2)
     assert por["enoe"]["alcance"] == "estado"
     assert por["anp"]["alcance"] == "pais"
+    assert (por["codigos_postales"]["alcance"], por["codigos_postales"]["con"]) == ("estado", 1)
     # Cargada en el estado, sin registros aquí; y nunca cargada en el estado.
     assert (por["clues"]["alcance"], por["clues"]["en_estado"]) == (None, True)
     assert (por["denue"]["alcance"], por["denue"]["en_estado"]) == (None, False)
@@ -102,6 +106,8 @@ async def test_ficha_y_plano(conn, cliente, pool_de_una_conexion):
     assert set(muns["lugares"]) == {"99001", "99002"}
     enoe = cliente.get("/inventario/cobertura", params={"fuente": "enoe", "cve_ent": "99"}).json()
     assert enoe["nivel"] == "estado" and set(enoe["lugares"]) == {"99"}
+    cp = cliente.get("/inventario/cobertura", params={"fuente": "codigos_postales", "cve_ent": "99"}).json()
+    assert cp["por_estado"] and set(cp["lugares"]) == {"99"}
     assert cliente.get("/inventario/cobertura", params={"fuente": "anp"}).json()["pais"]["con"] == 1
 
     assert cliente.get("/inventario/cobertura", params={"fuente": "x; DROP"}).status_code == 400

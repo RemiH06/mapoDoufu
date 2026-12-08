@@ -18,6 +18,15 @@ defmodule MapoWeb.InventarioLiveTest do
         "nota" => nil
       },
       %{
+        "clave" => "codigos_postales",
+        "nombre" => "Códigos postales con polígono",
+        "tema" => "Población y territorio",
+        "origen" => "SEPOMEX",
+        "nivel" => "registros",
+        "unidad" => "códigos postales",
+        "nota" => nil
+      },
+      %{
         "clave" => "clues",
         "nombre" => "Establecimientos de salud (CLUES)",
         "tema" => "Salud",
@@ -65,7 +74,8 @@ defmodule MapoWeb.InventarioLiveTest do
       "fuentes" => [
         fila("censo_ageb", "lugar", %{"con" => 431, "total" => 434, "cargada" => "2026-12-04"}),
         fila("clues", nil, %{"en_estado" => true}),
-        fila("morbilidad", "estado", %{"con" => 1, "total" => 1})
+        fila("morbilidad", "estado", %{"con" => 1, "total" => 1}),
+        fila("codigos_postales", "estado", %{"con" => 1295})
       ]
     }
   end
@@ -78,7 +88,8 @@ defmodule MapoWeb.InventarioLiveTest do
       "fuentes" => [
         fila("censo_ageb", "lugar", %{"con" => 32, "total" => 32}),
         fila("clues", nil),
-        fila("morbilidad", "lugar", %{"con" => 31, "total" => 32})
+        fila("morbilidad", "lugar", %{"con" => 31, "total" => 32}),
+        fila("codigos_postales", "lugar", %{"con" => 32, "total" => 32})
       ]
     }
   end
@@ -138,6 +149,13 @@ defmodule MapoWeb.InventarioLiveTest do
 
     assert has_element?(view, "#fuente-clues .inv-estado", "Sin dato aquí; sí hay en el estado")
     assert has_element?(view, "#fuente-morbilidad .inv-estado", "Del estado entero")
+
+    assert has_element?(
+             view,
+             "#fuente-codigos_postales .inv-estado",
+             "1,295 códigos postales en el estado"
+           )
+
     assert has_element?(view, ~s|#fuente-clues button[aria-pressed="true"]|)
   end
 

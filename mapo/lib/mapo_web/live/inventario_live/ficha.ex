@@ -55,6 +55,10 @@ defmodule MapoWeb.InventarioLive.Ficha do
 
   @doc "Lo que tiene una fuente en el lugar, en palabras."
   def estado(%{"alcance" => "pais"}, _f, _nivel), do: "Capa de todo el país"
+
+  def estado(%{"alcance" => "estado", "con" => con}, %{"nivel" => "registros", "unidad" => u}, _),
+    do: "#{cifra(con)} #{u} en el estado"
+
   def estado(%{"alcance" => "estado"}, _f, _nivel), do: "Del estado entero"
 
   def estado(%{"alcance" => "lugar", "con" => con, "total" => total}, _f, :pais),
