@@ -11,6 +11,13 @@ y de la tabla `datos_cobertura`.
   de fuentes sería un puntaje único y mezclaría cosas que no se comparan.
 - **Ficha del lugar:** todas las fuentes del catálogo, agrupadas por tema, cada una con lo
   que tiene ahí o lo que le falta. Tocar el nombre de una fuente la pinta en el plano.
+- **Dónde se usa:** cada fuente con dato en el lugar dice qué vistas la leen ("Se usa en
+  Perfil · Mapa: vivienda"), con enlace que abre la vista ya en ese estado o municipio
+  (`zona=ent:14` o `zona=mun:14039`; en el país, sin zona). Logística y el buscador abren sin
+  zona: logística arma su propia zona de reparto y el buscador pide una pregunta. La lista
+  vive en `mapo/lib/mapo_web/live/inventario_live/usos.ex`, sacada de qué módulos de
+  `mapo_core` leen la tabla de cada fuente; la metrópoli, el código postal y el CNGMD de
+  gobierno no tienen vista (sirven para elegir zona o solo se citan).
 - **Debajo del municipio no hay otro plano:** la ficha dice qué parte de sus AGEB urbanas o
   manzanas tiene dato cada fuente.
 - **Navegación:** México › estado › municipio, con un clic en el plano o en las migas. La
@@ -89,5 +96,6 @@ base; solo la ZMG) y los datos propios de los equipos.
 ## Agregar una fuente
 
 Una entrada en `CATALOGO` con su SELECT y, si es nueva su tabla, nada más: el siguiente
-comando de carga la cuenta. `test_catalogo_coherente` pide tema y nivel válidos y `unidad`
+comando de carga la cuenta. Y su renglón en `Usos` (`usos.ex`), aunque sea vacío: sin él sale
+sin enlaces. `test_catalogo_coherente` pide tema y nivel válidos y `unidad`
 solo en las de registros.

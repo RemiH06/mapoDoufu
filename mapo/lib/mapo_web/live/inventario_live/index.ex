@@ -84,6 +84,8 @@ defmodule MapoWeb.InventarioLive.Index do
             catalogo={@catalogo}
             fuente={@fuente}
             nivel={nivel(@cve_ent, @cve_mun)}
+            cve_ent={@cve_ent}
+            cve_mun={@cve_mun}
           />
         </div>
       </section>

@@ -8,10 +8,14 @@ defmodule MapoWeb.InventarioLive.Ficha do
 
   import MapoWeb.Cifras
 
+  alias MapoWeb.InventarioLive.Usos
+
   attr :ficha, :map, required: true
   attr :catalogo, :map, required: true
   attr :fuente, :string, required: true
   attr :nivel, :atom, required: true
+  attr :cve_ent, :string, default: nil
+  attr :cve_mun, :string, default: nil
 
   def lista(assigns) do
     assigns =
@@ -43,6 +47,15 @@ defmodule MapoWeb.InventarioLive.Ficha do
             </button>
             <span class="inv-estado">{estado(@por_clave[f["clave"]], f, @nivel)}</span>
             <span class="procedencia">{procedencia(f, @por_clave[f["clave"]])}</span>
+            <span
+              :if={@por_clave[f["clave"]]["alcance"] && usos(f, @cve_ent, @cve_mun) != []}
+              class="inv-usos"
+            >
+              Se usa en
+              <.link :for={{texto, ruta} <- usos(f, @cve_ent, @cve_mun)} navigate={ruta}>
+                {texto}
+              </.link>
+            </span>
           </li>
         </ul>
       </section>
@@ -88,6 +101,8 @@ defmodule MapoWeb.InventarioLive.Ficha do
     |> Enum.join(", ")
     |> Kernel.<>(if f["nota"], do: ". #{f["nota"]}", else: "")
   end
+
+  defp usos(f, cve_ent, cve_mun), do: Usos.enlaces(f["clave"], cve_ent, cve_mun)
 
   defp calculado(nil), do: nil
 

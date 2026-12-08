@@ -131,6 +131,9 @@ defmodule MapoWeb.InventarioLiveTest do
     assert has_element?(view, "#fuente-morbilidad .inv-estado", "En 31 de 32 estados")
     # Las opciones del selector van por tema.
     assert has_element?(view, ~s|#fuente optgroup[label="Salud"] option[value="clues"]|)
+    # En el país, los enlaces a las vistas van sin zona.
+    assert has_element?(view, ~s|#fuente-censo_ageb .inv-usos a[href="/perfil"]|, "Perfil")
+    assert has_element?(view, ~s|#fuente-censo_ageb .inv-usos a[href="/mapa?ver=coropleta"]|)
   end
 
   test "un municipio: parte de sus AGEB, lo del estado y lo que falta aquí", %{conn: conn} do
@@ -157,6 +160,22 @@ defmodule MapoWeb.InventarioLiveTest do
            )
 
     assert has_element?(view, ~s|#fuente-clues button[aria-pressed="true"]|)
+
+    # Dónde se usa: abre la vista ya en el municipio; sin dato aquí, sin enlaces.
+    assert has_element?(
+             view,
+             ~s|#fuente-censo_ageb .inv-usos a[href="/perfil?zona=mun%3A14039"]|,
+             "Perfil"
+           )
+
+    assert has_element?(
+             view,
+             ~s|#fuente-censo_ageb .inv-usos a[href="/mapa?ver=coropleta&zona=mun%3A14039"]|
+           )
+
+    assert has_element?(view, "#fuente-morbilidad .inv-usos a", "Perfil")
+    refute has_element?(view, "#fuente-clues .inv-usos")
+    refute has_element?(view, "#fuente-codigos_postales .inv-usos")
   end
 
   test "elegir otra fuente y tocar un lugar cambian la URL", %{conn: conn} do
