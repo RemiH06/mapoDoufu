@@ -72,17 +72,26 @@ defmodule MapoWeb.MapaLive.Calle do
     {"30 m o más", "#542788", ", error de 7.9 m"},
     {"Sin altura medida (planos)", "#bdbdbd", ""}
   ]
-  # Los de metros van en clases con nombre: lo que dicen se lee sin la leyenda.
+  # Los de metros y la copa van en clases con nombre: lo que dicen se lee sin la leyenda. La
+  # copa es la parte de la franja de banqueta bajo árboles: metros de cada 100.
   @nombres %{
     "alumbrado_calle" => [
       "Ninguna de sus calles",
       "Menos de la mitad",
       "La mitad o más",
       "Todas sus calles"
+    ],
+    "copa" => [
+      "Sin copa",
+      "Menos de 10 m de cada 100",
+      "10 a 25 m de cada 100",
+      "25 a 50 m de cada 100",
+      "Más de la mitad"
     ]
   }
   @unidad_plano %{
-    "alumbrado_calle" => "% de los metros de calle"
+    "alumbrado_calle" => "% de los metros de calle",
+    "copa" => "m de cada 100 m de banqueta bajo copa"
   }
   @grupos [
     metros: "Calles en metros (censo 2020 y Marco Geoestadístico)",
@@ -117,6 +126,13 @@ defmodule MapoWeb.MapaLive.Calle do
       clases: 4,
       invertir: false,
       cortes: [0.5, 49.5, 99.5]
+    },
+    "copa" => %{
+      paleta: "ylgnbu",
+      metodo: "manual",
+      clases: 5,
+      invertir: false,
+      cortes: [0.5, 10, 25, 50]
     },
     "altura" => %{paleta: "viridis", metodo: "cuantiles", clases: 5, invertir: false, cortes: []},
     "sombra" => %{
@@ -313,7 +329,6 @@ defmodule MapoWeb.MapaLive.Calle do
   defp escala_de(_clave, :ageb), do: "ageb"
   defp escala_de(clave, :metros), do: clave
   defp escala_de("sombra_" <> _, :manzana), do: "sombra"
-  defp escala_de("copa", :manzana), do: "dosel"
   defp escala_de(clave, :manzana), do: clave
 
   def edificios(socket, activa) do

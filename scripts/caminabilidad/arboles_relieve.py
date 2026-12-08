@@ -10,7 +10,7 @@ todo junto (docs/producto/caminabilidad.md, "Sombra con árboles y relieve").
 Va después de `edificios.py --paso mosaicos` (usa sus alturas en `SALIDA/CIUDAD/ob/`). En
 Pixilate, con `systemd-run --user --scope -p MemoryMax=3G` como aquel.
 
-- `copa`: altura de copa de Meta y WRI (2024, 1 m, CC BY 4.0; bucket público
+- `copa`: altura de copa de Meta y WRI (CHMv2, 2026, 1 m, CC BY 4.0; bucket público
   `dataforgood-fb-data`) llevada a la rejilla de 4 m de los edificios: un píxel de 4 m tiene
   copa si la mitad o más de sus 16 de 1 m miden 3 m o más, y su altura es la media de esos.
   `SALIDA/CIUDAD/copa.tif`, en decímetros.
@@ -38,7 +38,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 import edificios as ed  # noqa: E402
 
-META = "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/{}.tif"
+# Versión 2 (CHMv2, marzo de 2026, con DINOv3), en mosaicos de nivel 10. La 1 veía la mitad de la
+# copa de banqueta (docs/producto/caminabilidad.md, "Calles en metros"); se cambió en la sesión 44.
+META = "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/{}.tif"
 COPERNICUS = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{lat}_00_{lon}_00_DEM/"
               "Copernicus_DSM_COG_10_{lat}_00_{lon}_00_DEM.tif")
 COPA_MIN = 3  # m: lo que el dosel de la sesión 36 ya cuenta como árbol
@@ -46,7 +48,7 @@ LEJOS = 10_000  # m de margen para los cerros
 RES_REL = 30.0
 
 
-def _quadkeys(caja: tuple, z: int = 9) -> list[str]:
+def _quadkeys(caja: tuple, z: int = 10) -> list[str]:
     o, s, e, n = caja
 
     def tesela(lat, lon):
@@ -91,7 +93,12 @@ def paso_copa(c: dict, carpeta: Path) -> None:
     parcial = salida.with_suffix(".parcial")
     perfil = {"driver": "GTiff", "height": alto, "width": ancho, "count": 1, "dtype": "uint16", "crs": f"EPSG:{c['epsg']}",
               "transform": tr, "compress": "deflate", "tiled": True, "nodata": None}
-    fuentes = [rasterio.open("/vsicurl/" + META.format(k)) for k in _quadkeys(c["caja"])]
+    fuentes = []
+    for k in _quadkeys(c["caja"]):
+        try:
+            fuentes.append(rasterio.open("/vsicurl/" + META.format(k)))
+        except rasterio.errors.RasterioIOError:
+            print(f"  sin mosaico {k} (mar)", flush=True)  # Meta no publica mosaicos de puro mar
     # Franjas de 1 km con el ancho entero: los mosaicos de Meta vienen en tiras del ancho del
     # mosaico, sin reducciones, y leerlos por cuadros bajaría las mismas tiras muchas veces.
     bloque = 256

@@ -57,7 +57,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
             )
         })
 
-      {"/caminabilidad", "alumbrado_calle"} ->
+      {"/caminabilidad", metros} when metros in ["alumbrado_calle", "copa"] ->
         Req.Test.json(conn, %{
           "type" => "FeatureCollection",
           "features" =>
@@ -188,6 +188,13 @@ defmodule MapoWeb.MapaLive.CalleTest do
 
     lv |> element("#citar-calle") |> render_click()
     assert has_element?(lv, "#cita-calle", "Marco Geoestadístico")
+
+    # La copa: metros de cada 100 de banqueta, en cortes fijos (0, 30, 100 y 12).
+    html = render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "copa"}})
+    assert html =~ "Sin copa: 1 manzanas"
+    assert html =~ "10 a 25 m de cada 100: 1 manzanas"
+    assert html =~ "Más de la mitad: 1 manzanas"
+    assert_push_event(lv, "capa_calle", %{unidad: "m de cada 100 m de banqueta bajo copa"})
   end
 
   test "el tope de manzanas se dice y un indicador fuera de catálogo no pide nada", %{conn: conn} do

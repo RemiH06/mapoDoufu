@@ -475,9 +475,11 @@ $A --paso relieve; $A --paso copa; $A --paso sombra
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sombra_total
 ```
 
-- **Árboles:** la altura de copa de Meta y WRI (la misma familia que el dosel de 10 m de la
-  sesión 36, aquí la de 1 m; CC BY 4.0, bucket público `dataforgood-fb-data`). Sus mosaicos
-  de 78 km no tienen reducciones y vienen en tiras del ancho completo: se leen por franjas de
+- **Árboles:** la altura de copa de Meta y WRI a 1 m, versión 2 (CHMv2, marzo de 2026,
+  desde la sesión 44; CC BY 4.0, bucket público `dataforgood-fb-data`, mosaicos de nivel 10
+  en EPSG:3857). La versión 1 veía la mitad de la copa de las calles ("Árboles contados: no").
+  Los mosaicos de puro mar no existen y se saltan. Sus mosaicos
+  de 39 km no tienen reducciones y vienen en tiras del ancho completo: se leen por franjas de
   1 km con el ancho de la ciudad (la ZMG, 150 s). Un píxel de 4 m tiene copa si la mitad o más
   de sus 16 de 1 m mide 3 m o más; su altura, la media de esos. La banqueta bajo una copa
   cuenta como sombra, además de la que el árbol proyecta.
@@ -497,47 +499,50 @@ ZMG, % de la banqueta a la sombra (mediana de las manzanas, y en paréntesis el 
 | | Jun 9 h | Jun 12 h | Jun 15 h | Dic 9 h | Dic 12 h | Dic 15 h |
 |---|---|---|---|---|---|---|
 | Edificios | 6.2 (22.7) | 0.0 (0.0) | 0.0 (0.0) | 24.7 (51.6) | 1.5 (12.5) | 5.0 (22.6) |
-| Árboles | 3.2 (19.4) | 1.4 (13.2) | 1.5 (13.7) | 6.1 (27.9) | 2.4 (16.9) | 3.1 (19.3) |
+| Árboles | 9.2 (34.1) | 5.3 (23.3) | 5.5 (24.5) | 14.6 (46.2) | 7.3 (30.0) | 9.0 (33.8) |
 | Relieve | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
-| Todo junto | 12.7 (32.7) | 1.4 (13.2) | 1.7 (14.2) | 34.0 (61.0) | 6.7 (24.3) | 12.2 (33.3) |
+| Todo junto | 18.3 (43.8) | 5.3 (23.4) | 5.6 (25.0) | 40.5 (70.4) | 11.3 (35.7) | 17.9 (44.1) |
 
-La banqueta bajo copa: mediana 1.4 %, decil más alto 13.2 %. A mediodía de junio, con el sol
+La banqueta bajo copa: mediana 5.3 %, decil más alto 23.3 % (con la versión 1 eran 1.4 % y
+13.2 %; los árboles a las 9 h de diciembre, 6.1 contra 14.6 de ahora). A mediodía de junio, con el sol
 casi encima, la única sombra es la de las copas. En la ZMG el relieve casi no cuenta (el
 máximo, una manzana a la sombra del cerro a las 9 h de diciembre).
 
 En `/mapa`, el acetato "Calle a pie" pregunta de qué es la sombra al elegir una hora (todo
 junto, solo edificios, solo árboles, solo relieve) y suma "Banqueta bajo copa de árboles".
+Desde la sesión 44 la copa va en cinco clases con nombre y cortes fijos, iguales en todas las
+ciudades: sin copa, menos de 10 m de cada 100 de banqueta, de 10 a 25, de 25 a 50 y más de la
+mitad (antes eran cuantiles sin unidad).
 Los enlaces viejos con `calle=sombra_dic_09` siguen siendo de edificios solos; los nuevos
 llevan `calle=sombra_total_dic_09`. Tabla `fuente_sombra_total_manzana`
 (`esquema/13_sombra_total.sql`), fuente `sombra_total` en `/datos`.
 
-Las trece (cargadas en producción el 2026-12-08: 567,775 manzanas). Banqueta bajo copa en
+Las trece, con la versión 2 de la copa (567,775 manzanas). Banqueta bajo copa en
 promedio y con alguna copa; sombra a las 9 h de diciembre, mediana de las manzanas; relieve,
 % de las manzanas con algo de banqueta a la sombra de un cerro a esa hora:
 
 | Metrópoli | Manzanas | Bajo copa (media) | Con copa | Edificios | Árboles | Todo junto | Relieve |
 |---|---|---|---|---|---|---|---|
-| Mérida | 24,527 | 9.4 % | 73.8 % | 4.9 | 10.2 | 19.7 | 0.0 % |
-| Monterrey | 74,839 | 6.9 % | 65.6 % | 27.1 | 9.6 | 40.7 | 1.1 % |
-| Valle de México | 188,572 | 4.8 % | 40.9 % | 23.2 | 1.4 | 31.0 | 1.2 % |
-| Guadalajara | 61,499 | 4.6 % | 53.9 % | 24.7 | 6.1 | 34.0 | 0.3 % |
-| Hermosillo | 20,445 | 3.9 % | 60.4 % | 14.5 | 8.6 | 26.8 | 0.5 % |
-| León | 25,515 | 2.9 % | 36.8 % | 18.8 | 0.0 | 25.3 | 0.2 % |
-| Juárez | 24,860 | 2.8 % | 51.1 % | 9.1 | 3.0 | 15.4 | 0.1 % |
-| Puebla | 34,342 | 2.5 % | 31.2 % | 15.0 | 0.0 | 19.6 | 0.0 % |
-| Toluca | 22,102 | 2.5 % | 37.9 % | 14.7 | 0.0 | 19.4 | 1.1 % |
-| Aguascalientes | 16,935 | 2.2 % | 27.3 % | 21.9 | 0.0 | 28.6 | 0.2 % |
-| San Luis Potosí | 16,874 | 2.1 % | 25.1 % | 25.0 | 0.0 | 29.5 | 0.5 % |
-| Tijuana | 31,300 | 1.7 % | 33.9 % | 9.2 | 0.0 | 14.7 | 1.1 % |
-| Querétaro | 25,965 | 1.4 % | 25.9 % | 20.4 | 0.0 | 23.8 | 0.4 % |
+| Mérida | 24,527 | 14.2 % | 84.3 % | 4.9 | 19.7 | 28.4 | 0.0 % |
+| Monterrey | 74,839 | 12.2 % | 79.8 % | 27.1 | 21.2 | 48.7 | 1.1 % |
+| Valle de México | 188,572 | 10.1 % | 62.9 % | 23.2 | 9.9 | 37.9 | 1.2 % |
+| Guadalajara | 61,499 | 9.1 % | 71.6 % | 24.7 | 14.6 | 40.5 | 0.3 % |
+| León | 25,515 | 6.9 % | 63.7 % | 18.8 | 8.8 | 33.3 | 0.2 % |
+| Hermosillo | 20,445 | 6.7 % | 72.9 % | 14.5 | 14.1 | 32.1 | 0.5 % |
+| Puebla | 34,342 | 5.2 % | 56.3 % | 15.0 | 4.2 | 24.2 | 0.0 % |
+| Juárez | 24,860 | 5.0 % | 68.2 % | 9.1 | 6.6 | 18.6 | 0.1 % |
+| Aguascalientes | 16,935 | 4.9 % | 53.0 % | 21.9 | 5.2 | 34.0 | 0.2 % |
+| Toluca | 22,102 | 4.8 % | 57.6 % | 14.7 | 4.1 | 23.5 | 1.1 % |
+| San Luis Potosí | 16,874 | 4.5 % | 49.3 % | 25.0 | 4.3 | 35.0 | 0.5 % |
+| Querétaro | 25,965 | 4.2 % | 50.7 % | 20.4 | 3.8 | 29.7 | 0.4 % |
+| Tijuana | 31,300 | 3.7 % | 51.9 % | 9.2 | 4.7 | 18.2 | 1.1 % |
 
-Una mediana de 0 en árboles no es falla de lectura: el ráster de copa tiene árboles en todas
-(de 1.3 % del área en Tijuana a 65 % en Mérida), pero en esas ciudades menos de la mitad de
-las manzanas tiene alguna copa sobre su banqueta. Ojo: la sesión 43 encontró que esta versión
-de la copa (la 1) ve poco de los árboles de banqueta; la 2 ve casi el doble ("Calles en
-metros", "Árboles contados: no"). El relieve pesa en pocas manzanas (las de
+Con la versión 2 de la copa (sesión 44) ya no hay medianas de 0 en árboles: en todas, la mitad
+o más de las manzanas tiene alguna copa sobre su banqueta, salvo San Luis Potosí (49 %). Con la
+versión 1, siete de las trece daban 0 y Tijuana tenía 1.7 % de banqueta bajo copa contra 3.7 %
+de ahora. El relieve pesa en pocas manzanas (las de
 ladera de Monterrey, Tijuana, Toluca y el Valle de México), pero ahí puede tapar la banqueta
-entera a primera hora. Todo junto en la ZMG tardó 15 minutos; el Valle de México, 29.
+entera a primera hora. Todo junto en la ZMG tardó 15 minutos; el Valle de México, 31.
 
 Falta validarla con una foto o una visita.
 
@@ -599,8 +604,8 @@ imagen las ve como pocas o ninguna. Separar copas una por una no se puede con es
 Lo que sí sale de aquí: la versión 2 ve mucha más copa que la 1. En una ventana de 240 m sobre
 avenida Chapultepec, 18.2 % de los píxeles con 3 m o más contra 9.4 %; en la colonia Americana,
 31 % contra 18 %; en Providencia, 5.8 % contra 1.8 %. La copa sobre la banqueta (superficie, no
-conteo) y la sombra de los árboles de la sesión 41 se hicieron con la versión 1, así que
-subestiman. Los mosaicos de la versión 2 están en
+conteo) y la sombra de los árboles de la sesión 41 se rehicieron con la versión 2 en la
+sesión 44 ("Sombra con árboles y relieve"). Los mosaicos de la versión 2 están en
 `dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/chm/`, en nivel 10 (EPSG:3857,
 1.19 m, uint8, CC BY 4.0).
 
@@ -611,8 +616,5 @@ subestiman. Los mosaicos de la versión 2 están en
    `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
 2. Validar la sombra (sesión 41) con una foto o una visita.
-3. Rehacer la copa y la sombra de los árboles (sesión 41) con la versión 2 de la altura de copa:
-   ve casi el doble en las calles ("Calles en metros"). El indicador de árboles quedaría en
-   superficie ("m² de copa sobre la banqueta por cada 100 m de cuadra"), no en conteo.
-4. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+3. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.
