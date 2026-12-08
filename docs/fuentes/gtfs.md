@@ -49,6 +49,11 @@ Ligero, Mi Macro de Nubenautas, Vallarta de Busmaps), que el de SETRAN reemplaza
 y MiBici (GBFS, bicicletas, no rutas). El de SEMOVI trae Metrobús y El Insurgente viejos:
 se excluyen esas agencias (`excluir_agencias`) porque tienen feed propio más nuevo.
 
+El hub renombró el de Oaxaca de Juárez en diciembre de 2026: `mex-oax-oaxaca` dio 404 desde
+el 5 y ahora es `mex-oax-oaxaca-transporteconcesionado` (el mismo archivo, misma huella). El
+hub publica además `mex-oax-oaxaca-binnibus` (79 rutas, con BinniBus y las mismas empresas
+concesionadas): no se agregó porque repetiría rutas.
+
 **Licencias.** Ocho feeds no declaran licencia, entre ellos el de Jalisco. Mapo no
 redistribuye ningún feed (no hay descarga del GTFS): muestra las rutas en el plano y
 calcula sobre ellas, citando a su productor con la leyenda "sin licencia declarada".

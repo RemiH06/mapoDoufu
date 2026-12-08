@@ -151,7 +151,9 @@ FEEDS = {f.clave: f for f in (
     Feed("mich-zitacuaro", "Zitácuaro", "Codeando México (titular: Instituto del Transporte del Estado de Michoacán)",
          (_hub("mex-mich-zitacuaro"),), f"{HUB}/datos/mex-mich-zitacuaro", None, _VIA_HUB),
     Feed("oax-oaxaca", "Oaxaca de Juárez", "Codeando México (titular: SEMOVI Oaxaca)",
-         (_hub("mex-oax-oaxaca"),), f"{HUB}/datos/mex-oax-oaxaca", None, _VIA_HUB),
+         # El hub lo renombró en dic. 2026 (mex-oax-oaxaca daba 404): mismas 110 rutas.
+         (_hub("mex-oax-oaxaca-transporteconcesionado"),),
+         f"{HUB}/datos/mex-oax-oaxaca-transporteconcesionado", None, _VIA_HUB),
     Feed("oax-huatulco", "Bahías de Huatulco", "Secretaría de Movilidad del Estado de Oaxaca",
          (_hub("mex-oax-huatulco"),), f"{HUB}/datos/mex-oax-huatulco", "ODC-BY-1.0", _VIA_HUB),
     Feed("oax-puertoescondido", "Puerto Escondido", "Codeando México (titular: SEMOVI Oaxaca)",
