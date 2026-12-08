@@ -163,6 +163,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 37: edificios en 3D, sombra y viento, diciembre 2026](historial/2026-12-edificios-sombra-viento.md)
 - [Sesión 38: calor, dosel y sombra en seis metrópolis más, diciembre 2026](historial/2026-12-seis-metropolis.md)
 - [Sesión 39: `/datos`, qué datos hay en cada estado y municipio, diciembre 2026](historial/2026-12-datos.md)
+- [Sesión 41: sombra con árboles y relieve, diciembre 2026](historial/2026-12-sombra-total.md)
 
 ## Gaiarda
 

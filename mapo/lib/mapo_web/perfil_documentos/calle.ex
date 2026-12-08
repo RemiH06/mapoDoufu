@@ -64,6 +64,15 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
         "Global Wind Atlas 4.0, velocidad media del viento a 10 m (Davis et al., BAMS, CC BY 4.0)",
       url: "https://globalwindatlas.info"
     },
+    "relieve" => %{
+      clave: "copernicus_glo30",
+      autor: "Copernicus",
+      autor_largo:
+        "DLR e.V. y Airbus Defence and Space, programa Copernicus de la Unión Europea y la ESA",
+      anio: "2021",
+      titulo: "Copernicus DEM GLO-30, modelo de elevación de 30 m",
+      url: "https://doi.org/10.5270/ESA-c5d3d65"
+    },
     "overture" => %{
       clave: "overture_buildings",
       autor: "Overture Maps Foundation",

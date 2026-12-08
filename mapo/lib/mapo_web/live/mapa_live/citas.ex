@@ -286,10 +286,12 @@ defmodule MapoWeb.MapaLive.Citas do
     do: "Overture Maps, Google Research"
 
   defp fuente_puesta(%{calle_indicador: i}, "calle") when is_binary(i) do
-    case MapoWeb.MapaLive.Calle.cita(i) do
+    i
+    |> MapoWeb.MapaLive.Calle.citas()
+    |> Enum.map_join(", ", fn
       %{autor: autor} -> autor
       fuente -> Cita.autor(fuente)
-    end
+    end)
   end
 
   defp fuente_puesta(%{meta_resultado: %{"criterios" => criterios}}, "meta") do
@@ -344,13 +346,13 @@ defmodule MapoWeb.MapaLive.Citas do
   defp citas_calle(i, a, enlace) do
     {nombre, _, tipo} = MapoWeb.MapaLive.Calle.indicador(i)
 
-    [
-      Cita.armar(MapoWeb.MapaLive.Calle.cita(i),
+    for fuente <- MapoWeb.MapaLive.Calle.citas(i) do
+      Cita.armar(fuente,
         que: "#{nombre} por #{if tipo == :ageb, do: "AGEB", else: "manzana"}, #{lugar(a)}",
         version: carga(MapoWeb.MapaLive.Calle.tabla(i), a),
         enlace: enlace
       )
-    ]
+    end
   end
 
   # Los edificios en 3D: las huellas de Overture y la altura de Google.

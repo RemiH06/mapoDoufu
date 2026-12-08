@@ -169,6 +169,16 @@ def test_lee_la_sombra_con_vacios_como_sin_dato(tmp_path):
                                  ["1403900010010002", "14.1.01", 0, *[None] * 9]]
 
 
+def test_lee_la_sombra_de_arboles_y_relieve(tmp_path):
+    ruta = tmp_path / "t.csv"
+    valores = ",".join(str(i) for i in range(18))
+    ruta.write_text(",".join(sombra.COLUMNAS_TOTAL) + "\n"
+                    f"1403900010010001,14.1.01,80,12.5,{valores}\n", encoding="utf-8")
+    fila = sombra.leer(ruta, sombra.COLUMNAS_TOTAL)[0]
+    assert fila[:4] == ["1403900010010001", "14.1.01", 80, 12.5] and fila[4:] == [float(i) for i in range(18)]
+    assert sombra.COLUMNAS_TOTAL[4] == "sombra_arboles_jun_09" and sombra.COLUMNAS_TOTAL[-1] == "sombra_total_dic_15"
+
+
 def test_el_viento_es_la_media_de_los_pixeles_dentro_o_el_del_centro():
     """Un ráster de 0.01° con valores 1 a 16: una AGEB cubre cuatro centros de píxel; otra,
     chica, no cubre ninguno y toma el píxel donde cae; la que queda fuera se queda sin dato."""
@@ -196,6 +206,14 @@ async def test_altura_sombra_y_viento_en_la_capa_y_la_cedula(conn, pool_de_una_c
     assert [f["properties"]["valor_choropleth"] for f in a] == [7.2, None, None]
     s = await caminabilidad.capa(pool_de_una_conexion, "sombra_dic_09", zona)
     assert [f["properties"]["valor_choropleth"] for f in s] == [44.0, 0.0, None]
+    # Árboles, relieve y todo junto (sesión 41), de su propia tabla; sin fila, sin dato.
+    await conn.execute("INSERT INTO fuente_sombra_total_manzana (cvegeo, metropoli, px_banqueta, copa_pct,"
+                       " sombra_arboles_dic_09, sombra_total_dic_09) VALUES ('1403900010010001', '14.1.01', 80,"
+                       " 12.34, 20, 61.25)")
+    t = await caminabilidad.capa(pool_de_una_conexion, "sombra_total_dic_09", zona)
+    assert [f["properties"]["valor_choropleth"] for f in t] == [61.3, None, None]
+    c = await caminabilidad.capa(pool_de_una_conexion, "copa", zona)
+    assert [f["properties"]["valor_choropleth"] for f in c] == [12.3, None, None]
     v = await caminabilidad.capa(pool_de_una_conexion, "viento", zona)
     assert [f["properties"]["valor_choropleth"] for f in v] == [2.4, None]
     r = await caminabilidad.resumen(conn, zona)

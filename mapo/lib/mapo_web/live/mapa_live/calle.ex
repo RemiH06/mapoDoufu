@@ -31,6 +31,7 @@ defmodule MapoWeb.MapaLive.Calle do
     {"recubrimiento", "Calle pavimentada o empedrada", "%", :frentes},
     {"temperatura", "Temperatura del suelo", "°C", :manzana},
     {"dosel", "Dosel junto a la manzana", "%", :manzana},
+    {"copa", "Banqueta bajo copa de árboles", "%", :manzana},
     {"altura", "Altura media de los edificios", "m", :manzana},
     {"sombra_jun_09", "Sombra en la banqueta, junio, 9 h", "%", :manzana},
     {"sombra_jun_12", "Sombra en la banqueta, junio, 12 h", "%", :manzana},
@@ -44,7 +45,23 @@ defmodule MapoWeb.MapaLive.Calle do
     {"mezcla", "Mezcla de negocios (0 a 1)", "", :ageb},
     {"viento", "Viento medio a 10 m", "m/s", :ageb}
   ]
-  @claves Enum.map(@indicadores, &elem(&1, 0))
+  # La sombra de cada hora se pide de algo: los edificios solos (la clave sin más, la de
+  # antes de la sesión 41), los árboles, el relieve o todo junto.
+  @de_que [
+    {"Todo junto: edificios, árboles y relieve", "total"},
+    {"Solo los edificios", "edificios"},
+    {"Solo los árboles", "arboles"},
+    {"Solo el relieve", "relieve"}
+  ]
+  @nombre_de %{"total" => "de todo", "arboles" => "de los árboles", "relieve" => "del relieve"}
+  @sombras (for {_, de} <- @de_que,
+                de != "edificios",
+                {"sombra_" <> hora, nombre, u, t} <- @indicadores do
+              {"sombra_#{de}_#{hora}",
+               String.replace(nombre, "Sombra", "Sombra #{@nombre_de[de]}"), u, t}
+            end)
+  @claves Enum.map(@indicadores ++ @sombras, &elem(&1, 0))
+  @de_sombra_total ["copa" | Enum.map(@sombras, &elem(&1, 0))]
   @frentes ["Ningún frente", "Algunos frentes", "Todos los frentes"]
   # Las clases de edificios_3d.js, con el error de la validación (docs/producto/caminabilidad.md).
   @alturas [
@@ -95,7 +112,7 @@ defmodule MapoWeb.MapaLive.Calle do
 
   @doc "`{nombre, unidad, tipo}` de un indicador."
   def indicador(clave) do
-    {_, nombre, unidad, tipo} = List.keyfind(@indicadores, clave, 0)
+    {_, nombre, unidad, tipo} = List.keyfind(@indicadores ++ @sombras, clave, 0)
     {nombre, unidad, tipo}
   end
 
@@ -109,15 +126,35 @@ defmodule MapoWeb.MapaLive.Calle do
       for {tipo, grupo} <- @grupos,
           do: {grupo, for({c, n, _, ^tipo} <- @indicadores, do: {n, c})}
 
-    assigns = assign(assigns, opciones: opciones, alturas: @alturas)
+    assigns =
+      assign(assigns,
+        opciones: opciones,
+        alturas: @alturas,
+        de_que: @de_que,
+        sombra?: String.starts_with?(assigns.form[:indicador].value || "", "sombra_")
+      )
 
     ~H"""
-    <.form for={@form} id="calle_capa_form" phx-submit="mostrar_calle" class="cinta-campos">
+    <.form
+      for={@form}
+      id="calle_capa_form"
+      phx-change="cambiar_calle"
+      phx-submit="mostrar_calle"
+      class="cinta-campos"
+    >
       <.input
         field={@form[:indicador]}
         type="select"
         label="Qué"
         options={@opciones}
+        class="cinta-control"
+      />
+      <.input
+        :if={@sombra?}
+        field={@form[:de]}
+        type="select"
+        label="Sombra de"
+        options={@de_que}
         class="cinta-control"
       />
       <div class="cinta-botones">
@@ -167,8 +204,11 @@ defmodule MapoWeb.MapaLive.Calle do
   defp personas(nil), do: ""
   defp personas(p), do: ", #{cifra(p)} personas"
 
-  def evento("mostrar_calle", %{"calle_capa" => %{"indicador" => i}}, socket),
-    do: {:noreply, socket |> poner_calle(i) |> sincronizar_url()}
+  def evento("mostrar_calle", %{"calle_capa" => %{"indicador" => i} = p}, socket),
+    do: {:noreply, socket |> poner_calle(clave(i, p["de"])) |> sincronizar_url()}
+
+  def evento("cambiar_calle", %{"calle_capa" => p}, socket),
+    do: {:noreply, assign(socket, calle_form: to_form(p, as: "calle_capa"))}
 
   def evento("edificios_3d", _params, socket),
     do: {:noreply, edificios(socket, !socket.assigns.calle_3d)}
@@ -183,7 +223,7 @@ defmodule MapoWeb.MapaLive.Calle do
   end
 
   def poner_calle(socket, clave) when clave in @claves do
-    socket = assign(socket, calle_form: to_form(%{"indicador" => clave}, as: "calle_capa"))
+    socket = assign(socket, calle_form: to_form(formulario(clave), as: "calle_capa"))
     {nombre, unidad, tipo} = indicador(clave)
 
     case socket.assigns.zona do
@@ -225,9 +265,29 @@ defmodule MapoWeb.MapaLive.Calle do
 
   def poner_calle(socket, _clave), do: socket
 
+  @doc "La clave del indicador desde el formulario: la hora de la sombra y de qué."
+  def clave("sombra_" <> _ = hora, de) when de in ["total", "arboles", "relieve"],
+    do: String.replace(hora, "sombra_", "sombra_#{de}_")
+
+  def clave(indicador, _de), do: indicador
+
+  # Al revés, para que el formulario diga lo puesto. Sin "de", la sombra es de todo.
+  defp formulario("sombra_" <> resto) do
+    case String.split(resto, "_", parts: 2) do
+      [de, hora] when de in ["total", "arboles", "relieve"] ->
+        %{"indicador" => "sombra_" <> hora, "de" => de}
+
+      _ ->
+        %{"indicador" => "sombra_" <> resto, "de" => "edificios"}
+    end
+  end
+
+  defp formulario(clave), do: %{"indicador" => clave, "de" => "total"}
+
   defp escala_de(_clave, :frentes), do: "frentes"
   defp escala_de(_clave, :ageb), do: "ageb"
   defp escala_de("sombra_" <> _, :manzana), do: "sombra"
+  defp escala_de("copa", :manzana), do: "dosel"
   defp escala_de(clave, :manzana), do: clave
 
   def edificios(socket, activa) do
@@ -300,18 +360,28 @@ defmodule MapoWeb.MapaLive.Calle do
   defp numero(v) when is_float(v) and abs(v) < 10, do: MapoWeb.Cifras.cifra(v, 2)
   defp numero(v), do: cifra(v)
 
-  @doc "La fuente de cada indicador para la cita: una del catálogo o una referencia del papel."
-  def cita(clave) do
+  @doc """
+  Las fuentes de cada indicador para la cita: del catálogo o referencias del papel. La
+  sombra de todo junto lleva las tres.
+  """
+  def citas(clave) do
+    ref = &MapoWeb.PerfilDocumentos.Calle.ref/1
+
     case indicador(clave) do
-      {_, _, :frentes} -> MapoWeb.PerfilDocumentos.Calle.ref("entorno")
-      _ when clave == "temperatura" -> MapoWeb.PerfilDocumentos.Calle.ref("landsat")
-      _ when clave == "dosel" -> MapoWeb.PerfilDocumentos.Calle.ref("dosel")
-      _ when clave == "viento" -> MapoWeb.PerfilDocumentos.Calle.ref("viento")
-      {_, _, :manzana} -> MapoWeb.PerfilDocumentos.Calle.ref("edificios")
-      _ when clave == "mezcla" -> "denue"
-      _ -> "osm"
+      {_, _, :frentes} -> [ref.("entorno")]
+      _ when clave == "temperatura" -> [ref.("landsat")]
+      _ when clave in ["dosel", "copa"] -> [ref.("dosel")]
+      _ when clave == "viento" -> [ref.("viento")]
+      _ when clave == "mezcla" -> ["denue"]
+      {_, _, :ageb} -> ["osm"]
+      _ -> citas_sombra(clave, ref)
     end
   end
+
+  defp citas_sombra("sombra_arboles_" <> _, ref), do: [ref.("dosel")]
+  defp citas_sombra("sombra_relieve_" <> _, ref), do: [ref.("relieve")]
+  defp citas_sombra("sombra_total_" <> _, ref), do: Enum.map(~w(edificios dosel relieve), ref)
+  defp citas_sombra(_clave, ref), do: [ref.("edificios")]
 
   @doc "La tabla de Mapo de la que sale el indicador, para la fecha de carga."
   def tabla(clave) do
@@ -319,6 +389,7 @@ defmodule MapoWeb.MapaLive.Calle do
       {_, _, :frentes} -> "entorno"
       _ when clave == "viento" -> "viento"
       _ when clave in ~w(temperatura dosel) -> "ambiente_manzana"
+      _ when clave in @de_sombra_total -> "sombra_total"
       {_, _, :manzana} -> "sombra"
       _ -> "caminabilidad"
     end

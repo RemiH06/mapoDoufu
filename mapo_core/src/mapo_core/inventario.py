@@ -173,6 +173,9 @@ CATALOGO: list[Fuente] = [
     Fuente("sombra", "Altura y sombra de edificios por manzana", "Calle a pie", "Google Open Buildings",
            "manzana",
            "SELECT left(cvegeo, 2), substr(cvegeo, 3, 3), cvegeo, actualizado FROM fuente_sombra_manzana"),
+    Fuente("sombra_total", "Sombra de árboles y relieve por manzana", "Calle a pie", "Meta, WRI y Copernicus",
+           "manzana",
+           "SELECT left(cvegeo, 2), substr(cvegeo, 3, 3), cvegeo, actualizado FROM fuente_sombra_total_manzana"),
     Fuente("viento", "Viento por AGEB", "Calle a pie", "Global Wind Atlas", "ageb",
            "SELECT cve_ent, cve_mun, cvegeo, actualizado FROM fuente_viento_ageb"),
     # Clima y aire

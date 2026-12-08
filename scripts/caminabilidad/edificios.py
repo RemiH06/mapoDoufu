@@ -152,14 +152,14 @@ def _locales(carpeta: Path) -> list:
 
 # ------------------------------------------------------------------ sombra
 
-def _sombra(h: np.ndarray, azimut: float, elevacion: float, tope: int) -> np.ndarray:
+def _sombra(h: np.ndarray, azimut: float, elevacion: float, tope: int, res: float = RES) -> np.ndarray:
     """Píxeles en sombra: alguno en dirección del sol, a distancia d, mide más que la altura
     de aquí más d por la tangente de la elevación (suelo plano). Hasta `tope` píxeles."""
     if elevacion <= 0:
         return np.ones_like(h, dtype=bool)
     tan = np.tan(np.radians(elevacion))
     dx, dy = np.sin(np.radians(azimut)), -np.cos(np.radians(azimut))  # las filas crecen al sur
-    pasos = min(int(float(h.max()) / tan / RES) + 1, tope)
+    pasos = min(int(float(h.max() - h.min()) / tan / res) + 1, tope)
     sombra = np.zeros(h.shape, dtype=bool)
     desplazada = np.empty_like(h)
     for k in range(1, pasos + 1):
@@ -168,7 +168,7 @@ def _sombra(h: np.ndarray, azimut: float, elevacion: float, tope: int) -> np.nda
         ys, yd = (slice(oy, None), slice(None, -oy or None)) if oy >= 0 else (slice(None, oy), slice(-oy, None))
         xs, xd = (slice(ox, None), slice(None, -ox or None)) if ox >= 0 else (slice(None, ox), slice(-ox, None))
         desplazada[yd, xd] = h[ys, xs]
-        sombra |= desplazada - k * RES * tan > h + 0.5
+        sombra |= desplazada - k * res * tan > h + 0.5
     return sombra
 
 

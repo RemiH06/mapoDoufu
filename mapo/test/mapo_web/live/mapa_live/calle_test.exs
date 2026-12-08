@@ -47,7 +47,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
             )
         })
 
-      {"/caminabilidad", "sombra_dic_09"} ->
+      {"/caminabilidad", sombra} when sombra in ["sombra_dic_09", "sombra_total_dic_09"] ->
         Req.Test.json(conn, %{
           "type" => "FeatureCollection",
           "features" =>
@@ -120,6 +120,44 @@ defmodule MapoWeb.MapaLive.CalleTest do
 
     lv |> element("#citar-calle") |> render_click()
     assert has_element?(lv, "#cita-calle", "Open Buildings")
+  end
+
+  test "la sombra de todo junto pide su clave, cita a sus tres fuentes y vuelve del enlace",
+       %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+
+    # Al elegir una hora de sombra aparece de qué, con todo junto de entrada.
+    html =
+      lv
+      |> form("#calle_capa_form", calle_capa: %{indicador: "sombra_dic_09"})
+      |> render_change()
+
+    assert html =~ "Sombra de"
+
+    lv
+    |> form("#calle_capa_form", calle_capa: %{indicador: "sombra_dic_09", de: "total"})
+    |> render_submit()
+
+    assert_push_event(lv, "capa_calle", %{
+      titulo: "Sombra de todo en la banqueta, diciembre, 9 h",
+      escala: %{cortes: [10, 25, 50, 75]}
+    })
+
+    assert_patch(lv) =~ "calle=sombra_total_dic_09"
+    lv |> element("#citar-calle") |> render_click()
+
+    for fuente <- ["Open Buildings", "Canopy Height", "Copernicus DEM"],
+        do: assert(has_element?(lv, "#cita-calle", fuente))
+
+    stub_estados_y_municipio(&mapo_core/1)
+    {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&calle=sombra_total_dic_09")
+
+    assert_push_event(lv, "capa_calle", %{titulo: "Sombra de todo en la banqueta, diciembre, 9 h"})
+
+    assert has_element?(
+             lv,
+             ~s|#calle_capa_form select[name="calle_capa[de]"] option[value="total"][selected]|
+           )
   end
 
   test "el tope de manzanas se dice y un indicador fuera de catálogo no pide nada", %{conn: conn} do

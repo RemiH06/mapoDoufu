@@ -463,13 +463,61 @@ El documento "Calle a pie" suma el apartado **Edificios, sombra y viento**: la a
 mediana, una tabla de junio y diciembre a las 9, 12 y 15 h con la mediana de la banqueta a la
 sombra, y el viento mediano de sus AGEB con su rango y el crédito que pide el DTU.
 
+## Sombra con árboles y relieve (sesión 41)
+
+La sombra de la sesión 37 es solo de edificios y en suelo plano. Esta suma lo que faltaba, por
+separado y todo junto (`scripts/caminabilidad/arboles_relieve.py`):
+
+```bash
+A="uv run --script scripts/caminabilidad/arboles_relieve.py --ciudades CIUDADES --salida SALIDA"
+$A --paso relieve; $A --paso copa; $A --paso sombra
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sombra_total
+```
+
+- **Árboles:** la altura de copa de Meta y WRI (la misma familia que el dosel de 10 m de la
+  sesión 36, aquí la de 1 m; CC BY 4.0, bucket público `dataforgood-fb-data`). Sus mosaicos
+  de 78 km no tienen reducciones y vienen en tiras del ancho completo: se leen por franjas de
+  1 km con el ancho de la ciudad (la ZMG, 150 s). Un píxel de 4 m tiene copa si la mitad o más
+  de sus 16 de 1 m mide 3 m o más; su altura, la media de esos. La banqueta bajo una copa
+  cuenta como sombra, además de la que el árbol proyecta.
+- **Relieve:** Copernicus GLO-30 (30 m) con 10 km de margen. Es un modelo de superficie: en la
+  ciudad trae edificios y árboles mezclados, así que se le quitan con una apertura de 5
+  píxeles (150 m) y un suavizado antes de usarlo; si no, se contarían dos veces. Los cerros
+  lejanos dan sombra a 30 m hasta 10 km; los cercanos, junto con todo lo demás, a 4 m.
+  FABDEM ya viene sin edificios, pero su licencia prohíbe el uso comercial.
+- **Todo junto:** la superficie es suelo más lo más alto entre edificio y copa, con la misma
+  posición del sol y la misma franja de banqueta que la sombra de edificios. No es la suma de
+  las tres: donde se encima la sombra de un árbol y la de un edificio, cuenta una vez.
+- **Comprobado:** la sombra de edificios que sale de aquí es idéntica (diferencia 0 en las
+  61,499 manzanas) a la cargada en la sesión 37.
+
+ZMG, % de la banqueta a la sombra (mediana de las manzanas, y en paréntesis el decil más alto):
+
+| | Jun 9 h | Jun 12 h | Jun 15 h | Dic 9 h | Dic 12 h | Dic 15 h |
+|---|---|---|---|---|---|---|
+| Edificios | 6.2 (22.7) | 0.0 (0.0) | 0.0 (0.0) | 24.7 (51.6) | 1.5 (12.5) | 5.0 (22.6) |
+| Árboles | 3.2 (19.4) | 1.4 (13.2) | 1.5 (13.7) | 6.1 (27.9) | 2.4 (16.9) | 3.1 (19.3) |
+| Relieve | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
+| Todo junto | 12.7 (32.7) | 1.4 (13.2) | 1.7 (14.2) | 34.0 (61.0) | 6.7 (24.3) | 12.2 (33.3) |
+
+La banqueta bajo copa: mediana 1.4 %, decil más alto 13.2 %. A mediodía de junio, con el sol
+casi encima, la única sombra es la de las copas. En la ZMG el relieve casi no cuenta (el
+máximo, una manzana a la sombra del cerro a las 9 h de diciembre).
+
+En `/mapa`, el acetato "Calle a pie" pregunta de qué es la sombra al elegir una hora (todo
+junto, solo edificios, solo árboles, solo relieve) y suma "Banqueta bajo copa de árboles".
+Los enlaces viejos con `calle=sombra_dic_09` siguen siendo de edificios solos; los nuevos
+llevan `calle=sombra_total_dic_09`. Tabla `fuente_sombra_total_manzana`
+(`esquema/13_sombra_total.sql`), fuente `sombra_total` en `/datos`.
+
+Falta validarla con una foto o una visita.
+
 ## Lo que falta
 
 1. Calor, dosel, altura y sombra en más metrópolis (hay trece): agregarla en `CIUDADES` de
    `scripts/ambiental/ciudades.py` y `edificios.py`, correr `ciudades.sh`,
    `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
-2. Sombra de verdad: sumar los árboles (el dosel de Meta trae altura de copa) y el relieve, y
-   validarla con una foto o una visita.
+2. Validar la sombra (sesión 41) con una foto o una visita.
 3. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.

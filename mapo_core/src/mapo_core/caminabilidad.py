@@ -22,6 +22,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from mapo_core import crudos as c
 from mapo_core import rubros
+from mapo_core import sombra
 from mapo_core import zona as zona_comun
 from mapo_core.consultas import TOLERANCIA_SIMPLIFICACION, dibujo, feature
 from mapo_core.db import get_pool
@@ -62,6 +63,9 @@ INDICADORES = {
     "perimetro": ("ageb", "round(k.perimetro_manzana_m::numeric)", "m"),
     "altura": ("manzana", "round(s.altura_media_m::numeric, 1)", "m"),
     **{h: ("manzana", f"round(s.{h}::numeric, 1)", "%") for h in HORAS_SOMBRA},
+    # Sesión 41: árboles, relieve y todo junto (`sombra.cargar_total`).
+    "copa": ("manzana", "round(t.copa_pct::numeric, 1)", "%"),
+    **{h: ("manzana", f"round(t.{h}::numeric, 1)", "%") for h in sombra.HORAS_TOTAL},
     "viento": ("ageb", "round(v.viento_ms::numeric, 1)", "m/s"),
 }
 # Los del entorno que van a la cédula de /perfil, en su orden.
@@ -183,6 +187,7 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
                 LEFT JOIN fuente_entorno_manzana e ON e.cvegeo = m.cvegeo
                 LEFT JOIN fuente_ambiente_manzana am ON am.cvegeo = m.cvegeo
                 LEFT JOIN fuente_sombra_manzana s ON s.cvegeo = m.cvegeo
+                LEFT JOIN fuente_sombra_total_manzana t ON t.cvegeo = m.cvegeo
                 WHERE {donde} ORDER BY m.cvegeo"""
         else:
             sql = f"""{previo}SELECT a.cvegeo, ST_AsGeoJSON({dibujo('a')}, 5), {expr}, NULL::int

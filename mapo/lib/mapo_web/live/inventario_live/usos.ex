@@ -67,6 +67,7 @@ defmodule MapoWeb.InventarioLive.Usos do
     "caminabilidad" => [:calle, :perfil],
     "ambiente_manzana" => [:calle],
     "sombra" => [:calle],
+    "sombra_total" => [:calle],
     "viento" => [:calle],
     "era5" => [:perfil],
     "climas" => [:perfil],
