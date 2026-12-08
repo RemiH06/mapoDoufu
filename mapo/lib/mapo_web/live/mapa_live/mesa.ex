@@ -92,6 +92,15 @@ defmodule MapoWeb.MapaLive.Mesa do
 
   def activas(assigns), do: Enum.filter(assigns.orden, &activa?(assigns, &1))
 
+  @doc "Cuántos acetatos hay puestos, en palabras."
+  def acetatos(assigns) do
+    case length(activas(assigns)) do
+      0 -> "sin acetatos"
+      1 -> "1 acetato"
+      n -> "#{n} acetatos"
+    end
+  end
+
   # Lo que dice el acetato `que` cuando mapo_core no pudo con la zona.
   def error_de_zona(socket, que, {:error, {:status, 422, %{"detail" => d}}}) when is_binary(d),
     do: put_flash(socket, :error, que <> ": " <> d <> ".")

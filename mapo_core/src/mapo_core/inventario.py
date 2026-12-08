@@ -395,3 +395,31 @@ def _en_lugar(f: Fuente, filas: dict, cve_ent: str | None, cve_mun: str | None, 
     if cve_mun and (f.nivel == "estado" or f.solo_estado) and estatal and estatal["con"] > 0:
         return salida | {"alcance": "estado", **estatal}
     return salida | {"en_estado": bool(estatal and estatal["con"] > 0)} if cve_mun else salida
+
+
+async def en_municipios(pool: AsyncConnectionPool, cvegeos: list[str]) -> dict:
+    """De cada fuente, en cuántos de estos municipios hay dato (para que /mapa diga, antes de
+    poner un acetato, si la zona tiene o no). Las de estado cuentan los municipios de los
+    estados con dato; las nacionales, todos."""
+    estados = sorted({c[:2] for c in cvegeos})
+    async with pool.connection() as conn:
+        muns = dict(await (await conn.execute(
+            """SELECT fuente, count(*) FROM datos_cobertura
+               WHERE cve_mun <> '' AND con_dato > 0 AND cve_ent || cve_mun = ANY(%(c)s) GROUP BY fuente""",
+            {"c": cvegeos})).fetchall())
+        por_estado: dict[str, set[str]] = {}
+        for fuente, ent in await (await conn.execute(
+                "SELECT fuente, cve_ent FROM datos_cobertura WHERE cve_mun = '' AND con_dato > 0"
+                " AND cve_ent = ANY(%(e)s)", {"e": estados})).fetchall():
+            por_estado.setdefault(fuente, set()).add(ent)
+        pais = {f for (f,) in await (await conn.execute(
+            "SELECT fuente FROM datos_cobertura WHERE cve_ent = '' AND con_dato > 0")).fetchall()}
+    salida = {}
+    for f in CATALOGO:
+        if f.nivel == "nacional":
+            salida[f.clave] = len(cvegeos) if f.clave in pais else 0
+        elif f.nivel == "estado" or f.solo_estado:
+            salida[f.clave] = sum(c[:2] in por_estado.get(f.clave, ()) for c in cvegeos)
+        else:
+            salida[f.clave] = muns.get(f.clave, 0)
+    return {"municipios": len(cvegeos), "fuentes": salida, "nombres": {f.clave: f.nombre for f in CATALOGO}}

@@ -116,6 +116,22 @@ async def test_ficha_y_plano(conn, cliente, pool_de_una_conexion):
     assert cliente.get("/inventario/catalogo").json()["temas"] == inventario.TEMAS
 
 
+@pytest.mark.asyncio
+async def test_cobertura_de_una_zona(conn, cliente, pool_de_una_conexion):
+    """Para /mapa: de los municipios de la zona, en cuántos hay dato de cada fuente."""
+    await _marco(conn)
+    await _fuentes(conn)
+    await inventario.recalcular(pool_de_una_conexion, ["censo_ageb", "enoe", "clues", "anp", "denue", "codigos_postales"])
+    r = cliente.get("/inventario/zona", params={"cvegeos": "99001,99002,99003"}).json()
+    f = r["fuentes"]
+    assert r["municipios"] == 3 and set(f) == set(inventario.POR_CLAVE)
+    assert r["nombres"]["clues"] == inventario.POR_CLAVE["clues"].nombre
+    assert (f["censo_ageb"], f["clues"], f["denue"]) == (2, 1, 0)
+    # Del estado y del país, todos los municipios de la zona.
+    assert (f["enoe"], f["codigos_postales"], f["anp"]) == (3, 3, 3)
+    assert cliente.get("/inventario/zona", params={"cvegeos": "99001;DROP"}).status_code == 422
+
+
 def test_catalogo_coherente():
     assert len(inventario.POR_CLAVE) == len(inventario.CATALOGO)
     for f in inventario.CATALOGO:

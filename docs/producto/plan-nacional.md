@@ -117,7 +117,8 @@ hecha de **capas públicas**: las mismas para todos, con su procedencia a un cli
   tema, así que agregar un tema no pide código nuevo. Desde la sesión 39 hay un primer
   catálogo con tema, nivel, procedencia y cobertura por estado y municipio (`datos.md`);
   aún sin licencia ni polígono de cobertura. Desde la 40, cada fuente de `/datos` enlaza a las
-  vistas que la usan, ya en el lugar; las vistas todavía no leen el catálogo.
+  vistas que la usan, ya en el lugar; desde la 42, `/mapa` lee la cobertura del catálogo y
+  dice, antes de poner un acetato, si la zona tiene dato, solo una parte o nada.
 - **Vectoriales:** en PostGIS, servidas por caja visible y con umbral de zoom
   (manzanas solo de cerca), como ya se sirven las AGEB.
 - **Rásters:** COG en disco, servidos en teselas por `mapo_core` leyendo solo la

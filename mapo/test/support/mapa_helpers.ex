@@ -48,6 +48,10 @@ defmodule MapoWeb.MapaHelpers do
           "features" => [municipio_feature("14", "039", "Guadalajara")]
         })
 
+      # La cobertura que pide /mapa al elegir zona (MapaLive.Cobertura): sin aviso.
+      "/inventario/zona" ->
+        Req.Test.json(conn, %{"municipios" => 1, "fuentes" => %{}, "nombres" => %{}})
+
       _ ->
         extra.(conn)
     end

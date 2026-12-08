@@ -92,6 +92,25 @@ base; solo la ZMG) y los datos propios de los equipos.
 - `GET /inventario/cobertura?fuente=&cve_ent=`: lo que pinta el plano, por estado o por
   municipio de un estado.
 - `GET /inventario/lugar?cve_ent=&cve_mun=`: la ficha; 404 si el lugar no está en el marco.
+- `GET /inventario/zona?cvegeos=14039,14120`: de cada fuente, en cuántos de esos municipios
+  hay dato (hasta 2,500), con el nombre de cada fuente. Una fuente nacional cuenta todos; una
+  de estado (o de registros que solo traen el estado), los municipios de los estados con dato.
+
+## En `/mapa`
+
+Al elegir zona, `/mapa` pide `/inventario/zona` con sus municipios (`MapoWeb.MapaLive.Cobertura`)
+y cada acetato lo dice antes de ponerlo. Las fuentes de cada acetato son las de su uso en
+`Usos` (el censo por AGEB para la coropleta, los de riesgos para Riesgos, y así).
+
+- **En la charola:** «sin dato aquí» (y la pestaña apagada) si ninguna de sus fuentes tiene
+  nada en la zona; «en parte» si ninguna cubre todos sus municipios.
+- **En la cinta:** las fuentes del acetato que no tienen nada en la zona y las que están solo
+  en algunos municipios («en 7 de 125 municipios»), con enlace a `/datos` en el lugar (el
+  municipio si la zona es uno; si no, su primer estado).
+
+La isócrona, la meta y los datos del equipo no llevan aviso: no salen de una fuente por lugar.
+Si mapo_core no contesta, no se dice nada; el aviso ayuda, no detiene. Lo que dice es lo que
+cuenta `datos_cobertura`: se pone al día con `cli inventario` tras cada carga.
 
 ## Agregar una fuente
 

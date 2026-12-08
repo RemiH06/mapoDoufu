@@ -233,6 +233,9 @@ defmodule Mapo.MapoCore do
     do:
       get("/inventario/lugar", [] |> maybe_put(:cve_ent, cve_ent) |> maybe_put(:cve_mun, cve_mun))
 
+  @doc "De cada fuente, en cuántos de estos municipios (cvegeo) hay dato."
+  def inventario_zona(cvegeos), do: get("/inventario/zona", cvegeos: Enum.join(cvegeos, ","))
+
   @doc "Polígonos simplificados de los estados o, con `cve_ent`, de sus municipios."
   def dibujo(nil), do: get("/geo/estados", [])
   def dibujo(cve_ent), do: get("/geo/municipios", cve_ent: cve_ent)

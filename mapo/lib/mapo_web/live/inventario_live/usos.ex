@@ -93,6 +93,9 @@ defmodule MapoWeb.InventarioLive.Usos do
   @doc "Las claves que tienen decidido su uso (vacío también cuenta)."
   def claves, do: Map.keys(@usos)
 
+  @doc "Las fuentes que lee una vista (los acetatos de /mapa avisan con ellas)."
+  def fuentes_de(uso), do: for({clave, usos} <- @usos, uso in usos, do: clave)
+
   @doc """
   Los enlaces de una fuente para el lugar de la ficha: `[{texto, ruta}]`. El
   lugar va como zona (`ent:14`, `mun:14039`); en el país, sin zona.

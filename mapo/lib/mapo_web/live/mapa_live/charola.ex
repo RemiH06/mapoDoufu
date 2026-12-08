@@ -7,12 +7,15 @@ defmodule MapoWeb.MapaLive.Charola do
 
   use MapoWeb, :html
 
+  alias MapoWeb.MapaLive.Cobertura
+
   attr :orden, :list, required: true
   attr :activas, :list, required: true, doc: "los acetatos puestos"
   attr :elegida, :string, default: nil
   attr :sesion, :any, default: nil
   attr :capas, :map, required: true
   attr :cuenta?, :boolean, default: true
+  attr :cobertura, :map, default: nil, doc: "la de MapaLive.Cobertura"
 
   def charola(assigns) do
     ~H"""
@@ -63,7 +66,7 @@ defmodule MapoWeb.MapaLive.Charola do
         :for={id <- @orden}
         id={"pestana-#{id}"}
         type="button"
-        class="pestana"
+        class={["pestana", Cobertura.estado(@cobertura, id) == :nada && "sin-dato"]}
         data-capa={id}
         phx-click={elegir_js(id)}
         aria-pressed={to_string(id in @activas)}
@@ -72,7 +75,7 @@ defmodule MapoWeb.MapaLive.Charola do
         style={"--capa: var(--f-#{@capas[id].enfoque})"}
       >
         <span class="pelicula" aria-hidden="true"></span> <b>{@capas[id].nombre}</b>
-        <em>{if id in @activas, do: "encima", else: "en la charola"}</em>
+        <em>{if id in @activas, do: "encima", else: Cobertura.rotulo(@cobertura, id)}</em>
       </button>
     </nav>
     """

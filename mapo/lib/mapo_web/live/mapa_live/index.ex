@@ -33,6 +33,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.LecturaCenso
+  alias MapoWeb.MapaLive.Cobertura
   alias MapoWeb.MapaLive.Despacho
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.Marcas
@@ -101,6 +102,7 @@ defmodule MapoWeb.MapaLive.Index do
 
           <p class="fuente">{@capas[id].fuente}</p>
         </div>
+        <Cobertura.aviso cobertura={@cobertura} capa={id} zona={@zona} />
 
         <.cinta_propios
           :if={id == "propios" and @cuenta?}
@@ -245,6 +247,7 @@ defmodule MapoWeb.MapaLive.Index do
         sesion={@sesion}
         capas={@capas}
         cuenta?={@cuenta?}
+        cobertura={@cobertura}
       />
     </Layouts.app>
     """
@@ -266,6 +269,7 @@ defmodule MapoWeb.MapaLive.Index do
        # La mesa neutra desde el primer render (el hook la pone al navegar).
        piel_raiz: "neutra",
        zona: nil,
+       cobertura: nil,
        indicadores: Enum.map(MapoCore.indicadores_censo(), fn {c, e} -> {e, c} end),
        form: to_form(%{"cve_ent" => "", "cve_mun" => ""}, as: "mapa"),
        coropleta_form:
@@ -537,6 +541,9 @@ defmodule MapoWeb.MapaLive.Index do
   end
 
   @impl true
+  def handle_async(:cobertura, r, socket), do: {:noreply, Cobertura.recibir(socket, r)}
+
+  @impl true
   def handle_info({:zona_elegida, zona}, socket) do
     {:noreply, socket |> ubicar(zona) |> reaplicar_capas() |> sincronizar_url()}
   end
@@ -713,7 +720,9 @@ defmodule MapoWeb.MapaLive.Index do
         _ -> ""
       end
 
-    assign(socket, zona: zona, form: to_form(%{"cve_ent" => ent, "cve_mun" => mun}, as: "mapa"))
+    socket
+    |> assign(zona: zona, form: to_form(%{"cve_ent" => ent, "cve_mun" => mun}, as: "mapa"))
+    |> Cobertura.pedir(zona)
   end
 
   # Con otra zona, las capas puestas que dependen de ella se vuelven a pedir: si
@@ -753,13 +762,5 @@ defmodule MapoWeb.MapaLive.Index do
         |> cargar_rubros()
         |> modo_marcas(),
       else: socket
-  end
-
-  defp acetatos(assigns) do
-    case length(activas(assigns)) do
-      0 -> "sin acetatos"
-      1 -> "1 acetato"
-      n -> "#{n} acetatos"
-    end
   end
 end

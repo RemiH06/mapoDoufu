@@ -51,3 +51,13 @@ async def lugar(
     if ficha is None:
         raise HTTPException(404, "ese lugar no está en el marco")
     return ficha
+
+
+@router.get("/inventario/zona")
+async def zona(
+    cvegeos: str = Query(pattern=r"^\d{5}(,\d{5})*$", max_length=15_000),  # hasta 2,500
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """Los municipios de una zona (los da /zona/resolver), separados por comas."""
+    with _calculado():
+        return await inventario.en_municipios(pool, sorted(set(cvegeos.split(","))))

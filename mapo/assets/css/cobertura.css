@@ -1,0 +1,24 @@
+/* Cobertura de la zona (MapaLive.Cobertura): la pestaña sin dato se apaga y la
+   cinta dice qué fuentes faltan. */
+@layer components {
+  .pestana.sin-dato {
+    opacity: 0.55;
+  }
+
+  .cinta .cobertura {
+    margin: 0 0 10px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--accent);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .cinta .cobertura span,
+  .cinta .cobertura b {
+    display: block;
+  }
+
+  .cinta .cobertura a {
+    text-decoration: underline;
+  }
+}
