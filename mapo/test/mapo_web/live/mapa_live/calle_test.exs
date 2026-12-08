@@ -67,6 +67,16 @@ defmodule MapoWeb.MapaLive.CalleTest do
             )
         })
 
+      {"/caminabilidad", "banqueta_metros"} ->
+        Req.Test.json(conn, %{
+          "type" => "FeatureCollection",
+          "features" =>
+            for(
+              {c, v} <- [{"1", 0.0}, {"2", 75.0}, {"3", 100.0}],
+              do: lugar("140390001001000" <> c, "manzana", v, 10)
+            )
+        })
+
       {"/caminabilidad", "temperatura"} ->
         conn
         |> Plug.Conn.put_status(422)
@@ -195,6 +205,26 @@ defmodule MapoWeb.MapaLive.CalleTest do
     assert html =~ "10 a 25 m de cada 100: 1 manzanas"
     assert html =~ "Más de la mitad: 1 manzanas"
     assert_push_event(lv, "capa_calle", %{unidad: "m de cada 100 m de banqueta bajo copa"})
+  end
+
+  test "la banqueta en metros va de su lado, en clases con nombre", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+
+    html =
+      render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "banqueta_metros"}})
+
+    assert html =~ "Banqueta, de su lado"
+    assert html =~ "En nada de su frente: 1 manzanas"
+    assert html =~ "En la mitad o más: 1 manzanas"
+    assert html =~ "En todo su frente: 1 manzanas"
+
+    assert_push_event(lv, "capa_calle", %{
+      unidad: "% de los metros de frente",
+      escala: %{cortes: [0.5, 49.5, 99.5]}
+    })
+
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "Marco Geoestadístico")
   end
 
   test "el tope de manzanas se dice y un indicador fuera de catálogo no pide nada", %{conn: conn} do

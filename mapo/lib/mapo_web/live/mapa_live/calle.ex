@@ -30,6 +30,11 @@ defmodule MapoWeb.MapaLive.Calle do
     {"restriccion_peatones", "Paso restringido a peatones", "%", :frentes},
     {"recubrimiento", "Calle pavimentada o empedrada", "%", :frentes},
     {"alumbrado_calle", "Alumbrado en la calle, de cualquier lado", "%", :metros},
+    {"banqueta_metros", "Banqueta, de su lado", "%", :metros},
+    {"rampa_metros", "Rampa para silla de ruedas, de su lado", "%", :metros},
+    {"paso_peatonal_metros", "Paso peatonal, de su lado", "%", :metros},
+    {"arboles_metros", "Árboles, de su lado", "%", :metros},
+    {"restriccion_peatones_metros", "Paso restringido a peatones, de su lado", "%", :metros},
     {"temperatura", "Temperatura del suelo", "°C", :manzana},
     {"dosel", "Dosel junto a la manzana", "%", :manzana},
     {"copa", "Banqueta bajo copa de árboles", "%", :manzana},
@@ -74,7 +79,18 @@ defmodule MapoWeb.MapaLive.Calle do
   ]
   # Los de metros y la copa van en clases con nombre: lo que dicen se lee sin la leyenda. La
   # copa es la parte de la franja de banqueta bajo árboles: metros de cada 100.
+  @de_su_lado [
+    "En nada de su frente",
+    "En menos de la mitad",
+    "En la mitad o más",
+    "En todo su frente"
+  ]
   @nombres %{
+    "banqueta_metros" => @de_su_lado,
+    "rampa_metros" => @de_su_lado,
+    "paso_peatonal_metros" => @de_su_lado,
+    "arboles_metros" => @de_su_lado,
+    "restriccion_peatones_metros" => @de_su_lado,
     "alumbrado_calle" => [
       "Ninguna de sus calles",
       "Menos de la mitad",
@@ -91,6 +107,11 @@ defmodule MapoWeb.MapaLive.Calle do
   }
   @unidad_plano %{
     "alumbrado_calle" => "% de los metros de calle",
+    "banqueta_metros" => "% de los metros de frente",
+    "rampa_metros" => "% de los metros de frente",
+    "paso_peatonal_metros" => "% de los metros de frente",
+    "arboles_metros" => "% de los metros de frente",
+    "restriccion_peatones_metros" => "% de los metros de frente",
     "copa" => "m de cada 100 m de banqueta bajo copa"
   }
   @grupos [
@@ -100,7 +121,8 @@ defmodule MapoWeb.MapaLive.Calle do
     ageb: "Traza, negocios y viento (por AGEB)"
   ]
 
-  # Frentes: 0, de 1 a 99 y 100, en amarillo a azul. El calor, de naranja a rojo; el
+  # Frentes: 0, de 1 a 99 y 100, en amarillo a azul; en metros, lo mismo con la mitad
+  # partiendo lo de en medio. El calor, de naranja a rojo; el
   # dosel, en verdes; la altura, en viridis; la sombra, en cortes fijos para comparar
   # horas y meses; lo de AGEB, en cividis. Con paleta, la leyenda lleva el color del
   # plano (con la tinta de la capa saldría en blanco).
@@ -120,7 +142,7 @@ defmodule MapoWeb.MapaLive.Calle do
       cortes: []
     },
     "dosel" => %{paleta: "ylgnbu", metodo: "cuantiles", clases: 5, invertir: false, cortes: []},
-    "alumbrado_calle" => %{
+    "metros" => %{
       paleta: "ylgnbu",
       metodo: "manual",
       clases: 4,
@@ -327,7 +349,7 @@ defmodule MapoWeb.MapaLive.Calle do
 
   defp escala_de(_clave, :frentes), do: "frentes"
   defp escala_de(_clave, :ageb), do: "ageb"
-  defp escala_de(clave, :metros), do: clave
+  defp escala_de(_clave, :metros), do: "metros"
   defp escala_de("sombra_" <> _, :manzana), do: "sombra"
   defp escala_de(clave, :manzana), do: clave
 
@@ -411,7 +433,7 @@ defmodule MapoWeb.MapaLive.Calle do
 
     case indicador(clave) do
       {_, _, :frentes} -> [ref.("entorno")]
-      _ when clave == "alumbrado_calle" -> [ref.("entorno"), ref.("marco")]
+      {_, _, :metros} -> [ref.("entorno"), ref.("marco")]
       _ when clave == "temperatura" -> [ref.("landsat")]
       _ when clave in ["dosel", "copa"] -> [ref.("dosel")]
       _ when clave == "viento" -> [ref.("viento")]
@@ -430,7 +452,7 @@ defmodule MapoWeb.MapaLive.Calle do
   def tabla(clave) do
     case indicador(clave) do
       {_, _, :frentes} -> "entorno"
-      _ when clave == "alumbrado_calle" -> "frentes"
+      {_, _, :metros} -> "frentes"
       _ when clave == "viento" -> "viento"
       _ when clave in ~w(temperatura dosel) -> "ambiente_manzana"
       _ when clave in @de_sombra_total -> "sombra_total"

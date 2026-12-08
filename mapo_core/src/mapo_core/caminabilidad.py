@@ -70,6 +70,9 @@ INDICADORES = {
     # Sesión 43: en metros de calle (`calles.py`), con los dos lados de cada tramo.
     "alumbrado_calle": ("manzana", "round((100.0 * f.m_alumbrado_calle / nullif(f.m_alumbrado_calle_dato, 0))::numeric)",
                         "%"),
+    # Sesión 45: lo demás del censo en metros de frente, de su lado (`<elemento>_metros`).
+    **{f"{e}_metros": ("manzana", f"round((100.0 * f.m_{e} / nullif(f.m_{e}_dato, 0))::numeric)", "%")
+       for e in ("banqueta", "rampa", "paso_peatonal", "arboles", "restriccion_peatones")},
 }
 # Los del entorno que van a la cédula de /perfil, en su orden.
 ENTORNO_PERFIL = ("banqueta", "rampa", "paso_peatonal", "arboles", "alumbrado", "restriccion_peatones")

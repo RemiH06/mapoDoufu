@@ -580,8 +580,12 @@ traen sí o no (`fuente_frentes_manzana`).
 
 En `/mapa` va como "Alumbrado en la calle, de cualquier lado", en cuatro clases con nombre
 (ninguna de sus calles, menos de la mitad, la mitad o más, todas sus calles) y el % de los
-metros. La tabla guarda también banqueta, rampa, paso peatonal, árboles y paso restringido en
-metros, para usarlos después.
+metros. Desde la sesión 45, en el mismo grupo van banqueta, rampa, paso peatonal, árboles y paso
+restringido en metros de frente, de su lado (lo que el censo vio en el frente de la manzana, sin
+juntar lados), en cuatro clases con nombre (en nada de su frente, en menos de la mitad, en la
+mitad o más, en todo su frente) y el % de los metros de frente; en la API,
+`banqueta_metros`, `rampa_metros`, `paso_peatonal_metros`, `arboles_metros` y
+`restriccion_peatones_metros`. Sin metros con sí o no, la manzana va sin dato, nunca en cero.
 
 ### Árboles contados: no
 

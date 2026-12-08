@@ -39,3 +39,16 @@ async def test_alumbrado_de_la_calle_en_la_capa(conn, pool_de_una_conexion):
     a = await caminabilidad.capa(pool_de_una_conexion, "alumbrado_calle", zona)
     # Sin metros con dato, sin dato: nunca cero.
     assert [f["properties"]["valor_choropleth"] for f in a] == [80.0, None, None]
+
+
+async def test_lo_demas_en_metros_de_su_lado(conn, pool_de_una_conexion):
+    await _manzanas(conn)
+    await conn.execute("INSERT INTO fuente_frentes_manzana (cvegeo, m_calle, m_banqueta, m_banqueta_dato,"
+                       " m_restriccion_peatones, m_restriccion_peatones_dato) VALUES"
+                       " ('1403900010010001', 300, 225, 300, 0, 300), ('1403900010010002', 120, 0, 0, 0, 0)")
+    zona = zona_comun.validar("mun:14039")
+    banqueta = await caminabilidad.capa(pool_de_una_conexion, "banqueta_metros", zona)
+    assert [f["properties"]["valor_choropleth"] for f in banqueta] == [75.0, None, None]
+    # Cero metros con paso restringido es un cero de verdad, no falta de dato.
+    restriccion = await caminabilidad.capa(pool_de_una_conexion, "restriccion_peatones_metros", zona)
+    assert [f["properties"]["valor_choropleth"] for f in restriccion] == [0.0, None, None]
