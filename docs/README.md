@@ -164,6 +164,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 38: calor, dosel y sombra en seis metrópolis más, diciembre 2026](historial/2026-12-seis-metropolis.md)
 - [Sesión 39: `/datos`, qué datos hay en cada estado y municipio, diciembre 2026](historial/2026-12-datos.md)
 - [Sesión 41: sombra con árboles y relieve, diciembre 2026](historial/2026-12-sombra-total.md)
+- [Sesión 43: calles en metros y alumbrado de la calle, diciembre 2026](historial/2026-12-calles-metros.md)
 
 ## Gaiarda
 

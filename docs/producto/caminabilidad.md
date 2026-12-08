@@ -88,7 +88,8 @@ Por manzana, la parte de sus frentes de calle con cada elemento:
   frentes 8 y 9. Banqueta en todas las vialidades: 53.4 % según INEGI, 56.1 % el propio.
 - **El alumbrado se lee al revés.** La pregunta es si hay alumbrado "en este lado de la
   manzana": un poste en la acera de enfrente cuenta para la otra manzana. Por eso solo 18 %
-  tiene alumbrado en todos sus lados; lo que dice algo es "ninguno" (12 %).
+  tiene alumbrado en todos sus lados; lo que dice algo es "ninguno" (12 %). Desde la sesión 43
+  hay alumbrado de la calle, con los dos lados juntos ("Calles en metros").
 - **Empate con las manzanas de Mapo:** 49,811 de las 61,499 manzanas del marco de 2025
   (81.0 %), con 92.3 % de la gente. Las que faltan son posteriores a 2020 o de localidades
   menores sin recorrido. 94 claves del entorno no existen en el marco de 2025.
@@ -532,11 +533,76 @@ promedio y con alguna copa; sombra a las 9 h de diciembre, mediana de las manzan
 
 Una mediana de 0 en árboles no es falla de lectura: el ráster de copa tiene árboles en todas
 (de 1.3 % del área en Tijuana a 65 % en Mérida), pero en esas ciudades menos de la mitad de
-las manzanas tiene alguna copa sobre su banqueta. El relieve pesa en pocas manzanas (las de
+las manzanas tiene alguna copa sobre su banqueta. Ojo: la sesión 43 encontró que esta versión
+de la copa (la 1) ve poco de los árboles de banqueta; la 2 ve casi el doble ("Calles en
+metros", "Árboles contados: no"). El relieve pesa en pocas manzanas (las de
 ladera de Monterrey, Tijuana, Toluca y el Valle de México), pero ahí puede tapar la banqueta
 entera a primera hora. Todo junto en la ZMG tardó 15 minutos; el Valle de México, 29.
 
 Falta validarla con una foto o una visita.
+
+## Calles en metros (sesión 43)
+
+El censo dice qué hay en cada lado de la manzana, pero sin largo: un frente de 15 m y uno de
+200 m pesan igual, y por manzana todo cae en tres clases (ningún frente, algunos, todos). El
+Marco Geoestadístico 2020 de INEGI trae la línea de cada frente (capa `fm`, EPSG:6372) con el
+mismo número que el censo (`CVEFT`) y el tramo de calle al que da (`CVEVIAL` y `CVESEG` en su
+localidad). `scripts/caminabilidad/calles.py --paso frentes` las junta, por estado:
+
+```bash
+uv run --script scripts/caminabilidad/calles.py --paso frentes --marco CRUDOS/marco/2020   --entorno CRUDOS/entorno --salida SALIDA
+python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente frentes
+```
+
+(con los `frentes_EE.csv` juntos en `caminabilidad/frentes_manzanas.csv` de los crudos). Por
+manzana, los metros de frente que son calle y, por elemento, los metros que lo tienen y los que
+traen sí o no (`fuente_frentes_manzana`).
+
+- **Empate:** en Jalisco, los 449,759 frentes de calle del censo tienen su línea; en el país,
+  todos salvo 368 de Hidalgo, 333 de Tlaxcala y 99 de Michoacán. Cada estado tarda segundos;
+  el país da 1,505,014 manzanas y se carga en 18 s.
+- **Los dos lados de una calle:** de los tramos de Jalisco, 60 % tiene sus dos lados en el
+  censo, 32 % uno solo (frente a un parque, un baldío o la orilla de la ciudad) y 8 % más de
+  dos (glorietas, camellones).
+- **Alumbrado de la calle:** un tramo está alumbrado si el censo vio alumbrado en cualquiera
+  de sus lados; cada metro de frente cuenta lo de su calle. En la ZMG:
+
+| | De su lado (el censo tal cual) | De la calle |
+|---|---|---|
+| Metros de frente con alumbrado | 55.9 % | 78.7 % |
+| Manzanas con todas sus calles alumbradas | 18.4 % | 45.7 % |
+| Manzanas sin ninguna | 12.6 % | 4.6 % |
+
+En `/mapa` va como "Alumbrado en la calle, de cualquier lado", en cuatro clases con nombre
+(ninguna de sus calles, menos de la mitad, la mitad o más, todas sus calles) y el % de los
+metros. La tabla guarda también banqueta, rampa, paso peatonal, árboles y paso restringido en
+metros, para usarlos después.
+
+### Árboles contados: no
+
+Se intentó contar árboles en la banqueta y la calle de cada cuadra: la cima de cada copa de
+la altura de Meta y WRI a 1 m (el punto más alto de su vecindad, de 3 m o más), a 8 m o menos
+de un frente y fuera de las manzanas. Validado en la ZMG contra los 324 árboles de OSM en
+banqueta y contra el censo, no sirve:
+
+| | Versión 1 (2024) | Versión 2 (CHMv2, marzo de 2026) |
+|---|---|---|
+| Árboles de OSM con copa a 3 m o menos | 6.8 % | 7.4 % |
+| Árboles de OSM con copa a 5 m o menos | 13.9 % | 22.5 % |
+| Árboles por 100 m de frente, mediana | 0 | 0.38 |
+| Spearman con el % de frentes con árboles del censo | 0.18 | 0.33 |
+
+Donde el censo vio árboles en todos los frentes, la mediana con la versión 2 es de 0.65 árboles
+por 100 m: una calle arbolada tiene del orden de diez. Las copas de banqueta se juntan y la
+imagen las ve como pocas o ninguna. Separar copas una por una no se puede con esta resolución.
+
+Lo que sí sale de aquí: la versión 2 ve mucha más copa que la 1. En una ventana de 240 m sobre
+avenida Chapultepec, 18.2 % de los píxeles con 3 m o más contra 9.4 %; en la colonia Americana,
+31 % contra 18 %; en Providencia, 5.8 % contra 1.8 %. La copa sobre la banqueta (superficie, no
+conteo) y la sombra de los árboles de la sesión 41 se hicieron con la versión 1, así que
+subestiman. Los mosaicos de la versión 2 están en
+`dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/chm/`, en nivel 10 (EPSG:3857,
+1.19 m, uint8, CC BY 4.0).
 
 ## Lo que falta
 
@@ -545,5 +611,8 @@ Falta validarla con una foto o una visita.
    `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
 2. Validar la sombra (sesión 41) con una foto o una visita.
-3. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+3. Rehacer la copa y la sombra de los árboles (sesión 41) con la versión 2 de la altura de copa:
+   ve casi el doble en las calles ("Calles en metros"). El indicador de árboles quedaría en
+   superficie ("m² de copa sobre la banqueta por cada 100 m de cuadra"), no en conteo.
+4. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.

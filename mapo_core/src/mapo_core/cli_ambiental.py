@@ -18,7 +18,8 @@ AMBIENTALES = {
     "inegi_extremos": ("inegi_extremos", "cargar"), "ciclones": ("ciclones", "cargar"),
     "entorno": ("entorno_urbano", "cargar"), "caminabilidad": ("caminabilidad", "cargar"),
     "ambiente_manzana": ("caminabilidad", "cargar_ambiente"), "sombra": ("sombra", "cargar"),
-    "sombra_total": ("sombra", "cargar_total"), "viento": ("viento", "cargar")}
+    "sombra_total": ("sombra", "cargar_total"), "viento": ("viento", "cargar"),
+    "frentes": ("calles", "cargar_frentes")}
 
 
 async def cargar(args) -> None:

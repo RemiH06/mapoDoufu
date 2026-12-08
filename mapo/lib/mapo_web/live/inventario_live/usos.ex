@@ -68,6 +68,7 @@ defmodule MapoWeb.InventarioLive.Usos do
     "ambiente_manzana" => [:calle],
     "sombra" => [:calle],
     "sombra_total" => [:calle],
+    "frentes" => [:calle],
     "viento" => [:calle],
     "era5" => [:perfil],
     "climas" => [:perfil],

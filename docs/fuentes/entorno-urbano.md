@@ -24,6 +24,21 @@ Mapo, sus validaciones y lo que se midió antes de construir: `../producto/camin
   cabecera: queda sin renglón, "sin dato" en pantalla. Es de febrero de 2020 y no se ha vuelto
   a levantar.
 
+## Frentes en metros: Marco Geoestadístico 2020
+
+- **Qué es:** el Marco Geoestadístico del cierre del Censo 2020 de INEGI, un zip por estado
+  (`EE_nombre.zip`, de 15 MB a 400 MB), en
+  `https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/`,
+  listados en `scripts/crudos-ambientales.tsv` (carpeta `marco/2020`). Licencia de INEGI
+  (libre uso con atribución). INEGI responde 200 con una página HTML a un nombre que no
+  existe: el descargador lo marca como falla.
+- **Qué se lee:** la capa `EEfm` (frentes de manzana, líneas en EPSG:6372) con `CVEGEO`,
+  `CVEFT` (el mismo número de frente del censo) y `CVEVIAL` y `CVESEG` (el tramo de calle al
+  que da, dentro de su localidad). Trae también ejes de vialidad (`EEe`) y manzanas (`EEm`).
+- **Uso:** `scripts/caminabilidad/calles.py --paso frentes` (`../producto/caminabilidad.md`,
+  "Calles en metros"); carga `--fuente frentes` a `fuente_frentes_manzana`. Con pyogrio, el
+  filtro `where` solo ve las columnas que se leen.
+
 ## Red de calles (OSM) y mezcla de negocios (DENUE)
 
 - **Nodos:** `scripts/caminabilidad/nodos_red.py` lee las redes a pie por estado que ya usa

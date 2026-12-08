@@ -87,3 +87,36 @@ entorno	Censo2020_CEU_yuc_csv.zip	https://www.inegi.org.mx/contenidos/programas/
 entorno	Censo2020_CEU_zac_csv.zip	https://www.inegi.org.mx/contenidos/programas/ccpv/2020/microdatos/ceu/Censo2020_CEU_zac_csv.zip
 # Global Wind Atlas 4.0 (DTU, CC BY 4.0): velocidad media a 10 m de México. Se baja una vez, a mano: sus términos no permiten robots en la aplicación.
 viento	MEX_wind-speed_10m.tif	https://gwa.cdn.nazkamapps.com/country_tifs_v4/MEX_wind-speed_10m.tif
+# Marco Geoestadístico 2020 de INEGI (cierre del censo), por estado: frentes de manzana (fm) y ejes de vialidad (e) para calles.py.
+marco/2020	01_aguascalientes.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/01_aguascalientes.zip
+marco/2020	02_bajacalifornia.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/02_bajacalifornia.zip
+marco/2020	03_bajacaliforniasur.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/03_bajacaliforniasur.zip
+marco/2020	04_campeche.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/04_campeche.zip
+marco/2020	05_coahuiladezaragoza.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/05_coahuiladezaragoza.zip
+marco/2020	06_colima.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/06_colima.zip
+marco/2020	07_chiapas.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/07_chiapas.zip
+marco/2020	08_chihuahua.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/08_chihuahua.zip
+marco/2020	09_ciudaddemexico.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/09_ciudaddemexico.zip
+marco/2020	10_durango.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/10_durango.zip
+marco/2020	11_guanajuato.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/11_guanajuato.zip
+marco/2020	12_guerrero.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/12_guerrero.zip
+marco/2020	13_hidalgo.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/13_hidalgo.zip
+marco/2020	14_jalisco.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/14_jalisco.zip
+marco/2020	15_mexico.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/15_mexico.zip
+marco/2020	16_michoacandeocampo.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/16_michoacandeocampo.zip
+marco/2020	17_morelos.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/17_morelos.zip
+marco/2020	18_nayarit.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/18_nayarit.zip
+marco/2020	19_nuevoleon.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/19_nuevoleon.zip
+marco/2020	20_oaxaca.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/20_oaxaca.zip
+marco/2020	21_puebla.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/21_puebla.zip
+marco/2020	22_queretaro.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/22_queretaro.zip
+marco/2020	23_quintanaroo.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/23_quintanaroo.zip
+marco/2020	24_sanluispotosi.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/24_sanluispotosi.zip
+marco/2020	25_sinaloa.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/25_sinaloa.zip
+marco/2020	26_sonora.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/26_sonora.zip
+marco/2020	27_tabasco.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/27_tabasco.zip
+marco/2020	28_tamaulipas.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/28_tamaulipas.zip
+marco/2020	29_tlaxcala.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/29_tlaxcala.zip
+marco/2020	30_veracruzignaciodelallave.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/30_veracruzignaciodelallave.zip
+marco/2020	31_yucatan.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/31_yucatan.zip
+marco/2020	32_zacatecas.zip	https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/32_zacatecas.zip

@@ -67,6 +67,9 @@ INDICADORES = {
     "copa": ("manzana", "round(t.copa_pct::numeric, 1)", "%"),
     **{h: ("manzana", f"round(t.{h}::numeric, 1)", "%") for h in sombra.HORAS_TOTAL},
     "viento": ("ageb", "round(v.viento_ms::numeric, 1)", "m/s"),
+    # Sesión 43: en metros de calle (`calles.py`), con los dos lados de cada tramo.
+    "alumbrado_calle": ("manzana", "round((100.0 * f.m_alumbrado_calle / nullif(f.m_alumbrado_calle_dato, 0))::numeric)",
+                        "%"),
 }
 # Los del entorno que van a la cédula de /perfil, en su orden.
 ENTORNO_PERFIL = ("banqueta", "rampa", "paso_peatonal", "arboles", "alumbrado", "restriccion_peatones")
@@ -188,6 +191,7 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
                 LEFT JOIN fuente_ambiente_manzana am ON am.cvegeo = m.cvegeo
                 LEFT JOIN fuente_sombra_manzana s ON s.cvegeo = m.cvegeo
                 LEFT JOIN fuente_sombra_total_manzana t ON t.cvegeo = m.cvegeo
+                LEFT JOIN fuente_frentes_manzana f ON f.cvegeo = m.cvegeo
                 WHERE {donde} ORDER BY m.cvegeo"""
         else:
             sql = f"""{previo}SELECT a.cvegeo, ST_AsGeoJSON({dibujo('a')}, 5), {expr}, NULL::int

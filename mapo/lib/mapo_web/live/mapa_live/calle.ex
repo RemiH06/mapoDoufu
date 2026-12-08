@@ -29,6 +29,7 @@ defmodule MapoWeb.MapaLive.Calle do
     {"alumbrado", "Alumbrado público", "%", :frentes},
     {"restriccion_peatones", "Paso restringido a peatones", "%", :frentes},
     {"recubrimiento", "Calle pavimentada o empedrada", "%", :frentes},
+    {"alumbrado_calle", "Alumbrado en la calle, de cualquier lado", "%", :metros},
     {"temperatura", "Temperatura del suelo", "°C", :manzana},
     {"dosel", "Dosel junto a la manzana", "%", :manzana},
     {"copa", "Banqueta bajo copa de árboles", "%", :manzana},
@@ -71,7 +72,20 @@ defmodule MapoWeb.MapaLive.Calle do
     {"30 m o más", "#542788", ", error de 7.9 m"},
     {"Sin altura medida (planos)", "#bdbdbd", ""}
   ]
+  # Los de metros van en clases con nombre: lo que dicen se lee sin la leyenda.
+  @nombres %{
+    "alumbrado_calle" => [
+      "Ninguna de sus calles",
+      "Menos de la mitad",
+      "La mitad o más",
+      "Todas sus calles"
+    ]
+  }
+  @unidad_plano %{
+    "alumbrado_calle" => "% de los metros de calle"
+  }
   @grupos [
+    metros: "Calles en metros (censo 2020 y Marco Geoestadístico)",
     frentes: "Frentes de manzana (censo 2020)",
     manzana: "Calor, árboles y edificios (trece metrópolis)",
     ageb: "Traza, negocios y viento (por AGEB)"
@@ -97,6 +111,13 @@ defmodule MapoWeb.MapaLive.Calle do
       cortes: []
     },
     "dosel" => %{paleta: "ylgnbu", metodo: "cuantiles", clases: 5, invertir: false, cortes: []},
+    "alumbrado_calle" => %{
+      paleta: "ylgnbu",
+      metodo: "manual",
+      clases: 4,
+      invertir: false,
+      cortes: [0.5, 49.5, 99.5]
+    },
     "altura" => %{paleta: "viridis", metodo: "cuantiles", clases: 5, invertir: false, cortes: []},
     "sombra" => %{
       paleta: "cividis",
@@ -170,8 +191,9 @@ defmodule MapoWeb.MapaLive.Calle do
 
     <p class="cinta-texto">
       Uno a la vez y sin juntarlos en un puntaje. Los frentes son lo que vio el censo en
-      2020 (solo en localidades de 2,500 habitantes y más); el calor, el dosel y los edificios,
-      por manzana en trece metrópolis; la traza, la mezcla y el viento, por AGEB.
+      2020 (solo en localidades de 2,500 habitantes y más), y en metros con las líneas del
+      Marco Geoestadístico; el calor, el dosel y los edificios, por manzana en trece
+      metrópolis; la traza, la mezcla y el viento, por AGEB.
     </p>
 
     <ul :if={@resumen} class="cinta-clases" aria-label="Clases">
@@ -246,12 +268,12 @@ defmodule MapoWeb.MapaLive.Calle do
             socket
             |> assign(
               calle_indicador: clave,
-              calle_resumen: resumen(features, escala, tipo, unidad)
+              calle_resumen: resumen(features, escala, tipo, unidad, @nombres[clave])
             )
             |> push_event("capa_calle", %{
               activa: true,
               titulo: nombre,
-              unidad: if(tipo == :frentes, do: "% de los frentes", else: unidad),
+              unidad: unidad_plano(clave, tipo, unidad),
               geojson: geojson,
               escala: Escala.para_plano(escala || %{cortes: [], colores: nil, opacidades: nil})
             })
@@ -284,8 +306,12 @@ defmodule MapoWeb.MapaLive.Calle do
 
   defp formulario(clave), do: %{"indicador" => clave, "de" => "total"}
 
+  defp unidad_plano(_clave, :frentes, _unidad), do: "% de los frentes"
+  defp unidad_plano(clave, _tipo, unidad), do: Map.get(@unidad_plano, clave, unidad)
+
   defp escala_de(_clave, :frentes), do: "frentes"
   defp escala_de(_clave, :ageb), do: "ageb"
+  defp escala_de(clave, :metros), do: clave
   defp escala_de("sombra_" <> _, :manzana), do: "sombra"
   defp escala_de("copa", :manzana), do: "dosel"
   defp escala_de(clave, :manzana), do: clave
@@ -311,7 +337,7 @@ defmodule MapoWeb.MapaLive.Calle do
   gente; y cuántas no traen dato. Las clases de frentes llevan su nombre; las de
   cuantiles, su rango.
   """
-  def resumen(features, escala, tipo, unidad) do
+  def resumen(features, escala, tipo, unidad, nombres \\ nil) do
     props = Enum.map(features, & &1["properties"])
     cortes = (escala && escala.cortes) || []
     n = length(cortes) + 1
@@ -331,7 +357,8 @@ defmodule MapoWeb.MapaLive.Calle do
         gente = de_esta |> Enum.map(& &1["pobtot"]) |> Enum.reject(&is_nil/1)
 
         %{
-          nombre: nombre_clase(tipo, i, escala, unidad),
+          nombre:
+            if(nombres, do: Enum.at(nombres, i), else: nombre_clase(tipo, i, escala, unidad)),
           n: length(de_esta),
           personas: if(tipo != :ageb and gente != [], do: Enum.sum(gente)),
           claro: Enum.at(colores.claro, i),
@@ -369,6 +396,7 @@ defmodule MapoWeb.MapaLive.Calle do
 
     case indicador(clave) do
       {_, _, :frentes} -> [ref.("entorno")]
+      _ when clave == "alumbrado_calle" -> [ref.("entorno"), ref.("marco")]
       _ when clave == "temperatura" -> [ref.("landsat")]
       _ when clave in ["dosel", "copa"] -> [ref.("dosel")]
       _ when clave == "viento" -> [ref.("viento")]
@@ -387,6 +415,7 @@ defmodule MapoWeb.MapaLive.Calle do
   def tabla(clave) do
     case indicador(clave) do
       {_, _, :frentes} -> "entorno"
+      _ when clave == "alumbrado_calle" -> "frentes"
       _ when clave == "viento" -> "viento"
       _ when clave in ~w(temperatura dosel) -> "ambiente_manzana"
       _ when clave in @de_sombra_total -> "sombra_total"

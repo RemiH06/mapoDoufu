@@ -34,6 +34,14 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
         "Censo de Población y Vivienda 2020: características del entorno urbano, microdatos",
       url: "https://www.inegi.org.mx/programas/ccpv/2020/#microdatos"
     },
+    "marco" => %{
+      clave: "inegi_mg2020",
+      autor: "INEGI",
+      autor_largo: "Instituto Nacional de Estadística y Geografía",
+      anio: "2020",
+      titulo: "Marco Geoestadístico, Censo de Población y Vivienda 2020: frentes de manzana",
+      url: "https://www.inegi.org.mx/temas/mg/"
+    },
     "landsat" => %{
       clave: "usgs_landsat_c2l2",
       autor: "USGS",

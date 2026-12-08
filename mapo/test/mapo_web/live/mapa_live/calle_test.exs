@@ -57,6 +57,16 @@ defmodule MapoWeb.MapaLive.CalleTest do
             )
         })
 
+      {"/caminabilidad", "alumbrado_calle"} ->
+        Req.Test.json(conn, %{
+          "type" => "FeatureCollection",
+          "features" =>
+            for(
+              {c, v} <- [{"1", 0.0}, {"2", 30.0}, {"3", 100.0}, {"4", 12.0}],
+              do: lugar("140390001001000" <> c, "manzana", v, 10)
+            )
+        })
+
       {"/caminabilidad", "temperatura"} ->
         conn
         |> Plug.Conn.put_status(422)
@@ -158,6 +168,26 @@ defmodule MapoWeb.MapaLive.CalleTest do
              lv,
              ~s|#calle_capa_form select[name="calle_capa[de]"] option[value="total"][selected]|
            )
+  end
+
+  test "el alumbrado de la calle va en clases con nombre y cita al Marco",
+       %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+
+    html =
+      render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "alumbrado_calle"}})
+
+    assert html =~ "Calles en metros (censo 2020 y Marco Geoestadístico)"
+    assert html =~ "Ninguna de sus calles: 1 manzanas"
+    assert html =~ "Todas sus calles: 1 manzanas"
+
+    assert_push_event(lv, "capa_calle", %{
+      unidad: "% de los metros de calle",
+      escala: %{cortes: [0.5, 49.5, 99.5]}
+    })
+
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "Marco Geoestadístico")
   end
 
   test "el tope de manzanas se dice y un indicador fuera de catálogo no pide nada", %{conn: conn} do
