@@ -151,7 +151,6 @@ FEEDS = {f.clave: f for f in (
     Feed("mich-zitacuaro", "Zitácuaro", "Codeando México (titular: Instituto del Transporte del Estado de Michoacán)",
          (_hub("mex-mich-zitacuaro"),), f"{HUB}/datos/mex-mich-zitacuaro", None, _VIA_HUB),
     Feed("oax-oaxaca", "Oaxaca de Juárez", "Codeando México (titular: SEMOVI Oaxaca)",
-         # El hub lo renombró en dic. 2026 (mex-oax-oaxaca daba 404): mismas 110 rutas.
          (_hub("mex-oax-oaxaca-transporteconcesionado"),),
          f"{HUB}/datos/mex-oax-oaxaca-transporteconcesionado", None, _VIA_HUB),
     Feed("oax-huatulco", "Bahías de Huatulco", "Secretaría de Movilidad del Estado de Oaxaca",
@@ -162,8 +161,7 @@ FEEDS = {f.clave: f for f in (
          (_hub("mex-oax-salinacruz"),), f"{HUB}/datos/mex-oax-salinacruz", "ODC-BY-1.0", _VIA_HUB),
     Feed("bcs-cabo", "Cabo San Lucas", "Codeando México con datos del IMPLAN de Los Cabos",
          (_hub("mex-bcs-cabosanlucas"),), f"{HUB}/datos/mex-bcs-cabosanlucas", "ODC-BY-1.0", _VIA_HUB,
-         nota="Incompleto según su autor: faltan frecuencias y tarifas."),
-)}
+         nota="Incompleto según su autor: faltan frecuencias y tarifas."),)}
 
 # route_type de GTFS (básicos y extendidos) a un modo de Mapo.
 _MODOS_BASICOS = {0: "tren_ligero", 1: "metro", 2: "tren", 3: "autobus", 4: "ferri", 5: "cable", 6: "cable",
