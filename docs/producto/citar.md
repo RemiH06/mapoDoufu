@@ -52,21 +52,21 @@ cambio (`push_patch` con `replace`, sin llenar el historial) y se lee una sola
 vez, al conectar. El orden de las capas en la pila no se guarda, ni el color de las
 rutas. `piel` (la piel fijada, hasta la 29d) se ignora: la mesa de `/mapa` es neutra.
 
-### `/riesgos`
+### La tabla de Riesgos en `/mapa` (antes `/riesgos`)
 
-`zona=&cerca=&peligro=&vista=`, con la clave de la zona común (`zona.md`); el círculo es
-`zona=cir:lon,lat,radio`. Se escribe al terminar una consulta. Al abrirlo se
-consulta igual que con el botón, con el mismo límite de 60 por hora. `peligro` (el abierto)
-y `vista` (`lista`, `matriz` o `mapas`, solo si no es la que saldría sola) se ignoran si no
-existen. Las zonas fijas van en `fijas=clave~clave` (hasta cuatro, `~` entre claves
+Desde la sesión 49, `/riesgos` redirige a `/mapa` (`vista-riesgos.md`) y la tabla escribe en
+el enlace de `/mapa` `tabla=` (`1`, o `lista`, `matriz` o `mapas` si se eligió una vista),
+`peligro=` (el abierto) y `fijas=`; la zona, la cercanía y el alrededor son los de `/mapa` y
+del acetato. El círculo es `zona=cir:lon,lat,radio`. Al abrirlo se consulta igual que con el
+botón, con el mismo límite de 60 por hora. `peligro` y una vista que no existen se ignoran. Las zonas fijas van en `fijas=clave~clave` (hasta cuatro, `~` entre claves
 porque las de un dibujo ya usan `;` y `,`; igual en `/accesibilidad`): al abrir el enlace
 se consultan junto con la principal, en paralelo, cuentan contra el mismo límite y llegan en
 el orden del enlace; mientras, la matriz dice cuántas faltan. Una zona
-que no resuelve, un radio fuera de 0.1 a 25 km o una cercanía que no es de la
-lista dejan la hoja vacía. Los enlaces de antes de la 29b
-(`modo=municipio&ent=&mun=` y `modo=circulo&lat=&lon=&radio=`) siguen abriendo.
-`alrededor=` (km para sismos, volcanes y ciclones; sesión 32) solo se escribe si no es 50;
-uno que no es 25, 50, 100 o 200 deja la hoja vacía, como la cercanía.
+que no resuelve no consulta. Los enlaces de `/riesgos`, también los de antes de la 29b
+(`modo=municipio&ent=&mun=` y `modo=circulo&lat=&lon=&radio=`), siguen abriendo: la
+redirección los traduce y suelta lo que no vale (un radio fuera de 0.1 a 25 km, una cercanía
+que no es de la lista). `alrededor=` (km para sismos, volcanes y ciclones; sesión 32) solo se
+escribe si no es 50.
 
 ### `/accesibilidad`
 
@@ -98,7 +98,7 @@ empleo formal del rubro. El enlace es el de lo resuelto, con la plantilla.
 ## El texto de la cita
 
 Botón "Cómo citar" en la cinta de cada acetato público puesto y en cada bloque
-de `/riesgos`. La cita se arma al tocarlo, así que la fecha de consulta y el
+de la tabla de Riesgos. La cita se arma al tocarlo, así que la fecha de consulta y el
 enlace son los de ese momento. Trae dos formatos con su botón de copiar:
 
 ```text
@@ -138,7 +138,7 @@ puesto.
   `censo`, `denue`, `municipios`, `eic2025`, `sniiv`, `shf`, `envi`, `precio`.
   DENUE cambia cada semestre con el mismo nombre: su cita dice "edición vigente
   en INEGI al cargarla en Mapo el ...".
-- **`/riesgos`:** el periodo que trae cada bloque (`fecha_dato`), que ya dice de
+- **Tabla de Riesgos:** el periodo que trae cada bloque (`fecha_dato`), que ya dice de
   qué corte es cada fuente.
 
 ## Catálogo de referencias

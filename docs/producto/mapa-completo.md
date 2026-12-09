@@ -86,7 +86,7 @@ cintas: su plano expone `laminaMapo` (`leyenda`, `tablas`, `marcas`, `zona`) y
 
 | Vista | Leyenda | Notas de método | Marcas encima |
 |---|---|---|---|
-| `/riesgos` | "En el plano": la zona y los peligros prendidos de un color, con su conteo; los de varios (semáforo del agua, sequía) con bloque propio | "Cada peligro por separado, sin índice. Cercanía no dice causa." y el método del peligro abierto | |
+| `/riesgos` (hasta la 48; hoy el acetato de `/mapa`) | "En el plano": la zona y los peligros prendidos de un color, con su conteo; los de varios (semáforo del agua, sequía) con bloque propio | "Cada peligro por separado, sin índice. Cercanía no dice causa." y el método del peligro abierto | |
 | `/accesibilidad` | Los minutos al servicio pintado (cuatro clases, sin dato, sus destinos) y la zona | Red, método y fecha del servicio pintado | |
 | `/logistica` | Una línea por ruta con su tinta, vehículo, km y minutos; depósito, paradas que no entraron o sin ruta, entregas que no entraron, la zona de reparto | Línea recta o rutas viejas, en paradas; el método del sorteo y el precio del litro, en la zona | Las paradas (marcadores HTML que la foto del plano no copia) con su número y la tinta de su ruta |
 

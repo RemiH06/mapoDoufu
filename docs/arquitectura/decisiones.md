@@ -109,6 +109,14 @@ la pantalla era un dashboard genérico.
   Servicios, ya puestos si hay zona. Cerrar la cinta de un acetato sin ponerlo
   lo saca de la charola. Arrastrar y "Más arriba/abajo" mueven entre las
   pestañas visibles; las demás conservan su lugar en la pila.
+- **Plantillas de `/mapa` (sesión 49, decisión de Remi):** `/riesgos` y luego
+  `/accesibilidad` dejan de ser vistas y quedan como plantillas de `/mapa`: el
+  acetato trae "Ver como tabla", un papel en su cinta con la lista, la matriz,
+  los mapas chicos y las zonas fijas. El enlace guarda los parámetros (`tabla`,
+  `peligro`, `fijas`), no el nombre de la plantilla, y la ruta vieja redirige
+  traduciendo los suyos (`PlantillaController`). La tabla es un módulo de
+  funciones (`MapaLive.TablaRiesgos`) que atiende sus eventos por `Despacho`, no
+  un LiveComponent: `Cotejo` y `Resultado` mandan sus eventos sin `phx-target`.
 - **Membrete en celular:** un renglón con la marca y la sección actual;
   tocar la sección despliega las demás, el modo y la cuenta. La fila de
   la vista (estado y municipio) va debajo, a todo lo ancho. "Cuenta" es un

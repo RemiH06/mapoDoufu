@@ -18,6 +18,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias MapoWeb.MapaLive.Propios
   alias MapoWeb.MapaLive.Riesgos
   alias MapoWeb.MapaLive.Servicios
+  alias MapoWeb.MapaLive.TablaRiesgos
   alias MapoWeb.MapaLive.Transporte
   alias MapoWeb.MapaLive.Voronoi
   alias MapoWeb.MapaLive.Vivienda
@@ -33,11 +34,15 @@ defmodule MapoWeb.MapaLive.Despacho do
     {Propios, ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)},
     {Riesgos, ~w(mostrar_riesgos quitar_riesgos)},
     {Servicios, ~w(cambiar_servicios mostrar_servicios escala_servicios quitar_servicios)},
+    {TablaRiesgos, ~w(tabla_riesgos vista ver fijar soltar citar)},
     {Transporte, ~w(mostrar_transporte color_rutas quitar_transporte)},
     {Voronoi, ~w(mostrar_voronoi quitar_voronoi)},
     {Vivienda,
      ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)}
   ]
+
+  # Sin cuenta, lo que no pide nada a mapo_core no cuenta contra el tope por IP.
+  @libres ~w(vista fijar soltar citar)
 
   @doc "Evento => módulo que lo atiende."
   def eventos, do: for({m, evs} <- @por_modulo, e <- evs, into: %{}, do: {e, m})
@@ -60,7 +65,8 @@ defmodule MapoWeb.MapaLive.Despacho do
       modulo == Propios ->
         {:noreply, socket}
 
-      String.starts_with?(evento, "quitar_") or Limite.consulta_anonima?(socket.assigns.ip) ->
+      String.starts_with?(evento, "quitar_") or evento in @libres or
+          Limite.consulta_anonima?(socket.assigns.ip) ->
         modulo.evento(evento, params, socket)
 
       true ->

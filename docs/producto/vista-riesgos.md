@@ -1,15 +1,25 @@
-# Vista de riesgos
+# Riesgos como tabla
 
-`/riesgos`: se elige una zona con el selector común (estado, municipios, metrópoli,
-colonia, CP o un polígono dibujado; `zona.md`) o un círculo de 0.1 a 25 km en el plano, y
-se ve cada peligro por separado, con su fuente, fecha, nivel geográfico y
-método, y cuánta gente vive dentro de la zona y cerca de cada uno. Nunca un índice ni la
-palabra "expuesta": las frases son de lugar ("a menos de 1,000 m de un sitio en rojo").
+Desde la sesión 49, lo que era la vista `/riesgos` es la primera plantilla de `/mapa`: el
+acetato "Riesgos" trae "Ver como tabla" y, con la zona de `/mapa` (estado, municipios,
+metrópoli, colonia, CP o un polígono dibujado; `zona.md`), se ve cada peligro por separado,
+con su fuente, fecha, nivel geográfico y método, y cuánta gente vive dentro de la zona y
+cerca de cada uno. Nunca un índice ni la palabra "expuesta": las frases son de lugar ("a
+menos de 1,000 m de un sitio en rojo"). La cercanía y el alrededor son los del acetato: con
+"Actualizar" se vuelve a consultar.
 
-Se lee de tres formas (sesión 29g), con el mismo plano al lado:
+`/riesgos` ya no es una vista: sus enlaces (también los de antes de la 29b, con `ent` y `mun`
+o `modo=circulo`) redirigen a `/mapa` con el acetato puesto y la tabla abierta
+(`PlantillaController`). El enlace nuevo guarda los parámetros (`tabla`, `peligro`, `fijas`),
+no el nombre de la plantilla. Un círculo ya no se dibuja en el plano: solo llega en un enlace
+(`zona=cir:lon,lat,metros`).
+
+Se lee de tres formas (sesión 29g), en el papel de la cinta, que en escritorio se ensancha
+hasta 760 px y recorre el plano:
 
 - **Lista:** un renglón por peligro con su ícono, su clase y su cifra. Al abrir uno queda
-  solo en el plano, con sus hechos, su fuente, su método (plegado) y su cita.
+  solo en el plano (el acetato se pone con él) con sus hechos, su fuente, su método
+  (plegado) y su cita; abrirlo otra vez regresa los peligros que había.
 - **Matriz:** la zona completa y cada uno de sus municipios contra los siete peligros (y,
   desde la 32, movimientos en masa, grietas y declaratorias). Con
   varios municipios es la vista inicial. "Dejarla fija" conserva el renglón de la zona (hasta
@@ -17,12 +27,10 @@ Se lee de tres formas (sesión 29g), con el mismo plano al lado:
 en la URL (`fijas=`, ver `citar.md`) y se consultan al abrir el enlace.
 - **Mapas:** un mapa chico por peligro, todos con el mismo recuadro.
 
-"Abrir en el mapa" lleva la zona, la cercanía y el peligro elegido (o los de puntos) al
-acetato "Riesgos" de `/mapa`. La vista no se integra a `/mapa`: allá se dibuja junto con
-otras capas, aquí se cuenta la gente.
-
-La zona consultada queda en la URL y cada bloque trae "Cómo citar" con su fuente y la
-fecha del dato (`citar.md`).
+La tabla abierta queda en la URL de `/mapa` (`tabla=1`, `lista`, `matriz` o `mapas`) y cada
+bloque trae "Cómo citar" con su fuente, la fecha del dato y ese enlace (`citar.md`). Sin
+cuenta, abrir la tabla cuenta contra el tope por IP (`mapa-sin-cuenta.md`); con cuenta, 60
+consultas por hora.
 
 ## Bloques
 
@@ -147,11 +155,12 @@ en Oaxaca de Juárez cuenta sus 304 mil habitantes. La vista lo avisa cuando pas
 - Lo que ha pasado cerca: `riesgos_geologia.py` (sismos, masa, grietas, volcanes) y
   `riesgos_eventos.py` (ciclones, declaratorias); lo común de los peligros, en
   `riesgos_base.py`. En mapo, `MapoWeb.Eventos` (claves, tintas, citas, celda) y
-  `assets/js/eventos.js` (figuras); el formulario, en `RiesgosLive.Campos`.
-- `mapo/lib/mapo_web/live/riesgos_live/index.ex` y `mapo/assets/js/riesgos_mapa.js`:
-  la hoja y el plano. La matriz, la celda y los íconos (`MapoWeb.Cotejo`, `MapoWeb.Iconos`)
-  los comparte con `/accesibilidad`; las figuras (`peligros.js`), con `/mapa`; los mapas
-  chicos se dibujan en lienzos 2D (`mapas_chicos.js`), sin un MapLibre por cada uno.
+  `assets/js/eventos.js` (figuras); lo que se lee de un enlace, en `RiesgosLive.Campos`.
+- `mapo/lib/mapo_web/live/mapa_live/tabla_riesgos.ex`: la tabla, sus eventos (por
+  `MapaLive.Despacho`) y su parte del enlace; los bloques, en `RiesgosLive.Resultado`. La
+  matriz, la celda y los íconos (`MapoWeb.Cotejo`, `MapoWeb.Iconos`) los comparte con
+  `/accesibilidad`; los mapas chicos se dibujan en lienzos 2D (`mapas_chicos.js`), sin un
+  MapLibre por cada uno. La redirección de `/riesgos`, en `PlantillaController`.
 
 ## Tiempos
 

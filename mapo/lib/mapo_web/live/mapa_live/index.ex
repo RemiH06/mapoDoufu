@@ -36,6 +36,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.MapaLive.Cobertura
   alias MapoWeb.MapaLive.Despacho
   alias MapoWeb.MapaLive.Mesa
+  alias MapoWeb.MapaLive.TablaRiesgos
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
   alias MapoWeb.Presentes
@@ -154,6 +155,7 @@ defmodule MapoWeb.MapaLive.Index do
           form={@riesgos_form}
           meta={@riesgos_meta}
           zona={@zona}
+          tabla={@riesgos_tabla}
         />
         <.cinta_grados
           :if={id == "grados"}
@@ -303,6 +305,7 @@ defmodule MapoWeb.MapaLive.Index do
            as: "riesgos_capa"
          ),
        riesgos_meta: nil,
+       riesgos_tabla: nil,
        servicios_form:
          to_form(%{"servicio" => "centro_salud", "modo" => "pie", "umbral" => "15"},
            as: "servicios_capa"
@@ -537,6 +540,9 @@ defmodule MapoWeb.MapaLive.Index do
   @impl true
   def handle_async(:cobertura, r, socket), do: {:noreply, Cobertura.recibir(socket, r)}
 
+  def handle_async({:tabla_riesgos, que}, r, socket),
+    do: {:noreply, TablaRiesgos.recibir(socket, que, r)}
+
   @impl true
   def handle_info({:zona_elegida, zona}, socket) do
     {:noreply, socket |> ubicar(zona) |> reaplicar_capas() |> sincronizar_url()}
@@ -638,6 +644,16 @@ defmodule MapoWeb.MapaLive.Index do
   defp presentes(socket, sesion),
     do: Presentes.lista(Sesiones.topico_sesion(sesion.id), socket.assigns.current_scope.user.id)
 
+  defp abrir_cinta(socket, elegida), do: socket |> preparar_cinta(elegida) |> sincronizar_url()
+
+  defp preparar_cinta(socket, elegida),
+    do:
+      socket
+      |> assign(elegida: elegida)
+      |> cargar_catalogo_vivienda()
+      |> cargar_rubros()
+      |> modo_marcas()
+
   ## Poner cada acetato. Sirven igual al botón de la cinta y a la URL.
 
   ## Enlace permanente (docs/producto/citar.md).
@@ -648,15 +664,6 @@ defmodule MapoWeb.MapaLive.Index do
   # conectar. Al leerla, cada valor pasa por su catálogo cerrado; uno que no
   # está se ignora sin error. "Tus datos" y las marcas son del equipo: la
   # sesión va en la barra de direcciones (ya iba), nunca en el enlace de la cita.
-  defp abrir_cinta(socket, elegida) do
-    socket
-    |> assign(elegida: elegida)
-    |> cargar_catalogo_vivienda()
-    |> cargar_rubros()
-    |> modo_marcas()
-    |> sincronizar_url()
-  end
-
   defp reconstruir(socket, params) do
     socket
     |> ubicar_de_url(params)
@@ -666,6 +673,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> then(&if(params["municipios"] == "1", do: poner_coloreado(&1), else: &1))
     |> then(&if(params["transporte"] == "1", do: poner_transporte(&1), else: &1))
     |> riesgos_de_url(params)
+    |> TablaRiesgos.de_url(params)
     |> servicios_de_url(params)
     |> grados_de_url(params["grado"])
     |> calle_de_url(params["calle"])
@@ -733,19 +741,11 @@ defmodule MapoWeb.MapaLive.Index do
   defp reaplicar_capas(socket) do
     a = socket.assigns
 
+    giro = a.voronoi_form[:clase_actividad].value
+
     socket
-    |> then(
-      &if(a.coropleta_activa?,
-        do: poner_coropleta(&1, a.coropleta_lectura),
-        else: &1
-      )
-    )
-    |> then(
-      &if(a.voronoi_activa?,
-        do: poner_voronoi(&1, a.voronoi_form[:clase_actividad].value),
-        else: &1
-      )
-    )
+    |> then(&if(a.coropleta_activa?, do: poner_coropleta(&1, a.coropleta_lectura), else: &1))
+    |> then(&if(a.voronoi_activa?, do: poner_voronoi(&1, giro), else: &1))
     |> then(&if(a.transporte_activa?, do: poner_transporte(&1), else: &1))
     |> then(&if(a.riesgos_meta, do: poner_riesgos(&1, a.riesgos_form.params), else: &1))
     |> then(&if(a.servicios_meta, do: poner_servicios(&1, a.servicios_form.params), else: &1))
@@ -755,16 +755,13 @@ defmodule MapoWeb.MapaLive.Index do
     |> then(&if(a.calle_indicador, do: poner_calle(&1, a.calle_indicador), else: &1))
     |> then(&if(a.calle_3d, do: poner_clima(&1), else: &1))
     |> then(&if(a.vivienda_activa?, do: poner_vivienda(&1, a.vivienda_form.params), else: &1))
+    |> TablaRiesgos.consultar()
   end
 
-  defp ver_de_url(socket, ver) do
-    if ver in Map.keys(@capas) and ver != "propios",
-      do:
-        socket
-        |> assign(elegida: ver)
-        |> cargar_catalogo_vivienda()
-        |> cargar_rubros()
-        |> modo_marcas(),
-      else: socket
-  end
+  defp ver_de_url(socket, ver),
+    do:
+      if(ver in Map.keys(@capas) and ver != "propios",
+        do: preparar_cinta(socket, ver),
+        else: socket
+      )
 end

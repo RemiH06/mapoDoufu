@@ -1,6 +1,6 @@
-/* /riesgos y /accesibilidad: el plano ocupa la mesa y encima va la hoja de la
-   zona (la misma hoja de /logistica, más ancha). Cada peligro o servicio es un
-   bloque aparte. */
+/* /accesibilidad: el plano ocupa la mesa y encima va la hoja de la zona (la
+   misma hoja de /logistica, más ancha). Cada peligro o servicio es un bloque
+   aparte; los de peligros van en la tabla de Riesgos de /mapa. */
 
 @layer components {
   :root {
@@ -14,10 +14,6 @@
     --r-verde: #A5D6A7;
   }
 
-  #riesgos-map {
-    cursor: crosshair;
-  }
-  #riesgos-map .maplibregl-ctrl-top-right,
   #accesibilidad-map .maplibregl-ctrl-top-right {
     top: 64px;
     right: 10px;
@@ -37,6 +33,27 @@
     margin-top: 8px;
     padding-bottom: 12px;
     border-bottom: 1px dashed var(--line);
+  }
+  /* "Ver como tabla" del acetato Riesgos (MapaLive.TablaRiesgos): en
+     escritorio la cinta se ensancha para la matriz y el plano se recorre. */
+  .tabla-riesgos-boton {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+  .tabla-riesgos .cotejo-barra h3 {
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: 17px;
+  }
+  @media (min-width: 901px) {
+    .cinta:has(#tabla-riesgos) {
+      --cinta-ancho: min(760px, calc(100vw - 460px));
+    }
+    #mapa-tecnico:has(~ .cinta:not([hidden]) #tabla-riesgos) {
+      margin-left: calc(min(760px, calc(100vw - 460px)) + 40px);
+    }
   }
   .riesgos-resultado {
     display: grid;
@@ -143,7 +160,6 @@
   }
 
   @media (max-width: 760px) {
-    #riesgos-map .maplibregl-ctrl-top-right,
     #accesibilidad-map .maplibregl-ctrl-top-right {
       top: var(--alto-cabecera);
     }

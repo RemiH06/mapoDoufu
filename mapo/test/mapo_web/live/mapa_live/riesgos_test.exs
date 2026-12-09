@@ -49,10 +49,7 @@ defmodule MapoWeb.MapaLive.RiesgosTest do
       assert_patch(lv) =~ "riesgos=fuego&cerca=500"
       assert has_element?(lv, ".rotulo dd", "NASA FIRMS")
 
-      assert has_element?(
-               lv,
-               "#cinta-riesgos .cinta-fuentes a[href='/riesgos?zona=mun:14039&cerca=500']"
-             )
+      assert has_element?(lv, "#cinta-riesgos #ver-tabla-riesgos", "Ver como tabla")
 
       lv |> element("#citar-riesgos") |> render_click()
       assert has_element?(lv, "#cita-riesgos", "Focos de calor, Guadalajara")

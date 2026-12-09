@@ -26,7 +26,9 @@ es la lámina (`mapa-completo.md`).
 Lo de la zona completo, aunque no esté prendido en el plano (decisión de Remi,
 2026-11-30). Sale de `laminaMapo.tablas()` del plano de cada vista:
 
-- **`/riesgos`:** la zona consultada y una tabla por peligro consultado.
+- **`/riesgos`** (hasta la sesión 48): la zona consultada y una tabla por peligro
+  consultado. Desde la 49 es una tabla dentro de `/mapa` y "Descargar" saca lo del acetato,
+  no la gente por peligro: pendiente.
 - **`/accesibilidad`:** la zona; sus AGEB y localidades con `tipo`, `clave`,
   `poblacion` y `minutos_<servicio>` de cada servicio calculado; y los destinos
   de todos los servicios (`servicio`, `nombre`).

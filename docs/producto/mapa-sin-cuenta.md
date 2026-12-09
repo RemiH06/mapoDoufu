@@ -1,8 +1,10 @@
 # `/mapa` sin cuenta
 
 Desde el 2026-12-01, `/mapa` se abre sin iniciar sesión, con límites. Las demás
-vistas (`/buscador`, `/perfil`, `/riesgos`, `/accesibilidad`, `/logistica`) siguen
-pidiendo cuenta.
+vistas (`/buscador`, `/perfil`, `/accesibilidad`, `/logistica`) siguen pidiendo cuenta.
+Desde la sesión 49, la tabla de Riesgos (antes `/riesgos`) está en `/mapa`: sin cuenta,
+abrirla y cada consulta cuentan contra el tope por IP; cambiar de vista, fijar, soltar y
+citar, no.
 
 ## Qué se puede
 

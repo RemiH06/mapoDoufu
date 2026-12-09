@@ -16,10 +16,12 @@ defmodule MapoWeb.MapaLive.Riesgos do
 
   alias Mapo.MapoCore
   alias MapoWeb.Cotejo
+  alias MapoWeb.MapaLive.TablaRiesgos
 
   attr :form, :any, required: true
   attr :meta, :map, default: nil
   attr :zona, :map, default: nil
+  attr :tabla, :map, default: nil, doc: "la de `MapaLive.TablaRiesgos`, si está abierta"
 
   # Los peligros de /riesgos, con su figura y su ícono; la gente cerca se cuenta allá.
   def cinta_riesgos(assigns) do
@@ -93,24 +95,9 @@ defmodule MapoWeb.MapaLive.Riesgos do
       <li :for={c <- @meta}>
         <b>{c["titulo"]}</b>{cuantos(c)}: {c["fuente"]}<span :if={c["fecha_dato"] not in [nil, ""]}>, {c["fecha_dato"]}</span>.
       </li>
-
-      <li :if={@zona}>
-        <.link
-          class="enlace"
-          navigate={
-            ~p"/riesgos" <>
-              "?" <>
-              MapoWeb.ZonaSelector.query(
-                zona: @zona["clave"],
-                cerca: @form.params["cerca_m"],
-                alrededor: MapoWeb.Eventos.en_url(@form.params["alrededor_km"])
-              )
-          }
-        >
-          Cuánta gente vive cerca
-        </.link>
-      </li>
     </ul>
+
+    <TablaRiesgos.tabla tabla={@tabla} zona={@zona} />
     """
   end
 
@@ -120,8 +107,10 @@ defmodule MapoWeb.MapaLive.Riesgos do
   defp cuantos(%{"puntos" => true, "total" => total}), do: " (#{cifra(total)})"
   defp cuantos(_capa), do: ""
 
+  # Otra cercanía u otro alrededor también vuelven a consultar la tabla abierta.
   def evento("mostrar_riesgos", %{"riesgos_capa" => params}, socket),
-    do: {:noreply, socket |> poner_riesgos(params) |> sincronizar_url()}
+    do:
+      {:noreply, socket |> poner_riesgos(params) |> TablaRiesgos.consultar() |> sincronizar_url()}
 
   def evento("quitar_riesgos", _params, socket) do
     {:noreply,

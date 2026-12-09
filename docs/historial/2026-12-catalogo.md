@@ -122,3 +122,31 @@ capa", el orden parcial, sumar un peligro, el peligro sin zona y el servicio) y
 Guadalajara vacía, el catálogo, focos de calor y sequía sumados a Riesgos y el supermercado en
 Servicios. Los scripts de captura viejos que tocan la pestaña de un acetato sin poner ahora
 tienen que pasar por `#pestana-anadir` y `#anadir-<capa>`.
+
+## Sesión 49: /riesgos, primera plantilla de /mapa
+
+La vista `/riesgos` pasó a ser "Ver como tabla" del acetato Riesgos (`vista-riesgos.md`). El
+botón va en la cinta, bajo las fuentes, y abre la lista, la matriz o los mapas chicos de la zona
+de `/mapa`, con la cercanía y el alrededor del acetato. En escritorio la cinta se ensancha hasta
+760 px y el plano se recorre (`riesgos.css`).
+
+- Elegir un peligro lo deja solo en el plano poniendo el acetato con él; elegirlo otra vez
+  regresa los que había, o quita el acetato si no estaba puesto. Así no se tocó
+  `mapa_tecnico.js`, que está en su tope de tamaño.
+- Otra zona, "Actualizar" del acetato o un enlace vuelven a consultar, solo si cambió la zona,
+  la cercanía o el alrededor. Otra cercanía suelta las zonas fijas, como antes.
+- `/riesgos` redirige con sus parámetros traducidos, también los enlaces de antes de la 29b
+  (`modo=circulo` con radio en km pasa a `zona=cir:lon,lat,metros`). Sin peligro dibujable,
+  el acetato se pone con los cinco de puntos, los que "Abrir en el mapa" mandaba.
+- Se borraron `RiesgosLive.Index`, el hook `RiesgosMapa` y sus pruebas; `RiesgosLive.Campos`
+  quedó con lo que se lee de un enlace y `RiesgosLive.Resultado` se reusa tal cual.
+- Pendiente: la descarga de la tabla (la gente por peligro) y el círculo dibujado en el plano,
+  que hoy solo llega por enlace.
+
+Validado con `mix precommit` (664 pruebas; las de `/riesgos` se cambiaron por
+`tabla_riesgos_test.exs`: abrir y cerrar, el peligro solo y de regreso, matriz y mapas chicos,
+fijas y su enlace, otra cercanía, el alrededor, las citas con el enlace de `/mapa`, los errores
+422, 404 y 500 y la redirección) y `scripts/capturas/tabla49.js` en mapo-pruebas, seis vistas,
+sin errores ni scroll lateral: un enlace viejo de Guadalajara abre la lista, agua superficial
+sola en el plano, la matriz de la metrópoli con Guadalajara fija (9 renglones) y 14 mapas
+chicos.

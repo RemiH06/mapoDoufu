@@ -2,8 +2,8 @@
 
 Una sola forma de decir "dónde" en todas las vistas (sesión 29b): un estado, uno o
 varios municipios, una metrópoli, una colonia, un código postal o un polígono dibujado
-en el plano. El mismo selector está en la hoja de `/riesgos` y `/accesibilidad` y en el
-membrete de `/mapa`, y en la cabeza de `/perfil` (29h). En el membrete de `/buscador`
+en el plano. El mismo selector está en la hoja de `/accesibilidad` y en el
+membrete de `/mapa` (que lleva también la tabla de Riesgos, antes `/riesgos`), y en la cabeza de `/perfil` (29h). En el membrete de `/buscador`
 (29) solo ofrece estado, municipio o metrópoli (ver abajo).
 
 ## Cómo se usa
@@ -17,8 +17,9 @@ membrete de `/mapa`, y en la cabeza de `/perfil` (29h). En el membrete de `/busc
   hasta 10,000 km², sin cruzarse.
 - "Que sea mi zona" la guarda en la cuenta. Las vistas abren con ella cuando el enlace
   no trae zona, sin consultar solas. "Es tu zona · Dejar de usarla" la quita.
-- En `/riesgos` y `/accesibilidad`, elegir una zona ya consulta; el botón vuelve a
-  consultar con otra cercanía o modo. En `/riesgos` sigue también el círculo en el plano.
+- En `/accesibilidad`, elegir una zona ya consulta; el botón vuelve a consultar con otro
+  modo. Con la tabla de Riesgos abierta en `/mapa`, otra zona o "Actualizar" del acetato
+  vuelven a consultar. El círculo ya no se dibuja: solo llega en un enlace.
 - En `/mapa`, al cambiar de zona se vuelven a pedir las capas puestas que dependen de ella
   (censo, área por negocio, transporte, municipios, vivienda): si no, el plano seguiría con
   la zona de antes y el enlace ya diría la nueva.
@@ -93,7 +94,7 @@ la URL se reescribe con `zona=`.
 
 ## Cómo calcula cada vista
 
-- **`/riesgos`**: igual que antes con el municipio o el círculo, ahora con cualquier
+- **Tabla de Riesgos** (antes `/riesgos`): igual que antes con el municipio o el círculo, ahora con cualquier
   polígono. Los datos por municipio (sequía, cultivos, defunciones) usan los municipios
   que toca la zona por polígono; sin municipios cargados, los del ITER que caen dentro.
 - **`/accesibilidad`**: los minutos ya estaban por lugar (AGEB o localidad), así que una
