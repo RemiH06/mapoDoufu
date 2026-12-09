@@ -209,11 +209,19 @@ defmodule MapoWeb.InventarioLiveTest do
     assert has_element?(view, ~s|.inv-vistas a[aria-current="page"]|, "Tabla de fuentes")
     assert has_element?(view, "#fila-censo_ageb .inv-pastilla", "431 de 434 AGEB urbanas")
     assert has_element?(view, "#fila-censo_ageb .inv-tema-chico", "Población y territorio")
-    # Las capas que la leen, ya en el municipio.
+    # Las capas que la leen, y el menú con los mapas de cada una, ya en el municipio.
+    assert has_element?(view, "#fila-censo_ageb .inv-capa-chica", "Censo por AGEB")
+
     assert has_element?(
              view,
-             ~s|#fila-censo_ageb a[href="/mapa?ver=coropleta&zona=mun%3A14039"]|,
-             "Censo por AGEB"
+             ~s|a#abrir-censo_ageb[href="/mapa?ver=coropleta&zona=mun%3A14039"]|,
+             "Abrir en el mapa"
+           )
+
+    # CLUES la dibujan /mapa y /accesibilidad, servicio por servicio.
+    assert has_element?(
+             view,
+             ~s|#abrir-clues a[href="/accesibilidad?servicio=hospital_publico&zona=mun%3A14039"]|
            )
 
     assert has_element?(view, "#fila-morbilidad", "Sin capa")
@@ -242,8 +250,28 @@ defmodule MapoWeb.InventarioLiveTest do
 
     assert has_element?(view, "#capa-isocrona", "OSRM, calculada al momento")
 
+    # Una capa que solo dibuja /mapa va directo; un peligro, también a /riesgos.
+    assert has_element?(
+             view,
+             ~s|a#abrir-coropleta[href="/mapa?ver=coropleta&zona=mun%3A14039"]|
+           )
+
+    assert has_element?(
+             view,
+             ~s|details#abrir-peligro-fuego a[href="/riesgos?peligro=fuego&zona=mun%3A14039"]|,
+             "Riesgos, solo este peligro"
+           )
+
+    assert has_element?(view, ~s|details#abrir-riesgos a[href="/riesgos?zona=mun%3A14039"]|)
+
     view |> element("#capa-coropleta .inv-fuente-chica") |> render_click()
     assert_patch(view, ~p"/datos?#{[fuente: "censo_ageb", lugar: "14039", ver: "capas"]}")
+
+    # En el país, sin zona.
+    {:ok, view, _html} = live(conn, ~p"/datos?#{[ver: "capas"]}")
+    render_async(view)
+    assert has_element?(view, ~s|details#abrir-riesgos a[href="/riesgos"]|)
+    assert has_element?(view, ~s|a#abrir-coropleta[href="/mapa?ver=coropleta"]|)
   end
 
   test "el filtro por tema deja solo ese tema y va en la URL", %{conn: conn} do

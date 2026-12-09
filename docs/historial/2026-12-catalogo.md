@@ -73,3 +73,26 @@ repitió en frío con 3 ni con 10 s de espera.
   lateral. De ahí salieron tres arreglos: el nombre largo que se metía bajo el triángulo,
   "Abrir en el mapa" partido en tres renglones y los 13 temas ocupando media pantalla en
   celular (ahora una tira que se desliza).
+
+## Sesión 49: abrir una capa en sus mapas
+
+Revisada en producción la barra de la sombra sin 3D (`scripts/capturas/sombra48.js` contra la
+URL pública, desde Pixilate, seis vistas): sin selector de hora, la barra de 540 a 900 en
+pasos de 180 sin 3D y de 375 a 1175 con 3D, sin errores. `/datos` sigue sin revisarse en
+producción (pide cuenta).
+
+"Abrir en el mapa" en `/datos` ya no abre solo `/mapa`: cada capa lleva la lista de los mapas
+que la dibujan (`MapoWeb.Catalogo.mapas/2`) y, si son más de uno, un menú. Qué mapa lee cada
+capa: los 10 acetatos propios, solo `/mapa`; Riesgos, también `/riesgos`; Servicios, también
+`/accesibilidad`; los 14 peligros y eventos, `/mapa` y `/riesgos?peligro=`; los 11 servicios,
+`/mapa` y `/accesibilidad?servicio=`. En la tabla de fuentes, los chips de capas dejaron de ser
+enlaces y el menú va por capa. Se decidió abrir y no sumar a la lámina: sumar pide leer la
+lámina guardada de `/mapa`, y eso le toca a la charola.
+
+Validado con `mix precommit` (677 pruebas, con casos nuevos en `inventario_live_test.exs`:
+enlace directo, menú de un peligro, menú de CLUES y el país sin zona) y
+`scripts/capturas/abrir49.js` en mapo-pruebas, seis vistas: los menús y los dos destinos
+(`/riesgos?peligro=fuego` con solo los focos de calor en el plano; `/mapa` con el súper a pie).
+Hubo un "Error" de consola sin texto, en una vista distinta en cada corrida (escritorio
+oscuro y luego claro), al pasar de una página a otra; no se pudo atribuir a `/datos`,
+`/riesgos` o `/mapa`, y no se vio nada roto en las capturas.

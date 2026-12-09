@@ -35,12 +35,20 @@ elegido (`tema=Agua`); un valor fuera de catálogo se ignora.
   botones "Pintar el plano" y "Abrir en" cada vista que la lee (solo si tiene dato aquí), y
   las capas de `/mapa` que la leen.
 - **Tabla de fuentes:** las 60 en una tabla (fuente, tema, nivel, lo de aquí, capas), con
-  cuántas no tienen capa en el mapa. Tocar el nombre pinta el plano; cada capa abre `/mapa`
-  ya en el lugar.
+  cuántas no tienen capa en el mapa. Tocar el nombre pinta el plano; "Abrir en el mapa"
+  despliega, capa por capa, los mapas que la dibujan (ver abajo).
 - **Tabla de capas:** las 37 capas que hoy se pueden poner en `/mapa`, en cuatro grupos (los
   12 acetatos, los 8 peligros y los 6 eventos de Riesgos, los 11 servicios), cada una con su
   ícono y las fuentes que lee. Una fuente sin dato aquí sale en gris; solo en parte, con
   borde punteado. Es el catálogo que mostrará "Añadir capa" en la charola.
+- **Abrir en el mapa (sesión 49):** en cada capa y en cada fuente con capa. Si solo `/mapa`
+  la dibuja, es un enlace directo; si no, un menú (`<details>`, sin JS) con los mapas que la
+  leen, ya en el lugar: los peligros y eventos, `/mapa` y `/riesgos?peligro=` (ese peligro
+  solo en el plano); los servicios, `/mapa` y `/accesibilidad?servicio=`; los acetatos
+  Riesgos y Servicios, también `/riesgos` y `/accesibilidad`. En la tabla de fuentes el menú
+  va por capa. Abre el mapa con esa capa; todavía no la suma a la lámina que se tenía (eso
+  llega con la charola). /perfil y /logística leen fuentes pero no dibujan capas: no entran.
+  Los mapas de cada capa salen de `MapoWeb.Catalogo.mapas/2` (campo `otras`).
 - **Filtro por tema:** un botón por tema (con su ícono) arriba de las tres; en celular van en
   una tira que se desliza de lado. En la tabla de capas deja las que leen alguna fuente del
   tema.

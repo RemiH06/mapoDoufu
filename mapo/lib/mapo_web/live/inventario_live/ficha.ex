@@ -159,17 +159,22 @@ defmodule MapoWeb.InventarioLive.Ficha do
               <span :if={Catalogo.capas_de(@capas, f["clave"]) == []} class="secundario">
                 Sin capa
               </span>
-              <.link
+              <span
                 :for={c <- Catalogo.capas_de(@capas, f["clave"]) |> Enum.take(4)}
-                navigate={Catalogo.ruta(c, @zona)}
                 class="inv-capa-chica"
                 style={"--tinta: var(--f-#{c.enfoque})"}
               >
                 <.icono nombre={c.icono} /> {c.nombre}
-              </.link>
+              </span>
               <span :if={length(Catalogo.capas_de(@capas, f["clave"])) > 4} class="secundario">
                 y {length(Catalogo.capas_de(@capas, f["clave"])) - 4} más
               </span>
+              <.abrir_en_mapa
+                :if={Catalogo.capas_de(@capas, f["clave"]) != []}
+                id={"abrir-#{f["clave"]}"}
+                capas={Catalogo.capas_de(@capas, f["clave"])}
+                zona={@zona}
+              />
             </td>
           </tr>
         </tbody>
@@ -243,7 +248,7 @@ defmodule MapoWeb.InventarioLive.Ficha do
               </button>
             </td>
             <td data-col="Abrir">
-              <.link navigate={Catalogo.ruta(c, @zona)} class="chico">Abrir en el mapa</.link>
+              <.abrir_en_mapa id={"abrir-#{c.id}"} capas={[c]} zona={@zona} />
             </td>
           </tr>
         </tbody>
@@ -252,6 +257,58 @@ defmodule MapoWeb.InventarioLive.Ficha do
     <p class="secundario">
       Una fuente en gris no tiene dato en este lugar; con borde punteado, solo en parte.
     </p>
+    """
+  end
+
+  ## Abrir en el mapa
+
+  attr :id, :string, required: true
+  attr :capas, :list, required: true
+  attr :zona, :string, default: nil
+
+  # Con un solo mapa posible, un enlace; con más, un menú con los mapas de cada
+  # capa (por capa si son varias). Sin JS: `<details>` y enlaces.
+  defp abrir_en_mapa(assigns) do
+    assigns =
+      assign(
+        assigns,
+        :opciones,
+        for(c <- assigns.capas, do: {c, Catalogo.mapas(c, assigns.zona)})
+      )
+
+    ~H"""
+    <.link
+      :if={match?([{_, [_]}], @opciones)}
+      id={@id}
+      navigate={@opciones |> hd() |> elem(1) |> hd() |> elem(1)}
+      class="chico inv-abrir"
+    >
+      Abrir en el mapa
+    </.link>
+    <details :if={not match?([{_, [_]}], @opciones)} id={@id} class="inv-abrir">
+      <summary class="chico">Abrir en el mapa</summary>
+      <div class="inv-abrir-menu">
+        <div
+          :for={{c, mapas} <- @opciones}
+          class="inv-abrir-capa"
+          style={"--tinta: var(--f-#{c.enfoque})"}
+        >
+          <span :if={length(@opciones) > 1} class="inv-capa-chica">
+            <.icono nombre={c.icono} /> {c.nombre}
+          </span>
+          <span class="inv-abrir-mapas">
+            <.link
+              :for={{texto, ruta} <- mapas}
+              navigate={ruta}
+              class="enlace"
+              aria-label={"#{c.nombre}: #{texto}"}
+            >
+              {texto}
+            </.link>
+          </span>
+        </div>
+      </div>
+    </details>
     """
   end
 

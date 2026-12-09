@@ -345,6 +345,46 @@
   .inv-tabla tr.inv-parte .inv-pastilla::before {
     background: linear-gradient(90deg, var(--tinta) 50%, transparent 50%);
   }
+  /* Abrir en el mapa: el menú se abre dentro de la celda (la tabla tiene scroll
+     propio y un menú flotante quedaría recortado). */
+  .inv-abrir {
+    display: block;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .inv-abrir > summary {
+    cursor: pointer;
+    color: var(--accent);
+    text-decoration: underline;
+    width: max-content;
+  }
+  .inv-abrir-menu {
+    display: grid;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-left: 2px solid var(--line);
+    white-space: normal;
+  }
+  .inv-abrir-capa {
+    display: grid;
+    justify-items: start;
+    gap: 3px;
+  }
+  .inv-abrir-capa .inv-capa-chica {
+    margin: 0;
+  }
+  .inv-abrir-mapas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .inv-abrir-mapas a {
+    font-size: 13px;
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+  }
   .inv-fuente-chica {
     margin: 0 4px 4px 0;
     padding: 2px 8px;

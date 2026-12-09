@@ -99,7 +99,8 @@ defmodule MapoWeb.Catalogo do
 
   @doc """
   Todas las capas, en el orden de los grupos: `%{id, nombre, icono, enfoque,
-  grupo, fuentes, params}`. `params` es lo que abre la capa en /mapa (sin zona).
+  grupo, fuentes, params, otras}`. `params` es lo que abre la capa en /mapa (sin
+  zona); `otras`, las demás vistas que la dibujan: `[{texto, vista, params}]`.
   """
   def capas do
     acetatos =
@@ -111,7 +112,8 @@ defmodule MapoWeb.Catalogo do
           enfoque: enfoque,
           grupo: "acetatos",
           fuentes: fuentes_acetato(uso),
-          params: [ver: id]
+          params: [ver: id],
+          otras: otras_acetato(id)
         }
       end
 
@@ -126,7 +128,8 @@ defmodule MapoWeb.Catalogo do
           enfoque: "laboral",
           grupo: if(clave in eventos, do: "eventos", else: "peligros"),
           fuentes: Map.get(@fuente_peligro, clave, []),
-          params: [ver: "riesgos", riesgos: clave]
+          params: [ver: "riesgos", riesgos: clave],
+          otras: [{"Riesgos, solo este peligro", :riesgos, [peligro: clave]}]
         }
       end
 
@@ -139,12 +142,17 @@ defmodule MapoWeb.Catalogo do
           enfoque: "movilidad",
           grupo: "servicios",
           fuentes: Map.get(@fuente_servicio, clave, []) ++ ["accesibilidad"],
-          params: [ver: "servicios", servicio: clave, modo: "pie"]
+          params: [ver: "servicios", servicio: clave, modo: "pie"],
+          otras: [{"Accesibilidad, solo este servicio", :accesibilidad, [servicio: clave]}]
         }
       end
 
     acetatos ++ Enum.sort_by(peligros, &(&1.grupo == "eventos")) ++ servicios
   end
+
+  defp otras_acetato("riesgos"), do: [{"Riesgos", :riesgos, []}]
+  defp otras_acetato("servicios"), do: [{"Accesibilidad", :accesibilidad, []}]
+  defp otras_acetato(_), do: []
 
   # Las fuentes de Riesgos son las de todos sus peligros y eventos.
   defp fuentes_acetato(:riesgos_mapa),
@@ -157,6 +165,26 @@ defmodule MapoWeb.Catalogo do
   def capas_de(capas, clave), do: Enum.filter(capas, &(clave in &1.fuentes))
 
   @doc "El enlace que abre la capa en /mapa, ya en la zona del lugar (`ent:14`, `mun:14039`)."
-  def ruta(capa, zona),
-    do: ~p"/mapa?#{Enum.reject([zona: zona] ++ capa.params, &is_nil(elem(&1, 1)))}"
+  def ruta(capa, zona), do: ~p"/mapa?#{params([zona: zona] ++ capa.params)}"
+
+  @doc """
+  Los mapas que dibujan la capa, `[{texto, ruta}]`, ya en la zona: primero
+  /mapa y luego las vistas que la tienen en su plano (/riesgos, /accesibilidad).
+  """
+  def mapas(capa, zona) do
+    otras =
+      for {texto, vista, extra} <- capa.otras do
+        {texto, ruta_vista(vista, params([zona: zona] ++ extra))}
+      end
+
+    [{"Mapa", ruta(capa, zona)} | otras]
+  end
+
+  # En el país, sin zona ni nada más, la vista va sin "?".
+  defp ruta_vista(:riesgos, []), do: ~p"/riesgos"
+  defp ruta_vista(:accesibilidad, []), do: ~p"/accesibilidad"
+  defp ruta_vista(:riesgos, params), do: ~p"/riesgos?#{params}"
+  defp ruta_vista(:accesibilidad, params), do: ~p"/accesibilidad?#{params}"
+
+  defp params(lista), do: Enum.reject(lista, &is_nil(elem(&1, 1)))
 end
