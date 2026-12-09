@@ -296,8 +296,8 @@
   .pestana.destino-antes {
     box-shadow: inset 4px 0 0 var(--text);
   }
-  .charola.destino-final .pestana[data-capa]:last-of-type {
-    box-shadow: inset -4px 0 0 var(--text);
+  .charola.destino-final .pestana-anadir {
+    box-shadow: inset 4px 0 0 var(--text);
   }
 
   /* Alcances apilados: número y tinta de cada uno, la gente dentro, y en

@@ -40,14 +40,14 @@ elegido (`tema=Agua`); un valor fuera de catálogo se ignora.
 - **Tabla de capas:** las 37 capas que hoy se pueden poner en `/mapa`, en cuatro grupos (los
   12 acetatos, los 8 peligros y los 6 eventos de Riesgos, los 11 servicios), cada una con su
   ícono y las fuentes que lee. Una fuente sin dato aquí sale en gris; solo en parte, con
-  borde punteado. Es el catálogo que mostrará "Añadir capa" en la charola.
+  borde punteado. Es el mismo catálogo de "Añadir capa" en la charola de `/mapa`.
 - **Abrir en el mapa (sesión 49):** en cada capa y en cada fuente con capa. Si solo `/mapa`
   la dibuja, es un enlace directo; si no, un menú (`<details>`, sin JS) con los mapas que la
   leen, ya en el lugar: los peligros y eventos, `/mapa` y `/riesgos?peligro=` (ese peligro
   solo en el plano); los servicios, `/mapa` y `/accesibilidad?servicio=`; los acetatos
   Riesgos y Servicios, también `/riesgos` y `/accesibilidad`. En la tabla de fuentes el menú
-  va por capa. Abre el mapa con esa capa; todavía no la suma a la lámina que se tenía (eso
-  llega con la charola). /perfil y /logística leen fuentes pero no dibujan capas: no entran.
+  va por capa. Abre el mapa con esa capa; no la suma a la lámina que se tenía (en `/mapa`,
+  eso lo hace "Añadir capa"). /perfil y /logística leen fuentes pero no dibujan capas: no entran.
   Los mapas de cada capa salen de `MapoWeb.Catalogo.mapas/2` (campo `otras`).
 - **Filtro por tema:** un botón por tema (con su ícono) arriba de las tres; en celular van en
   una tira que se desliza de lado. En la tabla de capas deja las que leen alguna fuente del
@@ -158,8 +158,10 @@ Al elegir zona, `/mapa` pide `/inventario/zona` con sus municipios (`MapoWeb.Map
 y cada acetato lo dice antes de ponerlo. Las fuentes de cada acetato son las de su uso en
 `Usos` (el censo por AGEB para la coropleta, los de riesgos para Riesgos, y así).
 
-- **En la charola:** «sin dato aquí» (y la pestaña apagada) si ninguna de sus fuentes tiene
-  nada en la zona; «en parte» si ninguna cubre todos sus municipios.
+- **En "Añadir capa" y en la charola:** «sin dato aquí» (y el renglón o la pestaña apagados)
+  si ninguna de sus fuentes tiene nada en la zona; «en parte» si ninguna cubre todos sus
+  municipios. Un peligro o un servicio se mide con las fuentes de esa capa en
+  `MapoWeb.Catalogo` (`Cobertura.estado_de_fuentes/2`).
 - **En la cinta:** las fuentes del acetato que no tienen nada en la zona y las que están solo
   en algunos municipios («en 7 de 125 municipios»), con enlace a `/datos` en el lugar (el
   municipio si la zona es uno; si no, su primer estado).

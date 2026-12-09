@@ -84,6 +84,22 @@ defmodule MapoWeb.MapaLive.ServiciosTest do
       assert html =~ "Ese servicio no se calcula a pie en Guadalajara"
     end
 
+    test "Añadir capa pone el servicio y abre su cinta", %{conn: conn} do
+      stub_estados_y_municipio(fn conn ->
+        assert conn.request_path == "/accesibilidad/zona"
+        Req.Test.json(conn, respuesta_servicios())
+      end)
+
+      {:ok, lv, _html} = live(conn, "/mapa?zona=mun:14039")
+      lv |> element("#anadir-servicio-centro_salud") |> render_click()
+
+      assert_push_event(lv, "capa_servicios", %{servicio: "centro_salud", umbral: 15})
+      assert has_element?(lv, "#cinta-servicios:not([hidden])")
+      assert has_element?(lv, "#pestana-servicios[aria-pressed=true]")
+      assert has_element?(lv, "#anadir-servicio-centro_salud[aria-pressed=true]")
+      assert has_element?(lv, "#anadir-servicios[aria-pressed=true]")
+    end
+
     test "los minutos llevan escala propia: por omisión, los cortes del umbral", %{conn: conn} do
       stub_estados_y_municipio(fn conn -> Req.Test.json(conn, respuesta_servicios()) end)
 

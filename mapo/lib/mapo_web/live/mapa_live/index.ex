@@ -32,6 +32,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.LecturaCenso
+  alias MapoWeb.MapaLive.Anadir
   alias MapoWeb.MapaLive.Cobertura
   alias MapoWeb.MapaLive.Despacho
   alias MapoWeb.MapaLive.Mesa
@@ -50,7 +51,8 @@ defmodule MapoWeb.MapaLive.Index do
 
   @impl true
   def render(assigns) do
-    assigns = assign(assigns, capas: @capas, citables: @citables)
+    assigns =
+      assign(assigns, capas: @capas, citables: @citables, puestas: Anadir.puestas(assigns))
 
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} seccion="mapa" full_width?={true}>
@@ -88,6 +90,7 @@ defmodule MapoWeb.MapaLive.Index do
         vista={@vista_ofrecida}
       />
 
+      <Anadir.cinta_anadir elegida={@elegida} cobertura={@cobertura} puestas={@puestas} />
       <section
         :for={id <- @orden}
         id={"cinta-#{id}"}
@@ -244,7 +247,7 @@ defmodule MapoWeb.MapaLive.Index do
 
       <.charola
         orden={@orden}
-        activas={activas(assigns)}
+        puestas={@puestas}
         elegida={@elegida}
         sesion={@sesion}
         capas={@capas}
@@ -400,17 +403,13 @@ defmodule MapoWeb.MapaLive.Index do
 
   @impl true
   def handle_event("elegir", %{"capa" => capa}, socket)
-      when is_map_key(@capas, capa) or capa == "marcas" do
+      when is_map_key(@capas, capa) or capa in ["marcas", "anadir"] do
     elegida = if socket.assigns.elegida == capa, do: nil, else: capa
-
-    {:noreply,
-     socket
-     |> assign(elegida: elegida)
-     |> cargar_catalogo_vivienda()
-     |> cargar_rubros()
-     |> modo_marcas()
-     |> sincronizar_url()}
+    {:noreply, abrir_cinta(socket, elegida)}
   end
+
+  def handle_event("anadir", %{"capa" => id}, socket) when is_binary(id),
+    do: {:noreply, Anadir.anadir(socket, id, &abrir_cinta/2)}
 
   # Marcas, sesiones y la descarga son de quien tiene cuenta.
   def handle_event(evento, _params, %{assigns: %{cuenta?: false}} = socket)
@@ -474,26 +473,16 @@ defmodule MapoWeb.MapaLive.Index do
 
   def handle_event("mover", %{"capa" => capa, "hacia" => hacia}, socket)
       when is_map_key(@capas, capa) and hacia in ["arriba", "abajo"] do
-    orden = socket.assigns.orden
-    i = Enum.find_index(orden, &(&1 == capa))
-    j = if hacia == "arriba", do: i - 1, else: i + 1
-
-    orden =
-      if j < 0 or j >= length(orden) do
-        orden
-      else
-        orden |> List.replace_at(i, Enum.at(orden, j)) |> List.replace_at(j, capa)
-      end
-
+    a = socket.assigns
+    orden = mover(a.orden, en_charola(a.orden, activas(a), a.elegida), capa, hacia)
     {:noreply, socket |> assign(orden: orden) |> actualizar_mesa()}
   end
 
-  # El arrastre de las pestañas manda la pila entera; solo se acepta si son
-  # las mismas capas en otro orden.
-  def handle_event("ordenar", %{"orden" => orden}, socket) when is_list(orden) do
-    if Enum.sort(orden) == Enum.sort(socket.assigns.orden),
-      do: {:noreply, socket |> assign(orden: orden) |> actualizar_mesa()},
-      else: {:noreply, socket}
+  def handle_event("ordenar", %{"orden" => nuevo}, socket) when is_list(nuevo) do
+    case reordenar(socket.assigns.orden, nuevo) do
+      nil -> {:noreply, socket}
+      orden -> {:noreply, socket |> assign(orden: orden) |> actualizar_mesa()}
+    end
   end
 
   def handle_event("ordenar", _params, socket), do: {:noreply, socket}
@@ -659,6 +648,15 @@ defmodule MapoWeb.MapaLive.Index do
   # conectar. Al leerla, cada valor pasa por su catálogo cerrado; uno que no
   # está se ignora sin error. "Tus datos" y las marcas son del equipo: la
   # sesión va en la barra de direcciones (ya iba), nunca en el enlace de la cita.
+  defp abrir_cinta(socket, elegida) do
+    socket
+    |> assign(elegida: elegida)
+    |> cargar_catalogo_vivienda()
+    |> cargar_rubros()
+    |> modo_marcas()
+    |> sincronizar_url()
+  end
+
   defp reconstruir(socket, params) do
     socket
     |> ubicar_de_url(params)

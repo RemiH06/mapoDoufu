@@ -96,3 +96,29 @@ enlace directo, menú de un peligro, menú de CLUES y el país sin zona) y
 Hubo un "Error" de consola sin texto, en una vista distinta en cada corrida (escritorio
 oscuro y luego claro), al pasar de una página a otra; no se pudo atribuir a `/datos`,
 `/riesgos` o `/mapa`, y no se vio nada roto en las capturas.
+
+## Sesión 49: la charola con "Añadir capa"
+
+Remi eligió la granularidad: un renglón por peligro y por servicio (37), no uno por acetato
+(12). La charola de `/mapa` ya no muestra los 12 acetatos: trae "Tus marcas", una pestaña por
+acetato puesto o con su cinta abierta, y "Añadir capa" al final (película punteada con un
+más). Esa pestaña abre una cinta con el catálogo de `MapoWeb.Catalogo` en sus cuatro grupos,
+cada capa con su ícono en la tinta de su enfoque, «en el plano» si ya está y «sin dato aquí» o
+«en parte» según la cobertura de la zona (`MapaLive.Anadir`).
+
+- Un acetato abre su cinta, como antes su pestaña; si se cierra sin ponerlo, sale de la
+  charola.
+- Un peligro se suma a los de Riesgos y un servicio cambia el de Servicios (pinta uno a la
+  vez); los dos se ponen de una vez y abren su cinta. Sin zona, la cinta queda con el peligro
+  marcado y avisa "Elige una zona primero". Sin cuenta cuentan contra el tope de consultas.
+- Arrastrar las pestañas manda solo las visibles: ocupan sus lugares en la pila y las demás
+  no se mueven. "Más arriba/abajo" cambia con la pestaña vecina visible.
+- Los estilos van en `assets/css/anadir.css`; `index.ex` y `mapa.css` no crecieron (prueba de
+  tamaño).
+
+Validado con `mix precommit` (680 pruebas: la charola vacía, abrir y cerrar desde "Añadir
+capa", el orden parcial, sumar un peligro, el peligro sin zona y el servicio) y
+`scripts/capturas/anadir49.js` en mapo-pruebas, seis vistas, sin errores ni scroll lateral:
+Guadalajara vacía, el catálogo, focos de calor y sequía sumados a Riesgos y el supermercado en
+Servicios. Los scripts de captura viejos que tocan la pestaña de un acetato sin poner ahora
+tienen que pasar por `#pestana-anadir` y `#anadir-<capa>`.

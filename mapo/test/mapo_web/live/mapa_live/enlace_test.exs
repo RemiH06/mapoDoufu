@@ -57,9 +57,11 @@ defmodule MapoWeb.MapaLive.EnlaceTest do
     test "un punto fuera de México o minutos de más no piden la isócrona", %{conn: conn} do
       stub_con_carga(fn _ -> raise "no debería llamarse" end)
       {:ok, lv, _html} = live(conn, "/mapa?alcance=40.7,-74.0,10")
-      assert has_element?(lv, ".pestana[aria-controls=cinta-isocrona]", "en la charola")
+      assert has_element?(lv, "#anadir-isocrona[aria-pressed=false]")
+      refute has_element?(lv, "#pestana-isocrona")
       {:ok, lv, _html} = live(conn, "/mapa?alcance=20.67,-103.35,9999")
-      assert has_element?(lv, ".pestana[aria-controls=cinta-isocrona]", "en la charola")
+      assert has_element?(lv, "#anadir-isocrona[aria-pressed=false]")
+      refute has_element?(lv, "#pestana-isocrona")
     end
 
     test "poner un acetato escribe la URL sin agregar historial", %{conn: conn} do

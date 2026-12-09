@@ -43,17 +43,28 @@ defmodule MapoWeb.MapaLive.IndexTest do
       }
     end
 
-    test "tocar una pestaña abre su cinta y tocarla otra vez la cierra", %{conn: conn} do
+    test "la charola trae solo lo puesto; Añadir capa abre la cinta y su pestaña la cierra", %{
+      conn: conn
+    } do
       stub_estados_y_municipio(fn _conn -> raise "no debería llamarse" end)
       {:ok, lv, html} = live(conn, ~p"/mapa")
 
       assert html =~ ~s(id="cinta-coropleta" class="cinta pegado" hidden)
+      assert pestanas(lv) == []
 
-      html = lv |> element(".pestana[aria-controls=cinta-coropleta]") |> render_click()
+      html = lv |> element("#pestana-anadir") |> render_click()
+      refute html =~ ~s(id="cinta-anadir" class="cinta pegado cinta-anadir" hidden)
+      assert has_element?(lv, "#anadir-grupo-peligros #anadir-peligro-fuego", "Focos de calor")
+      assert has_element?(lv, "#anadir-grupo-servicios #anadir-servicio-hospital_publico")
+
+      html = lv |> element("#anadir-coropleta") |> render_click()
       refute html =~ ~s(id="cinta-coropleta" class="cinta pegado" hidden)
+      assert pestanas(lv) == ["pestana-coropleta"]
 
+      # Sin ponerla, cerrar su cinta la saca de la charola.
       html = lv |> element(".pestana[aria-controls=cinta-coropleta]") |> render_click()
       assert html =~ ~s(id="cinta-coropleta" class="cinta pegado" hidden)
+      assert pestanas(lv) == []
     end
 
     test "la mesa es neutra y sin selector de piel", %{conn: conn} do
@@ -76,11 +87,19 @@ defmodule MapoWeb.MapaLive.IndexTest do
 
       render_hook(lv, "ordenar", %{"orden" => orden})
       assert_push_event(lv, "orden_capas", %{orden: ^orden})
-      assert ["pestana-coropleta" | _] = pestanas(lv)
 
       render_hook(lv, "ordenar", %{"orden" => ~w(coropleta propios inventada)})
+      render_hook(lv, "ordenar", %{"orden" => ~w(coropleta coropleta)})
       render_hook(lv, "ordenar", %{"orden" => "coropleta"})
-      assert ["pestana-coropleta", "pestana-propios" | _] = pestanas(lv)
+      refute_push_event(lv, "orden_capas", _)
+
+      # La charola manda solo sus pestañas: ocupan sus lugares y las demás no se mueven.
+      render_hook(lv, "ordenar", %{"orden" => ~w(coloreado coropleta)})
+
+      assert_push_event(lv, "orden_capas", %{
+        orden:
+          ~w(coloreado propios meta isocrona riesgos transporte voronoi servicios vivienda calle grados coropleta)
+      })
     end
 
     test "los botones de la cinta también mueven la pila", %{conn: conn} do
@@ -92,6 +111,13 @@ defmodule MapoWeb.MapaLive.IndexTest do
       lv
       |> form("#coropleta_capa_form", coropleta_capa: %{"indicador" => "pobtot"})
       |> render_submit()
+
+      # Sola en la charola no tiene con quién cambiar; con Municipios abierto, sí.
+      lv
+      |> element("button[phx-click=mover][phx-value-capa=coropleta][phx-value-hacia=abajo]")
+      |> render_click()
+
+      lv |> element("#anadir-coloreado") |> render_click()
 
       lv
       |> element("button[phx-click=mover][phx-value-capa=coropleta][phx-value-hacia=abajo]")

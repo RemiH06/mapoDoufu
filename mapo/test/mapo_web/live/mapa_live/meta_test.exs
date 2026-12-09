@@ -272,7 +272,7 @@ defmodule MapoWeb.MapaLive.MetaTest do
     lv |> element("#menu-rubros-mapa button[phx-value-que='rubro:farmacia']") |> render_click()
     assert has_element?(lv, "#voronoi_capa_form input[value=Farmacia]")
 
-    lv |> element("#pestana-meta") |> render_click()
+    lv |> element("#anadir-meta") |> render_click()
     lv |> form("#meta_form", meta: %{plantilla: "sucursal"}) |> render_change()
     lv |> element("#menu-rubros-mapa button[phx-value-que='sector:salud']") |> render_click()
     assert has_element?(lv, "#meta_form input[name='meta[giro]'][value=Salud]")

@@ -100,6 +100,15 @@ la pantalla era un dashboard genérico.
   encima") que abre la lista, y la cinta se vuelve un papel vertical con
   scroll propio; acostado, ese papel va a la mitad izquierda. Como tira de
   lado escondía capas sin avisar (sesión 16).
+- **"Añadir capa" (sesión 49, decisión de Remi):** la charola ya no trae los 12
+  acetatos; solo "Tus marcas", una pestaña por cada acetato puesto o con su
+  cinta abierta, y "Añadir capa", que abre en una cinta el catálogo de
+  `MapoWeb.Catalogo` con un renglón por capa (37: los acetatos, cada peligro y
+  evento de Riesgos y cada servicio, con su ícono), no uno por acetato. Un
+  acetato abre su cinta; un peligro se suma a Riesgos y un servicio cambia el de
+  Servicios, ya puestos si hay zona. Cerrar la cinta de un acetato sin ponerlo
+  lo saca de la charola. Arrastrar y "Más arriba/abajo" mueven entre las
+  pestañas visibles; las demás conservan su lugar en la pila.
 - **Membrete en celular:** un renglón con la marca y la sección actual;
   tocar la sección despliega las demás, el modo y la cuenta. La fila de
   la vista (estado y municipio) va debajo, a todo lo ancho. "Cuenta" es un

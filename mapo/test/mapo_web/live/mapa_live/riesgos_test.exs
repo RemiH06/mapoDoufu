@@ -94,5 +94,40 @@ defmodule MapoWeb.MapaLive.RiesgosTest do
       assert has_element?(lv, "#cinta-riesgos:not([hidden])")
       assert has_element?(lv, "#pestana-riesgos[aria-pressed=true]")
     end
+
+    test "Añadir capa suma el peligro a los que ya están y abre la cinta", %{conn: conn} do
+      stub_estados_y_municipio(fn conn ->
+        capas = for c <- String.split(conn.params["peligros"], ","), do: capa_riesgo(c, c, 1, 1)
+        Req.Test.json(conn, %{"capas" => capas})
+      end)
+
+      {:ok, lv, _html} = live(conn, "/mapa?zona=mun:14039&riesgos=fuego")
+      assert_push_event(lv, "capa_riesgos", %{capas: [%{"clave" => "fuego"}]})
+      assert has_element?(lv, "#anadir-peligro-fuego[aria-pressed=true]")
+
+      lv |> element("#anadir-peligro-sequia") |> render_click()
+
+      assert_push_event(lv, "capa_riesgos", %{
+        capas: [%{"clave" => "fuego"}, %{"clave" => "sequia"}]
+      })
+
+      assert has_element?(lv, "#cinta-riesgos:not([hidden])")
+      assert has_element?(lv, "#anadir-peligro-sequia[aria-pressed=true]")
+      assert_patch(lv) =~ "riesgos=fuego%2Csequia"
+
+      # Uno que ya está no vuelve a pedir nada; uno fuera del catálogo, tampoco.
+      lv |> element("#anadir-peligro-fuego") |> render_click()
+      render_click(lv, "anadir", %{"capa" => "peligro-inventado"})
+      refute_push_event(lv, "capa_riesgos", _)
+    end
+
+    test "sin zona, Añadir capa deja el peligro marcado en la cinta y lo dice", %{conn: conn} do
+      stub_estados_y_municipio(fn _conn -> raise "no debería llamarse" end)
+      {:ok, lv, _html} = live(conn, ~p"/mapa")
+
+      assert lv |> element("#anadir-peligro-sequia") |> render_click() =~ "Elige una zona primero"
+      assert has_element?(lv, "#cinta-riesgos:not([hidden])")
+      assert has_element?(lv, "#riesgos_capa_form input[value=sequia][checked]")
+    end
   end
 end

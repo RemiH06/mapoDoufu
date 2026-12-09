@@ -1,0 +1,94 @@
+/* "Añadir capa" en la charola de /mapa (MapaLive.Anadir): el botón al final de
+   las pestañas y la cinta con el catálogo. Al final de la pila, la raya del
+   arrastre va antes de este botón (mapa.css). */
+@layer components {
+  /* "Añadir capa": una película vacía con un más. */
+  .pelicula.mas {
+    display: grid;
+    place-items: center;
+    background: none;
+    border-style: dashed;
+    opacity: 1;
+  }
+  .pelicula.mas::before {
+    content: "+";
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+  }
+  .pestana-anadir {
+    border-style: dashed;
+  }
+  /* La cinta de "Añadir capa": el catálogo en grupos, un botón por capa. */
+  .anadir-nota {
+    padding: 10px 16px 0;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .anadir-nota a {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .anadir-grupo {
+    padding: 0 16px 12px;
+  }
+  .anadir-grupo h3 {
+    font-family: var(--cond);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text2);
+    margin: 10px 0 6px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .anadir-grupo ul {
+    display: grid;
+    gap: 2px;
+  }
+  .anadir-capa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 4px 8px;
+    text-align: left;
+    color: var(--text);
+    border: 1.5px solid transparent;
+    cursor: pointer;
+  }
+  .anadir-capa:hover {
+    border-color: var(--capa);
+  }
+  .anadir-capa[aria-pressed="true"] {
+    border-color: var(--capa);
+    background: color-mix(in srgb, var(--capa) 12%, var(--bg));
+  }
+  .anadir-capa.sin-dato b {
+    color: var(--text2);
+  }
+  .anadir-icono {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--capa);
+    color: var(--capa);
+  }
+  .anadir-icono .icono-tema {
+    width: 16px;
+    height: 16px;
+  }
+  .anadir-capa b {
+    font-weight: 600;
+    font-size: 14px;
+    flex: 1;
+  }
+  .anadir-capa em {
+    font-style: normal;
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+}

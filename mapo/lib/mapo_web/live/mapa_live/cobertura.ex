@@ -52,8 +52,20 @@ defmodule MapoWeb.MapaLive.Cobertura do
   def recibir(socket, _), do: socket
 
   @doc "`:todo`, `:parte`, `:nada` o `nil` (sin aviso) de un acetato."
-  def estado(cobertura, capa) do
-    case fuentes(cobertura, capa) do
+  def estado(cobertura, capa), do: estado_lista(fuentes(cobertura, capa), cobertura)
+
+  @doc "Lo mismo para una lista de fuentes del catálogo (una capa de \"Añadir capa\")."
+  def estado_de_fuentes(nil, _claves), do: nil
+
+  def estado_de_fuentes(cobertura, claves),
+    do:
+      estado_lista(
+        for(k <- claves, n = cobertura["fuentes"][k], is_integer(n), do: {k, n}),
+        cobertura
+      )
+
+  defp estado_lista(lista, cobertura) do
+    case lista do
       [] ->
         nil
 

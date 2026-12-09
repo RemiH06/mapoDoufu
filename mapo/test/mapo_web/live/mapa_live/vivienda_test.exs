@@ -136,7 +136,7 @@ defmodule MapoWeb.MapaLive.ViviendaTest do
           end
         end)
 
-      lv |> element(".pestana[aria-controls=cinta-vivienda]") |> render_click()
+      lv |> element("#anadir-vivienda") |> render_click()
       lv
     end
 
@@ -187,7 +187,7 @@ defmodule MapoWeb.MapaLive.ViviendaTest do
           end
         end)
 
-      lv |> element(".pestana[aria-controls=cinta-vivienda]") |> render_click()
+      lv |> element("#anadir-vivienda") |> render_click()
 
       lv
       |> form("#vivienda_capa_form", vivienda_capa: %{"indicador" => "eic_alqui"})
@@ -284,7 +284,7 @@ defmodule MapoWeb.MapaLive.ViviendaTest do
           ])
         )
 
-      lv |> element(".pestana[aria-controls=cinta-vivienda]") |> render_click()
+      lv |> element("#anadir-vivienda") |> render_click()
 
       html =
         lv
@@ -299,7 +299,7 @@ defmodule MapoWeb.MapaLive.ViviendaTest do
       assert html =~ "Precio estimado por rango"
 
       lv = montar_con_ubicacion(conn, precio.([]))
-      lv |> element(".pestana[aria-controls=cinta-vivienda]") |> render_click()
+      lv |> element("#anadir-vivienda") |> render_click()
 
       html =
         lv
@@ -329,7 +329,7 @@ defmodule MapoWeb.MapaLive.ViviendaTest do
           conn |> Plug.Conn.put_status(500) |> Req.Test.json(%{"detail" => "caído"})
         end)
 
-      html = lv |> element(".pestana[aria-controls=cinta-vivienda]") |> render_click()
+      html = lv |> element("#anadir-vivienda") |> render_click()
 
       assert html =~ "No se pudo leer la lista de indicadores"
     end
