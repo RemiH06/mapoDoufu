@@ -24,6 +24,54 @@ y de la tabla `datos_cobertura`.
   URL guarda la fuente y el lugar: `/datos?fuente=denue&lugar=14039` (`lugar` de dos cifras
   es un estado; de cinco, un municipio; sin él, el país).
 
+## Tres formas de leer el catálogo (sesión 48)
+
+La hoja tiene tres pestañas; el plano es el mismo en las tres. La URL guarda cuál
+(`ver=fuentes` o `ver=capas`; "El lugar" es la de omisión y no se escribe) y el tema
+elegido (`tema=Agua`); un valor fuera de catálogo se ignora.
+
+- **El lugar:** un papel plegable por tema, con su tinta e ícono, y cada fuente plegada en
+  un renglón con lo que tiene aquí. Al abrirla: quién la publica y cuándo se cargó, los
+  botones "Pintar el plano" y "Abrir en" cada vista que la lee (solo si tiene dato aquí), y
+  las capas de `/mapa` que la leen.
+- **Tabla de fuentes:** las 60 en una tabla (fuente, tema, nivel, lo de aquí, capas), con
+  cuántas no tienen capa en el mapa. Tocar el nombre pinta el plano; cada capa abre `/mapa`
+  ya en el lugar.
+- **Tabla de capas:** las 37 capas que hoy se pueden poner en `/mapa`, en cuatro grupos (los
+  12 acetatos, los 8 peligros y los 6 eventos de Riesgos, los 11 servicios), cada una con su
+  ícono y las fuentes que lee. Una fuente sin dato aquí sale en gris; solo en parte, con
+  borde punteado. Es el catálogo que mostrará "Añadir capa" en la charola.
+- **Filtro por tema:** un botón por tema (con su ícono) arriba de las tres; en celular van en
+  una tira que se desliza de lado. En la tabla de capas deja las que leen alguna fuente del
+  tema.
+
+En celular las tablas se vuelven tarjetas, con el nombre de cada columna encima del dato.
+
+## Colores e íconos
+
+No hay un color por fuente: 60 tintas no se distinguen. Cada **tema** lleva la tinta de un
+enfoque (`--f-*`, la misma de los acetatos, con sus variantes de daltonismo y alto
+contraste); son 13 temas y 7 tintas, así que algunos la comparten y los distingue el ícono,
+que va siempre junto al nombre. El texto nunca va sobre la tinta pura (el naranja de
+movilidad en claro da 3.4:1, suficiente para un ícono pero no para letra): va sobre la tinta
+mezclada con el papel.
+
+| Tema | Tinta | Ícono |
+|---|---|---|
+| Población y territorio | demografía | peatón (Temaki) |
+| Vivienda, Gobierno y finanzas | urbanismo | casa, palacio municipal (Maki) |
+| Economía y empleo, Suelo, campo y naturaleza | comercio | tienda (Maki), planta (Temaki) |
+| Calle a pie, Movilidad | movilidad | zapato, autobús (Maki) |
+| Clima y aire | consumo | manga de viento (Temaki) |
+| Agua, Riesgos | laboral | ondas (propio), peligro (Maki) |
+| Salud, Educación, Seguridad | seguridad | médico, escuela, policía (Maki) |
+
+Los peligros y servicios conservan sus íconos de `/riesgos` y `/accesibilidad`; los
+acetatos tomaron el de su tema o uno propio (auto para el alcance, bandera para la meta,
+maletín para tus datos, cuadro para los municipios). Todos son CC0 y viven en
+`MapoWeb.Iconos`. El catálogo de capas y la tinta de cada tema están en
+`MapoWeb.Catalogo` (`mapo/lib/mapo_web/catalogo.ex`).
+
 ## Qué dice cada renglón
 
 | Nivel de la fuente | En un municipio | En un estado | En el país |
@@ -117,4 +165,5 @@ cuenta `datos_cobertura`: se pone al día con `cli inventario` tras cada carga.
 Una entrada en `CATALOGO` con su SELECT y, si es nueva su tabla, nada más: el siguiente
 comando de carga la cuenta. Y su renglón en `Usos` (`usos.ex`), aunque sea vacío: sin él sale
 sin enlaces. `test_catalogo_coherente` pide tema y nivel válidos y `unidad`
-solo en las de registros.
+solo en las de registros. Un tema nuevo necesita su tinta e ícono en `MapoWeb.Catalogo`
+(sin ellos sale neutro), y una capa nueva de `/mapa`, su renglón ahí mismo.

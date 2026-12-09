@@ -1,0 +1,43 @@
+# Sesión 48: el catálogo en /datos, con tabla de fuentes y de capas
+
+Hecha el 2026-12-09. Qué se ve y cómo se lee, en `../producto/datos.md`, "Tres formas de leer
+el catálogo" y "Colores e íconos".
+
+## Por qué
+
+Es el primer paso de la charola con "Añadir capa": antes de decidir si el catálogo de capas va
+por acetato o por peligro y servicio, hacía falta verlo entero en la página. Y la hoja de
+`/datos` era una lista de 60 renglones con todo abierto, pesada de leer.
+
+## Lo que se hizo
+
+- **Tres pestañas en la hoja:** el lugar, la tabla de fuentes y la tabla de capas, con el filtro
+  por tema arriba. La URL guarda `ver` y `tema`.
+- **El lugar más ligero:** cada tema es un papel plegable con su tinta e ícono, y cada fuente
+  queda plegada en un renglón; al abrirla salen sus botones (pintar el plano, abrir en cada
+  vista) y sus capas.
+- **Catálogo de capas** (`MapoWeb.Catalogo`): 37 capas en cuatro grupos, con las fuentes del
+  catálogo que lee cada una. Las de los acetatos salen de `Usos`; las de cada peligro y
+  servicio, de una tabla propia.
+- **16 íconos nuevos** en `MapoWeb.Iconos` (Maki y Temaki, CC0), uno por tema y por acetato.
+- **CI:** compila los assets (`mix assets.setup`, `tailwind`, `esbuild`).
+
+## Bug: el despliegue de la 47 falló por el JS, no por Pixilate
+
+`luz_3d.js` declaraba `suelo` dos veces (la malla del suelo y, desde `c2464da`, la función que
+atenúa su sombra). esbuild no arma `app.js` con eso, así que la imagen de producción no podía
+construirse; la CI no lo vio porque `mix test` no compila los assets. Se notó al levantar las
+pruebas de esta sesión (`/assets/js/app.js` daba 404). La función se llama ahora
+`opacarSuelo` (`7893bdd`) y la CI ya compila el JS. La nota de la 47 que culpaba a Pixilate
+apartado era una suposición: el log del CD no quedó a la mano.
+
+## Validación
+
+- `mix precommit` con 677 pruebas; tres nuevas en `inventario_live_test.exs` (tabla de
+  fuentes, tabla de capas y filtro por tema).
+- Capturas en mapo-pruebas (`scripts/capturas/datos48.js`) en escritorio, celular y celular
+  acostado, claro y oscuro: Guadalajara con una fuente abierta, Jalisco filtrado por Agua, la
+  tabla de fuentes de Jalisco y la de capas de Guadalajara. Sin errores de consola ni scroll
+  lateral. De ahí salieron tres arreglos: el nombre largo que se metía bajo el triángulo,
+  "Abrir en el mapa" partido en tres renglones y los 13 temas ocupando media pantalla en
+  celular (ahora una tira que se desliza).

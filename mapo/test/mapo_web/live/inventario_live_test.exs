@@ -127,13 +127,18 @@ defmodule MapoWeb.InventarioLiveTest do
 
     assert html =~ "Datos de México"
     assert has_element?(view, "#fuente-censo_ageb .inv-estado", "En 32 de 32 estados")
-    assert has_element?(view, "#fuente-clues.falta .inv-estado", "No cargada")
+    assert has_element?(view, "#fuente-clues .inv-falta .inv-estado", "No cargada")
     assert has_element?(view, "#fuente-morbilidad .inv-estado", "En 31 de 32 estados")
     # Las opciones del selector van por tema.
     assert has_element?(view, ~s|#fuente optgroup[label="Salud"] option[value="clues"]|)
     # En el país, los enlaces a las vistas van sin zona.
-    assert has_element?(view, ~s|#fuente-censo_ageb .inv-usos a[href="/perfil"]|, "Perfil")
-    assert has_element?(view, ~s|#fuente-censo_ageb .inv-usos a[href="/mapa?ver=coropleta"]|)
+    assert has_element?(
+             view,
+             ~s|#fuente-censo_ageb .inv-acciones a[href="/perfil"]|,
+             "Abrir en Perfil"
+           )
+
+    assert has_element?(view, ~s|#fuente-censo_ageb .inv-acciones a[href="/mapa?ver=coropleta"]|)
   end
 
   test "un municipio: parte de sus AGEB, lo del estado y lo que falta aquí", %{conn: conn} do
@@ -164,18 +169,18 @@ defmodule MapoWeb.InventarioLiveTest do
     # Dónde se usa: abre la vista ya en el municipio; sin dato aquí, sin enlaces.
     assert has_element?(
              view,
-             ~s|#fuente-censo_ageb .inv-usos a[href="/perfil?zona=mun%3A14039"]|,
-             "Perfil"
+             ~s|#fuente-censo_ageb .inv-acciones a[href="/perfil?zona=mun%3A14039"]|,
+             "Abrir en Perfil"
            )
 
     assert has_element?(
              view,
-             ~s|#fuente-censo_ageb .inv-usos a[href="/mapa?ver=coropleta&zona=mun%3A14039"]|
+             ~s|#fuente-censo_ageb .inv-acciones a[href="/mapa?ver=coropleta&zona=mun%3A14039"]|
            )
 
-    assert has_element?(view, "#fuente-morbilidad .inv-usos a", "Perfil")
-    refute has_element?(view, "#fuente-clues .inv-usos")
-    refute has_element?(view, "#fuente-codigos_postales .inv-usos")
+    assert has_element?(view, "#fuente-morbilidad .inv-acciones a", "Abrir en Perfil")
+    refute has_element?(view, "#fuente-clues .inv-acciones a")
+    refute has_element?(view, "#fuente-codigos_postales .inv-acciones a")
   end
 
   test "elegir otra fuente y tocar un lugar cambian la URL", %{conn: conn} do
@@ -195,5 +200,67 @@ defmodule MapoWeb.InventarioLiveTest do
 
     assert has_element?(view, ~s|#fuente-censo_ageb button[aria-pressed="true"]|)
     assert has_element?(view, "#t-hoja", "Datos de México")
+  end
+
+  test "la tabla de fuentes: cada fuente con su tema, lo de aquí y sus capas", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/datos?#{[ver: "fuentes", lugar: "14039"]}")
+    render_async(view)
+
+    assert has_element?(view, ~s|.inv-vistas a[aria-current="page"]|, "Tabla de fuentes")
+    assert has_element?(view, "#fila-censo_ageb .inv-pastilla", "431 de 434 AGEB urbanas")
+    assert has_element?(view, "#fila-censo_ageb .inv-tema-chico", "Población y territorio")
+    # Las capas que la leen, ya en el municipio.
+    assert has_element?(
+             view,
+             ~s|#fila-censo_ageb a[href="/mapa?ver=coropleta&zona=mun%3A14039"]|,
+             "Censo por AGEB"
+           )
+
+    assert has_element?(view, "#fila-morbilidad", "Sin capa")
+    assert has_element?(view, ".inv-resumen", "4 fuentes")
+    refute has_element?(view, "#ficha")
+  end
+
+  test "la tabla de capas: por grupo, con sus fuentes y lo que falta aquí", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/datos?#{[ver: "capas", lugar: "14039"]}")
+    render_async(view)
+
+    assert has_element?(view, "#grupo-acetatos .inv-grupo", "Acetatos de /mapa")
+
+    assert has_element?(
+             view,
+             "#grupo-servicios #capa-servicio-hospital_publico",
+             "Hospital público"
+           )
+
+    # CLUES no tiene dato en el municipio: su botón sale en gris.
+    assert has_element?(
+             view,
+             "#capa-servicio-hospital_publico .inv-fuente-chica.inv-falta",
+             "Establecimientos de salud (CLUES)"
+           )
+
+    assert has_element?(view, "#capa-isocrona", "OSRM, calculada al momento")
+
+    view |> element("#capa-coropleta .inv-fuente-chica") |> render_click()
+    assert_patch(view, ~p"/datos?#{[fuente: "censo_ageb", lugar: "14039", ver: "capas"]}")
+  end
+
+  test "el filtro por tema deja solo ese tema y va en la URL", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/datos")
+    render_async(view)
+
+    view |> element(".inv-tema-boton", "Salud") |> render_click()
+    assert_patch(view, ~p"/datos?#{[fuente: "censo_ageb", tema: "Salud"]}")
+
+    assert has_element?(view, "#tema-salud")
+    refute has_element?(view, "#tema-poblacion-y-territorio")
+    assert has_element?(view, ~s|.inv-tema-boton[aria-current="true"]|, "Salud")
+
+    # Un tema que no existe se ignora.
+    {:ok, view, _html} = live(conn, ~p"/datos?#{[tema: "Nada"]}")
+    render_async(view)
+    assert has_element?(view, "#tema-salud")
+    assert has_element?(view, "#tema-poblacion-y-territorio")
   end
 end

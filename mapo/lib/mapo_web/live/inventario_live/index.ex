@@ -10,9 +10,14 @@ defmodule MapoWeb.InventarioLive.Index do
   use MapoWeb, :live_view
 
   alias Mapo.MapoCore
+  import MapoWeb.Iconos, only: [icono: 1]
+
+  alias MapoWeb.Catalogo
   alias MapoWeb.InventarioLive.Ficha
 
   @fuente_inicial "censo_ageb"
+  @vistas [{"lugar", "El lugar"}, {"fuentes", "Tabla de fuentes"}, {"capas", "Tabla de capas"}]
+  @vistas_validas Enum.map(@vistas, &elem(&1, 0))
 
   @impl true
   def render(assigns) do
@@ -32,7 +37,7 @@ defmodule MapoWeb.InventarioLive.Index do
 
       <section
         id="hoja"
-        class={["hoja pegado riesgos inventario", @plegada && "plegada"]}
+        class={["hoja pegado riesgos inventario", @ver != "lugar" && "ancha", @plegada && "plegada"]}
         data-piel="urbanismo"
         aria-labelledby="t-hoja"
       >
@@ -50,43 +55,103 @@ defmodule MapoWeb.InventarioLive.Index do
 
         <div class="riesgos-cuerpo">
           <nav id="migas" class="inv-migas" aria-label="Dónde estás">
-            <.link :if={@cve_ent} patch={ruta(@fuente, nil)}>México</.link>
+            <.link :if={@cve_ent} patch={ruta(@aqui, lugar: nil)}>México</.link>
             <span :if={!@cve_ent}>México</span>
             <%= if @ficha && @cve_ent do %>
               ›
-              <.link :if={@cve_mun} patch={ruta(@fuente, @cve_ent)}>{@ficha["lugar"]["estado"]}</.link>
+              <.link :if={@cve_mun} patch={ruta(@aqui, lugar: @cve_ent)}>{@ficha["lugar"]["estado"]}</.link>
               <span :if={!@cve_mun}>{@ficha["lugar"]["nombre"]}</span>
             <% end %>
             <span :if={@ficha && @cve_mun}>› {@ficha["lugar"]["nombre"]}</span>
           </nav>
 
+          <nav class="inv-vistas" aria-label="Cómo ver el catálogo">
+            <.link
+              :for={{v, texto} <- @vistas}
+              patch={ruta(@aqui, ver: v)}
+              aria-current={if @ver == v, do: "page"}
+            >
+              {texto}
+            </.link>
+          </nav>
+
+          <div
+            :if={@catalogo}
+            class="inv-pintando"
+            style={"--tinta: var(--f-#{Catalogo.tema(@catalogo.por_clave[@fuente]["tema"]).enfoque})"}
+          >
+            <span class="inv-chip" aria-hidden="true">
+              <.icono nombre={Catalogo.tema(@catalogo.por_clave[@fuente]["tema"]).icono} />
+            </span>
+            <.form for={%{}} id="pintar_form" phx-change="pintar">
+              <.input
+                type="select"
+                name="fuente"
+                id="fuente"
+                label="El plano pinta"
+                value={@fuente}
+                options={opciones(@catalogo)}
+              />
+            </.form>
+          </div>
           <p class="pista">
-            Cada fuente por separado: el plano pinta una a la vez. Toca un estado y luego un municipio para ver su lista.
+            Una fuente a la vez. Toca un estado y luego un municipio para ver qué hay ahí.
           </p>
 
-          <.form :if={@catalogo} for={%{}} id="pintar_form" phx-change="pintar">
-            <.input
-              type="select"
-              name="fuente"
-              id="fuente"
-              label="Pintar el plano por"
-              value={@fuente}
-              options={opciones(@catalogo)}
-            />
-          </.form>
+          <div :if={@catalogo} class="inv-temas" role="group" aria-label="Filtrar por tema">
+            <.link
+              patch={ruta(@aqui, tema: nil)}
+              class="inv-tema-boton"
+              aria-current={if !@tema, do: "true"}
+            >
+              Todos
+            </.link>
+            <.link
+              :for={t <- @catalogo.temas}
+              patch={ruta(@aqui, tema: t)}
+              class="inv-tema-boton"
+              style={"--tinta: var(--f-#{Catalogo.tema(t).enfoque})"}
+              aria-current={if @tema == t, do: "true"}
+            >
+              <.icono nombre={Catalogo.tema(t).icono} /> {t}
+            </.link>
+          </div>
 
           <p :if={@error} class="aviso" role="alert">{@error}</p>
           <p :if={!@ficha && !@error} class="secundario" role="status">Consultando...</p>
 
-          <Ficha.lista
-            :if={@ficha && @catalogo}
-            ficha={@ficha}
-            catalogo={@catalogo}
-            fuente={@fuente}
-            nivel={nivel(@cve_ent, @cve_mun)}
-            cve_ent={@cve_ent}
-            cve_mun={@cve_mun}
-          />
+          <%= if @ficha && @catalogo do %>
+            <Ficha.lista
+              :if={@ver == "lugar"}
+              ficha={@ficha}
+              catalogo={@catalogo}
+              capas={@capas}
+              fuente={@fuente}
+              tema={@tema}
+              nivel={nivel(@cve_ent, @cve_mun)}
+              cve_ent={@cve_ent}
+              cve_mun={@cve_mun}
+            />
+            <Ficha.tabla_fuentes
+              :if={@ver == "fuentes"}
+              ficha={@ficha}
+              catalogo={@catalogo}
+              capas={@capas}
+              fuente={@fuente}
+              tema={@tema}
+              nivel={nivel(@cve_ent, @cve_mun)}
+              zona={zona(@cve_ent, @cve_mun)}
+            />
+            <Ficha.tabla_capas
+              :if={@ver == "capas"}
+              ficha={@ficha}
+              catalogo={@catalogo}
+              capas={@capas}
+              fuente={@fuente}
+              tema={@tema}
+              zona={zona(@cve_ent, @cve_mun)}
+            />
+          <% end %>
         </div>
       </section>
     </Layouts.app>
@@ -105,7 +170,12 @@ defmodule MapoWeb.InventarioLive.Index do
         ficha: nil,
         dibujado: :ninguno,
         error: nil,
-        plegada: false
+        plegada: false,
+        ver: "lugar",
+        tema: nil,
+        vistas: @vistas,
+        capas: Catalogo.capas(),
+        aqui: %{fuente: @fuente_inicial, cve_ent: nil, cve_mun: nil, ver: "lugar", tema: nil}
       )
 
     if connected?(socket) do
@@ -126,7 +196,11 @@ defmodule MapoWeb.InventarioLive.Index do
   def handle_params(params, _uri, %{assigns: a} = socket) do
     {cve_ent, cve_mun} = lugar(params["lugar"])
     fuente = if valida?(a.catalogo, params["fuente"]), do: params["fuente"], else: @fuente_inicial
-    socket = assign(socket, fuente: fuente, cve_ent: cve_ent, cve_mun: cve_mun)
+    ver = if params["ver"] in @vistas_validas, do: params["ver"], else: "lugar"
+    tema = if a.catalogo && params["tema"] in a.catalogo.temas, do: params["tema"]
+
+    aqui = %{fuente: fuente, cve_ent: cve_ent, cve_mun: cve_mun, ver: ver, tema: tema}
+    socket = assign(socket, Map.put(aqui, :aqui, aqui))
 
     socket =
       if connected?(socket) and a.catalogo do
@@ -180,7 +254,7 @@ defmodule MapoWeb.InventarioLive.Index do
     do: {:noreply, assign(socket, ficha: ficha)}
 
   def handle_async(:ficha, {:ok, {:error, {:status, 404, _}}}, socket),
-    do: {:noreply, push_patch(socket, to: ruta(socket.assigns.fuente, nil))}
+    do: {:noreply, push_patch(socket, to: ruta(socket.assigns, lugar: nil))}
 
   def handle_async(:ficha, _fallo, socket),
     do:
@@ -213,14 +287,10 @@ defmodule MapoWeb.InventarioLive.Index do
 
   @impl true
   def handle_event("pintar", %{"fuente" => fuente}, socket),
-    do:
-      {:noreply,
-       push_patch(socket,
-         to: ruta(fuente, seleccion(socket.assigns.cve_ent, socket.assigns.cve_mun))
-       )}
+    do: {:noreply, push_patch(socket, to: ruta(socket.assigns, fuente: fuente))}
 
   def handle_event("elegir", %{"clave" => clave}, socket) when is_binary(clave),
-    do: {:noreply, push_patch(socket, to: ruta(socket.assigns.fuente, clave))}
+    do: {:noreply, push_patch(socket, to: ruta(socket.assigns, lugar: clave))}
 
   def handle_event("plegar", _params, socket),
     do: {:noreply, assign(socket, plegada: !socket.assigns.plegada)}
@@ -229,8 +299,27 @@ defmodule MapoWeb.InventarioLive.Index do
   defp seleccion(ent, nil), do: ent
   defp seleccion(ent, mun), do: ent <> mun
 
-  defp ruta(fuente, nil), do: ~p"/datos?#{[fuente: fuente]}"
-  defp ruta(fuente, lugar), do: ~p"/datos?#{[fuente: fuente, lugar: lugar]}"
+  # La URL de /datos con lo que se ve ahora, cambiando `cambios`. La vista "El
+  # lugar" y "todos los temas" son las de omisión y no se escriben.
+  defp ruta(a, cambios) do
+    actual = [
+      fuente: a.fuente,
+      lugar: seleccion(a.cve_ent, a.cve_mun),
+      ver: a.ver,
+      tema: a.tema
+    ]
+
+    params =
+      actual
+      |> Keyword.merge(cambios)
+      |> Enum.reject(fn {k, v} -> is_nil(v) or (k == :ver and v == "lugar") end)
+
+    ~p"/datos?#{params}"
+  end
+
+  defp zona(nil, _), do: nil
+  defp zona(ent, nil), do: "ent:#{ent}"
+  defp zona(ent, mun), do: "mun:#{ent}#{mun}"
 
   defp nivel(nil, _), do: :pais
   defp nivel(_, nil), do: :estado
