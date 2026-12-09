@@ -48,7 +48,13 @@ defmodule MapoWeb.MapaLive.CalleTest do
         })
 
       {"/caminabilidad", sombra}
-      when sombra in ["sombra_dic_09", "sombra_total_dic_09", "sombra_total_jun_12"] ->
+      when sombra in [
+             "sombra_dic_09",
+             "sombra_total_dic_09",
+             "sombra_total_jun_12",
+             "sombra_total_dic_12",
+             "sombra_total_jun_15"
+           ] ->
         Req.Test.json(conn, %{
           "type" => "FeatureCollection",
           "features" =>
@@ -159,8 +165,8 @@ defmodule MapoWeb.MapaLive.CalleTest do
        %{conn: conn} do
     lv = montar_con_municipio(conn, &mapo_core/1)
 
-    # En "Qué" la sombra es una sola opción: al elegirla aparecen de qué (todo junto de
-    # entrada) y la hora (diciembre a las 9 h de entrada).
+    # En "Qué" la sombra es una sola opción: al elegirla aparece de qué (todo junto de
+    # entrada); la hora (diciembre a las 9 h de entrada) no tiene selector: la da la barra.
     refute has_element?(lv, ~s|#calle_capa_form option[value="sombra_dic_09"]|)
 
     html =
@@ -172,9 +178,10 @@ defmodule MapoWeb.MapaLive.CalleTest do
 
     assert has_element?(
              lv,
-             ~s|#calle_capa_form select[name="calle_capa[hora]"] option[value="dic_09"][selected]|,
-             "Diciembre, 9 h"
+             ~s|#calle_capa_form input[type="hidden"][name="calle_capa[hora]"][value="dic_09"]|
            )
+
+    refute has_element?(lv, ~s|#calle_capa_form select[name="calle_capa[hora]"]|)
 
     lv
     |> form("#calle_capa_form", calle_capa: %{indicador: "sombra", de: "total", hora: "dic_09"})
@@ -205,6 +212,16 @@ defmodule MapoWeb.MapaLive.CalleTest do
              lv,
              ~s|#calle_capa_form select[name="calle_capa[indicador]"] option[value="sombra"][selected]|
            )
+
+    # Sin 3D, la temporada y la barra de la sombra puesta, solo en sus tres horas.
+    assert has_element?(lv, ~s|#calle_sol_form[data-marcas][data-mes="dic"][data-minuto="540"]|)
+    refute has_element?(lv, "#calle_sol_form [data-recorrer]")
+
+    lv |> form("#calle_sol_form", %{"mes" => "jun", "minuto" => "900"}) |> render_change()
+    assert_push_event(lv, "capa_calle", %{titulo: "Sombra de todo en la banqueta, junio, 15 h"})
+    ruta = assert_patch(lv)
+    assert ruta =~ "calle=sombra_total_jun_15"
+    refute ruta =~ "sol="
   end
 
   test "el alumbrado de la calle va en clases con nombre y cita al Marco",
@@ -336,12 +353,22 @@ defmodule MapoWeb.MapaLive.CalleTest do
       titulo: "Sombra de todo en la banqueta, junio, 12 h",
       encuadrar: false
     })
+
     assert_patch(lv) =~ "calle=sombra_total_jun_12"
 
     # Entre marcas, el acetato se queda en su hora y la leyenda lo dice.
     html = lv |> form("#calle_sol_form", %{"mes" => "jun", "minuto" => "750"}) |> render_change()
     assert_patch(lv) =~ "calle=sombra_total_jun_12&edificios=1&sol=jun_1230"
     assert html =~ "A esta hora no hay indicador: el acetato sigue en junio, 12 h."
+
+    # Entre marcas, cambiar de temporada cambia el mes de la sombra y deja su hora.
+    lv |> form("#calle_sol_form", %{"mes" => "dic", "minuto" => "750"}) |> render_change()
+
+    assert_push_event(lv, "capa_calle", %{
+      titulo: "Sombra de todo en la banqueta, diciembre, 12 h"
+    })
+
+    assert_patch(lv) =~ "calle=sombra_total_dic_12&edificios=1&sol=dic_1230"
   end
 
   test "el viento de ERA5 va con la hora, al enlace y a la cita", %{conn: conn} do

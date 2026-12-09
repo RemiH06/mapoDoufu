@@ -18,7 +18,7 @@ version=$(grep -o '"playwright": "[0-9.]*"' package.json | grep -o '[0-9][0-9.]*
 # localhost (WebAuthn no acepta una IP).
 docker run --rm --init --ipc=host --network container:mapo-pruebas-mapo-1 \
   --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -e MAPO_URL="${MAPO_URL:-http://127.0.0.1:4000}" -e MAPO_CORE_URL -e MAPO_CORREO -e MAPO_CLAVE -e MAPO_CORREO2 -e MAPO_CLAVE2 -e SESION -e TAM -e MODO -e NAVEGAR_MS -e CIUDADES -e HORAS \
+  -e MAPO_URL="${MAPO_URL:-http://127.0.0.1:4000}" -e MAPO_CORE_URL -e MAPO_CORREO -e MAPO_CLAVE -e MAPO_CORREO2 -e MAPO_CLAVE2 -e SESION -e TAM -e MODO -e NAVEGAR_MS -e CIUDADES -e HORAS -e ESPERA \
   -v "$PWD":/capturas -w /capturas \
   "mcr.microsoft.com/playwright:v$version-noble" \
   sh -c '[ -d node_modules ] || npm ci --no-audit --no-fund; node "$@"' capturas "$@"

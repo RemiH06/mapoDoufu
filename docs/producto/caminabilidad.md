@@ -510,9 +510,11 @@ casi encima, la única sombra es la de las copas. En la ZMG el relieve casi no c
 máximo, una manzana a la sombra del cerro a las 9 h de diciembre).
 
 En `/mapa`, el acetato "Calle a pie" tiene una sola opción "Sombra en la banqueta" en "Qué"
-(desde la sesión 47; antes eran las seis horas); al elegirla aparecen "Sombra de" (todo junto,
-solo edificios, solo árboles, solo relieve) y "Hora" (las seis, diciembre a las 9 h de
-entrada). Suma "Banqueta bajo copa de árboles".
+(desde la sesión 47; antes eran las seis horas); al elegirla aparece "Sombra de" (todo junto,
+solo edificios, solo árboles, solo relieve). Desde la sesión 48 no hay selector de hora: con la
+sombra puesta salen la temporada y la barra del día (las del 3D), que sin 3D solo se detienen en
+9, 12 y 15 h y sin "Recorrer el día"; de entrada, diciembre a las 9 h (con el 3D prendido, la
+temporada de la barra). Suma "Banqueta bajo copa de árboles".
 Desde la sesión 44 la copa va en cinco clases con nombre y cortes fijos, iguales en todas las
 ciudades: sin copa, menos de 10 m de cada 100 de banqueta, de 10 a 25, de 25 a 50 y más de la
 mitad (antes eran cuantiles sin unidad).
@@ -625,7 +627,8 @@ al prender el 3D):
 
 - **Hora (sesión 47):** un interruptor de temporada, verano (sol, 21 de junio) o invierno
   (copo de nieve, 21 de diciembre), y una barra del día en pasos de 5 minutos que va de la
-  salida a la puesta del sol en el centro del plano; solo salen en 3D. La salida y la puesta
+  salida a la puesta del sol en el centro del plano; salen en 3D o con la sombra puesta (sin 3D,
+  solo en las 9, 12 y 15 h). La salida y la puesta
   salen de las mismas fórmulas del sol (`diaSolar` de `sol.js`: el borde de arriba del sol
   cruza el horizonte, con la refracción), con la zona horaria del lugar; en Guadalajara, de
   6:14 a 19:36 h en verano y de 7:26 a 18:18 h en invierno, como las tablas publicadas. Si al
@@ -642,7 +645,8 @@ al prender el 3D):
   puesta en el acetato, arranca en su hora, y llegar a otra de las seis cambia también esa
   sombra, con su "de qué" (todo junto, solo edificios, árboles o relieve): la cifra que cuenta
   queda debajo de la dibujada. Ese cambio de hora no reencuadra el plano (se queda en el zoom
-  del 3D). Entre marcas, el acetato se queda en su hora y la leyenda dice en cuál.
+  del 3D). Entre marcas, el acetato se queda en su hora y la leyenda dice en cuál; cambiar de
+  temporada sí le cambia el mes (de junio a las 12 h a diciembre a las 12 h).
 - **El sol**, con las fórmulas de la NOAA y su refracción, en el centro del plano. La zona
   horaria es la de `edificios.py` (Tijuana y Juárez con horario de verano de marzo a
   noviembre, Sonora sin él, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de

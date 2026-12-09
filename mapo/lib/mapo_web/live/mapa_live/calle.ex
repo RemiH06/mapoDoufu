@@ -63,7 +63,9 @@ defmodule MapoWeb.MapaLive.Calle do
   @nombre_de %{"total" => "de todo", "arboles" => "de los árboles", "relieve" => "del relieve"}
   # En "Qué" la sombra es una sola opción; su hora (una de las seis calculadas) va aparte.
   @horas_sombra for {"sombra_" <> hora, nombre, _, _} <- @indicadores,
-                    do: {String.replace(nombre, "Sombra en la banqueta, ", "") |> String.capitalize(), hora}
+                    do:
+                      {String.replace(nombre, "Sombra en la banqueta, ", "")
+                       |> String.capitalize(), hora}
   @sombras (for {_, de} <- @de_que,
                 de != "edificios",
                 {"sombra_" <> hora, nombre, u, t} <- @indicadores do
@@ -191,7 +193,6 @@ defmodule MapoWeb.MapaLive.Calle do
       assign(assigns,
         opciones: opciones,
         de_que: @de_que,
-        horas_sombra: @horas_sombra,
         sombra?: String.starts_with?(assigns.form[:indicador].value || "", "sombra")
       )
 
@@ -218,14 +219,8 @@ defmodule MapoWeb.MapaLive.Calle do
         options={@de_que}
         class="cinta-control"
       />
-      <.input
-        :if={@sombra?}
-        field={@form[:hora]}
-        type="select"
-        label="Hora"
-        options={@horas_sombra}
-        class="cinta-control"
-      />
+      <%!-- La hora de la sombra la elige la barra de la temporada (Edificios3d.cinta_3d). --%>
+      <input :if={@sombra?} type="hidden" name={@form[:hora].name} value={@form[:hora].value} />
       <div class="cinta-botones">
         <.button phx-disable-with="Poniendo..." class="boton primario">
           {if @puesto, do: "Actualizar", else: "Poner"}
@@ -268,12 +263,16 @@ defmodule MapoWeb.MapaLive.Calle do
   defp personas(nil), do: ""
   defp personas(p), do: ", #{cifra(p)} personas"
 
-  def evento("mostrar_calle", %{"calle_capa" => %{"indicador" => i} = p}, socket),
-    do: {:noreply, socket |> poner_calle(clave(con_hora(i, p["hora"]), p["de"])) |> sincronizar_url()}
+  def evento("mostrar_calle", %{"calle_capa" => %{"indicador" => i} = p}, socket) do
+    hora = Edificios3d.hora_para_sombra(socket.assigns, p["hora"])
+    {:noreply, socket |> poner_calle(clave(con_hora(i, hora), p["de"])) |> sincronizar_url()}
+  end
 
   # Al elegir la sombra, la hora de entrada es diciembre a las 9 h, la de más sombra.
   def evento("cambiar_calle", %{"calle_capa" => p}, socket),
-    do: {:noreply, assign(socket, calle_form: to_form(Map.put_new(p, "hora", "dic_09"), as: "calle_capa"))}
+    do:
+      {:noreply,
+       assign(socket, calle_form: to_form(Map.put_new(p, "hora", "dic_09"), as: "calle_capa"))}
 
   def evento("quitar_calle", _params, socket) do
     {:noreply,

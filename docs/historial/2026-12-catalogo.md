@@ -50,6 +50,19 @@ manda `encuadrar: false` (`Calle.poner_calle/3`) y el plano se queda donde está
 
 `/datos` pide cuenta y en producción no hay una de capturas: se revisó en mapo-pruebas.
 
+## Sombra sin selector de hora (pedido de Remi)
+
+El "Qué" ya no tiene "Hora": con la sombra puesta, la temporada y la barra del 3D salen aunque
+el 3D esté apagado, y entonces la barra solo se detiene en 9, 12 y 15 h (las horas con
+indicador) y no lleva "Recorrer el día". Cambiar de temporada entre marcas cambia el mes de la
+sombra y deja su hora (antes se quedaba en la otra temporada). Al poner la sombra con el 3D
+prendido, toma la hora de la barra si es una de las seis, o las 9 h de su temporada. Validado
+con `scripts/capturas/sombra48.js` en mapo-pruebas (seis vistas): sin selector, barra de 540 a
+900 en pasos de 180 sin 3D y de 375 a 1175 con 3D, `jun_15` al llevarla a las 15 h, `dic_15`
+al cambiar a invierno a las 12:30, y el plano en el zoom 15. En la primera corrida, dos
+vistas quedaron en las 9 h tras mover la barra justo después de cambiar de temporada; no se
+repitió en frío con 3 ni con 10 s de espera.
+
 ## Validación
 
 - `mix precommit` con 677 pruebas; tres nuevas en `inventario_live_test.exs` (tabla de

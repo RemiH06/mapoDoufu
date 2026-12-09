@@ -47,7 +47,10 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   attr :indicador, :string, default: nil
 
   def cinta_3d(assigns) do
-    {mes, minuto} = partir(assigns.sol)
+    hora_sombra = hora_de(assigns.indicador)
+    # Sin 3D, la barra es la de la sombra puesta: su temporada y su hora.
+    {mes, minuto} =
+      partir(if(assigns.edificios, do: assigns.sol, else: hora_sombra || assigns.sol))
 
     assigns =
       assign(assigns,
@@ -57,6 +60,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
         nombre_mes: nombre_mes(mes),
         ahora: assigns.clima && assigns.clima["horas"][clave_clima(mes, minuto)],
         sombra_fija: sombra_fija(assigns.indicador, assigns.sol),
+        sombra?: hora_sombra != nil,
         acelerado: @acelerado
       )
 
@@ -74,7 +78,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       Desde el zoom 14, en las trece metrópolis. Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
-    <.hora_3d :if={@edificios} mes={@mes} minuto={@minuto} />
+    <.hora_3d :if={@edificios or @sombra?} mes={@mes} minuto={@minuto} solo_marcas={!@edificios} />
     <p :if={@edificios} class="cinta-texto">
       <%!-- edificios_3d.js lo reescribe al arrastrar la barra o recorrer el día. --%>
       <strong id="calle_clima_ahora">{clima_ahora(@ahora)}</strong>
@@ -126,6 +130,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
 
   attr :mes, :string, required: true
   attr :minuto, :integer, required: true
+  attr :solo_marcas, :boolean, default: false, doc: "sin 3D: solo las 9, 12 y 15 h de la sombra"
 
   # La temporada y la barra del día. La barra la maneja hora_3d.js (phx-update="ignore": su
   # mínimo y su máximo salen del sol en el centro del plano); el servidor le pasa la hora en
@@ -148,6 +153,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       phx-hook="Hora3d"
       data-mes={@mes}
       data-minuto={@minuto}
+      data-marcas={@solo_marcas}
       class="cinta-campos hora-3d"
     >
       <fieldset class="hora-3d-temporada">
@@ -178,7 +184,13 @@ defmodule MapoWeb.MapaLive.Edificios3d do
         </datalist>
         <p class="hora-3d-dia" data-dia></p>
       </div>
-      <button type="button" class="boton hora-3d-recorrer" data-recorrer aria-pressed="false">
+      <button
+        :if={!@solo_marcas}
+        type="button"
+        class="boton hora-3d-recorrer"
+        data-recorrer
+        aria-pressed="false"
+      >
         Recorrer el día
       </button>
     </.form>
@@ -296,7 +308,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       nil ->
         {:noreply, socket}
 
-      hora when hora == socket.assigns.calle_sol ->
+      hora when hora == socket.assigns.calle_sol and socket.assigns.calle_3d ->
         {:noreply, socket}
 
       hora ->
@@ -332,7 +344,38 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     if nueva == clave, do: socket, else: Calle.poner_calle(socket, nueva, encuadrar: false)
   end
 
+  # Entre marcas, cambiar de temporada cambia el mes de la sombra y deja su hora.
+  defp sombra_a_la_hora(%{assigns: %{calle_indicador: "sombra_" <> _ = clave}} = socket, hora) do
+    {mes, _} = partir(hora)
+    actual = hora_de(clave)
+
+    case actual && String.split(actual, "_") do
+      [^mes, _] -> socket
+      [_, h] -> sombra_a_la_hora(socket, "#{mes}_#{h}")
+      _ -> socket
+    end
+  end
+
   defp sombra_a_la_hora(socket, _hora), do: socket
+
+  # La hora de una sombra puesta ("sombra_total_jun_12" → "jun_12"); otra cosa, nil.
+  defp hora_de("sombra_" <> _ = clave) do
+    hora = clave |> String.split("_") |> Enum.take(-2) |> Enum.join("_")
+    if hora in @indicador, do: hora
+  end
+
+  defp hora_de(_clave), do: nil
+
+  @doc """
+  La hora con que se pone una sombra desde el formulario: con el 3D, la de la barra si es una
+  de las seis, o las 9 h de su temporada; sin 3D, la que trae el formulario.
+  """
+  def hora_para_sombra(%{calle_3d: true, calle_sol: sol}, _hora) when sol in @indicador, do: sol
+
+  def hora_para_sombra(%{calle_3d: true, calle_sol: sol}, _hora),
+    do: (sol |> partir() |> elem(0)) <> "_09"
+
+  def hora_para_sombra(_assigns, hora), do: hora
 
   @doc """
   Pide el viento y la temperatura de ERA5 de la zona a cada hora de cada mes y los manda al

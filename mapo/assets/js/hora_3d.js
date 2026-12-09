@@ -7,6 +7,9 @@
 // Al arrastrar, la luz se mueve en el navegador ("mapo:sol") y el servidor se entera al soltar
 // (phx-debounce). "Recorrer el día" va de la salida a la puesta en unos diez segundos y deja la
 // última hora en el enlace; con movimiento reducido no corre.
+//
+// Sin edificios en 3D (solo la sombra por manzana puesta, data-marcas) la barra se detiene en las
+// tres horas que tienen indicador: 9, 12 y 15 h.
 
 const MS_POR_MINUTO = 10 // unas 13 h de sol en 8 s
 const reducido = () => matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -48,10 +51,16 @@ export const Hora3d = {
   ajustar() {
     const r = this.rango()
     const boton = this.el.querySelector("[data-recorrer]")
-    boton.setAttribute("aria-pressed", String(!!this.recorriendo))
-    boton.textContent = this.recorriendo ? "Detener" : "Recorrer el día"
+    boton?.setAttribute("aria-pressed", String(!!this.recorriendo))
+    if (boton) boton.textContent = this.recorriendo ? "Detener" : "Recorrer el día"
     const d = this.dia?.[this.mes()]
-    if (d?.sale != null && d?.pone != null) {
+    const marcas = "marcas" in this.el.dataset
+    r.step = marcas ? "180" : "5"
+    if (marcas) {
+      [r.min, r.max] = ["540", "900"]
+      this.el.querySelector("[data-dia]").textContent =
+        "La sombra por manzana existe a las 9, 12 y 15 h. Con los edificios en 3D, la barra va de la salida a la puesta del sol."
+    } else if (d?.sale != null && d?.pone != null) {
       r.min = String(Math.ceil(d.sale / 5) * 5)
       r.max = String(Math.floor(d.pone / 5) * 5)
       this.el.querySelector("[data-dia]").textContent =
