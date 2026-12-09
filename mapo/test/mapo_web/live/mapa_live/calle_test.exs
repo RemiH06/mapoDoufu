@@ -327,10 +327,15 @@ defmodule MapoWeb.MapaLive.CalleTest do
     lv = montar_con_municipio(conn, &mapo_core/1)
     sombra = %{"indicador" => "sombra_dic_09", "de" => "total"}
     render_submit(lv, "mostrar_calle", %{"calle_capa" => sombra})
+    assert_push_event(lv, "capa_calle", %{encuadrar: true})
     render_click(lv, "edificios_3d", %{})
     assert_push_event(lv, "edificios_3d", %{activa: true, hora: "dic_09"})
     lv |> form("#calle_sol_form", %{"mes" => "jun", "minuto" => "720"}) |> render_change()
-    assert_push_event(lv, "capa_calle", %{titulo: "Sombra de todo en la banqueta, junio, 12 h"})
+    # Solo cambia la hora: el plano se queda en el zoom del 3D, sin volver a la zona entera.
+    assert_push_event(lv, "capa_calle", %{
+      titulo: "Sombra de todo en la banqueta, junio, 12 h",
+      encuadrar: false
+    })
     assert_patch(lv) =~ "calle=sombra_total_jun_12"
 
     # Entre marcas, el acetato se queda en su hora y la leyenda lo dice.

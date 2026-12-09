@@ -641,8 +641,8 @@ al prender el 3D):
   15 h), que son marcas en la barra de esos dos meses. Si al prender el 3D hay una sombra
   puesta en el acetato, arranca en su hora, y llegar a otra de las seis cambia también esa
   sombra, con su "de qué" (todo junto, solo edificios, árboles o relieve): la cifra que cuenta
-  queda debajo de la dibujada. Entre marcas, el acetato se queda en su hora y la leyenda dice
-  en cuál.
+  queda debajo de la dibujada. Ese cambio de hora no reencuadra el plano (se queda en el zoom
+  del 3D). Entre marcas, el acetato se queda en su hora y la leyenda dice en cuál.
 - **El sol**, con las fórmulas de la NOAA y su refracción, en el centro del plano. La zona
   horaria es la de `edificios.py` (Tijuana y Juárez con horario de verano de marzo a
   noviembre, Sonora sin él, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de

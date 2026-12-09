@@ -284,7 +284,11 @@ defmodule MapoWeb.MapaLive.Calle do
      |> sincronizar_url()}
   end
 
-  def poner_calle(socket, clave) when clave in @claves do
+  # `encuadrar: false` cuando solo cambia la hora de la sombra (la barra del 3D): el plano se
+  # queda donde está en vez de volver a la zona entera.
+  def poner_calle(socket, clave, opciones \\ [])
+
+  def poner_calle(socket, clave, opciones) when clave in @claves do
     socket = assign(socket, calle_form: to_form(formulario(clave), as: "calle_capa"))
     {nombre, unidad, tipo} = indicador(clave)
 
@@ -315,7 +319,8 @@ defmodule MapoWeb.MapaLive.Calle do
               titulo: nombre,
               unidad: unidad_plano(clave, tipo, unidad),
               geojson: geojson,
-              escala: Escala.para_plano(escala || %{cortes: [], colores: nil, opacidades: nil})
+              escala: Escala.para_plano(escala || %{cortes: [], colores: nil, opacidades: nil}),
+              encuadrar: Keyword.get(opciones, :encuadrar, true)
             })
             |> actualizar_mesa()
 
@@ -325,7 +330,7 @@ defmodule MapoWeb.MapaLive.Calle do
     end
   end
 
-  def poner_calle(socket, _clave), do: socket
+  def poner_calle(socket, _clave, _opciones), do: socket
 
   # "sombra" y su hora del formulario → "sombra_dic_09"; los enlaces y eventos viejos ya la traen.
   defp con_hora("sombra", hora) do

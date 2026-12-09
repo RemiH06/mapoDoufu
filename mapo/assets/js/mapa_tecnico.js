@@ -239,7 +239,7 @@ export const MapaTecnico = {
     // La cinta pudo abrirse en este mismo cambio y encoger el plano: el
     // encuadre se calcula con el tamaño de ahora, no con el de antes.
     this.map.resize()
-    const recuadro = this.datos[id] && this._recuadro(id, this.datos[id])
+    const recuadro = this.datos[id] && datos.encuadrar !== false && this._recuadro(id, this.datos[id])
     if (recuadro) {
       this.map.fitBounds(recuadro, {padding: this._margen(recuadro)})
       this.ultimoEncuadre = {recuadro, t: performance.now()}

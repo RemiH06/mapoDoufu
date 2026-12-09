@@ -329,7 +329,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   defp sombra_a_la_hora(%{assigns: %{calle_indicador: "sombra_" <> _ = clave}} = socket, hora)
        when hora in @indicador do
     nueva = clave |> String.split("_") |> Enum.drop(-2) |> Kernel.++([hora]) |> Enum.join("_")
-    if nueva == clave, do: socket, else: Calle.poner_calle(socket, nueva)
+    if nueva == clave, do: socket, else: Calle.poner_calle(socket, nueva, encuadrar: false)
   end
 
   defp sombra_a_la_hora(socket, _hora), do: socket

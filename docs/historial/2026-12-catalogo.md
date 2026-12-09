@@ -31,6 +31,25 @@ pruebas de esta sesión (`/assets/js/app.js` daba 404). La función se llama aho
 `opacarSuelo` (`7893bdd`) y la CI ya compila el JS. La nota de la 47 que culpaba a Pixilate
 apartado era una suposición: el log del CD no quedó a la mano.
 
+## Revisión en producción
+
+Desplegado `aa0e673` (la 47 y la 48 juntas), con la salud bien. La 47, revisada sin cuenta
+contra la URL pública (`scripts/capturas/prod48.js`, desde Pixilate) en escritorio, celular
+y acostado, claro y oscuro, sin errores de página ni de consola: el "Qué" con una sola
+"Sombra en la banqueta" y sus "Sombra de" y "Hora"; la barra de Guadalajara de 6:14 a 19:36
+en verano; el sol bajo con la sombra del suelo desvanecida; "Recorrer el día" con la
+temperatura que sube con el reloj (20.7 °C a las 7:30, 29.5 °C hacia las 14 h); invierno ya de
+noche recortado a la puesta. Contra `127.0.0.1:1865` LiveView no conecta (el origen tiene que
+ser el dominio público).
+
+**Bug encontrado:** con una sombra puesta, cuando la barra llegaba a una de las seis marcas,
+el acetato se volvía a pedir con la sombra de esa hora y el plano reencuadraba la zona entera:
+se salía del zoom 15 y dejaba de verse la sombra de los edificios. Ahora ese cambio de hora
+manda `encuadrar: false` (`Calle.poner_calle/3`) y el plano se queda donde está; medido con
+`scripts/capturas/zoom48.js` (escala de 200 m antes y después de mover la barra).
+
+`/datos` pide cuenta y en producción no hay una de capturas: se revisó en mapo-pruebas.
+
 ## Validación
 
 - `mix precommit` con 677 pruebas; tres nuevas en `inventario_live_test.exs` (tabla de
