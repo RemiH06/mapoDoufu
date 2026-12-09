@@ -159,16 +159,25 @@ defmodule MapoWeb.MapaLive.CalleTest do
        %{conn: conn} do
     lv = montar_con_municipio(conn, &mapo_core/1)
 
-    # Al elegir una hora de sombra aparece de qué, con todo junto de entrada.
+    # En "Qué" la sombra es una sola opción: al elegirla aparecen de qué (todo junto de
+    # entrada) y la hora (diciembre a las 9 h de entrada).
+    refute has_element?(lv, ~s|#calle_capa_form option[value="sombra_dic_09"]|)
+
     html =
       lv
-      |> form("#calle_capa_form", calle_capa: %{indicador: "sombra_dic_09"})
+      |> form("#calle_capa_form", calle_capa: %{indicador: "sombra"})
       |> render_change()
 
     assert html =~ "Sombra de"
 
+    assert has_element?(
+             lv,
+             ~s|#calle_capa_form select[name="calle_capa[hora]"] option[value="dic_09"][selected]|,
+             "Diciembre, 9 h"
+           )
+
     lv
-    |> form("#calle_capa_form", calle_capa: %{indicador: "sombra_dic_09", de: "total"})
+    |> form("#calle_capa_form", calle_capa: %{indicador: "sombra", de: "total", hora: "dic_09"})
     |> render_submit()
 
     assert_push_event(lv, "capa_calle", %{
@@ -190,6 +199,11 @@ defmodule MapoWeb.MapaLive.CalleTest do
     assert has_element?(
              lv,
              ~s|#calle_capa_form select[name="calle_capa[de]"] option[value="total"][selected]|
+           )
+
+    assert has_element?(
+             lv,
+             ~s|#calle_capa_form select[name="calle_capa[indicador]"] option[value="sombra"][selected]|
            )
   end
 

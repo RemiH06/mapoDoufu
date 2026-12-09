@@ -509,8 +509,10 @@ La banqueta bajo copa: mediana 5.3 %, decil más alto 23.3 % (con la versión 1 
 casi encima, la única sombra es la de las copas. En la ZMG el relieve casi no cuenta (el
 máximo, una manzana a la sombra del cerro a las 9 h de diciembre).
 
-En `/mapa`, el acetato "Calle a pie" pregunta de qué es la sombra al elegir una hora (todo
-junto, solo edificios, solo árboles, solo relieve) y suma "Banqueta bajo copa de árboles".
+En `/mapa`, el acetato "Calle a pie" tiene una sola opción "Sombra en la banqueta" en "Qué"
+(desde la sesión 47; antes eran las seis horas); al elegirla aparecen "Sombra de" (todo junto,
+solo edificios, solo árboles, solo relieve) y "Hora" (las seis, diciembre a las 9 h de
+entrada). Suma "Banqueta bajo copa de árboles".
 Desde la sesión 44 la copa va en cinco clases con nombre y cortes fijos, iguales en todas las
 ciudades: sin copa, menos de 10 m de cada 100 de banqueta, de 10 a 25, de 25 a 50 y más de la
 mitad (antes eran cuantiles sin unidad).

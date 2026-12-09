@@ -61,6 +61,9 @@ defmodule MapoWeb.MapaLive.Calle do
     {"Solo el relieve", "relieve"}
   ]
   @nombre_de %{"total" => "de todo", "arboles" => "de los árboles", "relieve" => "del relieve"}
+  # En "Qué" la sombra es una sola opción; su hora (una de las seis calculadas) va aparte.
+  @horas_sombra for {"sombra_" <> hora, nombre, _, _} <- @indicadores,
+                    do: {String.replace(nombre, "Sombra en la banqueta, ", "") |> String.capitalize(), hora}
   @sombras (for {_, de} <- @de_que,
                 de != "edificios",
                 {"sombra_" <> hora, nombre, u, t} <- @indicadores do
@@ -179,13 +182,17 @@ defmodule MapoWeb.MapaLive.Calle do
   def cinta_calle(assigns) do
     opciones =
       for {tipo, grupo} <- @grupos,
-          do: {grupo, for({c, n, _, ^tipo} <- @indicadores, do: {n, c})}
+          do:
+            {grupo,
+             for({c, n, _, ^tipo} <- @indicadores, !String.starts_with?(c, "sombra_"), do: {n, c}) ++
+               if(tipo == :manzana, do: [{"Sombra en la banqueta", "sombra"}], else: [])}
 
     assigns =
       assign(assigns,
         opciones: opciones,
         de_que: @de_que,
-        sombra?: String.starts_with?(assigns.form[:indicador].value || "", "sombra_")
+        horas_sombra: @horas_sombra,
+        sombra?: String.starts_with?(assigns.form[:indicador].value || "", "sombra")
       )
 
     ~H"""
@@ -209,6 +216,14 @@ defmodule MapoWeb.MapaLive.Calle do
         type="select"
         label="Sombra de"
         options={@de_que}
+        class="cinta-control"
+      />
+      <.input
+        :if={@sombra?}
+        field={@form[:hora]}
+        type="select"
+        label="Hora"
+        options={@horas_sombra}
         class="cinta-control"
       />
       <div class="cinta-botones">
@@ -254,10 +269,11 @@ defmodule MapoWeb.MapaLive.Calle do
   defp personas(p), do: ", #{cifra(p)} personas"
 
   def evento("mostrar_calle", %{"calle_capa" => %{"indicador" => i} = p}, socket),
-    do: {:noreply, socket |> poner_calle(clave(i, p["de"])) |> sincronizar_url()}
+    do: {:noreply, socket |> poner_calle(clave(con_hora(i, p["hora"]), p["de"])) |> sincronizar_url()}
 
+  # Al elegir la sombra, la hora de entrada es diciembre a las 9 h, la de más sombra.
   def evento("cambiar_calle", %{"calle_capa" => p}, socket),
-    do: {:noreply, assign(socket, calle_form: to_form(p, as: "calle_capa"))}
+    do: {:noreply, assign(socket, calle_form: to_form(Map.put_new(p, "hora", "dic_09"), as: "calle_capa"))}
 
   def evento("quitar_calle", _params, socket) do
     {:noreply,
@@ -311,6 +327,13 @@ defmodule MapoWeb.MapaLive.Calle do
 
   def poner_calle(socket, _clave), do: socket
 
+  # "sombra" y su hora del formulario → "sombra_dic_09"; los enlaces y eventos viejos ya la traen.
+  defp con_hora("sombra", hora) do
+    if List.keymember?(@horas_sombra, hora, 1), do: "sombra_" <> hora, else: "sombra_dic_09"
+  end
+
+  defp con_hora(indicador, _hora), do: indicador
+
   @doc "La clave del indicador desde el formulario: la hora de la sombra y de qué."
   def clave("sombra_" <> _ = hora, de) when de in ["total", "arboles", "relieve"],
     do: String.replace(hora, "sombra_", "sombra_#{de}_")
@@ -321,14 +344,14 @@ defmodule MapoWeb.MapaLive.Calle do
   defp formulario("sombra_" <> resto) do
     case String.split(resto, "_", parts: 2) do
       [de, hora] when de in ["total", "arboles", "relieve"] ->
-        %{"indicador" => "sombra_" <> hora, "de" => de}
+        %{"indicador" => "sombra", "hora" => hora, "de" => de}
 
       _ ->
-        %{"indicador" => "sombra_" <> resto, "de" => "edificios"}
+        %{"indicador" => "sombra", "hora" => resto, "de" => "edificios"}
     end
   end
 
-  defp formulario(clave), do: %{"indicador" => clave, "de" => "total"}
+  defp formulario(clave), do: %{"indicador" => clave, "de" => "total", "hora" => "dic_09"}
 
   defp unidad_plano(_clave, :frentes, _unidad), do: "% de los frentes"
   defp unidad_plano(clave, _tipo, unidad), do: Map.get(@unidad_plano, clave, unidad)
