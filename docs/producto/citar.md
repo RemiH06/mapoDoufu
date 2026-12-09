@@ -59,7 +59,7 @@ el enlace de `/mapa` `tabla=` (`1`, o `lista`, `matriz` o `mapas` si se eligió 
 `peligro=` (el abierto) y `fijas=`; la zona, la cercanía y el alrededor son los de `/mapa` y
 del acetato. El círculo es `zona=cir:lon,lat,radio`. Al abrirlo se consulta igual que con el
 botón, con el mismo límite de 60 por hora. `peligro` y una vista que no existen se ignoran. Las zonas fijas van en `fijas=clave~clave` (hasta cuatro, `~` entre claves
-porque las de un dibujo ya usan `;` y `,`; igual en `/accesibilidad`): al abrir el enlace
+porque las de un dibujo ya usan `;` y `,`; igual en la tabla de Servicios): al abrir el enlace
 se consultan junto con la principal, en paralelo, cuentan contra el mismo límite y llegan en
 el orden del enlace; mientras, la matriz dice cuántas faltan. Una zona
 que no resuelve no consulta. Los enlaces de `/riesgos`, también los de antes de la 29b
@@ -68,12 +68,13 @@ redirección los traduce y suelta lo que no vale (un radio fuera de 0.1 a 25 km,
 que no es de la lista). `alrededor=` (km para sismos, volcanes y ciclones; sesión 32) solo se
 escribe si no es 50.
 
-### `/accesibilidad`
+### La tabla de Servicios en `/mapa` (antes `/accesibilidad`)
 
-`zona=&modo=&umbral=&servicio=&vista=` (`ent` y `mun` en los enlaces de antes de la 29b). Se
-escribe al terminar la consulta y al mover el umbral o el servicio del plano. Un modo que
-no es `pie` o `auto` o un umbral fuera de 1 a 120 caen al valor inicial (a pie, 15); una
-zona que no resuelve deja la hoja vacía. La
+Desde la sesión 49, `/accesibilidad` redirige a `/mapa` (`accesibilidad.md`): la tabla
+escribe `stabla=` (`1`, `lista`, `matriz` o `mapas`) y `fijas=`; el servicio, el modo y los
+minutos son los del acetato. La redirección lee `zona=&modo=&umbral=&servicio=&vista=` y
+`ent` y `mun` de antes de la 29b; un modo que no es `pie` o `auto` o un umbral fuera de 1 a
+120 caen al valor inicial (a pie, 15). La
 cita de cada servicio trae tres referencias: la fuente de los destinos (CLUES, DENUE u
 OSM), el censo y OSM como red, con la fecha del cálculo como versión.
 

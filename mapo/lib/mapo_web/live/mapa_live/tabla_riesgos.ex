@@ -9,7 +9,7 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
   Elegir un peligro lo deja solo en el plano (el acetato se pone con él) y
   elegirlo otra vez regresa los que había. El estado vive en `riesgos_tabla` de
   /mapa y va en el enlace (`tabla`, `peligro`, `fijas`); los eventos le llegan
-  por `MapaLive.Despacho`.
+  por `MapaLive.Tablas`. Abrirla cierra la de Servicios: hay una a la vez.
   """
 
   use MapoWeb, :html
@@ -123,7 +123,11 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
     if socket.assigns.riesgos_tabla,
       do: {:noreply, socket |> assign(riesgos_tabla: nil) |> sincronizar_url()},
       else:
-        {:noreply, socket |> assign(riesgos_tabla: @vacia) |> consultar() |> sincronizar_url()}
+        {:noreply,
+         socket
+         |> assign(riesgos_tabla: @vacia, servicios_tabla: nil)
+         |> consultar()
+         |> sincronizar_url()}
   end
 
   def evento(_evento, _params, %{assigns: %{riesgos_tabla: nil}} = socket),

@@ -150,3 +150,28 @@ fijas y su enlace, otra cercanía, el alrededor, las citas con el enlace de `/ma
 sin errores ni scroll lateral: un enlace viejo de Guadalajara abre la lista, agua superficial
 sola en el plano, la matriz de la metrópoli con Guadalajara fija (9 renglones) y 14 mapas
 chicos.
+
+## Sesión 49: /accesibilidad, segunda plantilla
+
+Con el mismo molde, `/accesibilidad` pasó a ser "Ver como tabla" del acetato Servicios
+(`accesibilidad.md`), en `MapaLive.TablaServicios`; los bloques, en
+`AccesibilidadLive.Resultado`. Se desplegó antes `451e5ca` (Riesgos), aprobado por SSH, y la
+redirección de `/riesgos` se probó en producción.
+
+- La tabla no consulta aparte: el acetato ya pedía todos los servicios de la zona con sus
+  curvas por municipio; ahora guarda también `agebs` y `lugares`, y al ponerse con la tabla
+  abierta manda el plano completo a los mapas chicos (`TablaServicios.recibir`).
+- Elegir un servicio lo pone en el acetato, lo que vuelve a pedir la zona: la vista vieja
+  guardaba los minutos de todos en el navegador y solo cambiaba el color. Mover los minutos es
+  "Actualizar" del acetato.
+- Una tabla a la vez: abrir una cierra la otra. `MapaLive.Tablas` reparte `vista`, `ver`,
+  `fijar`, `soltar` y `citar`, y las respuestas de mapo_core, a la abierta.
+- `/accesibilidad` redirige con `stabla`, el servicio si vale en ese modo, el modo, los minutos y
+  las fijas. Se borraron `AccesibilidadLive.Index`, el hook `AccesibilidadMapa`, su leyenda en
+  `riesgos.css` y sus pruebas, cambiadas por `tabla_servicios_test.exs`. La cinta de Servicios
+  ya no lleva "Todos los servicios de la zona".
+
+Validado con `mix precommit` (660 pruebas) y `scripts/capturas/servicios49.js` en mapo-pruebas,
+seis vistas, sin errores ni scroll lateral: un enlace viejo de Guadalajara abre la lista, el
+supermercado en el plano, la matriz de la metrópoli con Guadalajara fija (9 renglones) y 11
+mapas chicos dibujados.

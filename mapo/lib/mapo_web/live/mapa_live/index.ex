@@ -37,6 +37,7 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.MapaLive.Despacho
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.TablaRiesgos
+  alias MapoWeb.MapaLive.TablaServicios
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
   alias MapoWeb.Presentes
@@ -177,9 +178,9 @@ defmodule MapoWeb.MapaLive.Index do
           :if={id == "servicios"}
           form={@servicios_form}
           meta={@servicios_meta}
-          zona={@zona}
           escala={@servicios_escala}
           opciones={opciones_servicios(@servicios_opciones, @servicios_meta)}
+          tabla={@servicios_tabla}
         />
         <MapoWeb.MapaLive.CintaMeta.cinta
           :if={id == "meta"}
@@ -306,6 +307,7 @@ defmodule MapoWeb.MapaLive.Index do
          ),
        riesgos_meta: nil,
        riesgos_tabla: nil,
+       servicios_tabla: nil,
        servicios_form:
          to_form(%{"servicio" => "centro_salud", "modo" => "pie", "umbral" => "15"},
            as: "servicios_capa"
@@ -540,8 +542,8 @@ defmodule MapoWeb.MapaLive.Index do
   @impl true
   def handle_async(:cobertura, r, socket), do: {:noreply, Cobertura.recibir(socket, r)}
 
-  def handle_async({:tabla_riesgos, que}, r, socket),
-    do: {:noreply, TablaRiesgos.recibir(socket, que, r)}
+  def handle_async({tabla, que}, r, socket) when tabla in [:tabla_riesgos, :tabla_servicios],
+    do: {:noreply, MapoWeb.MapaLive.Tablas.recibir(socket, tabla, que, r)}
 
   @impl true
   def handle_info({:zona_elegida, zona}, socket) do
@@ -674,6 +676,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> then(&if(params["transporte"] == "1", do: poner_transporte(&1), else: &1))
     |> riesgos_de_url(params)
     |> TablaRiesgos.de_url(params)
+    |> TablaServicios.de_url(params)
     |> servicios_de_url(params)
     |> grados_de_url(params["grado"])
     |> calle_de_url(params["calle"])

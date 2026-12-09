@@ -18,7 +18,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias MapoWeb.MapaLive.Propios
   alias MapoWeb.MapaLive.Riesgos
   alias MapoWeb.MapaLive.Servicios
-  alias MapoWeb.MapaLive.TablaRiesgos
+  alias MapoWeb.MapaLive.Tablas
   alias MapoWeb.MapaLive.Transporte
   alias MapoWeb.MapaLive.Voronoi
   alias MapoWeb.MapaLive.Vivienda
@@ -34,7 +34,7 @@ defmodule MapoWeb.MapaLive.Despacho do
     {Propios, ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)},
     {Riesgos, ~w(mostrar_riesgos quitar_riesgos)},
     {Servicios, ~w(cambiar_servicios mostrar_servicios escala_servicios quitar_servicios)},
-    {TablaRiesgos, ~w(tabla_riesgos vista ver fijar soltar citar)},
+    {Tablas, ~w(tabla_riesgos tabla_servicios vista ver fijar soltar citar)},
     {Transporte, ~w(mostrar_transporte color_rutas quitar_transporte)},
     {Voronoi, ~w(mostrar_voronoi quitar_voronoi)},
     {Vivienda,

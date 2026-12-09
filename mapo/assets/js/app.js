@@ -29,7 +29,6 @@ import {CollabMap} from "./collab_map"
 import {MapaTecnico} from "./mapa_tecnico"
 import {Charola} from "./charola"
 import {LogisticaMap} from "./logistica_map"
-import {AccesibilidadMapa} from "./accesibilidad_mapa"
 import {InventarioMapa} from "./inventario_mapa"
 import {MapasChicos} from "./mapas_chicos"
 import {PerfilMapa} from "./perfil_mapa"
@@ -49,7 +48,6 @@ const liveSocket = new LiveSocket("/live", Socket, {
     Lamina,
     Charola,
     LogisticaMap,
-    AccesibilidadMapa,
     InventarioMapa,
     MapasChicos,
     PerfilMapa,

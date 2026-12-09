@@ -1,6 +1,8 @@
 # Accesibilidad a servicios
 
-`/accesibilidad` (en el menú, "Servicios"): se elige una zona con el selector común
+Desde la sesión 49 es la tabla del acetato "Servicios" de `/mapa` ("Ver como tabla"), su
+segunda plantilla después de Riesgos (`vista-riesgos.md`); `/accesibilidad` (en el menú,
+"Servicios") redirige ahí. Lo que sigue sobre la pantalla vale para la tabla. Se elige una zona con el selector común
 (municipios, metrópoli, colonia, CP o un dibujo; `zona.md`), cómo se llega (a pie
 o en auto) y a partir de cuántos minutos se cuenta como lejos, y se ve, servicio por
 servicio, cuánta gente de su grupo vive a más de esos minutos del más cercano. Es lo que
@@ -95,24 +97,34 @@ lugar. Por municipio de la zona va la misma curva
 `limites` y la gente de cada municipio. La ZMG entera: 2,455 lugares, 5.6 MB, 7 a 10 s en
 Aerilate.
 
-## La pantalla
+## La tabla en `/mapa`
 
-- Lista, matriz y mapas chicos, como en `/riesgos` (`vista-riesgos.md`): la celda dice qué
-  parte del grupo vive a más de los minutos elegidos, con los mismos cortes fijos (0, 5, 20 y
-  50 %) y cuánta gente es. Mover los minutos mueve la matriz y las zonas fijas sin consultar. Las fijas van en
-  el enlace (`fijas=`, como en `/riesgos`) y se consultan al abrirlo.
+- "Ver como tabla" en la cinta de Servicios pone el acetato (si no estaba) y abre lista,
+  matriz o mapas chicos en el papel de la cinta, que en escritorio se ensancha como la de
+  Riesgos. No consulta aparte: lee lo que trajo el acetato, que ya pide todos los servicios
+  de la zona; el modo y los minutos son los del acetato, y "Actualizar" vuelve a pedir. Elegir
+  un servicio (en la lista, la matriz o un mapa chico) lo pone en el acetato: el plano grande
+  lo pinta. Eso vuelve a pedir la zona, como "Actualizar": antes la vista cambiaba el color
+  sin consultar porque guardaba los minutos de todos en el navegador.
+- Hay una tabla abierta a la vez: abrir la de Riesgos cierra la de Servicios y al revés
+  (`MapaLive.Tablas`; comparten eventos e ids).
+- La celda dice qué parte del grupo vive a más de los minutos elegidos, con los mismos
+  cortes fijos que Riesgos (0, 5, 20 y 50 %) y cuánta gente es. Las fijas van en el enlace
+  (`fijas=`) y se consultan al abrirlo; con otro modo se sueltan.
 - **Cifra parcial:** si lo calculado es menos de la mitad del grupo, la celda dice "parcial" y
   va rayada. En Mezquitic, "0 % lejos de la primaria" eran 337 de 3,909 niñas y niños, porque
   las localidades no se calculan. Un municipio sin nada calculado dice "sin calc.".
 - El detalle: "733,854 personas, el 49.7 % de 1,476,462 con ruta, viven a más de 15
   minutos a pie" (Zapopan, centro de salud). El porcentaje es sobre la gente con ruta.
-- El plano pinta un servicio a la vez: más lejos, más tinta, en
-  cuatro clases relativas al umbral (hasta la mitad, hasta el umbral, hasta el doble y
-  más); sin dato, solo el borde punteado. Al tocar un lugar, su gente y sus minutos.
-- "Abrir en el mapa" lleva el servicio, el modo y los minutos al acetato "Servicios" de
-  `/mapa`.
-- Enlace permanente: `zona`, `modo`, `umbral` (1 a 120), `servicio` y `vista`. Un modo o umbral
-  raro cae al valor inicial (a pie, 15); una zona que no resuelve deja la hoja vacía. Límite de 60 consultas por hora por cuenta.
+- El plano pinta un servicio a la vez, con la escala del acetato (por omisión, cuatro clases
+  relativas al umbral: hasta la mitad, hasta el umbral, hasta el doble y más).
+- Enlace: los del acetato (`zona`, `servicio`, `modo`, `umbral`) más `stabla` (`1`, `lista`,
+  `matriz` o `mapas`) y `fijas`. `/accesibilidad` redirige traduciendo los suyos, también
+  `ent` y `mun` de antes de la 29b; un modo o umbral raro cae al valor inicial (a pie, 15) y
+  un servicio que no va en ese modo se deja al acetato (el primero). Las fijas de un enlace
+  cuentan contra 60 consultas por hora por cuenta.
+- Pendiente: la descarga de la tabla. "Descargar" de `/mapa` saca el servicio pintado, no
+  los minutos de todos.
 - "Cómo citar" en cada servicio: la fuente de los destinos (CLUES, DENUE u OSM), el
   censo y OSM como red, con la fecha del cálculo (`citar.md`).
 

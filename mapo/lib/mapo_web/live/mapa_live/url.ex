@@ -16,16 +16,18 @@ defmodule MapoWeb.MapaLive.Url do
   alias MapoWeb.LecturaCenso
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.TablaRiesgos
+  alias MapoWeb.MapaLive.TablaServicios
   alias MapoWeb.Metas
 
   @capas Mesa.capas()
 
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor tabla peligro fijas servicio modo umbral grado calle edificios sol viento alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
+  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor tabla peligro fijas servicio modo umbral stabla grado calle edificios sol viento alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
 
   def params_url(a) do
     vivienda = a.vivienda_activa? && a.vivienda_meta
     l = a.coropleta_activa? && a.coropleta_lectura
     tabla = TablaRiesgos.a_url(a.riesgos_tabla)
+    stabla = TablaServicios.a_url(a.servicios_tabla)
 
     [
       zona: a.zona && a.zona["clave"],
@@ -51,7 +53,7 @@ defmodule MapoWeb.MapaLive.Url do
       alrededor: a.riesgos_meta && MapoWeb.Eventos.en_url(a.riesgos_form.params["alrededor_km"]),
       tabla: tabla[:tabla],
       peligro: tabla[:peligro],
-      fijas: tabla[:fijas],
+      fijas: tabla[:fijas] || stabla[:fijas],
       servicio: a.servicios_meta && a.servicios_meta["servicio"],
       modo: a.servicios_meta && a.servicios_meta["modo"],
       umbral: a.servicios_meta && a.servicios_meta["umbral"],
@@ -59,6 +61,7 @@ defmodule MapoWeb.MapaLive.Url do
       sesc:
         a.servicios_meta && a.servicios_opciones &&
           (Escala.a_url(a.servicios_opciones) || "tinta:cuantiles:5"),
+      stabla: stabla[:stabla],
       grado: a.grados_fuente,
       calle: a.calle_indicador,
       edificios: a.calle_3d && "1",

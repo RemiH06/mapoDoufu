@@ -60,6 +60,7 @@ defmodule MapoWeb.Router do
     get "/coloreado", PageController, :a_mapa
     # Vistas que pasaron a ser plantillas de /mapa: sus enlaces se traducen.
     get "/riesgos", PlantillaController, :riesgos
+    get "/accesibilidad", PlantillaController, :accesibilidad
   end
 
   # Other scopes may use custom stacks.
@@ -116,7 +117,6 @@ defmodule MapoWeb.Router do
       live "/buscador", BuscadorLive.Index, :index
       live "/perfil", PerfilLive.Index, :index
       live "/logistica", LogisticaLive.Index, :index
-      live "/accesibilidad", AccesibilidadLive.Index, :index
       live "/datos", InventarioLive.Index, :index
     end
 

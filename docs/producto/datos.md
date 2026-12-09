@@ -45,7 +45,8 @@ elegido (`tema=Agua`); un valor fuera de catálogo se ignora.
   la dibuja, es un enlace directo; si no, un menú (`<details>`, sin JS) con los mapas que la
   leen, ya en el lugar: los peligros y eventos, `/mapa` y `/riesgos?peligro=` (ese peligro
   solo en el plano); los servicios, `/mapa` y `/accesibilidad?servicio=`; los acetatos
-  Riesgos y Servicios, también `/riesgos` y `/accesibilidad`. En la tabla de fuentes el menú
+  Riesgos y Servicios, también `/riesgos` y `/accesibilidad`. Desde la sesión 49 esos dos
+  redirigen a `/mapa` con la tabla del acetato abierta. En la tabla de fuentes el menú
   va por capa. Abre el mapa con esa capa; no la suma a la lámina que se tenía (en `/mapa`,
   eso lo hace "Añadir capa"). /perfil y /logística leen fuentes pero no dibujan capas: no entran.
   Los mapas de cada capa salen de `MapoWeb.Catalogo.mapas/2` (campo `otras`).

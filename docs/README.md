@@ -18,7 +18,7 @@
 - [vista-vivienda.md](producto/vista-vivienda.md): acetato de vivienda en `/mapa`, un indicador de una sola fuente a la vez (por municipio, o el valor de suelo por AGEB) y la ficha con SHF, SNIIV, Intercensal y ENVI por separado.
 - [precio-estimado.md](producto/precio-estimado.md): precio de vivienda estimado por AGEB como rango con cobertura medida; hecha la forma (catastro y rango conformal, validados por bloques), pendiente la escala de mercado.
 - [citar.md](producto/citar.md): enlace permanente de `/mapa` y su tabla de Riesgos (qué parámetros guarda y cómo se validan) y "Cómo citar" con la fuente original primero, en APA y BibTeX, con la versión de la tabla.
-- [accesibilidad.md](producto/accesibilidad.md): `/accesibilidad`, cuánta gente vive a más de N minutos a pie o en auto de cada servicio (salud, escuelas por nivel, supermercado, estaciones de transporte masivo de 13 sistemas del país), cada uno con su grupo de población; cómo se calcula por estado y por qué las escuelas solo desde AGEB.
+- [accesibilidad.md](producto/accesibilidad.md): la tabla de Servicios en `/mapa` (antes `/accesibilidad`), cuánta gente vive a más de N minutos a pie o en auto de cada servicio (salud, escuelas por nivel, supermercado, estaciones de transporte masivo de 13 sistemas del país), cada uno con su grupo de población; cómo se calcula por estado y por qué las escuelas solo desde AGEB.
 - [escalas.md](producto/escalas.md): escala de color por clases (paleta, método, clases, invertir), lecturas del censo (conteo en círculos, tasas, combinados con su fórmula), dos indicadores (círculos, 3x3, altura) y la confianza como transparencia.
 - [isocronas.md](producto/isocronas.md): alcances en auto apilados en `/mapa` (hasta cinco), con la gente dentro de cada uno, en todos y en alguno, y cómo se cuenta.
 - [transporte.md](producto/transporte.md): acetato "Transporte público" en `/mapa` (rutas del GTFS con cada cuánto pasan en hora pico, o de OSM sin horarios) y las paradas como servicio en `/accesibilidad`.
@@ -170,7 +170,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 45: la copa revisada en producción y lo demás de la calle en metros, diciembre 2026](historial/2026-12-calle-metros-45.md)
 - [Sesión 46: sombra y viento de los edificios en 3D, diciembre 2026](historial/2026-12-sombra-3d.md)
 - [Sesión 47: hora del día y clima de esa hora en 3D, diciembre 2026](historial/2026-12-hora-3d.md)
-- [Sesiones 48 y 49: el catálogo en /datos, "Añadir capa" y /riesgos como plantilla de /mapa, diciembre 2026](historial/2026-12-catalogo.md)
+- [Sesiones 48 y 49: el catálogo en /datos, "Añadir capa" y /riesgos y /accesibilidad como plantillas de /mapa, diciembre 2026](historial/2026-12-catalogo.md)
 
 ## Gaiarda
 

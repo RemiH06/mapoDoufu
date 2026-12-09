@@ -2,8 +2,8 @@
 
 Una sola forma de decir "dónde" en todas las vistas (sesión 29b): un estado, uno o
 varios municipios, una metrópoli, una colonia, un código postal o un polígono dibujado
-en el plano. El mismo selector está en la hoja de `/accesibilidad` y en el
-membrete de `/mapa` (que lleva también la tabla de Riesgos, antes `/riesgos`), y en la cabeza de `/perfil` (29h). En el membrete de `/buscador`
+en el plano. El mismo selector está en el membrete de `/mapa` (que lleva también las
+tablas de Riesgos y Servicios, antes `/riesgos` y `/accesibilidad`), y en la cabeza de `/perfil` (29h). En el membrete de `/buscador`
 (29) solo ofrece estado, municipio o metrópoli (ver abajo).
 
 ## Cómo se usa
@@ -17,9 +17,8 @@ membrete de `/mapa` (que lleva también la tabla de Riesgos, antes `/riesgos`), 
   hasta 10,000 km², sin cruzarse.
 - "Que sea mi zona" la guarda en la cuenta. Las vistas abren con ella cuando el enlace
   no trae zona, sin consultar solas. "Es tu zona · Dejar de usarla" la quita.
-- En `/accesibilidad`, elegir una zona ya consulta; el botón vuelve a consultar con otro
-  modo. Con la tabla de Riesgos abierta en `/mapa`, otra zona o "Actualizar" del acetato
-  vuelven a consultar. El círculo ya no se dibuja: solo llega en un enlace.
+- Con la tabla de Riesgos o de Servicios abierta en `/mapa`, otra zona o "Actualizar" del
+  acetato vuelven a consultar. El círculo ya no se dibuja: solo llega en un enlace.
 - En `/mapa`, al cambiar de zona se vuelven a pedir las capas puestas que dependen de ella
   (censo, área por negocio, transporte, municipios, vivienda): si no, el plano seguiría con
   la zona de antes y el enlace ya diría la nueva.
@@ -97,7 +96,7 @@ la URL se reescribe con `zona=`.
 - **Tabla de Riesgos** (antes `/riesgos`): igual que antes con el municipio o el círculo, ahora con cualquier
   polígono. Los datos por municipio (sequía, cultivos, defunciones) usan los municipios
   que toca la zona por polígono; sin municipios cargados, los del ITER que caen dentro.
-- **`/accesibilidad`**: los minutos ya estaban por lugar (AGEB o localidad), así que una
+- **Tabla de Servicios** (antes `/accesibilidad`): los minutos ya estaban por lugar (AGEB o localidad), así que una
   zona es la suma de los lugares cuyo punto cae dentro. Los minutos son por estado: los
   lugares de un estado sin calcular se dicen aparte (`sin_calcular`), nunca como lejos.
 - **Área por negocio (`/mapa`)**: el Voronoi usa los negocios de la zona y, marcados
@@ -118,7 +117,7 @@ la URL se reescribe con `zona=`.
 
 ## Límites
 
-- `/riesgos` y `/accesibilidad` calculan hasta 5,000 km² (`zona.MAX_KM2_CONSULTA`): cabe
+- Riesgos y Servicios calculan hasta 5,000 km² (`zona.MAX_KM2_CONSULTA`): cabe
   el municipio más grande cargado (Mezquitic, 3,364 km²) y la ZMG (2,487), no un estado,
   que tardaría minutos. Más grande, la vista dice por qué y qué elegir.
 - Tiempos en Aerilate (Docker en Windows, más lento que Pixilate): una colonia, 1 a 2 s;

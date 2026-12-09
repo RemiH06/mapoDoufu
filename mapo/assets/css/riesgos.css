@@ -1,6 +1,5 @@
-/* /accesibilidad: el plano ocupa la mesa y encima va la hoja de la zona (la
-   misma hoja de /logistica, más ancha). Cada peligro o servicio es un bloque
-   aparte; los de peligros van en la tabla de Riesgos de /mapa. */
+/* Las tablas de Riesgos y Servicios de /mapa (cada peligro o servicio es un
+   bloque aparte) y la hoja de /datos (la misma de /logistica, más ancha). */
 
 @layer components {
   :root {
@@ -14,10 +13,6 @@
     --r-verde: #A5D6A7;
   }
 
-  #accesibilidad-map .maplibregl-ctrl-top-right {
-    top: 64px;
-    right: 10px;
-  }
   .hoja.riesgos {
     width: 440px;
   }
@@ -34,7 +29,8 @@
     padding-bottom: 12px;
     border-bottom: 1px dashed var(--line);
   }
-  /* "Ver como tabla" del acetato Riesgos (MapaLive.TablaRiesgos): en
+  /* "Ver como tabla" de Riesgos y Servicios (MapaLive.TablaRiesgos y
+     TablaServicios): en
      escritorio la cinta se ensancha para la matriz y el plano se recorre. */
   .tabla-riesgos-boton {
     display: flex;
@@ -48,10 +44,10 @@
     font-size: 17px;
   }
   @media (min-width: 901px) {
-    .cinta:has(#tabla-riesgos) {
+    .cinta:has(#tabla-riesgos, #tabla-servicios) {
       --cinta-ancho: min(760px, calc(100vw - 460px));
     }
-    #mapa-tecnico:has(~ .cinta:not([hidden]) #tabla-riesgos) {
+    #mapa-tecnico:has(~ .cinta:not([hidden]) :is(#tabla-riesgos, #tabla-servicios)) {
       margin-left: calc(min(760px, calc(100vw - 460px)) + 40px);
     }
   }
@@ -117,55 +113,7 @@
     flex-basis: 100%;
   }
 
-  /* Leyenda del plano de /accesibilidad: abajo a la izquierda, fuera de la hoja
-     en pantallas anchas (la hoja va a la izquierda, así que se corre). */
-  .leyenda-acc {
-    font-family: var(--cond);
-    font-size: 13px;
-    line-height: 1.3;
-    background: var(--bg);
-    color: var(--text);
-    border: 1.5px solid var(--line);
-    padding: 6px 8px;
-    max-width: 220px;
-  }
-  .leyenda-acc p {
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-  .leyenda-acc li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .leyenda-acc .muestra {
-    display: inline-block;
-    width: 14px;
-    height: 10px;
-    flex: none;
-  }
-  .leyenda-acc .muestra.vacia {
-    border: 1px dashed var(--line);
-  }
-  .leyenda-acc .muestra.punto {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--text);
-  }
-  @media (min-width: 761px) {
-    #accesibilidad-map .maplibregl-ctrl-bottom-left {
-      left: 470px;
-    }
-  }
-
   @media (max-width: 760px) {
-    #accesibilidad-map .maplibregl-ctrl-top-right {
-      top: var(--alto-cabecera);
-    }
-    #accesibilidad-map .leyenda-acc {
-      display: none;
-    }
     .hoja.riesgos {
       width: auto;
     }
@@ -180,9 +128,6 @@
     .hoja.riesgos {
       width: 290px;
       top: 64px;
-    }
-    #accesibilidad-map .leyenda-acc {
-      display: none;
     }
   }
 }

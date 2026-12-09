@@ -2,8 +2,9 @@ defmodule MapoWeb.MapaLive.Servicios do
   @moduledoc """
   El acetato "Servicios" de /mapa (docs/producto/accesibilidad.md): cuántos
   minutos a pie o en auto hay a un servicio desde cada lugar de la zona, con
-  su escala y el umbral. Lo mismo que /accesibilidad, puesto sobre el plano.
-  Los eventos le llegan de `MapoWeb.MapaLive.Index`.
+  su escala y el umbral. Trae todos los servicios de la zona: su tabla
+  (`MapaLive.TablaServicios`, antes /accesibilidad) los lee de aquí. Los eventos
+  le llegan de `MapoWeb.MapaLive.Index`.
   """
 
   use MapoWeb, :html
@@ -18,12 +19,13 @@ defmodule MapoWeb.MapaLive.Servicios do
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.Leyenda
+  alias MapoWeb.MapaLive.TablaServicios
 
   attr :form, :any, required: true
   attr :meta, :map, default: nil
-  attr :zona, :map, default: nil
   attr :escala, :map, default: nil
   attr :opciones, :map, required: true
+  attr :tabla, :map, default: nil, doc: "la de `MapaLive.TablaServicios`, si está abierta"
 
   # Los minutos a un servicio, como en /accesibilidad; los grupos de gente, allá.
   # Su escala, como la del censo (por omisión, los cortes del umbral).
@@ -99,25 +101,9 @@ defmodule MapoWeb.MapaLive.Servicios do
 
     <ul :if={@servicio} class="cinta-fuentes">
       <li>{@servicio["fuente"]}. {@servicio["red"]}. Calculado el {@servicio["fecha"]}.</li>
-
-      <li :if={@zona}>
-        <.link
-          class="enlace"
-          navigate={
-            ~p"/accesibilidad" <>
-              "?" <>
-              MapoWeb.ZonaSelector.query(
-                zona: @zona["clave"],
-                modo: @meta["modo"],
-                umbral: @meta["umbral"],
-                servicio: @servicio["clave"]
-              )
-          }
-        >
-          Todos los servicios de la zona
-        </.link>
-      </li>
     </ul>
+
+    <TablaServicios.tabla tabla={@tabla} meta={@meta} />
     """
   end
 
@@ -206,9 +192,10 @@ defmodule MapoWeb.MapaLive.Servicios do
             |> assign(
               servicios_meta:
                 r
-                |> Map.take(["servicios", "modo", "zona"])
+                |> Map.take(["servicios", "modo", "zona", "agebs", "lugares"])
                 |> Map.merge(%{"servicio" => clave, "umbral" => umbral})
             )
+            |> TablaServicios.recibir(r)
             |> push_event("capa_servicios", %{
               activa: true,
               zona: r["zona"]["geojson"],

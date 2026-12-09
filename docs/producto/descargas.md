@@ -29,7 +29,8 @@ Lo de la zona completo, aunque no esté prendido en el plano (decisión de Remi,
 - **`/riesgos`** (hasta la sesión 48): la zona consultada y una tabla por peligro
   consultado. Desde la 49 es una tabla dentro de `/mapa` y "Descargar" saca lo del acetato,
   no la gente por peligro: pendiente.
-- **`/accesibilidad`:** la zona; sus AGEB y localidades con `tipo`, `clave`,
+- **`/accesibilidad`** (hasta la sesión 48; desde la 49, tabla de `/mapa` sin descarga
+  propia todavía): la zona; sus AGEB y localidades con `tipo`, `clave`,
   `poblacion` y `minutos_<servicio>` de cada servicio calculado; y los destinos
   de todos los servicios (`servicio`, `nombre`).
 - **`/logistica`:** paradas (etiqueta, demanda, horario, ruta, si no entró),
