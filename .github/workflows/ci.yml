@@ -47,6 +47,9 @@ jobs:
       - run: mix precommit
       # `mix precommit` formatea en vez de fallar: aquí un archivo sin formato sí falla.
       - run: mix format --check-formatted
+      # Las pruebas no compilan los assets: un error de JS solo salía al construir la imagen
+      # (sesión 48, `suelo` declarado dos veces en luz_3d.js tumbó el despliegue de la 47).
+      - run: mix assets.setup && mix tailwind mapo && mix esbuild mapo
 
   mapo_core:
     runs-on: ubuntu-latest
