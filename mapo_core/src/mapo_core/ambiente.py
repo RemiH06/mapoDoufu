@@ -68,6 +68,18 @@ async def clima_inegi(conn, z: dict) -> dict:
     return salida
 
 
+async def viento_seis(pool, z: dict) -> dict | None:
+    """El viento de ERA5 de la zona en las seis horas de los edificios en 3D (/mapa)."""
+    async with pool.connection() as conn:
+        resuelta = await zona_comun.resolver(conn, z)
+        if resuelta is None or not resuelta["municipios"]:
+            return None
+        muns = [m["cvegeo"] for m in resuelta["municipios"]]
+        estados = resuelta["estados"]
+        f = await era5.fuente(conn, z["tipo"], muns, estados)
+        return await era5.viento_seis(conn, f, era5.zona_horaria(estados, muns))
+
+
 async def ambiente(pool, z: dict) -> dict | None:
     async with pool.connection() as conn:
         resuelta = await zona_comun.resolver(conn, z)

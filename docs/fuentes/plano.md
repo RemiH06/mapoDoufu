@@ -33,6 +33,7 @@ datos que Mapo analice: es el fondo sobre el que se pintan los acetatos.
 | MapLibre GL JS 6.19.0 | BSD-3 | Aviso en `assets/vendor/maplibre/LICENSE.txt` |
 | pmtiles 4.5.0, @protomaps/basemaps 5.7.2 | BSD-3 (el diseño de los estilos, CC0) | Aviso en `assets/vendor/maplibre/LICENCIAS.md` |
 | fflate 0.8.3 (lo usa pmtiles) | MIT | Aviso en el mismo `LICENCIAS.md` |
+| Three.js r186 (sombra y viento de los edificios en 3D, sesión 46) | MIT | Aviso en `assets/vendor/three/LICENSE`; se baja solo al prender el 3D |
 
 El mapa exportado (sesión 29l, `../producto/mapa-completo.md`) la lleva
 siempre en su pie.

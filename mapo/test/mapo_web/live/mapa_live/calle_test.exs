@@ -47,7 +47,8 @@ defmodule MapoWeb.MapaLive.CalleTest do
             )
         })
 
-      {"/caminabilidad", sombra} when sombra in ["sombra_dic_09", "sombra_total_dic_09"] ->
+      {"/caminabilidad", sombra}
+      when sombra in ["sombra_dic_09", "sombra_total_dic_09", "sombra_total_jun_12"] ->
         Req.Test.json(conn, %{
           "type" => "FeatureCollection",
           "features" =>
@@ -86,6 +87,15 @@ defmodule MapoWeb.MapaLive.CalleTest do
 
       {"/fuentes/carga", _} ->
         Req.Test.json(conn, %{"cargada" => "2026-12-06"})
+
+      {"/perfil_zona/viento", _} ->
+        assert conn.params["zona"] == "mun:14039"
+
+        Req.Test.json(conn, %{
+          "horas" => %{"dic_09" => %{"de" => 45, "rumbo" => "del noreste", "ms" => 2.0}},
+          "nivel" => "municipio",
+          "anios" => 30
+        })
     end
   end
 
@@ -264,7 +274,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
     render_click(lv, "edificios_3d", %{})
     assert_push_event(lv, "edificios_3d", %{activa: true, hora: "dic_09"})
     assert has_element?(lv, "#calle_sol_form option", "Junio, 12 h")
-    assert render(lv) =~ "Sombra ilustrativa"
+    assert render(lv) =~ "Sombra de los edificios"
 
     lv |> form("#calle_sol_form", %{"sol" => "jun_12"}) |> render_change()
     assert_push_event(lv, "sol_3d", %{hora: "jun_12"})
@@ -278,6 +288,42 @@ defmodule MapoWeb.MapaLive.CalleTest do
     {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1&sol=jun_15")
     assert_push_event(lv, "edificios_3d", %{activa: true, hora: "jun_15"})
     assert has_element?(lv, "#calle_sol_form option[selected]", "Junio, 15 h")
+  end
+
+  test "la sombra puesta sigue la hora del 3D, con su de qué", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    sombra = %{"indicador" => "sombra_dic_09", "de" => "total"}
+    render_submit(lv, "mostrar_calle", %{"calle_capa" => sombra})
+    render_click(lv, "edificios_3d", %{})
+    assert_push_event(lv, "edificios_3d", %{activa: true, hora: "dic_09"})
+    lv |> form("#calle_sol_form", %{"sol" => "jun_12"}) |> render_change()
+    assert_push_event(lv, "capa_calle", %{titulo: "Sombra de todo en la banqueta, junio, 12 h"})
+    assert_patch(lv) =~ "calle=sombra_total_jun_12"
+  end
+
+  test "el viento de ERA5 va con la hora, al enlace y a la cita", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    refute has_element?(lv, "button", "Viento")
+    render_click(lv, "edificios_3d", %{})
+    html = render_click(lv, "viento_3d", %{})
+    assert_push_event(lv, "viento_3d", %{activo: true, horas: %{"dic_09" => %{"de" => 45}}})
+    assert html =~ "Viento a 10 m: del noreste, 2.0 m/s."
+    assert html =~ "Promedio de 30 años de ERA5 por municipio"
+    assert_patch(lv) =~ "viento=1"
+
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "ERA5 hourly data")
+
+    # A una hora sin dato, lo dice.
+    html = lv |> form("#calle_sol_form", %{"sol" => "jun_15"}) |> render_change()
+    assert html =~ "Sin viento de ERA5 a esa hora."
+
+    render_click(lv, "viento_3d", %{})
+    assert_push_event(lv, "viento_3d", %{activo: false})
+
+    stub_estados_y_municipio(&mapo_core/1)
+    {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1&viento=1")
+    assert_push_event(lv, "viento_3d", %{activo: true})
   end
 
   test "el enlace pone el acetato", %{conn: conn} do

@@ -6,7 +6,9 @@ ERA5 se cargó por estado y por municipio (10 estados). La zona usa sus municipi
 todos tienen dato; si no, sus estados. Nunca se mezclan los dos niveles."""
 
 import math
+from datetime import UTC, datetime
 from statistics import mean
+from zoneinfo import ZoneInfo
 
 from mapo_core.perfil import filas_de
 from mapo_core.zona import normalizar
@@ -135,6 +137,42 @@ async def viento(conn, f: dict, estados: list[str]) -> dict | None:
             h, c = max(horas, key=lambda x: x[1]["ms"])
             hechos.append(f"En {MESES[mes - 1]}, el más fuerte a las {h} h: {_rumbo(c['de'])}, a {c['ms']} m/s o más.")
     return {"horas": tabla, "utc": desfase, "anios": min(r["anios"] for r in filas), "hechos": hechos}
+
+
+# Las seis horas de la sombra y de los edificios en 3D (scripts/caminabilidad/edificios.py,
+# assets/js/sol.js): 21 de junio y de diciembre de 2025 a las 9, 12 y 15 h, hora local con el
+# horario de verano de la frontera. Por estado y, en Juárez, por municipio.
+_ZONAS = {"02": "America/Tijuana", "03": "America/Mazatlan", "18": "America/Mazatlan",
+          "25": "America/Mazatlan", "26": "America/Hermosillo", "23": "America/Cancun"}
+_ZONAS_MUN = {"08037": "America/Ciudad_Juarez"}
+SEIS = [(mes, nombre, h) for mes, nombre in ((6, "jun"), (12, "dic")) for h in (9, 12, 15)]
+
+
+def zona_horaria(estados: list[str], muns: list[str]) -> str:
+    return next((_ZONAS_MUN[m] for m in muns if m in _ZONAS_MUN), None) or         _ZONAS.get(estados[0] if estados else "", "America/Mexico_City")
+
+
+async def viento_seis(conn, f: dict, zona: str) -> dict | None:
+    """El viento a 10 m (de dónde viene y a qué velocidad) en las seis horas, promedio de los
+    años de ERA5 para ese mes y esa hora UTC."""
+    filas = await filas_de(conn, """
+        SELECT variable, mes, hora_utc, avg(valor) AS valor, min(anios) AS anios FROM fuente_era5_hora
+        WHERE nivel = %(n)s AND clave = ANY(%(c)s) AND variable IN ('viento_u', 'viento_v') AND mes IN (6, 12)
+        GROUP BY 1, 2, 3""", {"n": f["nivel"], "c": f["claves"]})
+    comp = {}
+    for r in filas:
+        comp.setdefault((r["mes"], r["hora_utc"]), {})[r["variable"]] = r["valor"]
+    horas = {}
+    for mes, nombre, h in SEIS:
+        utc = datetime(2025, mes, 21, h, tzinfo=ZoneInfo(zona)).astimezone(UTC)
+        c = comp.get((utc.month, utc.hour), {})
+        if "viento_u" in c and "viento_v" in c:
+            de = direccion(c["viento_u"], c["viento_v"])
+            horas[f"{nombre}_{h:02d}"] = {"de": de, "rumbo": _rumbo(de),
+                                          "ms": round(math.hypot(c["viento_u"], c["viento_v"]), 1)}
+    if not horas:
+        return None
+    return {"horas": horas, "nivel": f["nivel"], "anios": min(r["anios"] for r in filas)}
 
 
 async def temperatura_hora(conn, f: dict, estados: list[str]) -> dict | None:

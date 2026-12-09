@@ -59,6 +59,9 @@ defmodule MapoWeb.PerfilDocumentos.Bitacora do
       url: "https://epidemiologia.salud.gob.mx/anuario/html/index.html"
     }
   }
+
+  @doc "Una referencia de las fuentes del papel, para citarla desde otra vista."
+  def ref(clave), do: @refs[clave]
   @simat "http://www.aire.cdmx.gob.mx/"
   @aire [{"PM2.5", "PM2.5"}, {"PM10", "PM10"}, {"O3", "Ozono"}]
   @lineas [

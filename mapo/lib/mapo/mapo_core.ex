@@ -273,9 +273,9 @@ defmodule Mapo.MapoCore do
   """
   def perfil_zona(zona), do: get("/perfil_zona", [zona: zona], receive_timeout: 90_000)
 
-  @doc "El papel \"Clima y ambiente\" de una zona (docs/producto/perfil.md), aparte del perfil."
-  def perfil_ambiente(zona),
-    do: get("/perfil_zona/ambiente", [zona: zona], receive_timeout: 90_000)
+  @doc "El papel \"Clima y ambiente\" de una zona (perfil.md); con \"viento\", el viento del 3D."
+  def perfil_ambiente(zona, papel \\ "ambiente"),
+    do: get("/perfil_zona/#{papel}", [zona: zona], receive_timeout: 90_000)
 
   @doc """
   Zonas del mismo nivel que se parecen a una, variable por variable y sin

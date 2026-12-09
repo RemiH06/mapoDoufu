@@ -19,7 +19,7 @@ defmodule MapoWeb.MapaLive.Url do
 
   @capas Mesa.capas()
 
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor servicio modo umbral grado calle edificios sol alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
+  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor servicio modo umbral grado calle edificios sol viento alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
 
   def params_url(a) do
     vivienda = a.vivienda_activa? && a.vivienda_meta
@@ -58,6 +58,7 @@ defmodule MapoWeb.MapaLive.Url do
       calle: a.calle_indicador,
       edificios: a.calle_3d && "1",
       sol: Edificios3d.sol_url(a),
+      viento: a.calle_3d && a.calle_viento && "1",
       alcance: alcance_url(a),
       ver: if(a.elegida in Map.keys(@capas) and a.elegida != "propios", do: a.elegida)
     ]

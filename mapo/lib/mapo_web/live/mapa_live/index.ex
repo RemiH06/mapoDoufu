@@ -2,7 +2,7 @@ defmodule MapoWeb.MapaLive.Index do
   use MapoWeb, :live_view
 
   import MapoWeb.MapaLive.Calle, only: [cinta_calle: 1, poner_calle: 2, calle_de_url: 2]
-  import MapoWeb.MapaLive.Edificios3d, only: [edificios_de_url: 2]
+  import MapoWeb.MapaLive.Edificios3d, only: [edificios_de_url: 2, poner_viento: 1]
 
   import MapoWeb.MapaLive.Charola
   import MapoWeb.MapaLive.CintaMarcas
@@ -166,6 +166,7 @@ defmodule MapoWeb.MapaLive.Index do
           resumen={@calle_resumen}
           edificios={@calle_3d}
           sol={@calle_sol}
+          viento={@calle_viento}
         />
         <.cinta_servicios
           :if={id == "servicios"}
@@ -312,6 +313,7 @@ defmodule MapoWeb.MapaLive.Index do
        calle_resumen: nil,
        calle_3d: false,
        calle_sol: "dic_09",
+       calle_viento: nil,
        # nil: los cortes de omisión salen del umbral (mitad, umbral y doble).
        servicios_opciones: nil,
        servicios_valores: nil,
@@ -752,6 +754,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> then(&if(a.coloreado_activa?, do: poner_coloreado(&1), else: &1))
     |> then(&if(a.grados_fuente, do: poner_grados(&1, a.grados_fuente), else: &1))
     |> then(&if(a.calle_indicador, do: poner_calle(&1, a.calle_indicador), else: &1))
+    |> then(&if(a.calle_viento, do: poner_viento(&1), else: &1))
     |> then(&if(a.vivienda_activa?, do: poner_vivienda(&1, a.vivienda_form.params), else: &1))
   end
 

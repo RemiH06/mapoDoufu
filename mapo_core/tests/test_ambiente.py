@@ -77,6 +77,23 @@ async def test_viento_por_hora_local(conn):
     assert v["horas"][0][0] is None
 
 
+async def test_viento_en_las_seis_horas_con_el_verano_de_la_frontera(conn):
+    for mes, hora_utc, u in ((6, 16, 4.0), (6, 17, 1.0), (12, 17, 0.0), (6, 15, 2.0)):
+        await conn.execute(
+            "INSERT INTO fuente_era5_hora (nivel, clave, variable, mes, hora_utc, valor, anios, celdas) VALUES"
+            " ('estado', '02', 'viento_u', %s, %s, %s, 10, 1), ('estado', '02', 'viento_v', %s, %s, -1.0, 10, 1)",
+            (mes, hora_utc, u, mes, hora_utc))
+    zona = era5.zona_horaria(["02"], ["02004"])
+    v = await era5.viento_seis(conn, {"nivel": "estado", "claves": ["02"]}, zona)
+    # En junio Tijuana va a UTC-7: las 9 h son las 16 UTC, no las 17.
+    assert v["horas"]["jun_09"] == {"de": 284, "rumbo": "del oeste", "ms": 4.1}
+    # En diciembre, a UTC-8: las 9 h son las 17 UTC.
+    assert v["horas"]["dic_09"] == {"de": 0, "rumbo": "del norte", "ms": 1.0}
+    assert "jun_12" not in v["horas"] and v["anios"] == 10
+    assert era5.zona_horaria(["08"], ["08037"]) == "America/Ciudad_Juarez"
+    assert era5.zona_horaria(["14"], ["14039"]) == "America/Mexico_City"
+
+
 async def test_aire_avisa_y_calla_segun_las_horas_fuera_de_rango(conn):
     await conn.execute(
         "INSERT INTO fuente_sinaica_estaciones (id, nombre, parametros, geom) VALUES"

@@ -355,14 +355,24 @@ defmodule MapoWeb.MapaLive.Citas do
     end
   end
 
-  # Los edificios en 3D: las huellas de Overture y la altura de Google.
-  defp citas_3d(%{calle_3d: true}, enlace) do
-    for {r, que} <- [{"overture", "Huellas de edificios"}, {"edificios", "Altura de edificios"}],
-        do:
-          Cita.armar(MapoWeb.PerfilDocumentos.Calle.ref(r),
-            que: "#{que} en 3D, trece metrópolis",
+  # Los edificios en 3D: las huellas de Overture y la altura de Google; con el viento, ERA5.
+  defp citas_3d(%{calle_3d: true} = a, enlace) do
+    for({r, que} <- [{"overture", "Huellas de edificios"}, {"edificios", "Altura de edificios"}],
+      do:
+        Cita.armar(MapoWeb.PerfilDocumentos.Calle.ref(r),
+          que: "#{que} en 3D, trece metrópolis",
+          enlace: enlace
+        )
+    ) ++
+      if(a.calle_viento,
+        do: [
+          Cita.armar(MapoWeb.PerfilDocumentos.Bitacora.ref("era5_hora"),
+            que: "Viento a 10 m por mes y hora, en 3D",
             enlace: enlace
           )
+        ],
+        else: []
+      )
   end
 
   defp citas_3d(_a, _enlace), do: []

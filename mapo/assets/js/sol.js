@@ -1,5 +1,5 @@
-// La posición del sol y la sombra ilustrativa de los edificios en 3D
-// (docs/producto/caminabilidad.md, "Sombra en 3D"). Las mismas seis horas que la sombra por
+// La posición del sol de los edificios en 3D y las huellas que tapan su luz
+// (docs/producto/caminabilidad.md, "Sombra y viento en 3D"). Las mismas seis horas que la sombra por
 // manzana (scripts/caminabilidad/edificios.py): 21 de junio y de diciembre de 2025, a las 9,
 // 12 y 15 h, hora local; Tijuana y Juárez, con horario de verano en junio. El sol, con las
 // fórmulas de la NOAA y su refracción (difiere de pvlib en centésimas de grado).
@@ -87,42 +87,4 @@ export function huellasAltas(features, tope) {
       const poligonos = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []
       return {a: f.properties.a, anillos: poligonos.map(p => p[0]).filter(r => r?.length > 2)}
     })
-}
-
-// La sombra de cada huella (de huellasAltas): la huella y su copia corrida
-// d = altura / tan(elevación) en contra del sol, y la envolvente convexa de las dos (de más en
-// huellas en L; es ilustrativa). Hasta `largo` metros.
-export function sombras(huellas, {azimut, elevacion}, largo) {
-  if (elevacion <= 0) return []
-  const tan = Math.tan(rad(elevacion))
-  const sx = -Math.sin(rad(azimut))
-  const sy = -Math.cos(rad(azimut))
-  const salida = []
-  for (const {a, anillos} of huellas) {
-    const d = Math.min(a / tan, largo)
-    for (const anillo of anillos) {
-      const dx = sx * d / (111320 * Math.cos(rad(anillo[0][1])))
-      const dy = sy * d / 110574
-      const casco = envolvente(anillo.concat(anillo.map(([x, z]) => [x + dx, z + dy])))
-      if (casco.length > 2)
-        salida.push({type: "Feature", properties: {}, geometry: {type: "Polygon", coordinates: [[...casco, casco[0]]]}})
-    }
-  }
-  return salida
-}
-
-// Cadena monótona de Andrew.
-function envolvente(puntos) {
-  const p = puntos.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
-  const cruz = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-  const media = lista => {
-    const h = []
-    for (const q of lista) {
-      while (h.length >= 2 && cruz(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop()
-      h.push(q)
-    }
-    h.pop()
-    return h
-  }
-  return media(p).concat(media(p.reverse()))
 }

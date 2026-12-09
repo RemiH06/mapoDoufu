@@ -458,8 +458,8 @@ morados que ninguna coropleta usa, para distinguirlos del acetato de abajo), con
 mediano de cada clase en la leyenda, encima de los acetatos y debajo de los nombres. El botón
 inclina el plano a 55° y lo acerca al zoom 15; desde un enlace solo se prende la capa (el
 encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las trece metrópolis. En el enlace, `edificios=1`. Cita a
-Overture (ODbL) y a Google. Desde la sesión 46 llevan la luz del sol y una sombra ilustrativa
-("Sombra en 3D").
+Overture (ODbL) y a Google. Desde la sesión 46 llevan la luz del sol, su sombra y el viento
+("Sombra y viento en 3D").
 
 El documento "Calle a pie" suma el apartado **Edificios, sombra y viento**: la altura
 mediana, una tabla de junio y diciembre a las 9, 12 y 15 h con la mediana de la banqueta a la
@@ -614,36 +614,47 @@ sesión 44 ("Sombra con árboles y relieve"). Los mosaicos de la versión 2 est�
 `dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/chm/`, en nivel 10 (EPSG:3857,
 1.19 m, uint8, CC BY 4.0).
 
-## Sombra en 3D (sesión 46)
+## Sombra y viento en 3D (sesión 46)
 
-Solo con "Edificios en 3D" prendido (`assets/js/sol.js`, `assets/js/edificios_3d.js`,
-`MapoWeb.MapaLive.Edificios3d`):
+Solo con "Edificios en 3D" prendido (`assets/js/sol.js`, `edificios_3d.js` y `luz_3d.js`;
+`MapoWeb.MapaLive.Edificios3d`; Three.js r186, MIT, en `assets/vendor/three/`, que se baja solo
+al prender el 3D):
 
-- **Luz:** la posición del sol en una de las seis horas de la sombra por manzana (21 de junio y
-  de diciembre de 2025, a las 9, 12 y 15 h, hora local), con un selector "Sol del" que solo sale
-  en 3D. Por omisión, diciembre a las 9 h (la de más sombra); si al prender el 3D hay una
-  sombra puesta en el acetato, arranca en su hora. En el enlace, `sol=jun_12` y así (la de
-  omisión no se escribe).
+- **Hora:** una de las seis de la sombra por manzana (21 de junio y de diciembre de 2025, a las
+  9, 12 y 15 h, hora local), con un selector "Hora" que solo sale en 3D. Por omisión, diciembre
+  a las 9 h (la de más sombra); si al prender el 3D hay una sombra puesta en el acetato, arranca
+  en su hora, y cambiar la hora cambia también esa sombra, con su "de qué" (todo junto, solo
+  edificios, árboles o relieve): la cifra que cuenta queda debajo de la dibujada. En el enlace,
+  `sol=jun_12` y así (la de omisión no se escribe).
 - **El sol**, con las fórmulas de la NOAA y su refracción, en el centro del plano. La zona
   horaria es la de `edificios.py` (Tijuana y Juárez con horario de verano en junio, Sonora sin
   él, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de
   zonas del navegador (`Intl`). Contra pvlib, en las trece metrópolis y las seis horas: la
   elevación difiere menos de 0.01° y el azimut menos de 0.02°, salvo Mérida a mediodía de
-  junio (0.09°, con el sol a 87.5°, donde el azimut casi no mueve la sombra).
-- **Sombra en el suelo, ilustrativa:** desde el zoom 15, para los 6,000 edificios más altos con
-  altura medida de los mosaicos cargados, la envolvente convexa de la huella y su copia corrida
-  `altura / tan(elevación)` en contra del sol, hasta 400 m. Va en una extrusión de 10 cm justo
-  debajo de los edificios (la opacidad es de la capa: dos sombras encimadas no se oscurecen
-  más); gris oscuro en claro y azul apagado en oscuro, donde la negra no se ve. No cuenta
-  árboles ni relieve, y en huellas en L sale de más: la leyenda lo dice, y la cifra que cuenta
-  sigue siendo el indicador de sombra.
-- **Cuándo se calcula:** al quedar quieto el plano (`idle`), solo si llegaron mosaicos o se
-  cruzó el zoom 15, nunca mientras se arrastra; cambiar la hora rehace las envolventes sobre las
-  mismas huellas. Cada cálculo deja su medida en el perfil del navegador (`mapo:sombra`).
-  Medido en Pixilate (Chromium, Guadalajara centro y Cuauhtémoc, 6,000 sombras): cambiar la hora,
-  de 10 a 30 ms; leer las huellas al detenerse, de 50 a 130 ms, casi todo en
-  `querySourceFeatures` de MapLibre (con el plano inclinado regresa hasta 47,000 huellas); el
-  tope no lo baja.
+  junio (0.09°, con el sol a 87.5°, donde el azimut casi no mueve la sombra). MapLibre ilumina
+  las extrusiones con ese sol.
+- **Sombra:** una capa propia de MapLibre (`renderingMode: "3d"`) dibuja con Three.js en el
+  mismo contexto y con la misma profundidad que las extrusiones. Con los 6,000 edificios más
+  altos con altura medida de los mosaicos cargados, desde el zoom 15, arma una malla que no se
+  ve: tapa el sol (mapa de sombras direccional de 4096 px, 2048 en celular, que cubre 1.5 km
+  alrededor del centro) y recibe la sombra de los vecinos, en el suelo y en muros y azoteas.
+  Los colores siguen siendo los de MapLibre. Gris oscuro en claro y azul apagado en oscuro,
+  donde la negra no se ve. Es ilustrativa: sin árboles ni relieve, y sin los edificios de
+  altura no medida; la leyenda lo dice.
+- **Cuándo se calcula:** la malla se rehace 300 ms después del último movimiento o mosaico
+  (no con `idle`: con el viento animado el plano nunca se queda quieto), solo si llegaron
+  mosaicos o se cruzó el zoom 15. Cambiar la hora solo mueve el sol. Cada lectura deja su
+  medida en el perfil del navegador (`mapo:sombra`); leer las huellas con
+  `querySourceFeatures`, de 50 a 130 ms en Pixilate, es lo caro.
+- **Viento:** un botón "Viento" dentro del 3D pide a `mapo_core` (`/perfil_zona/viento`) el
+  viento a 10 m de ERA5 de la zona en las seis horas (`ambiente_era5.viento_seis`, de
+  `fuente_era5_hora`, por municipio o estado; la hora UTC sale de la misma zona horaria, con el
+  verano de la frontera). Partículas que cruzan 1 km alrededor del centro con ese rumbo, 60
+  veces más rápido, y al tener un edificio enfrente giran hacia el lado libre y luego regresan
+  a su rumbo: dibujo, no física; el viento de cada calle no se conoce. Es el promedio de las dos
+  componentes: si el rumbo cambia de un día a otro se cancelan y sale bajo (en Guadalajara, de
+  0.2 a 1 m/s, contra 1.85 de mediana del Global Wind Atlas), y la leyenda lo explica. Con
+  movimiento reducido, las partículas se quedan quietas. En el enlace, `viento=1`; cita ERA5.
 
 ## Lo que falta
 
@@ -652,5 +663,10 @@ Solo con "Edificios en 3D" prendido (`assets/js/sol.js`, `assets/js/edificios_3d
    `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
 2. Validar la sombra (sesión 41) con una foto o una visita.
-3. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+3. Árboles en 3D que tapen el sol: las copas de CHMv2 (1.2 m) vueltas manchas con su altura,
+   en mosaicos de las trece como `edificios.pmtiles`, para que la sombra en 3D se acerque a la
+   de "todo junto". Un proceso por ciudad en Pixilate y cientos de MB de mosaicos.
+4. Noche con el alumbrado del censo: cada tramo de calle encendido si el censo vio alumbrado de
+   cualquier lado (sesión 43). Hace falta sacar las líneas del Marco a mosaicos de las trece.
+5. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.
