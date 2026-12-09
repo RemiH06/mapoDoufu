@@ -145,31 +145,38 @@ async def viento(conn, f: dict, estados: list[str]) -> dict | None:
 _ZONAS = {"02": "America/Tijuana", "03": "America/Mazatlan", "18": "America/Mazatlan",
           "25": "America/Mazatlan", "26": "America/Hermosillo", "23": "America/Cancun"}
 _ZONAS_MUN = {"08037": "America/Ciudad_Juarez"}
-SEIS = [(mes, nombre, h) for mes, nombre in ((6, "jun"), (12, "dic")) for h in (9, 12, 15)]
+# Las llaves de la hora en el 3D de /mapa: "dic_09" (mes y hora local, el día 21).
+CORTOS = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
 
 def zona_horaria(estados: list[str], muns: list[str]) -> str:
     return next((_ZONAS_MUN[m] for m in muns if m in _ZONAS_MUN), None) or         _ZONAS.get(estados[0] if estados else "", "America/Mexico_City")
 
 
-async def viento_seis(conn, f: dict, zona: str) -> dict | None:
-    """El viento a 10 m (de dónde viene y a qué velocidad) en las seis horas, promedio de los
-    años de ERA5 para ese mes y esa hora UTC."""
+async def clima_hora(conn, f: dict, zona: str) -> dict | None:
+    """El viento a 10 m (de dónde viene y a qué velocidad) y la temperatura a 2 m de cada mes a
+    cada hora local del día 21 (con el horario de verano de la frontera), promedio de los años
+    de ERA5 para ese mes y esa hora UTC. Lo que falta no se escribe."""
     filas = await filas_de(conn, """
         SELECT variable, mes, hora_utc, avg(valor) AS valor, min(anios) AS anios FROM fuente_era5_hora
-        WHERE nivel = %(n)s AND clave = ANY(%(c)s) AND variable IN ('viento_u', 'viento_v') AND mes IN (6, 12)
+        WHERE nivel = %(n)s AND clave = ANY(%(c)s) AND variable IN ('viento_u', 'viento_v', 'temperatura')
         GROUP BY 1, 2, 3""", {"n": f["nivel"], "c": f["claves"]})
     comp = {}
     for r in filas:
         comp.setdefault((r["mes"], r["hora_utc"]), {})[r["variable"]] = r["valor"]
     horas = {}
-    for mes, nombre, h in SEIS:
-        utc = datetime(2025, mes, 21, h, tzinfo=ZoneInfo(zona)).astimezone(UTC)
-        c = comp.get((utc.month, utc.hour), {})
-        if "viento_u" in c and "viento_v" in c:
-            de = direccion(c["viento_u"], c["viento_v"])
-            horas[f"{nombre}_{h:02d}"] = {"de": de, "rumbo": _rumbo(de),
-                                          "ms": round(math.hypot(c["viento_u"], c["viento_v"]), 1)}
+    for mes, nombre in enumerate(CORTOS, 1):
+        for h in range(24):
+            utc = datetime(2025, mes, 21, h, tzinfo=ZoneInfo(zona)).astimezone(UTC)
+            c = comp.get((utc.month, utc.hour), {})
+            hora = {}
+            if "viento_u" in c and "viento_v" in c:
+                de = direccion(c["viento_u"], c["viento_v"])
+                hora |= {"de": de, "rumbo": _rumbo(de), "ms": round(math.hypot(c["viento_u"], c["viento_v"]), 1)}
+            if "temperatura" in c:
+                hora["t"] = round(c["temperatura"], 1)
+            if hora:
+                horas[f"{nombre}_{h:02d}"] = hora
     if not horas:
         return None
     return {"horas": horas, "nivel": f["nivel"], "anios": min(r["anios"] for r in filas)}

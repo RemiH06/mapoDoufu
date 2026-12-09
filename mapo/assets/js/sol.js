@@ -1,8 +1,9 @@
 // La posición del sol de los edificios en 3D y las huellas que tapan su luz
-// (docs/producto/caminabilidad.md, "Sombra y viento en 3D"). Las mismas seis horas que la sombra por
-// manzana (scripts/caminabilidad/edificios.py): 21 de junio y de diciembre de 2025, a las 9,
-// 12 y 15 h, hora local; Tijuana y Juárez, con horario de verano en junio. El sol, con las
-// fórmulas de la NOAA y su refracción (difiere de pvlib en centésimas de grado).
+// (docs/producto/caminabilidad.md, "Sombra y viento en 3D"). El día 21 de cada mes de 2025 a
+// cualquier hora local, como la sombra por manzana (scripts/caminabilidad/edificios.py), que
+// solo existe en junio y diciembre a las 9, 12 y 15 h; Tijuana y Juárez, con su horario de
+// verano. El sol, con las fórmulas de la NOAA y su refracción (difiere de pvlib en centésimas
+// de grado).
 
 const rad = g => g * Math.PI / 180
 const grados = r => r * 180 / Math.PI
@@ -27,10 +28,24 @@ function desfase(zona, ms) {
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms
 }
 
-// "dic_09" → el instante UTC de esa hora local en la zona.
+export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+// "dic_09" o "jul_1530" (el minuto puede ser cualquiera al recorrer el día) → mes y minutos.
+export function partir(hora) {
+  const [mes, hm] = hora.split("_")
+  return {mes, minuto: Number(hm.slice(0, 2)) * 60 + Number(hm.slice(2) || 0)}
+}
+
+// La hora del clima de ERA5, que va por hora entera: la más cercana.
+export function horaClima(hora) {
+  const {mes, minuto} = partir(hora)
+  return `${mes}_${String(Math.floor((minuto + 30) / 60)).padStart(2, "0")}`
+}
+
+// "dic_09" → el instante UTC de esa hora local en la zona, el día 21 del mes.
 export function instante(hora, zona) {
-  const [mes, h] = hora.split("_")
-  const local = Date.UTC(2025, mes === "jun" ? 5 : 11, 21, Number(h))
+  const {mes, minuto} = partir(hora)
+  const local = Date.UTC(2025, MESES.indexOf(mes), 21, 0, minuto)
   let utc = local - desfase(zona, local)
   const otra = desfase(zona, utc)
   if (local - otra !== utc) utc = local - otra

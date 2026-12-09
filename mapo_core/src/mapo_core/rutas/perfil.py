@@ -44,16 +44,16 @@ async def perfil_ambiente(
     return resultado
 
 
-@router.get("/perfil_zona/viento")
-async def perfil_viento(
+@router.get("/perfil_zona/clima_hora")
+async def perfil_clima_hora(
     zona: str = Query(max_length=6_000),
     pool: AsyncConnectionPool = Depends(get_pool),
 ) -> dict:
-    """El viento de ERA5 de la zona en las seis horas de los edificios en 3D (21 de junio y de
-    diciembre, 9, 12 y 15 h). Ver docs/producto/caminabilidad.md, "Sombra y viento en 3D"."""
-    resultado = await ambiente.viento_seis(pool, zona_de(zona, None, None))
+    """El viento y la temperatura de ERA5 de la zona a cada hora local del día 21 de cada mes,
+    para el 3D. Ver docs/producto/caminabilidad.md, "Sombra y viento en 3D"."""
+    resultado = await ambiente.clima_hora(pool, zona_de(zona, None, None))
     if resultado is None:
-        raise HTTPException(404, "sin viento de ERA5 en esa zona")
+        raise HTTPException(404, "sin clima de ERA5 en esa zona")
     return resultado
 
 

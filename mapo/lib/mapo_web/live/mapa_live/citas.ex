@@ -364,10 +364,10 @@ defmodule MapoWeb.MapaLive.Citas do
           enlace: enlace
         )
     ) ++
-      if(a.calle_viento,
+      if(a.calle_3d and a.calle_clima != nil,
         do: [
           Cita.armar(MapoWeb.PerfilDocumentos.Bitacora.ref("era5_hora"),
-            que: "Viento a 10 m por mes y hora, en 3D",
+            que: "Temperatura y viento por mes y hora, en 3D",
             enlace: enlace
           )
         ],

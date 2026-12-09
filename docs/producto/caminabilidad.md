@@ -614,21 +614,30 @@ sesión 44 ("Sombra con árboles y relieve"). Los mosaicos de la versión 2 est�
 `dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/chm/`, en nivel 10 (EPSG:3857,
 1.19 m, uint8, CC BY 4.0).
 
-## Sombra y viento en 3D (sesión 46)
+## Sombra y viento en 3D (sesiones 46 y 47)
 
-Solo con "Edificios en 3D" prendido (`assets/js/sol.js`, `edificios_3d.js` y `luz_3d.js`;
+Solo con "Edificios en 3D" prendido (`assets/js/sol.js`, `edificios_3d.js`, `luz_3d.js` y
+`hora_3d.js`;
 `MapoWeb.MapaLive.Edificios3d`; Three.js r186, MIT, en `assets/vendor/three/`, que se baja solo
 al prender el 3D):
 
-- **Hora:** una de las seis de la sombra por manzana (21 de junio y de diciembre de 2025, a las
-  9, 12 y 15 h, hora local), con un selector "Hora" que solo sale en 3D. Por omisión, diciembre
-  a las 9 h (la de más sombra); si al prender el 3D hay una sombra puesta en el acetato, arranca
-  en su hora, y cambiar la hora cambia también esa sombra, con su "de qué" (todo junto, solo
-  edificios, árboles o relieve): la cifra que cuenta queda debajo de la dibujada. En el enlace,
-  `sol=jun_12` y así (la de omisión no se escribe).
+- **Hora (sesión 47):** el día 21 de cualquier mes de 2025, de las 5 a las 21 h, hora local,
+  con un selector de mes y una barra del día en pasos de 15 minutos que solo salen en 3D. Al
+  arrastrar, la luz se mueve en el navegador sin esperar al servidor (`mapo:sol`); el servidor
+  se entera al soltar (250 ms), para el enlace y la leyenda. "Recorrer el día" avanza de las 5
+  a las 21 h en unos diez segundos, desde donde está la barra, y deja la última hora en el
+  enlace; con movimiento reducido el botón no sale. Por omisión, diciembre a las 9 h (la de
+  más sombra). En el enlace, `sol=jun_12` o `sol=jul_1545` (la de omisión no se escribe; los
+  enlaces de la 46 siguen sirviendo).
+- **El indicador de sombra solo existe en seis horas** (21 de junio y de diciembre, 9, 12 y
+  15 h), que son marcas en la barra de esos dos meses. Si al prender el 3D hay una sombra
+  puesta en el acetato, arranca en su hora, y llegar a otra de las seis cambia también esa
+  sombra, con su "de qué" (todo junto, solo edificios, árboles o relieve): la cifra que cuenta
+  queda debajo de la dibujada. Entre marcas, el acetato se queda en su hora y la leyenda dice
+  en cuál.
 - **El sol**, con las fórmulas de la NOAA y su refracción, en el centro del plano. La zona
-  horaria es la de `edificios.py` (Tijuana y Juárez con horario de verano en junio, Sonora sin
-  él, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de
+  horaria es la de `edificios.py` (Tijuana y Juárez con horario de verano de marzo a
+  noviembre, Sonora sin él, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de
   zonas del navegador (`Intl`). Contra pvlib, en las trece metrópolis y las seis horas: la
   elevación difiere menos de 0.01° y el azimut menos de 0.02°, salvo Mérida a mediodía de
   junio (0.09°, con el sol a 87.5°, donde el azimut casi no mueve la sombra). MapLibre ilumina
@@ -646,15 +655,22 @@ al prender el 3D):
   mosaicos o se cruzó el zoom 15. Cambiar la hora solo mueve el sol. Cada lectura deja su
   medida en el perfil del navegador (`mapo:sombra`); leer las huellas con
   `querySourceFeatures`, de 50 a 130 ms en Pixilate, es lo caro.
-- **Viento:** un botón "Viento" dentro del 3D pide a `mapo_core` (`/perfil_zona/viento`) el
-  viento a 10 m de ERA5 de la zona en las seis horas (`ambiente_era5.viento_seis`, de
-  `fuente_era5_hora`, por municipio o estado; la hora UTC sale de la misma zona horaria, con el
-  verano de la frontera). Partículas que cruzan 1 km alrededor del centro con ese rumbo, 60
-  veces más rápido, y al tener un edificio enfrente giran hacia el lado libre y luego regresan
-  a su rumbo: dibujo, no física; el viento de cada calle no se conoce. Es el promedio de las dos
-  componentes: si el rumbo cambia de un día a otro se cancelan y sale bajo (en Guadalajara, de
-  0.2 a 1 m/s, contra 1.85 de mediana del Global Wind Atlas), y la leyenda lo explica. Con
-  movimiento reducido, las partículas se quedan quietas. En el enlace, `viento=1`; cita ERA5.
+- **Clima de esa hora (sesión 47):** al prender el 3D se pide a `mapo_core`
+  (`/perfil_zona/clima_hora`, `ambiente_era5.clima_hora`) la temperatura a 2 m y el viento a 10
+  m de ERA5 de la zona para cada mes a cada hora local (288 horas, de `fuente_era5_hora`, por
+  municipio o estado; la hora UTC sale de la misma zona horaria, con el verano de la frontera).
+  La leyenda dice la de la hora entera más cercana: "27.5 °C a 2 m; viento a 10 m del noreste,
+  0.4 m/s", promedio de 10 años de ese mes a esa hora, en celdas de unos 28 km. Es el régimen
+  del clima, no el de un día: sin pronóstico, sin nubes ni lluvia dibujadas. Lo que falta se
+  dice ("Sin clima de ERA5 en esa zona"). Cita ERA5.
+- **Viento:** el botón "Viento" dentro del 3D prende partículas que cruzan 1 km alrededor del
+  centro con el rumbo de esa hora, 60 veces más rápido, y al tener un edificio enfrente giran
+  hacia el lado libre y luego regresan a su rumbo: dibujo, no física; el viento de cada calle
+  no se conoce. Es el promedio de las dos componentes: si el rumbo cambia de un día a otro se
+  cancelan y sale bajo (en Guadalajara, de 0.2 a 1 m/s, contra 1.85 de mediana del Global Wind
+  Atlas), y la leyenda lo explica; donde el rumbo es constante (la brisa del mar en Tijuana,
+  del oeste a 3 m/s por la tarde) sale fiel. Con movimiento reducido, las partículas se quedan
+  quietas. En el enlace, `viento=1`.
 
 ## Lo que falta
 
@@ -668,5 +684,9 @@ al prender el 3D):
    de "todo junto". Un proceso por ciudad en Pixilate y cientos de MB de mosaicos.
 4. Noche con el alumbrado del censo: cada tramo de calle encendido si el censo vio alumbrado de
    cualquier lado (sesión 43). Hace falta sacar las líneas del Marco a mosaicos de las trece.
-5. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+5. Nubosidad de esa hora: bajar de ERA5 la nubosidad total o la radiación solar en superficie
+   (`scripts/era5/bajar.py`, a `fuente_era5_hora`) y atenuar el sol del 3D con ella: en las
+   tardes de lluvia de Guadalajara el sol casi no pega y la sombra de los edificios importa
+   menos. Hace falta su descarga y revisar los datos antes de dibujarla.
+6. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.

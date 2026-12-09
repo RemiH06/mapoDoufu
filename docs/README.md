@@ -168,6 +168,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 44: copa de árboles con CHMv2 y en clases con nombre, diciembre 2026](historial/2026-12-copa-v2.md)
 - [Sesión 45: la copa revisada en producción y lo demás de la calle en metros, diciembre 2026](historial/2026-12-calle-metros-45.md)
 - [Sesión 46: sombra y viento de los edificios en 3D, diciembre 2026](historial/2026-12-sombra-3d.md)
+- [Sesión 47: hora del día y clima de esa hora en 3D, diciembre 2026](historial/2026-12-hora-3d.md)
 
 ## Gaiarda
 

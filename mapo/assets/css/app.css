@@ -37,6 +37,7 @@
 @import "./configuracion.css";
 @import "./preferencias.css";
 @import "./lamina.css";
+@import "./hora_3d.css";
 @source "../css";
 @source "../js";
 @source "../../lib/mapo_web";

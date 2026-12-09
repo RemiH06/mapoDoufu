@@ -37,6 +37,7 @@ import {PerfilMapa} from "./perfil_mapa"
 import {Passkey, PasskeyNueva} from "./passkey"
 import {Lamina} from "./lamina"
 import {FotoPerfil} from "./foto_perfil"
+import {Hora3d} from "./hora_3d"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -57,6 +58,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     Passkey,
     PasskeyNueva,
     FotoPerfil,
+    Hora3d,
   },
 })
 

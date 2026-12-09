@@ -173,7 +173,8 @@ defmodule MapoWeb.MapaLive.Calle do
   attr :resumen, :map, default: nil
   attr :edificios, :boolean, default: false
   attr :sol, :string, default: "dic_09"
-  attr :viento, :map, default: nil
+  attr :viento, :boolean, default: false
+  attr :clima, :map, default: nil
 
   def cinta_calle(assigns) do
     opciones =
@@ -239,7 +240,13 @@ defmodule MapoWeb.MapaLive.Calle do
       </li>
     </ul>
 
-    <Edificios3d.cinta_3d edificios={@edificios} sol={@sol} viento={@viento} />
+    <Edificios3d.cinta_3d
+      edificios={@edificios}
+      sol={@sol}
+      viento={@viento}
+      clima={@clima}
+      indicador={@puesto}
+    />
     """
   end
 

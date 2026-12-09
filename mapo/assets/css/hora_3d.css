@@ -1,0 +1,34 @@
+/* La hora de los edificios en 3D (MapaLive.Edificios3d, hora_3d.js): el mes, la barra del día
+   con las marcas de la sombra por manzana y el botón que recorre el día. */
+
+@layer components {
+  .hora-3d {
+    align-items: stretch;
+  }
+  .hora-3d-barra {
+    flex: 1 1 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hora-3d-barra label {
+    font-family: var(--cond);
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .hora-3d-barra output {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .hora-3d-barra input[type="range"] {
+    width: 100%;
+    min-height: 34px;
+    accent-color: var(--accent);
+  }
+  /* Con movimiento reducido el día no se recorre solo: la barra se arrastra a mano. */
+  @media (prefers-reduced-motion: reduce) {
+    .hora-3d-recorrer {
+      display: none;
+    }
+  }
+}

@@ -2,12 +2,13 @@
 // "Edificios en 3D"): las huellas de Overture con la altura de Google Open
 // Buildings 2.5D (2023, a 4 m), en mosaicos propios (edificios.pmtiles, solo de
 // las trece metrópolis). Sin altura medida, van planos y en gris: no se inventa.
-// Con ellos, la luz del sol en una de las seis horas de la sombra, la sombra que
-// los edificios proyectan y el viento de ERA5 (luz_3d.js, con Three.js).
+// Con ellos, la luz del sol del mes y la hora elegidos (hora_3d.js mueve la hora sin esperar
+// al servidor), la sombra que los edificios proyectan y el viento de ERA5 (luz_3d.js, con
+// Three.js).
 // Va aparte de mapa_tecnico.js, que ya está en su tope de tamaño.
 
 import {oscuro} from "./plano"
-import {huellasAltas, instante, posicionSol, zonaHoraria} from "./sol"
+import {horaClima, huellasAltas, instante, posicionSol, zonaHoraria} from "./sol"
 import {cargarThree, crearLuz} from "./luz_3d"
 
 const CAPA = "e3d:edificios"
@@ -24,12 +25,17 @@ const LUZ_OMISION = {anchor: "viewport", color: "#ffffff", intensity: 0.5, posit
 const COLORES = ["#d8daeb", "#b2abd2", "#8073ac", "#542788"]
 const SIN_ALTURA = "#bdbdbd"
 
+// La frase de la temperatura y el viento de esa hora, como clima_ahora de MapaLive.Edificios3d.
+const climaAhora = c => c?.t == null ? "" :
+  `${c.t.toFixed(1)} °C a 2 m${c.ms != null ? `; viento a 10 m ${c.rumbo}, ${c.ms.toFixed(1)} m/s` : ""}.`
+
 // Registra los eventos y regresa con qué volver a ponerlo tras un cambio de tema
 // (el estilo nuevo trae solo el plano).
 export function conEdificios(hook, cuando) {
   let activa = false
   let hora = "dic_09"
-  let viento = null // las seis horas de ERA5 de la zona, o nulo
+  let clima = null // el viento y la temperatura de ERA5 de la zona por mes y hora, o nulo
+  let viento = false // las partículas
   let escuchando = false
   let sucio = true
   let cerca = false
@@ -61,7 +67,7 @@ export function conEdificios(hook, cuando) {
     map.setLight({anchor: "map", color: "#ffffff", intensity: 0.6, position: [1.5, s.azimut, 90 - s.elevacion]})
     if (!luz) return
     luz.sol(s)
-    luz.viento(viento?.[hora] ?? null)
+    luz.viento(viento ? clima?.[horaClima(hora)] ?? null : null)
     if (!releer) return
     // Con su medida en el perfil del navegador ("mapo:sombra"), para ver que no trabe el plano.
     const inicio = performance.now()
@@ -130,12 +136,23 @@ export function conEdificios(hook, cuando) {
   hook.handleEvent("edificios_3d", cuando(datos => {
     activa = datos.activa
     if (datos.hora) hora = datos.hora
-    if (!activa) viento = null
+    if (!activa) {
+      viento = false
+      clima = null
+    }
     sucio = true
     poner()
     const map = hook.map
     if (!escuchando) {
       escuchando = true
+      // Al arrastrar la barra o recorrer el día: solo la luz y el viento, sin el servidor.
+      window.addEventListener("mapo:sol", e => {
+        if (!hook.map) return
+        hora = e.detail
+        calcular(false)
+        const cifra = document.getElementById("calle_clima_ahora")
+        if (cifra) cifra.textContent = climaAhora(clima?.[horaClima(hora)])
+      })
       map.on("styledata", subir)
       map.on("sourcedata", e => {
         if (e.sourceId !== FUENTE || !e.tile) return
@@ -157,8 +174,12 @@ export function conEdificios(hook, cuando) {
     hora = datos.hora
     calcular(false)
   }))
+  hook.handleEvent("clima_3d", cuando(datos => {
+    clima = datos.horas
+    calcular(false)
+  }))
   hook.handleEvent("viento_3d", cuando(datos => {
-    viento = datos.activo ? datos.horas : null
+    viento = datos.activo
     calcular(false)
   }))
   return () => {
