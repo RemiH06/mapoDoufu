@@ -69,7 +69,7 @@ async def clima_inegi(conn, z: dict) -> dict:
 
 
 async def clima_hora(pool, z: dict) -> dict | None:
-    """El viento y la temperatura de ERA5 de la zona a cada hora de cada mes, para el 3D de /mapa."""
+    """El viento y la temperatura de ERA5 de la zona a cada hora de junio y diciembre, para el 3D de /mapa."""
     async with pool.connection() as conn:
         resuelta = await zona_comun.resolver(conn, z)
         if resuelta is None or not resuelta["municipios"]:

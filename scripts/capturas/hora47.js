@@ -1,5 +1,7 @@
-// La barra de la hora de los edificios en 3D: el mes, la hora a mano, el botón que recorre el
-// día (captura a medio camino y al final) y la leyenda con la temperatura y el viento de ERA5.
+// La hora de los edificios en 3D: el interruptor de verano e invierno, la barra de la salida a la
+// puesta del sol, la hora a mano, el botón que recorre el día (captura a medio camino y al
+// final), el paso a invierno ya de noche (la hora se recorta a la puesta) y la leyenda con la
+// temperatura y el viento de ERA5.
 // Junta los errores de la página y de la consola, las leyendas y el enlace.
 //
 //   CIUDADES=gdl node hora47.js <corrida>
@@ -31,12 +33,13 @@ const MAPA = process.env.CIUDADES ? TODAS.filter(([n]) => process.env.CIUDADES.s
       await quieto(p, 12000);
       await p.getByRole("button", { name: "Viento", exact: true }).click();
       await quieto(p, 3000);
-      // Julio a las 7:30, a mano.
-      await p.locator("#calle_sol_form select[name=mes]").selectOption("jul");
+      // Verano a las 7:30, a mano.
+      await p.locator("#calle_sol_form label", { hasText: "Verano" }).click();
       await quieto(p, 3000);
       await p.locator("#calle_sol_minuto").fill("450");
       await quieto(p, 6000);
-      await p.screenshot({ path: path.join(dir, `${nombre}-jul0730-${tn}-${modo}.png`) });
+      textos.push(`## barra ${nombre} ${tn} ${modo}: ${await p.locator("#calle_sol_minuto").evaluate((r) => `${r.min} a ${r.max}`)} · ${await p.locator("[data-dia]").innerText()}`);
+      await p.screenshot({ path: path.join(dir, `${nombre}-jun0730-${tn}-${modo}.png`) });
       textos.push(`## leyenda ${nombre} ${tn} ${modo}\n` + await p.locator("#calle_sol_form").evaluate((f) => f.parentElement.innerText).catch(() => ""));
       textos.push(`## enlace a mano ${nombre} ${tn} ${modo}: ${p.url()}`);
       // Recorrer el día: a medio camino y al final (el botón no sale con movimiento reducido).
@@ -50,6 +53,10 @@ const MAPA = process.env.CIUDADES ? TODAS.filter(([n]) => process.env.CIUDADES.s
         await quieto(p, 4000);
         textos.push(`## al terminar ${nombre} ${tn} ${modo}: ${await p.locator("[data-reloj]").innerText()} ${p.url()}`);
         await p.screenshot({ path: path.join(dir, `${nombre}-fin-${tn}-${modo}.png`) });
+        await p.locator("#calle_sol_form label", { hasText: "Invierno" }).click();
+        await quieto(p, 4000);
+        textos.push(`## invierno ya de noche ${nombre} ${tn} ${modo}: ${await p.locator("[data-reloj]").innerText()} ${p.url()}`);
+        await p.screenshot({ path: path.join(dir, `${nombre}-invierno-${tn}-${modo}.png`) });
       } else textos.push(`## sin botón de recorrer: ${nombre} ${tn} ${modo}`);
       const lateral = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (lateral > 0) textos.push(`## scroll lateral ${lateral}px: ${nombre} ${tn} ${modo}`);

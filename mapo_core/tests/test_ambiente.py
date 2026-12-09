@@ -85,7 +85,7 @@ async def test_clima_a_cada_hora_con_el_verano_de_la_frontera(conn):
             (mes, hora_utc, u, mes, hora_utc))
     await conn.execute(
         "INSERT INTO fuente_era5_hora (nivel, clave, variable, mes, hora_utc, valor, anios, celdas) VALUES"
-        " ('estado', '02', 'temperatura', 7, 22, 24.26, 10, 1)")
+        " ('estado', '02', 'temperatura', 12, 23, 24.26, 10, 1), ('estado', '02', 'temperatura', 7, 22, 30, 10, 1)")
     zona = era5.zona_horaria(["02"], ["02004"])
     v = await era5.clima_hora(conn, {"nivel": "estado", "claves": ["02"]}, zona)
     # En junio Tijuana va a UTC-7: las 9 h son las 16 UTC, no las 17.
@@ -93,8 +93,9 @@ async def test_clima_a_cada_hora_con_el_verano_de_la_frontera(conn):
     assert v["horas"]["jun_08"] == {"de": 297, "rumbo": "del noroeste", "ms": 2.2}
     # En diciembre, a UTC-8: las 9 h son las 17 UTC.
     assert v["horas"]["dic_09"] == {"de": 0, "rumbo": "del norte", "ms": 1.0}
-    # La temperatura sola, sin viento; y lo que falta no se escribe.
-    assert v["horas"]["jul_15"] == {"t": 24.3}
+    # La temperatura sola, sin viento; lo que falta no se escribe, y solo junio y diciembre.
+    assert v["horas"]["dic_15"] == {"t": 24.3}
+    assert not any(k.startswith("jul") for k in v["horas"])
     assert "jun_12" not in v["horas"] and v["anios"] == 10
     assert era5.zona_horaria(["08"], ["08037"]) == "America/Ciudad_Juarez"
     assert era5.zona_horaria(["14"], ["14039"]) == "America/Mexico_City"

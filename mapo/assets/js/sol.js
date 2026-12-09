@@ -45,11 +45,40 @@ export function horaClima(hora) {
 // "dic_09" → el instante UTC de esa hora local en la zona, el día 21 del mes.
 export function instante(hora, zona) {
   const {mes, minuto} = partir(hora)
-  const local = Date.UTC(2025, MESES.indexOf(mes), 21, 0, minuto)
-  let utc = local - desfase(zona, local)
-  const otra = desfase(zona, utc)
-  if (local - otra !== utc) utc = local - otra
-  return utc
+  return reloj(mes, zona)(minuto)
+}
+
+// Minutos locales del día 21 del mes → instante UTC. El 21 de junio y de diciembre no cambia el
+// horario, así que basta un desfase. Con minutos fraccionarios (al recorrer el día).
+function reloj(mes, zona) {
+  const dia = Date.UTC(2025, MESES.indexOf(mes), 21)
+  const d = desfase(zona, dia + 12 * 3600000)
+  return minuto => dia + minuto * 60000 - d
+}
+
+// La salida y la puesta del sol del 21 del mes en ese punto, en minutos de la hora local: cuando
+// el borde de arriba del sol (16' sobre el centro, con la refracción ya en la elevación) cruza el
+// horizonte. Cada 10 minutos y luego por bisección. Nulos si no sale o no se pone.
+export function diaSolar(mes, lng, lat) {
+  const ms = reloj(mes, zonaHoraria(lng, lat))
+  const alto = m => posicionSol(ms(m), lng, lat).elevacion + 0.27
+  const cruce = (a, b) => {
+    const arriba = alto(b) > 0
+    for (let i = 0; i < 12; i++) {
+      const c = (a + b) / 2
+      if ((alto(c) > 0) === arriba) b = c
+      else a = c
+    }
+    return (a + b) / 2
+  }
+  let sale = null
+  let pone = null
+  for (let m = 0; m < 1440; m += 10) {
+    const [p, q] = [alto(m), alto(m + 10)]
+    if (p <= 0 && q > 0) sale = cruce(m, m + 10)
+    if (p > 0 && q <= 0) pone = cruce(m, m + 10)
+  }
+  return {sale, pone}
 }
 
 // Azimut (desde el norte, en el sentido del reloj) y elevación aparente, en grados.

@@ -94,7 +94,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
         Req.Test.json(conn, %{
           "horas" => %{
             "dic_09" => %{"de" => 45, "rumbo" => "del noreste", "ms" => 2.0, "t" => 14.26},
-            "jul_16" => %{"t" => 27.0}
+            "jun_16" => %{"t" => 27.0}
           },
           "nivel" => "municipio",
           "anios" => 30
@@ -270,31 +270,34 @@ defmodule MapoWeb.MapaLive.CalleTest do
     assert_push_event(lv, "edificios_3d", %{activa: true})
   end
 
-  test "el mes y la hora del 3D salen solo con los edificios y van al enlace", %{conn: conn} do
+  test "la temporada y la hora del 3D salen solo con los edificios y van al enlace", %{conn: conn} do
     lv = montar_con_municipio(conn, &mapo_core/1)
     refute has_element?(lv, "#calle_sol_form")
 
     render_click(lv, "edificios_3d", %{})
     assert_push_event(lv, "edificios_3d", %{activa: true, hora: "dic_09"})
     assert_push_event(lv, "clima_3d", %{horas: %{"dic_09" => %{"t" => 14.26}}})
-    assert has_element?(lv, "#calle_sol_form option", "Julio")
+    assert has_element?(lv, "#calle_sol_form input[name=mes][value=dic][checked]")
+    assert has_element?(lv, "#calle_sol_form label", "Verano")
     assert has_element?(lv, "#calle_sol_marcas option[value='720']")
+    assert has_element?(lv, "#calle_sol_form[data-minuto='540']")
     html = render(lv)
     assert html =~ "Sombra de los edificios" and html =~ "Recorrer el día"
     assert html =~ "14.3 °C a 2 m; viento a 10 m del noreste, 2.0 m/s."
     assert html =~ "Promedio de 30 años de ERA5 de diciembre a esa hora, por municipio"
 
-    # La barra: julio a las 15:45, con la temperatura de la hora más cercana y sin marcas.
-    html = lv |> form("#calle_sol_form", %{"mes" => "jul", "minuto" => "945"}) |> render_change()
-    assert_push_event(lv, "sol_3d", %{hora: "jul_1545"})
-    assert_patch(lv) =~ "sol=jul_1545"
-    assert html =~ "15:45 h" and html =~ "27.0 °C a 2 m."
-    refute has_element?(lv, "#calle_sol_marcas")
+    # Verano a las 15:45, con la temperatura de la hora más cercana.
+    html = lv |> form("#calle_sol_form", %{"mes" => "jun", "minuto" => "945"}) |> render_change()
+    assert_push_event(lv, "sol_3d", %{hora: "jun_1545"})
+    assert_patch(lv) =~ "sol=jun_1545"
+    assert html =~ "27.0 °C a 2 m."
+    assert has_element?(lv, "#calle_sol_form[data-mes='jun'][data-minuto='945']")
 
-    # Lo que recorre el día manda la hora entera; fuera de rango o de los 15 minutos, nada.
-    render_change(lv, "sol_3d", %{"sol" => "jul_2015"})
-    assert_push_event(lv, "sol_3d", %{hora: "jul_2015"})
-    for mala <- ["jul_2130", "jul_0910", "xyz_09", "jun_18x"] do
+    # Lo que manda la barra va en pasos de 5 minutos; fuera de rango, de temporada o del paso, nada.
+    render_change(lv, "sol_3d", %{"sol" => "jun_2005"})
+    assert_push_event(lv, "sol_3d", %{hora: "jun_2005"})
+
+    for mala <- ["jun_2130", "jun_0912", "jul_09", "xyz_09", "jun_18x"] do
       render_change(lv, "sol_3d", %{"sol" => mala})
       refute_push_event(lv, "sol_3d", %{hora: ^mala})
     end
@@ -302,8 +305,8 @@ defmodule MapoWeb.MapaLive.CalleTest do
     stub_estados_y_municipio(&mapo_core/1)
     {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1&sol=jun_15")
     assert_push_event(lv, "edificios_3d", %{activa: true, hora: "jun_15"})
-    assert has_element?(lv, "#calle_sol_form option[selected]", "Junio")
-    assert has_element?(lv, "#calle_sol_minuto[value='900']")
+    assert has_element?(lv, "#calle_sol_form input[name=mes][value=jun][checked]")
+    assert has_element?(lv, "#calle_sol_form[data-minuto='900']")
   end
 
   test "la sombra puesta sigue la hora del 3D si es de las seis, con su de qué", %{conn: conn} do
@@ -335,7 +338,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
     assert has_element?(lv, "#cita-calle", "ERA5 hourly data")
 
     # A una hora sin dato, lo dice.
-    html = lv |> form("#calle_sol_form", %{"mes" => "jul", "minuto" => "960"}) |> render_change()
+    html = lv |> form("#calle_sol_form", %{"mes" => "jun", "minuto" => "960"}) |> render_change()
     assert html =~ "Sin viento de ERA5 a esa hora."
 
     render_click(lv, "viento_3d", %{})

@@ -145,8 +145,8 @@ async def viento(conn, f: dict, estados: list[str]) -> dict | None:
 _ZONAS = {"02": "America/Tijuana", "03": "America/Mazatlan", "18": "America/Mazatlan",
           "25": "America/Mazatlan", "26": "America/Hermosillo", "23": "America/Cancun"}
 _ZONAS_MUN = {"08037": "America/Ciudad_Juarez"}
-# Las llaves de la hora en el 3D de /mapa: "dic_09" (mes y hora local, el día 21).
-CORTOS = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+# Las dos temporadas del 3D de /mapa y sus llaves: "dic_09" (mes y hora local, el día 21).
+TEMPORADAS = ((6, "jun"), (12, "dic"))
 
 
 def zona_horaria(estados: list[str], muns: list[str]) -> str:
@@ -154,18 +154,19 @@ def zona_horaria(estados: list[str], muns: list[str]) -> str:
 
 
 async def clima_hora(conn, f: dict, zona: str) -> dict | None:
-    """El viento a 10 m (de dónde viene y a qué velocidad) y la temperatura a 2 m de cada mes a
-    cada hora local del día 21 (con el horario de verano de la frontera), promedio de los años
+    """El viento a 10 m (de dónde viene y a qué velocidad) y la temperatura a 2 m de junio y
+    diciembre a cada hora local del día 21 (con el horario de verano de la frontera), promedio de los años
     de ERA5 para ese mes y esa hora UTC. Lo que falta no se escribe."""
     filas = await filas_de(conn, """
         SELECT variable, mes, hora_utc, avg(valor) AS valor, min(anios) AS anios FROM fuente_era5_hora
         WHERE nivel = %(n)s AND clave = ANY(%(c)s) AND variable IN ('viento_u', 'viento_v', 'temperatura')
+          AND mes IN (6, 12)
         GROUP BY 1, 2, 3""", {"n": f["nivel"], "c": f["claves"]})
     comp = {}
     for r in filas:
         comp.setdefault((r["mes"], r["hora_utc"]), {})[r["variable"]] = r["valor"]
     horas = {}
-    for mes, nombre in enumerate(CORTOS, 1):
+    for mes, nombre in TEMPORADAS:
         for h in range(24):
             utc = datetime(2025, mes, 21, h, tzinfo=ZoneInfo(zona)).astimezone(UTC)
             c = comp.get((utc.month, utc.hour), {})

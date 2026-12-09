@@ -1,9 +1,65 @@
-/* La hora de los edificios en 3D (MapaLive.Edificios3d, hora_3d.js): el mes, la barra del día
-   con las marcas de la sombra por manzana y el botón que recorre el día. */
+/* La hora de los edificios en 3D (MapaLive.Edificios3d, hora_3d.js): el interruptor de la
+   temporada (verano o invierno), la barra de la salida a la puesta del sol con las marcas de la
+   sombra por manzana, y el botón que recorre el día. */
 
 @layer components {
   .hora-3d {
     align-items: stretch;
+  }
+  /* Dos papeles pegados: el elegido, entintado. */
+  .hora-3d-temporada {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .hora-3d-temporada legend {
+    padding: 0;
+  }
+  .hora-3d-opcion {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 4px 10px;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .hora-3d-opcion + .hora-3d-opcion {
+    border-left: 0;
+  }
+  .hora-3d-opcion small {
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .hora-3d-opcion input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hora-3d-opcion:has(input:checked) {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .hora-3d-opcion:has(input:checked) small {
+    color: var(--bg);
+  }
+  .hora-3d-opcion:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .hora-3d-icono {
+    flex: none;
   }
   .hora-3d-barra {
     flex: 1 1 100%;
@@ -24,6 +80,10 @@
     width: 100%;
     min-height: 34px;
     accent-color: var(--accent);
+  }
+  .hora-3d-dia {
+    font-size: 13px;
+    color: var(--text2);
   }
   /* Con movimiento reducido el día no se recorre solo: la barra se arrastra a mano. */
   @media (prefers-reduced-motion: reduce) {

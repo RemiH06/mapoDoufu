@@ -2,13 +2,13 @@
 // "Edificios en 3D"): las huellas de Overture con la altura de Google Open
 // Buildings 2.5D (2023, a 4 m), en mosaicos propios (edificios.pmtiles, solo de
 // las trece metrópolis). Sin altura medida, van planos y en gris: no se inventa.
-// Con ellos, la luz del sol del mes y la hora elegidos (hora_3d.js mueve la hora sin esperar
-// al servidor), la sombra que los edificios proyectan y el viento de ERA5 (luz_3d.js, con
+// Con ellos, la luz del sol de la temporada y la hora elegidas (hora_3d.js mueve la hora sin
+// esperar al servidor, entre la salida y la puesta que se calculan aquí), la sombra que los edificios proyectan y el viento de ERA5 (luz_3d.js, con
 // Three.js).
 // Va aparte de mapa_tecnico.js, que ya está en su tope de tamaño.
 
 import {oscuro} from "./plano"
-import {horaClima, huellasAltas, instante, posicionSol, zonaHoraria} from "./sol"
+import {diaSolar, horaClima, huellasAltas, instante, posicionSol, zonaHoraria} from "./sol"
 import {cargarThree, crearLuz} from "./luz_3d"
 
 const CAPA = "e3d:edificios"
@@ -59,6 +59,12 @@ export function conEdificios(hook, cuando) {
     const {lng, lat} = map.getCenter()
     return posicionSol(instante(hora, zonaHoraria(lng, lat)), lng, lat)
   }
+  // La salida y la puesta del sol en el centro del plano, para la barra de la hora (hora_3d.js).
+  const avisarDia = map => {
+    const {lng, lat} = map.getCenter()
+    window.mapoDia = {jun: diaSolar("jun", lng, lat), dic: diaSolar("dic", lng, lat)}
+    window.dispatchEvent(new CustomEvent("mapo:dia", {detail: window.mapoDia}))
+  }
   // La luz va con el sol del centro del plano; la sombra y el viento, con las huellas cargadas.
   const calcular = releer => {
     const map = hook.map
@@ -69,6 +75,7 @@ export function conEdificios(hook, cuando) {
     luz.sol(s)
     luz.viento(viento ? clima?.[horaClima(hora)] ?? null : null)
     if (!releer) return
+    avisarDia(map)
     // Con su medida en el perfil del navegador ("mapo:sombra"), para ver que no trabe el plano.
     const inicio = performance.now()
     const huellas = cerca ? huellasAltas(map.querySourceFeatures(FUENTE, {sourceLayer: "edificios", filter: ["has", "a"]}), TOPE) : []

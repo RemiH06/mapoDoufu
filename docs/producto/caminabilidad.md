@@ -621,14 +621,20 @@ Solo con "Edificios en 3D" prendido (`assets/js/sol.js`, `edificios_3d.js`, `luz
 `MapoWeb.MapaLive.Edificios3d`; Three.js r186, MIT, en `assets/vendor/three/`, que se baja solo
 al prender el 3D):
 
-- **Hora (sesión 47):** el día 21 de cualquier mes de 2025, de las 5 a las 21 h, hora local,
-  con un selector de mes y una barra del día en pasos de 15 minutos que solo salen en 3D. Al
+- **Hora (sesión 47):** un interruptor de temporada, verano (sol, 21 de junio) o invierno
+  (copo de nieve, 21 de diciembre), y una barra del día en pasos de 5 minutos que va de la
+  salida a la puesta del sol en el centro del plano; solo salen en 3D. La salida y la puesta
+  salen de las mismas fórmulas del sol (`diaSolar` de `sol.js`: el borde de arriba del sol
+  cruza el horizonte, con la refracción), con la zona horaria del lugar; en Guadalajara, de
+  6:14 a 19:36 h en verano y de 7:26 a 18:18 h en invierno, como las tablas publicadas. Si al
+  cambiar de temporada la hora queda fuera (invierno a las 19 h), se recorta a la puesta. Al
   arrastrar, la luz se mueve en el navegador sin esperar al servidor (`mapo:sol`); el servidor
-  se entera al soltar (250 ms), para el enlace y la leyenda. "Recorrer el día" avanza de las 5
-  a las 21 h en unos diez segundos, desde donde está la barra, y deja la última hora en el
+  se entera al soltar (250 ms), para el enlace y la leyenda. "Recorrer el día" va de la salida
+  a la puesta en unos ocho segundos, desde donde está la barra, y deja la última hora en el
   enlace; con movimiento reducido el botón no sale. Por omisión, diciembre a las 9 h (la de
-  más sombra). En el enlace, `sol=jun_12` o `sol=jul_1545` (la de omisión no se escribe; los
-  enlaces de la 46 siguen sirviendo).
+  más sombra). En el enlace, `sol=jun_12` o `sol=jun_1545` (la de omisión no se escribe; los
+  enlaces de la 46 siguen sirviendo). Con el sol a menos de 6° la sombra del suelo se
+  desvanece: toda la calle queda en sombra y se vería el borde del plano de 3 km.
 - **El indicador de sombra solo existe en seis horas** (21 de junio y de diciembre, 9, 12 y
   15 h), que son marcas en la barra de esos dos meses. Si al prender el 3D hay una sombra
   puesta en el acetato, arranca en su hora, y llegar a otra de las seis cambia también esa
@@ -657,7 +663,7 @@ al prender el 3D):
   `querySourceFeatures`, de 50 a 130 ms en Pixilate, es lo caro.
 - **Clima de esa hora (sesión 47):** al prender el 3D se pide a `mapo_core`
   (`/perfil_zona/clima_hora`, `ambiente_era5.clima_hora`) la temperatura a 2 m y el viento a 10
-  m de ERA5 de la zona para cada mes a cada hora local (288 horas, de `fuente_era5_hora`, por
+  m de ERA5 de la zona para junio y diciembre a cada hora local (48 horas, de `fuente_era5_hora`, por
   municipio o estado; la hora UTC sale de la misma zona horaria, con el verano de la frontera).
   La leyenda dice la de la hora entera más cercana: "27.5 °C a 2 m; viento a 10 m del noreste,
   0.4 m/s", promedio de 10 años de ese mes a esa hora, en celdas de unos 28 km. Es el régimen

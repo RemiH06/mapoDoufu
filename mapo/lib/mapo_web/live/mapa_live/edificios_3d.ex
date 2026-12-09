@@ -2,9 +2,9 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   @moduledoc """
   Los edificios en 3D del acetato "Calle a pie" (`assets/js/edificios_3d.js`,
   `luz_3d.js` y `hora_3d.js`; docs/producto/caminabilidad.md, "Sombra y viento en
-  3D"): el botón, la leyenda de alturas, el mes y la hora (una barra que recorre el
-  día), la sombra que proyectan con esa luz, la temperatura y el viento de ERA5 de
-  la zona a esa hora. Si hay una sombra puesta en el acetato y la hora es una de las
+  3D"): el botón, la leyenda de alturas, la temporada (verano o invierno) y la hora
+  (una barra de la salida a la puesta del sol), la sombra que proyectan con esa luz,
+  la temperatura y el viento de ERA5 de la zona a esa hora. Si hay una sombra puesta en el acetato y la hora es una de las
   seis del indicador, cambiar la hora la cambia también.
   """
 
@@ -17,8 +17,10 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   alias Mapo.MapoCore
   alias MapoWeb.MapaLive.Calle
 
-  @meses ~w(Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre)
-  @cortos ~w(ene feb mar abr may jun jul ago sep oct nov dic)
+  # Las dos temporadas: el 21 de junio (verano) y el 21 de diciembre (invierno), los días de la
+  # sombra por manzana.
+  @temporadas [{"jun", "Verano", "junio"}, {"dic", "Invierno", "diciembre"}]
+  @cortos ~w(jun dic)
   # Las clases de edificios_3d.js, con el error de la validación (docs/producto/caminabilidad.md).
   @alturas [
     {"Menos de 6 m", "#d8daeb", ", error de 0.9 m"},
@@ -27,9 +29,10 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     {"30 m o más", "#542788", ", error de 7.9 m"},
     {"Sin altura medida (planos)", "#bdbdbd", ""}
   ]
-  # La hora de la luz, la sombra y el viento en 3D (assets/js/sol.js): el día 21 de cada mes,
-  # de las 5 a las 21 h en pasos de 15 minutos, como "dic_09" o "jul_1530". La sombra por
-  # manzana solo existe en seis de ellas: las marcas de la barra.
+  # La hora de la luz, la sombra y el viento en 3D (assets/js/sol.js), como "dic_09" o
+  # "jun_1535": en pasos de 5 minutos. La barra va de la salida a la puesta del sol en el
+  # centro del plano (hora_3d.js la ajusta); aquí solo se acota de las 5 a las 21 h. La sombra
+  # por manzana solo existe a las 9, 12 y 15 h: las marcas de la barra.
   @primero 5 * 60
   @ultimo 21 * 60
   @indicador for m <- ~w(jun dic), h <- ~w(09 12 15), do: "#{m}_#{h}"
@@ -49,14 +52,9 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     assigns =
       assign(assigns,
         alturas: @alturas,
-        meses: Enum.zip(@meses, @cortos),
         mes: mes,
         minuto: minuto,
-        nombre_mes: String.downcase(nombre_mes(mes)),
-        reloj: reloj(minuto),
-        primero: @primero,
-        ultimo: @ultimo,
-        marcas: if(mes in ~w(jun dic), do: [9 * 60, 12 * 60, 15 * 60], else: []),
+        nombre_mes: nombre_mes(mes),
         ahora: assigns.clima && assigns.clima["horas"][clave_clima(mes, minuto)],
         sombra_fija: sombra_fija(assigns.indicador, assigns.sol),
         acelerado: @acelerado
@@ -76,39 +74,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       Desde el zoom 14, en las trece metrópolis. Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
-    <.form
-      :if={@edificios}
-      for={%{"mes" => @mes, "minuto" => @minuto}}
-      id="calle_sol_form"
-      phx-change="sol_3d"
-      phx-hook="Hora3d"
-      class="cinta-campos hora-3d"
-    >
-      <.input name="mes" value={@mes} type="select" label="Mes" options={@meses} class="cinta-control" />
-      <div class="hora-3d-barra">
-        <label for="calle_sol_minuto">
-          Hora, el 21 de {@nombre_mes}: <output for="calle_sol_minuto" data-reloj>{@reloj}</output>
-        </label>
-        <input
-          type="range"
-          id="calle_sol_minuto"
-          name="minuto"
-          min={@primero}
-          max={@ultimo}
-          step="15"
-          value={@minuto}
-          list={@marcas != [] && "calle_sol_marcas"}
-          phx-debounce="250"
-          aria-valuetext={@reloj}
-        />
-        <datalist :if={@marcas != []} id="calle_sol_marcas">
-          <option :for={m <- @marcas} value={m} label={reloj(m)}></option>
-        </datalist>
-      </div>
-      <button type="button" class="boton hora-3d-recorrer" data-recorrer aria-pressed="false">
-        Recorrer el día
-      </button>
-    </.form>
+    <.hora_3d :if={@edificios} mes={@mes} minuto={@minuto} />
     <p :if={@edificios} class="cinta-texto">
       <%!-- edificios_3d.js lo reescribe al arrastrar la barra o recorrer el día. --%>
       <strong id="calle_clima_ahora">{clima_ahora(@ahora)}</strong>
@@ -131,8 +97,8 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     </ul>
     <p :if={@edificios} class="cinta-texto">
       Ilustrativa: el sol de esa hora tapado por los edificios de altura medida (hasta los 6,000
-      más altos y a 1.5 km del centro), sin árboles y en suelo plano; con el sol bajo el
-      horizonte no hay. La cifra que cuenta es el indicador de sombra, que existe el 21 de junio
+      más altos y a 1.5 km del centro), sin árboles y en suelo plano; con el sol a menos de 6°
+      sobre el horizonte, la del suelo se desvanece (toda la calle queda en sombra). La cifra que cuenta es el indicador de sombra, que existe el 21 de junio
       y de diciembre a las 9, 12 y 15 h (las marcas de la barra); si está puesto, va a la misma
       hora.
       <strong :if={@sombra_fija}>
@@ -158,6 +124,99 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     """
   end
 
+  attr :mes, :string, required: true
+  attr :minuto, :integer, required: true
+
+  # La temporada y la barra del día. La barra la maneja hora_3d.js (phx-update="ignore": su
+  # mínimo y su máximo salen del sol en el centro del plano); el servidor le pasa la hora en
+  # data-minuto.
+  defp hora_3d(assigns) do
+    assigns =
+      assign(assigns,
+        temporadas: @temporadas,
+        reloj: reloj(assigns.minuto),
+        primero: @primero,
+        ultimo: @ultimo,
+        marcas: [9 * 60, 12 * 60, 15 * 60]
+      )
+
+    ~H"""
+    <.form
+      for={%{"mes" => @mes, "minuto" => @minuto}}
+      id="calle_sol_form"
+      phx-change="sol_3d"
+      phx-hook="Hora3d"
+      data-mes={@mes}
+      data-minuto={@minuto}
+      class="cinta-campos hora-3d"
+    >
+      <fieldset class="hora-3d-temporada">
+        <legend class="etiqueta">Temporada</legend>
+        <label :for={{valor, nombre, mes} <- @temporadas} class="hora-3d-opcion">
+          <input type="radio" name="mes" value={valor} checked={@mes == valor} />
+          <.temporada valor={valor} /> {nombre} <small>21 de {mes}</small>
+        </label>
+      </fieldset>
+      <div id="calle_sol_barra" class="hora-3d-barra" phx-update="ignore">
+        <label for="calle_sol_minuto">
+          Hora: <output for="calle_sol_minuto" data-reloj>{@reloj}</output>
+        </label>
+        <input
+          type="range"
+          id="calle_sol_minuto"
+          name="minuto"
+          min={@primero}
+          max={@ultimo}
+          step="5"
+          value={@minuto}
+          list="calle_sol_marcas"
+          phx-debounce="250"
+          aria-valuetext={@reloj}
+        />
+        <datalist id="calle_sol_marcas">
+          <option :for={m <- @marcas} value={m} label={reloj(m)}></option>
+        </datalist>
+        <p class="hora-3d-dia" data-dia></p>
+      </div>
+      <button type="button" class="boton hora-3d-recorrer" data-recorrer aria-pressed="false">
+        Recorrer el día
+      </button>
+    </.form>
+    """
+  end
+
+  attr :valor, :string, required: true
+
+  # Un sol para el verano y un copo de nieve para el invierno, del color del texto.
+  defp temporada(%{valor: "jun"} = assigns) do
+    ~H"""
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="hora-3d-icono">
+      <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+      <path
+        d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </svg>
+    """
+  end
+
+  defp temporada(assigns) do
+    ~H"""
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="hora-3d-icono">
+      <path
+        d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.2 10.6l3.7-.6-1.3-3.6M20.8 13.4l-3.7.6 1.3 3.6M3.2 13.4l3.7.6-1.3 3.6M20.8 10.6l-3.7-.6 1.3-3.6"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    """
+  end
+
   defp nivel("municipio"), do: "municipio"
   defp nivel(_), do: "estado"
 
@@ -171,7 +230,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
 
   defp cifra(x), do: :erlang.float_to_binary(x * 1.0, decimals: 1)
 
-  defp nombre_mes(mes), do: Enum.at(@meses, Enum.find_index(@cortos, &(&1 == mes)))
+  defp nombre_mes(mes), do: @temporadas |> List.keyfind(mes, 0) |> elem(2)
 
   defp reloj(minuto), do: "#{div(minuto, 60)}:#{dos(rem(minuto, 60))} h"
 
@@ -192,12 +251,12 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   # El clima de ERA5 va por hora entera: la más cercana.
   defp clave_clima(mes, minuto), do: "#{mes}_#{dos(div(minuto + 30, 60))}"
 
-  @doc "La hora normalizada si es válida (mes corto, de 5 a 21 h en pasos de 15 minutos); si no, nil."
+  @doc "La hora normalizada si es válida (junio o diciembre, de 5 a 21 h en pasos de 5 minutos); si no, nil."
   def sol_valido(sol) when is_binary(sol) do
     with [_, mes, h, m] <- Regex.run(~r/^([a-z]{3})_(\d{2})(\d{2}|)$/, sol, capture: :all),
          true <- mes in @cortos,
          minuto = String.to_integer(h) * 60 + if(m == "", do: 0, else: String.to_integer(m)),
-         true <- minuto in @primero..@ultimo//15 do
+         true <- minuto in @primero..@ultimo//5 do
       juntar(mes, minuto)
     else
       _ -> nil
@@ -223,7 +282,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
 
     if hora != sol and hora in @indicador do
       {mes, minuto} = partir(hora)
-      "#{String.downcase(nombre_mes(mes))}, #{div(minuto, 60)} h"
+      "#{nombre_mes(mes)}, #{div(minuto, 60)} h"
     end
   end
 
@@ -328,7 +387,9 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     |> assign(calle_3d: true, calle_sol: sol, calle_viento: params["viento"] == "1")
     |> push_event("edificios_3d", %{activa: true, hora: sol})
     |> poner_clima()
-    |> then(&if(&1.assigns.calle_viento, do: push_event(&1, "viento_3d", %{activo: true}), else: &1))
+    |> then(
+      &if(&1.assigns.calle_viento, do: push_event(&1, "viento_3d", %{activo: true}), else: &1)
+    )
   end
 
   def edificios_de_url(socket, _params), do: socket

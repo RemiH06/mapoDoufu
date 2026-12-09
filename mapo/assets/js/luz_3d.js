@@ -49,11 +49,17 @@ export function crearLuz(map) {
   let encendida = false
   const viento = crearViento(escena)
 
+  // Con el sol casi en el horizonte todo el suelo queda en sombra y se vería el borde del plano
+  // de 3 km: bajo 6° de elevación, la sombra del suelo se desvanece.
+  let opacidadSuelo = 0.42
+  let bajo = 1
+  const suelo = () => { sombraSuelo.opacity = opacidadSuelo * bajo }
   const tema = oscuro => {
     // En oscuro, negra no se ve sobre el plano: en el suelo va en azul apagado (como en la
     // leyenda); sobre los edificios, claros, sí se ve negra, y azul los tiñe.
     sombraSuelo.color.set(oscuro ? 0x4a5a9c : 0x1d1b2e)
-    sombraSuelo.opacity = oscuro ? 0.6 : 0.42
+    opacidadSuelo = oscuro ? 0.6 : 0.42
+    suelo()
     sombraEdificios.color.set(oscuro ? 0x000000 : 0x1d1b2e)
     sombraEdificios.opacity = oscuro ? 0.45 : 0.42
     viento.tema(oscuro)
@@ -108,6 +114,8 @@ export function crearLuz(map) {
 
   const ponerSol = ({azimut, elevacion}) => {
     encendida = elevacion > 0
+    bajo = Math.min(1, Math.max(0, elevacion / 6))
+    suelo()
     const az = azimut * Math.PI / 180
     const el = elevacion * Math.PI / 180
     sol.position.set(Math.sin(az) * Math.cos(el) * 4000, Math.cos(az) * Math.cos(el) * 4000, Math.sin(el) * 4000)

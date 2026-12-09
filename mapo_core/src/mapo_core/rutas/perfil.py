@@ -49,8 +49,8 @@ async def perfil_clima_hora(
     zona: str = Query(max_length=6_000),
     pool: AsyncConnectionPool = Depends(get_pool),
 ) -> dict:
-    """El viento y la temperatura de ERA5 de la zona a cada hora local del día 21 de cada mes,
-    para el 3D. Ver docs/producto/caminabilidad.md, "Sombra y viento en 3D"."""
+    """El viento y la temperatura de ERA5 de la zona a cada hora local del 21 de junio y de
+    diciembre, para el 3D. Ver docs/producto/caminabilidad.md, "Sombra y viento en 3D"."""
     resultado = await ambiente.clima_hora(pool, zona_de(zona, None, None))
     if resultado is None:
         raise HTTPException(404, "sin clima de ERA5 en esa zona")
