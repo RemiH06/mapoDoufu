@@ -11,6 +11,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias MapoWeb.MapaLive.Calle
   alias MapoWeb.MapaLive.Coloreado
   alias MapoWeb.MapaLive.Coropleta
+  alias MapoWeb.MapaLive.Edificios3d
   alias MapoWeb.MapaLive.Grados
   alias MapoWeb.MapaLive.Isocronas
   alias MapoWeb.MapaLive.Meta
@@ -22,7 +23,8 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias MapoWeb.MapaLive.Vivienda
 
   @por_modulo [
-    {Calle, ~w(mostrar_calle cambiar_calle quitar_calle edificios_3d)},
+    {Calle, ~w(mostrar_calle cambiar_calle quitar_calle)},
+    {Edificios3d, ~w(edificios_3d sol_3d)},
     {Coloreado, ~w(mostrar_coloreado quitar_coloreado)},
     {Coropleta, ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)},
     {Grados, ~w(mostrar_grados quitar_grados)},

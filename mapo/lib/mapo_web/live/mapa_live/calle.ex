@@ -6,7 +6,7 @@ defmodule MapoWeb.MapaLive.Calle do
   de negocios y el viento). Nunca un puntaje que los junte. Lo de los frentes va en
   tres clases fijas (ningún frente, algunos, todos), y la sombra en cortes fijos,
   los mismos en todo el país y a toda hora; lo demás, en cuantiles de la zona.
-  Aparte, los edificios en 3D (`assets/js/edificios_3d.js`), que no dependen de la
+  Aparte, los edificios en 3D (`MapoWeb.MapaLive.Edificios3d`), que no dependen de la
   zona. Los eventos le llegan de `MapoWeb.MapaLive.Index`.
   """
 
@@ -19,6 +19,7 @@ defmodule MapoWeb.MapaLive.Calle do
 
   alias Mapo.MapoCore
   alias MapoWeb.Escala
+  alias MapoWeb.MapaLive.Edificios3d
 
   # {clave, nombre, unidad, tipo}: :frentes es el % de los frentes de la manzana.
   @indicadores [
@@ -69,14 +70,6 @@ defmodule MapoWeb.MapaLive.Calle do
   @claves Enum.map(@indicadores ++ @sombras, &elem(&1, 0))
   @de_sombra_total ["copa" | Enum.map(@sombras, &elem(&1, 0))]
   @frentes ["Ningún frente", "Algunos frentes", "Todos los frentes"]
-  # Las clases de edificios_3d.js, con el error de la validación (docs/producto/caminabilidad.md).
-  @alturas [
-    {"Menos de 6 m", "#d8daeb", ", error de 0.9 m"},
-    {"6 a 12 m", "#b2abd2", ", error de 1.4 m"},
-    {"12 a 30 m", "#8073ac", ", error de 4.2 m (se quedan cortos)"},
-    {"30 m o más", "#542788", ", error de 7.9 m"},
-    {"Sin altura medida (planos)", "#bdbdbd", ""}
-  ]
   # Los de metros y la copa van en clases con nombre: lo que dicen se lee sin la leyenda. La
   # copa es la parte de la franja de banqueta bajo árboles: metros de cada 100.
   @de_su_lado [
@@ -179,6 +172,7 @@ defmodule MapoWeb.MapaLive.Calle do
   attr :puesto, :string, default: nil
   attr :resumen, :map, default: nil
   attr :edificios, :boolean, default: false
+  attr :sol, :string, default: "dic_09"
 
   def cinta_calle(assigns) do
     opciones =
@@ -188,7 +182,6 @@ defmodule MapoWeb.MapaLive.Calle do
     assigns =
       assign(assigns,
         opciones: opciones,
-        alturas: @alturas,
         de_que: @de_que,
         sombra?: String.starts_with?(assigns.form[:indicador].value || "", "sombra_")
       )
@@ -245,19 +238,7 @@ defmodule MapoWeb.MapaLive.Calle do
       </li>
     </ul>
 
-    <.button type="button" phx-click="edificios_3d" class="boton" aria-pressed={"#{@edificios}"}>
-      {if @edificios, do: "Quitar edificios en 3D", else: "Edificios en 3D"}
-    </.button>
-    <ul :if={@edificios} class="cinta-clases" aria-label="Altura de los edificios">
-      <li :for={{nombre, color, error} <- @alturas}>
-        <span class="muestra-grado" style={"--c: #{color}; --c-osc: #{color}"} aria-hidden="true"></span>
-        {nombre}{error}
-      </li>
-    </ul>
-    <p :if={@edificios} class="cinta-texto">
-      Desde el zoom 14, en las trece metrópolis. Huellas de Overture con la altura de Google
-      Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
-    </p>
+    <Edificios3d.cinta_3d edificios={@edificios} sol={@sol} />
     """
   end
 
@@ -269,9 +250,6 @@ defmodule MapoWeb.MapaLive.Calle do
 
   def evento("cambiar_calle", %{"calle_capa" => p}, socket),
     do: {:noreply, assign(socket, calle_form: to_form(p, as: "calle_capa"))}
-
-  def evento("edificios_3d", _params, socket),
-    do: {:noreply, edificios(socket, !socket.assigns.calle_3d)}
 
   def evento("quitar_calle", _params, socket) do
     {:noreply,
@@ -353,21 +331,8 @@ defmodule MapoWeb.MapaLive.Calle do
   defp escala_de("sombra_" <> _, :manzana), do: "sombra"
   defp escala_de(clave, :manzana), do: clave
 
-  def edificios(socket, activa) do
-    socket
-    |> assign(calle_3d: activa)
-    |> push_event("edificios_3d", %{activa: activa, encuadrar: true})
-    |> actualizar_mesa()
-    |> sincronizar_url()
-  end
-
   def calle_de_url(socket, clave) when clave in @claves, do: poner_calle(socket, clave)
   def calle_de_url(socket, _), do: socket
-
-  def edificios_de_url(socket, "1"),
-    do: socket |> assign(calle_3d: true) |> push_event("edificios_3d", %{activa: true})
-
-  def edificios_de_url(socket, _), do: socket
 
   @doc """
   Cuántas manzanas o AGEB hay en cada clase, con su color y, por manzana, su

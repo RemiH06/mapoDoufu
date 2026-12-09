@@ -458,7 +458,8 @@ morados que ninguna coropleta usa, para distinguirlos del acetato de abajo), con
 mediano de cada clase en la leyenda, encima de los acetatos y debajo de los nombres. El botón
 inclina el plano a 55° y lo acerca al zoom 15; desde un enlace solo se prende la capa (el
 encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las trece metrópolis. En el enlace, `edificios=1`. Cita a
-Overture (ODbL) y a Google.
+Overture (ODbL) y a Google. Desde la sesión 46 llevan la luz del sol y una sombra ilustrativa
+("Sombra en 3D").
 
 El documento "Calle a pie" suma el apartado **Edificios, sombra y viento**: la altura
 mediana, una tabla de junio y diciembre a las 9, 12 y 15 h con la mediana de la banqueta a la
@@ -612,6 +613,37 @@ conteo) y la sombra de los árboles de la sesión 41 se rehicieron con la versi�
 sesión 44 ("Sombra con árboles y relieve"). Los mosaicos de la versión 2 están en
 `dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/chm/`, en nivel 10 (EPSG:3857,
 1.19 m, uint8, CC BY 4.0).
+
+## Sombra en 3D (sesión 46)
+
+Solo con "Edificios en 3D" prendido (`assets/js/sol.js`, `assets/js/edificios_3d.js`,
+`MapoWeb.MapaLive.Edificios3d`):
+
+- **Luz:** la posición del sol en una de las seis horas de la sombra por manzana (21 de junio y
+  de diciembre de 2025, a las 9, 12 y 15 h, hora local), con un selector "Sol del" que solo sale
+  en 3D. Por omisión, diciembre a las 9 h (la de más sombra); si al prender el 3D hay una
+  sombra puesta en el acetato, arranca en su hora. En el enlace, `sol=jun_12` y así (la de
+  omisión no se escribe).
+- **El sol**, con las fórmulas de la NOAA y su refracción, en el centro del plano. La zona
+  horaria es la de `edificios.py` (Tijuana y Juárez con horario de verano en junio, Sonora sin
+  él, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de
+  zonas del navegador (`Intl`). Contra pvlib, en las trece metrópolis y las seis horas: la
+  elevación difiere menos de 0.01° y el azimut menos de 0.02°, salvo Mérida a mediodía de
+  junio (0.09°, con el sol a 87.5°, donde el azimut casi no mueve la sombra).
+- **Sombra en el suelo, ilustrativa:** desde el zoom 15, para los 6,000 edificios más altos con
+  altura medida de los mosaicos cargados, la envolvente convexa de la huella y su copia corrida
+  `altura / tan(elevación)` en contra del sol, hasta 400 m. Va en una extrusión de 10 cm justo
+  debajo de los edificios (la opacidad es de la capa: dos sombras encimadas no se oscurecen
+  más); gris oscuro en claro y azul apagado en oscuro, donde la negra no se ve. No cuenta
+  árboles ni relieve, y en huellas en L sale de más: la leyenda lo dice, y la cifra que cuenta
+  sigue siendo el indicador de sombra.
+- **Cuándo se calcula:** al quedar quieto el plano (`idle`), solo si llegaron mosaicos o se
+  cruzó el zoom 15, nunca mientras se arrastra; cambiar la hora rehace las envolventes sobre las
+  mismas huellas. Cada cálculo deja su medida en el perfil del navegador (`mapo:sombra`).
+  Medido en Pixilate (Chromium, Guadalajara centro y Cuauhtémoc, 6,000 sombras): cambiar la hora,
+  de 10 a 30 ms; leer las huellas al detenerse, de 50 a 130 ms, casi todo en
+  `querySourceFeatures` de MapLibre (con el plano inclinado regresa hasta 47,000 huellas); el
+  tope no lo baja.
 
 ## Lo que falta
 

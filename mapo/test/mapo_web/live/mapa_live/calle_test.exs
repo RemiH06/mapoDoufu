@@ -257,6 +257,29 @@ defmodule MapoWeb.MapaLive.CalleTest do
     assert_push_event(lv, "edificios_3d", %{activa: true})
   end
 
+  test "la hora del sol en 3D sale solo con los edificios y va al enlace", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    refute has_element?(lv, "#calle_sol_form")
+
+    render_click(lv, "edificios_3d", %{})
+    assert_push_event(lv, "edificios_3d", %{activa: true, hora: "dic_09"})
+    assert has_element?(lv, "#calle_sol_form option", "Junio, 12 h")
+    assert render(lv) =~ "Sombra ilustrativa"
+
+    lv |> form("#calle_sol_form", %{"sol" => "jun_12"}) |> render_change()
+    assert_push_event(lv, "sol_3d", %{hora: "jun_12"})
+    assert_patch(lv) =~ "sol=jun_12"
+
+    # Una hora fuera de las seis no cambia nada.
+    render_change(lv, "sol_3d", %{"sol" => "jun_18"})
+    refute_push_event(lv, "sol_3d", %{hora: "jun_18"})
+
+    stub_estados_y_municipio(&mapo_core/1)
+    {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1&sol=jun_15")
+    assert_push_event(lv, "edificios_3d", %{activa: true, hora: "jun_15"})
+    assert has_element?(lv, "#calle_sol_form option[selected]", "Junio, 15 h")
+  end
+
   test "el enlace pone el acetato", %{conn: conn} do
     stub_estados_y_municipio(&mapo_core/1)
     {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&calle=cruces")

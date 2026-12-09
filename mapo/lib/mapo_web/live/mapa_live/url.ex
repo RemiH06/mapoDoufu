@@ -12,13 +12,14 @@ defmodule MapoWeb.MapaLive.Url do
   import Phoenix.LiveView, only: [push_patch: 2]
 
   alias MapoWeb.Escala
+  alias MapoWeb.MapaLive.Edificios3d
   alias MapoWeb.LecturaCenso
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.Metas
 
   @capas Mesa.capas()
 
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor servicio modo umbral grado calle edificios alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
+  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor servicio modo umbral grado calle edificios sol alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion)a
 
   def params_url(a) do
     vivienda = a.vivienda_activa? && a.vivienda_meta
@@ -56,6 +57,7 @@ defmodule MapoWeb.MapaLive.Url do
       grado: a.grados_fuente,
       calle: a.calle_indicador,
       edificios: a.calle_3d && "1",
+      sol: Edificios3d.sol_url(a),
       alcance: alcance_url(a),
       ver: if(a.elegida in Map.keys(@capas) and a.elegida != "propios", do: a.elegida)
     ]
