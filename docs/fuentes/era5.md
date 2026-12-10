@@ -30,9 +30,12 @@ licencia de cada dataset aceptada en su página. Recortado a México (33° N a 1
   En los demás meses los dos productos dan el mismo valor.
 - **ERA5, promedio mensual por hora del día**
   (`reanalysis-era5-single-levels-monthly-means`, `monthly_averaged_reanalysis_by_hour_of_day`),
-  0.25° (~28 km), 2015 a 2024: viento a 10 m (u, v), ráfaga y temperatura a 2 m. 40
-  archivos, ~250 MB. La primera carga (2026-12-02) corrió antes de que terminara la
-  descarga y solo tomó el viento; la temperatura y la ráfaga se cargaron el 2026-12-03.
+  0.25° (~28 km), 2015 a 2024: viento a 10 m (u, v), ráfaga, temperatura a 2 m y nubosidad
+  total (`total_cloud_cover`, desde el 2026-12-10). 50 archivos, ~300 MB. La primera carga
+  (2026-12-02) corrió antes de que terminara la descarga y solo tomó el viento; la
+  temperatura y la ráfaga se cargaron el 2026-12-03. Nubosidad y no radiación solar en
+  superficie: la nubosidad es instantánea y la radiación es acumulada, el tipo de variable
+  que ECMWF trae mal en los promedios mensuales (arriba).
 
 El horario completo de todo el país serían decenas de GB; para el régimen del día basta el
 promedio por hora de cada mes.
@@ -46,7 +49,7 @@ Licencia: la de los productos Copernicus, que permite uso comercial y pide atrib
   precipitación en mm del mes (ERA5-Land mensual la da como promedio diario en metros: se
   multiplica por 1,000 y por los días del mes); viento u y v en m/s.
 - `fuente_era5_hora`: por zona, variable, mes y hora UTC, el promedio de los años con dato
-  (`anios`). La mayor parte del país es UTC-6: las 21 UTC son las 15 h.
+  (`anios`). La nubosidad (`nubes`) va en % del cielo cubierto (ERA5 la da de 0 a 1). La mayor parte del país es UTC-6: las 21 UTC son las 15 h.
 
 Zonas: los 32 estados y los 2,478 municipios (2,510 zonas desde el 2026-12-04; la carga
 tarda unos 7 minutos). Cada zona promedia
@@ -82,6 +85,12 @@ sirve; para velocidad media, es un mínimo.
   para el país (589.9 mm contra 747.6 de promedio). Guadalajara 2023: de 398 a 708 mm. Los
   años secos que quedan fuera de esos meses son reales: Sonora 2023 y Baja California Sur
   2024.
+
+- **Nubosidad por hora** (2026-12-10, promedio 2015-2024 por municipio): Guadalajara en
+  junio, de 48 % al mediodía a 72 % a las 19 h (las tormentas de la tarde) y de 38 a 46 % en
+  diciembre; Tijuana en junio, 56 a 57 % de 3 a 7 h por la neblina marina, que se va en la
+  tarde (19 % a las 14 h); Hermosillo, 16 a 25 % en junio (en julio llega el monzón). Es lo
+  que se espera de cada clima. Cargar ERA5 con las cinco variables tarda unos 15 minutos.
 
 ## Límites
 

@@ -94,7 +94,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       <span :if={@clima}>
         Promedio de {@clima["anios"]} años de ERA5 de {@nombre_mes} a esa hora, por {nivel(
           @clima["nivel"]
-        )} (celdas de unos 28 km).
+        )} (celdas de unos 28 km). Con nubes, la sombra se aclara en la misma proporción.
       </span>
       <span :if={!@clima}>Sin clima de ERA5 en esa zona.</span>
     </p>
@@ -260,7 +260,8 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   # La misma frase que arma climaAhora de edificios_3d.js.
   defp clima_ahora(%{"t" => t} = ahora) do
     viento = if ahora["ms"], do: "; viento a 10 m #{ahora["rumbo"]}, #{cifra(ahora["ms"])} m/s"
-    "#{cifra(t)} °C a 2 m#{viento}."
+    nubes = if ahora["nubes"], do: "; nubes en el #{ahora["nubes"]} % del cielo"
+    "#{cifra(t)} °C a 2 m#{viento}#{nubes}."
   end
 
   defp clima_ahora(_ahora), do: nil

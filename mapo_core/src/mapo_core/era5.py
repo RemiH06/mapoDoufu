@@ -6,7 +6,7 @@ Los crudos los baja `scripts/era5/bajar.py` a `<crudos>/clima/era5/`:
   Se guarda mes por mes en `fuente_era5_mensual`.
 - `era5-hora/<variable>_<año>.nc`: ERA5, promedio mensual de cada hora del día a 0.25°,
   2015 a 2024. Se guarda el promedio de los años por mes y hora (UTC) en
-  `fuente_era5_hora`: el régimen de viento y temperatura a lo largo del día.
+  `fuente_era5_hora`: el régimen de viento, temperatura y nubosidad a lo largo del día.
 
 Cada zona (los 32 estados y los municipios cargados) promedia las celdas cuyo centro cae
 dentro, sin sus islas lejanas deshabitadas (`zona.sin_islas_sql`: Socorro entraba en
@@ -41,6 +41,7 @@ HORA = {
     "10m_u_component_of_wind": ("viento_u", None),
     "10m_v_component_of_wind": ("viento_v", None),
     "instantaneous_10m_wind_gust": ("rafaga", None),  # el promedio mensual no trae la de post-proceso
+    "total_cloud_cover": ("nubes", "fraccion"),  # % del cielo cubierto
 }
 
 
@@ -49,6 +50,8 @@ def convertir(valor: np.ndarray, conversion: str | None, fecha: dt.date) -> np.n
     son esos metros por los días del mes, en milímetros."""
     if conversion == "kelvin":
         return valor - 273.15
+    if conversion == "fraccion":
+        return valor * 100
     if conversion == "lluvia":
         return valor * 1000 * calendar.monthrange(fecha.year, fecha.month)[1]
     return valor
@@ -123,23 +126,26 @@ async def cargar(crudos: Path) -> dict:
                 filas.append([nivel, clave, variable, fecha.year, fecha.month, promedio(matriz, celdas), n])
     resumen["mensual"] = await c.reemplazar("fuente_era5_mensual", [
         "nivel", "clave", "variable", "anio", "mes", "valor", "celdas"], filas)
+    del filas
 
     # Promedio de los años por mes y hora (ERA5 por hora del día).
     archivos = _archivos(raiz / "era5-hora", HORA)
     _, transform, forma = leer(archivos[0][0], None)
     zonas = await asignar(transform, forma)
+    # Los años con dato van en una máscara de bits: un set por zona, variable, mes y hora
+    # (3.6 millones con la nubosidad) no cabía en la memoria de las pruebas.
     sumas: dict[tuple, list] = {}
     for archivo, variable, conversion in archivos:
         for fecha, matriz in leer(archivo, conversion)[0]:
             for zona, (celdas, n) in zonas.items():
                 valor = promedio(matriz, celdas)
                 if valor is not None:
-                    s = sumas.setdefault((*zona, variable, fecha.month, fecha.hour), [0.0, 0, set(), n])
+                    s = sumas.setdefault((*zona, variable, fecha.month, fecha.hour), [0.0, 0, 0, n])
                     s[0] += valor
                     s[1] += 1
-                    s[2].add(fecha.year)
+                    s[2] |= 1 << (fecha.year - 1900)
     resumen["hora"] = await c.reemplazar("fuente_era5_hora", [
         "nivel", "clave", "variable", "mes", "hora_utc", "valor", "anios", "celdas"],
-        ([*k, s[0] / s[1], len(s[2]), s[3]] for k, s in sumas.items()))
+        ([*k, s[0] / s[1], s[2].bit_count(), s[3]] for k, s in sumas.items()))
     resumen["zonas"] = len(zonas)
     return resumen

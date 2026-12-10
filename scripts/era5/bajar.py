@@ -16,8 +16,10 @@ serían decenas de GB):
   conocido de ECMWF, que no se corrigió en el archivo; 2023 salía con un tercio de la
   lluvia). Fuera de esos meses los dos dan lo mismo, valor por valor.
 - `era5-hora/<variable>_<año>.nc`: ERA5, promedio mensual de cada hora del día, 0.25°
-  (~28 km), 2015 a 2024. Viento a 10 m (u, v), ráfaga y temperatura a 2 m: el régimen de
-  viento por mes y hora que antes solo había para la ZMG.
+  (~28 km), 2015 a 2024. Viento a 10 m (u, v), ráfaga, temperatura a 2 m y nubosidad
+  total: el régimen de viento por mes y hora que antes solo había para la ZMG, y cuánto
+  cielo tapan las nubes a esa hora. Nubosidad y no radiación: es instantánea, y las
+  acumuladas son las que ECMWF trae mal en los promedios mensuales.
 
 Un archivo por variable y año, para que cada pedido quepa en el límite de Copernicus y
 para poder cortar y volver a correr: lo que ya está no se pide otra vez.
@@ -38,7 +40,8 @@ PEDIDOS = [
      ["total_precipitation"], range(1995, 2025)),
     ("era5-hora", "reanalysis-era5-single-levels-monthly-means", "monthly_averaged_reanalysis_by_hour_of_day",
      [f"{h:02d}:00" for h in range(24)],
-     ["10m_u_component_of_wind", "10m_v_component_of_wind", "instantaneous_10m_wind_gust", "2m_temperature"],
+     ["10m_u_component_of_wind", "10m_v_component_of_wind", "instantaneous_10m_wind_gust", "2m_temperature",
+      "total_cloud_cover"],
      range(2015, 2025)),
 ]
 

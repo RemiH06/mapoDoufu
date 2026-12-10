@@ -100,7 +100,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
         Req.Test.json(conn, %{
           "horas" => %{
             "dic_09" => %{"de" => 45, "rumbo" => "del noreste", "ms" => 2.0, "t" => 14.26},
-            "jun_16" => %{"t" => 27.0},
+            "jun_16" => %{"t" => 27.0, "nubes" => 58},
             "dic_22" => %{"t" => 9.5}
           },
           "nivel" => "municipio",
@@ -322,7 +322,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
     html = lv |> form("#calle_sol_form", %{"mes" => "jun", "minuto" => "945"}) |> render_change()
     assert_push_event(lv, "sol_3d", %{hora: "jun_1545"})
     assert_patch(lv) =~ "sol=jun_1545"
-    assert html =~ "27.0 °C a 2 m."
+    assert html =~ "27.0 °C a 2 m; nubes en el 58 % del cielo."
     assert has_element?(lv, "#calle_sol_form[data-mes='jun'][data-minuto='945']")
 
     # Lo que manda la barra va en pasos de 5 minutos; fuera de rango, de temporada o del paso, nada.

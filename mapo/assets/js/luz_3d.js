@@ -51,17 +51,24 @@ export function crearLuz(map) {
 
   // Con el sol casi en el horizonte todo el suelo queda en sombra y se vería el borde del plano
   // de 3 km: bajo 6° de elevación, la sombra del suelo se desvanece.
+  // Con nubes, la sombra se aclara en la misma proporción: es el promedio de ERA5 de esa hora,
+  // y con el 70 % del cielo cubierto el sol pega directo, más o menos, 3 de cada 10 días.
   let opacidadSuelo = 0.42
+  let opacidadEdificios = 0.42
   let bajo = 1
-  const opacarSuelo = () => { sombraSuelo.opacity = opacidadSuelo * bajo }
+  let cielo = 1
+  const opacarSuelo = () => {
+    sombraSuelo.opacity = opacidadSuelo * bajo * cielo
+    sombraEdificios.opacity = opacidadEdificios * cielo
+  }
   const tema = oscuro => {
     // En oscuro, negra no se ve sobre el plano: en el suelo va en azul apagado (como en la
     // leyenda); sobre los edificios, claros, sí se ve negra, y azul los tiñe.
     sombraSuelo.color.set(oscuro ? 0x4a5a9c : 0x1d1b2e)
     opacidadSuelo = oscuro ? 0.6 : 0.42
+    opacidadEdificios = oscuro ? 0.45 : 0.42
     opacarSuelo()
     sombraEdificios.color.set(oscuro ? 0x000000 : 0x1d1b2e)
-    sombraEdificios.opacity = oscuro ? 0.45 : 0.42
     viento.tema(oscuro)
     map.triggerRepaint()
   }
@@ -122,9 +129,11 @@ export function crearLuz(map) {
     map.triggerRepaint()
   }
 
-  const ponerSol = ({azimut, elevacion}) => {
+  // nubes: % del cielo cubierto, o nulo si no se sabe (y entonces cielo despejado).
+  const ponerSol = ({azimut, elevacion}, nubes = null) => {
     encendida = elevacion > 0
     bajo = Math.min(1, Math.max(0, elevacion / 6))
+    cielo = 1 - Math.min(100, Math.max(0, nubes ?? 0)) / 100
     opacarSuelo()
     const az = azimut * Math.PI / 180
     const el = elevacion * Math.PI / 180

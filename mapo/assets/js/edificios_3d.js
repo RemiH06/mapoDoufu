@@ -57,7 +57,8 @@ const VERDE_NOCHE = "#1f3a19"
 
 // La frase de la temperatura y el viento de esa hora, como clima_ahora de MapaLive.Edificios3d.
 const climaAhora = c => c?.t == null ? "" :
-  `${c.t.toFixed(1)} °C a 2 m${c.ms != null ? `; viento a 10 m ${c.rumbo}, ${c.ms.toFixed(1)} m/s` : ""}.`
+  `${c.t.toFixed(1)} °C a 2 m${c.ms != null ? `; viento a 10 m ${c.rumbo}, ${c.ms.toFixed(1)} m/s` : ""}` +
+  `${c.nubes != null ? `; nubes en el ${c.nubes} % del cielo` : ""}.`
 
 // Registra los eventos y regresa con qué volver a ponerlo tras un cambio de tema
 // (el estilo nuevo trae solo el plano).
@@ -105,7 +106,7 @@ export function conEdificios(hook, cuando) {
     map.setLight(noche ? LUZ_NOCHE :
       {anchor: "map", color: "#ffffff", intensity: 0.6, position: [1.5, s.azimut, 90 - s.elevacion]})
     if (!luz) return
-    luz.sol(s)
+    luz.sol(s, noche ? null : climaHora()?.nubes)
     luz.viento(viento ? climaHora() : null)
     if (!releer) return
     avisarDia(map)

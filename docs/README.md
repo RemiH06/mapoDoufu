@@ -175,6 +175,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 51: el buscador medido con 102 preguntas y el analizador ampliado, diciembre 2026](historial/2026-12-buscador-lectura.md)
 - [Sesión 52: árboles en 3D que tapan el sol, diciembre 2026](historial/2026-12-arboles-3d.md)
 - [Sesión 53: la noche con el alumbrado del censo, diciembre 2026](historial/2026-12-noche-alumbrado.md)
+- [Sesión 54: nubes de ERA5 en la sombra del 3D, diciembre 2026](historial/2026-12-nubes-3d.md)
 
 ## Gaiarda
 

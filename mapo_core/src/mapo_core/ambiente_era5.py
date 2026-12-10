@@ -154,12 +154,13 @@ def zona_horaria(estados: list[str], muns: list[str]) -> str:
 
 
 async def clima_hora(conn, f: dict, zona: str) -> dict | None:
-    """El viento a 10 m (de dónde viene y a qué velocidad) y la temperatura a 2 m de junio y
-    diciembre a cada hora local del día 21 (con el horario de verano de la frontera), promedio de los años
-    de ERA5 para ese mes y esa hora UTC. Lo que falta no se escribe."""
+    """El viento a 10 m (de dónde viene y a qué velocidad), la temperatura a 2 m y la nubosidad
+    total (% del cielo) de junio y diciembre a cada hora local del día 21 (con el horario de
+    verano de la frontera), promedio de los años de ERA5 para ese mes y esa hora UTC. Lo que
+    falta no se escribe."""
     filas = await filas_de(conn, """
         SELECT variable, mes, hora_utc, avg(valor) AS valor, min(anios) AS anios FROM fuente_era5_hora
-        WHERE nivel = %(n)s AND clave = ANY(%(c)s) AND variable IN ('viento_u', 'viento_v', 'temperatura')
+        WHERE nivel = %(n)s AND clave = ANY(%(c)s) AND variable IN ('viento_u', 'viento_v', 'temperatura', 'nubes')
           AND mes IN (6, 12)
         GROUP BY 1, 2, 3""", {"n": f["nivel"], "c": f["claves"]})
     comp = {}
@@ -176,6 +177,8 @@ async def clima_hora(conn, f: dict, zona: str) -> dict | None:
                 hora |= {"de": de, "rumbo": _rumbo(de), "ms": round(math.hypot(c["viento_u"], c["viento_v"]), 1)}
             if "temperatura" in c:
                 hora["t"] = round(c["temperatura"], 1)
+            if "nubes" in c:
+                hora["nubes"] = round(c["nubes"])
             if hora:
                 horas[f"{nombre}_{h:02d}"] = hora
     if not horas:

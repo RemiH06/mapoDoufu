@@ -675,9 +675,17 @@ al prender el 3D):
   m de ERA5 de la zona para junio y diciembre a cada hora local (48 horas, de `fuente_era5_hora`, por
   municipio o estado; la hora UTC sale de la misma zona horaria, con el verano de la frontera).
   La leyenda dice la de la hora entera más cercana: "27.5 °C a 2 m; viento a 10 m del noreste,
-  0.4 m/s", promedio de 10 años de ese mes a esa hora, en celdas de unos 28 km. Es el régimen
-  del clima, no el de un día: sin pronóstico, sin nubes ni lluvia dibujadas. Lo que falta se
-  dice ("Sin clima de ERA5 en esa zona"). Cita ERA5.
+  0.4 m/s; nubes en el 51 % del cielo", promedio de 10 años de ese mes a esa hora, en celdas
+  de unos 28 km. Es el régimen del clima, no el de un día: sin pronóstico, sin lluvia
+  dibujada. Lo que falta se dice ("Sin clima de ERA5 en esa zona"). Cita ERA5.
+- **Nubes (sesión 54):** la nubosidad total de ERA5 de esa hora aclara la sombra en la misma
+  proporción (opacidad por `1 - nubes/100`, en el suelo y sobre los edificios; `luz_3d.js`).
+  La nubosidad media es la fracción de cielo cubierto, así que con 70 % el sol pega directo
+  más o menos 3 de cada 10 días: la sombra que queda es la esperada, no la de un día
+  despejado. En Guadalajara, en junio va de 48 % al mediodía a 72 % a las 19 h; en
+  diciembre, de 38 a 46 % todo el día. Límite: cuenta igual un cirro delgado, que deja
+  pasar casi todo el sol, que una tormenta; por eso en secas puede aclarar de más. De noche
+  no aplica. Sin dato de nubes, la sombra va completa.
 - **Viento:** el botón "Viento" dentro del 3D prende partículas que cruzan 1 km alrededor del
   centro con el rumbo de esa hora, 60 veces más rápido, y al tener un edificio enfrente giran
   hacia el lado libre y luego regresan a su rumbo: dibujo, no física; el viento de cada calle
@@ -768,9 +776,5 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
-3. Nubosidad de esa hora: bajar de ERA5 la nubosidad total o la radiación solar en superficie
-   (`scripts/era5/bajar.py`, a `fuente_era5_hora`) y atenuar el sol del 3D con ella: en las
-   tardes de lluvia de Guadalajara el sol casi no pega y la sombra de los edificios importa
-   menos. Hace falta su descarga y revisar los datos antes de dibujarla.
-4. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+3. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.
