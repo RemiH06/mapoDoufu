@@ -41,3 +41,5 @@ cualquier lado. Método y cifras en `../producto/caminabilidad.md`, "Noche con e
   queda en `noche=1` y "Volver al día" regresa la sombra. La primera corrida dejó los edificios
   en su lavanda de día (no parecía de noche): se oscurecieron antes de cerrar. En la segunda,
   una vista (escritorio oscuro) dio un `Error` de consola sin texto que no salió en la primera.
+- Desplegada el 2026-12-09 (`ec0b3ea`) y revisada en producción con el mismo script: las
+  seis vistas sin errores de página ni de consola, `alumbrado.pmtiles` en 206.
