@@ -41,3 +41,10 @@ Hecha el 2026-12-09. Cierra los pendientes que dejó la 49 al volver `/riesgos` 
   las cuatro Islas Marías y se quedaba con las otras dos.
 - **Tipo de los mapas chicos:** los de Riesgos son `peligros`, no `riesgos`; la descarga los
   buscaba con el id del acetato y no encontraba nada.
+
+## Producción
+
+Desplegado `dab73f5` el 2026-12-09, salud bien. ERA5 (848 s) e INEGI Climas (164 s)
+recargados en producción con 2,510 zonas cada una. Tecomán queda con 6 celdas de ERA5-Land y
+viento v de +0.32 en 2020; Manzanillo con 11. La tabla de Riesgos de la ZMG abre sin cuenta
+con 80 renglones de gente; la de Servicios cambia de servicio en 230 ms sin consultar.
