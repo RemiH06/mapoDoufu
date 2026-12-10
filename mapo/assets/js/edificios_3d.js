@@ -2,6 +2,8 @@
 // "Edificios en 3D"): las huellas de Overture con la altura de Google Open
 // Buildings 2.5D (2023, a 4 m), en mosaicos propios (edificios.pmtiles, solo de
 // las trece metrópolis). Sin altura medida, van planos y en gris: no se inventa.
+// Los árboles: las copas de CHMv2 (Meta y WRI, 2026) vueltas manchas con su altura en pasos de
+// 3 m (arboles.pmtiles, scripts/caminabilidad/arboles_relieve.py --paso arboles), en verde.
 // Con ellos, la luz del sol de la temporada y la hora elegidas (hora_3d.js mueve la hora sin
 // esperar al servidor, entre la salida y la puesta que se calculan aquí), la sombra que los edificios proyectan y el viento de ERA5 (luz_3d.js, con
 // Three.js).
@@ -13,10 +15,14 @@ import {cargarThree, crearLuz} from "./luz_3d"
 
 const CAPA = "e3d:edificios"
 const FUENTE = "e3d"
+const ARBOLES = "e3d:arboles"
+const FUENTE_ARBOLES = "e3d_arboles"
+const VERDE = "#4f8a3c"
 const LUZ = "e3d:luz"
 // Desde el zoom 15 una pantalla trae pocos miles de huellas; en el 14, decenas de miles.
 const ZOOM_SOMBRA = 15
 const TOPE = 6000
+const TOPE_ARBOLES = 8000
 // La luz de omisión del estilo, para regresarla al quitar los edificios.
 const LUZ_OMISION = {anchor: "viewport", color: "#ffffff", intensity: 0.5, position: [1.15, 210, 30]}
 // Las clases de la validación de la altura (docs/producto/caminabilidad.md):
@@ -49,11 +55,9 @@ export function conEdificios(hook, cuando) {
     if (!activa || !map?.getLayer(CAPA)) return
     const tope = nombres(map)
     const capas = map.getStyle().layers.map(l => l.id)
-    const ultima = map.getLayer(LUZ) ? LUZ : CAPA
-    if (tope && capas[capas.indexOf(tope) - 1] !== ultima) {
-      map.moveLayer(CAPA, tope)
-      if (map.getLayer(LUZ)) map.moveLayer(LUZ, tope)
-    }
+    const orden = [CAPA, ARBOLES, LUZ].filter(id => map.getLayer(id))
+    if (tope && capas[capas.indexOf(tope) - 1] !== orden.at(-1))
+      for (const id of orden) map.moveLayer(id, tope)
   }
   const sol = map => {
     const {lng, lat} = map.getCenter()
@@ -78,11 +82,14 @@ export function conEdificios(hook, cuando) {
     avisarDia(map)
     // Con su medida en el perfil del navegador ("mapo:sombra"), para ver que no trabe el plano.
     const inicio = performance.now()
-    const huellas = cerca ? huellasAltas(map.querySourceFeatures(FUENTE, {sourceLayer: "edificios", filter: ["has", "a"]}), TOPE) : []
+    const leer = (fuente, capa, tope) =>
+      cerca ? huellasAltas(map.querySourceFeatures(fuente, {sourceLayer: capa, filter: ["has", "a"]}), tope) : []
+    const huellas = leer(FUENTE, "edificios", TOPE)
+    const arboles = leer(FUENTE_ARBOLES, "arboles", TOPE_ARBOLES)
     const leidas = performance.now()
-    luz.edificios(huellas, map.getCenter())
+    luz.edificios(huellas, map.getCenter(), arboles)
     performance.measure("mapo:sombra", {start: inicio, end: performance.now(),
-      detail: {huellas: huellas.length, leer: Math.round(leidas - inicio)}})
+      detail: {huellas: huellas.length, arboles: arboles.length, leer: Math.round(leidas - inicio)}})
   }
   const ponerLuz = () => {
     const map = hook.map
@@ -93,7 +100,7 @@ export function conEdificios(hook, cuando) {
   }
   const poner = () => {
     const map = hook.map
-    for (const id of [LUZ, CAPA]) if (map.getLayer(id)) map.removeLayer(id)
+    for (const id of [LUZ, ARBOLES, CAPA]) if (map.getLayer(id)) map.removeLayer(id)
     if (!activa) {
       map.setLight(LUZ_OMISION)
       return
@@ -112,6 +119,16 @@ export function conEdificios(hook, cuando) {
           ["step", ["get", "a"], COLORES[0], 6, COLORES[1], 12, COLORES[2], 30, COLORES[3]], SIN_ALTURA],
         "fill-extrusion-opacity": 0.85,
       },
+    }, nombres(map))
+    if (!map.getSource(FUENTE_ARBOLES))
+      map.addSource(FUENTE_ARBOLES, {
+        type: "vector",
+        url: `pmtiles://${location.origin}/mosaicos/arboles.pmtiles`,
+        attribution: "Meta y WRI, CHMv2 (CC BY 4.0)",
+      })
+    map.addLayer({
+      id: ARBOLES, type: "fill-extrusion", source: FUENTE_ARBOLES, "source-layer": "arboles", minzoom: 14,
+      paint: {"fill-extrusion-height": ["get", "a"], "fill-extrusion-color": VERDE, "fill-extrusion-opacity": 0.8},
     }, nombres(map))
     calcular(false)
     // Three.js se baja la primera vez que se prende el 3D.
@@ -162,7 +179,7 @@ export function conEdificios(hook, cuando) {
       })
       map.on("styledata", subir)
       map.on("sourcedata", e => {
-        if (e.sourceId !== FUENTE || !e.tile) return
+        if ((e.sourceId !== FUENTE && e.sourceId !== FUENTE_ARBOLES) || !e.tile) return
         sucio = true
         pronto()
       })

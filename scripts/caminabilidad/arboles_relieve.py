@@ -22,6 +22,15 @@ Pixilate, con `systemd-run --user --scope -p MemoryMax=3G` como aquel.
   de diciembre a las 9, 12 y 15 h de: árboles (su sombra en suelo plano, y la banqueta bajo
   una copa), relieve (cerros hasta 10 km) y todo junto (suelo, edificios y copa, más los
   cerros lejanos); con el % de la banqueta bajo copa. `SALIDA/CIUDAD/sombra_total_manzanas.csv`.
+- `arboles`: la copa de `copa.tif` vuelta manchas con su altura para los árboles en 3D de /mapa:
+  solo a CERCA m o menos de una manzana (la caja de la ZMG trae La Primavera entera, que no da
+  sombra a ninguna banqueta), sin los píxeles con edificio de Google (la copa de CHMv2 a veces
+  se sube a una azotea),
+  alturas en pasos de PASO_ARBOL m, los pedazos de menos de CRIBA píxeles juntados con la
+  altura vecina dentro de la misma copa (ningún árbol suelto se pierde) y cada mancha
+  simplificada a 2 m. En un cuadro de 8 km del centro de la ZMG, de 123 mil manchas a 50 mil.
+  `SALIDA/CIUDAD/arboles.geojsonl`, en grados.
+- `teselas`: `SALIDA/arboles.pmtiles` con tippecanoe, como `edificios.py --paso teselas`.
 """
 from __future__ import annotations
 
@@ -46,6 +55,9 @@ COPERNICUS = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10
 COPA_MIN = 3  # m: lo que el dosel de la sesión 36 ya cuenta como árbol
 LEJOS = 10_000  # m de margen para los cerros
 RES_REL = 30.0
+PASO_ARBOL = 3  # m entre alturas de las manchas: menos manchas, la misma sombra a 1.5 m
+CRIBA = 4  # píxeles de 4 m: un pedazo de copa más chico toma la altura de su vecino
+CERCA = 60  # m alrededor de las manzanas: la calle y el otro lado de la calle
 
 
 def _quadkeys(caja: tuple, z: int = 10) -> list[str]:
@@ -246,13 +258,81 @@ def paso_sombra(c: dict, carpeta: Path) -> None:
     print(t.drop(columns=["px_banqueta"]).describe(percentiles=[.1, .5, .9]).round(1).T.to_string())
 
 
+# ------------------------------------------------------------------ árboles en 3D
+
+def paso_arboles(c: dict, carpeta: Path) -> None:
+    import json
+
+    import rasterio
+    import shapely
+    from affine import Affine
+    from pyproj import Transformer
+    from rasterio import features
+    from rasterio.windows import Window
+    from rasterio.windows import transform as transformada
+    from scipy import ndimage
+    from shapely.geometry import box, mapping, shape
+
+    a_grados = Transformer.from_crs(c["epsg"], 4326, always_xy=True)
+    mz = gpd.read_file(carpeta / "manzanas.gpkg").to_crs(c["epsg"])
+    indice = mz.sindex
+    locales = ed._locales(carpeta)
+    salida = carpeta / "arboles.geojsonl"
+    parcial = salida.with_suffix(".parcial")
+    total, t0 = 0, time.time()
+    with rasterio.open(carpeta / "copa.tif") as r, parcial.open("w") as f:
+        # Por cuadros de 8 km: una copa partida por el borde da dos manchas juntas, la misma sombra.
+        for fy in range(0, r.height, ed.VENTANA):
+            for fx in range(0, r.width, ed.VENTANA):
+                win = Window(fx, fy, min(ed.VENTANA, r.width - fx), min(ed.VENTANA, r.height - fy))
+                copa = r.read(1, window=win).astype("float32") / 10
+                if not (copa > 0).any():
+                    continue
+                tr = transformada(win, r.transform)
+                x0, y1 = tr * (0, 0)
+                x1, y0 = tr * (win.width, win.height)
+                cuales = indice.query(box(x0 - CERCA, y0 - CERCA, x1 + CERCA, y1 + CERCA))
+                if len(cuales) == 0:
+                    continue
+                # Con margen: una manzana de la ventana vecina también cuenta.
+                k = int(CERCA / ed.RES)
+                manz = features.rasterize(mz.geometry.iloc[cuales], out_shape=(copa.shape[0] + 2 * k, copa.shape[1] + 2 * k),
+                                          transform=tr * Affine.translation(-k, -k), fill=0, default_value=1,
+                                          dtype="uint8")
+                cerca = (ndimage.distance_transform_edt(manz == 0) <= k)[k:-k, k:-k]
+                edif = np.zeros_like(copa)
+                e_, _ = ed._altura(locales, (x0, y0, x1, y1))
+                alto, ancho = min(e_.shape[0], copa.shape[0]), min(e_.shape[1], copa.shape[1])
+                edif[:alto, :ancho] = e_[:alto, :ancho]
+                q = np.where((copa > 0) & (edif == 0) & cerca,
+                             np.maximum(np.round(copa / PASO_ARBOL), 1) * PASO_ARBOL, 0).astype("uint8")
+                q = features.sieve(q, CRIBA, connectivity=4, mask=q > 0)
+                for geom, a in features.shapes(q, mask=q > 0, transform=tr, connectivity=4):
+                    g = shapely.simplify(shape(geom), 2.0, preserve_topology=True)
+                    if g.is_empty:
+                        continue
+                    g = shapely.transform(g, lambda xy: np.column_stack(a_grados.transform(xy[:, 0], xy[:, 1])))
+                    g = shapely.set_precision(g, 1e-6)
+                    f.write(json.dumps({"type": "Feature", "properties": {"a": int(a)},
+                                        "geometry": mapping(g)}, separators=(",", ":")) + "\n")
+                    total += 1
+                print(f"  cuadro {fy // ed.VENTANA},{fx // ed.VENTANA}: {total:,} manchas, {time.time() - t0:.0f} s", flush=True)
+    for r_ in locales:
+        r_.close()
+    parcial.rename(salida)
+    print(f"{c['ciudad']}: {total:,} manchas de copa en {salida} ({salida.stat().st_size / 1e6:.0f} MB), "
+          f"{time.time() - t0:.0f} s")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ciudades", type=Path, required=True)
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("--paso", required=True, choices=["copa", "relieve", "sombra"])
+    ap.add_argument("--paso", required=True, choices=["copa", "relieve", "sombra", "arboles", "teselas"])
     ap.add_argument("ciudad", nargs="*", default=ed.CIUDADES)
     a = ap.parse_args()
+    if a.paso == "teselas":
+        return ed.paso_teselas(a.salida.resolve(), a.ciudad, "arboles")
     for nombre in a.ciudad:
         c = ed._ciudad(a.ciudades, nombre)
         globals()[f"paso_{a.paso}"](c, a.salida / nombre)

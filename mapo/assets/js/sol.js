@@ -121,14 +121,15 @@ function refraccion(e) {
   return s / 3600
 }
 
-// Una vez por lectura de mosaicos: los `tope` edificios más altos con altura medida, cada uno
-// con el contorno exterior de sus partes. Lo que no cambia con la hora no se repite.
+// Una vez por lectura de mosaicos: las `tope` huellas más altas con altura medida (edificios o
+// manchas de copa), cada una con sus polígonos: el contorno exterior y sus huecos (una copa
+// que rodea un edificio). Lo que no cambia con la hora no se repite.
 export function huellasAltas(features, tope) {
   return features.filter(f => f.properties.a > 0)
     .sort((p, q) => q.properties.a - p.properties.a).slice(0, tope)
     .map(f => {
       const g = f.geometry
       const poligonos = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []
-      return {a: f.properties.a, anillos: poligonos.map(p => p[0]).filter(r => r?.length > 2)}
+      return {a: f.properties.a, poligonos: poligonos.map(p => p.filter(r => r?.length > 2)).filter(p => p.length)}
     })
 }

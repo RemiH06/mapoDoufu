@@ -1,6 +1,6 @@
 // La luz y el viento de los edificios en 3D (docs/producto/caminabilidad.md, "Sombra y viento
 // en 3D"): una capa propia de MapLibre que dibuja con Three.js en el mismo contexto y con la
-// misma profundidad que las extrusiones. Los edificios de Three no se ven: solo tapan el sol
+// misma profundidad que las extrusiones. Los edificios y las copas de Three no se ven: solo tapan el sol
 // (mapa de sombras) y reciben la sombra de los vecinos, en el suelo y en muros y azoteas. Los
 // colores siguen siendo los de MapLibre. El viento son partículas con el rumbo y la velocidad de
 // ERA5 que rodean los edificios sin física. Three.js (r186, MIT) se baja solo al prender el 3D.
@@ -66,23 +66,30 @@ export function crearLuz(map) {
     map.triggerRepaint()
   }
 
-  // Los edificios (de huellasAltas) en metros alrededor del centro: muros y azotea de cada uno.
-  const ponerEdificios = (huellas, centro) => {
+  // Los edificios y los árboles (de huellasAltas) en metros alrededor del centro: muros y azotea
+  // de cada uno. Las copas son columnas desde el suelo, como en la sombra de "todo junto"
+  // (arboles_relieve.py): tapan el sol pero no al viento, que pasa bajo ellas.
+  const ponerEdificios = (huellas, centro, arboles = []) => {
     const [x, y] = mercator(centro.lng, centro.lat)
     origen = {x, y, s: 1 / (40075016.686 * Math.cos(centro.lat * Math.PI / 180)), lng: centro.lng, lat: centro.lat}
     const local = ([lng, lat]) => {
       const [mx, my] = mercator(lng, lat)
       return [(mx - origen.x) / origen.s, (origen.y - my) / origen.s]
     }
+    const anillo = r => {
+      const p = r.map(local)
+      if (p.length > 1 && p[0][0] === p.at(-1)[0] && p[0][1] === p.at(-1)[1]) p.pop()
+      return p.length < 3 ? null : p
+    }
     const pos = []
     const nor = []
     const anillos = []
-    for (const {a, anillos: rs} of huellas) {
-      for (const r of rs) {
-        const p = r.map(local)
-        if (p.length > 1 && p[0][0] === p.at(-1)[0] && p[0][1] === p.at(-1)[1]) p.pop()
-        if (p.length < 3) continue
-        anillos.push(p)
+    const prisma = (a, rs, obstaculo) => {
+      const [fuera, ...huecos] = rs.map(anillo)
+      if (!fuera) return
+      if (obstaculo) anillos.push(fuera)
+      const todos = [fuera, ...huecos.filter(Boolean)]
+      for (const p of todos) {
         for (let i = 0; i < p.length; i++) {
           const [x1, y1] = p[i]
           const [x2, y2] = p[(i + 1) % p.length]
@@ -91,11 +98,14 @@ export function crearLuz(map) {
           pos.push(x1, y1, 0, x2, y2, 0, x2, y2, a, x1, y1, 0, x2, y2, a, x1, y1, a)
           for (let k = 0; k < 6; k++) nor.push(...n)
         }
-        const contorno = p.map(([px, py]) => new THREE.Vector2(px, py))
-        for (const t of THREE.ShapeUtils.triangulateShape(contorno, []))
-          for (const i of t) { pos.push(p[i][0], p[i][1], a); nor.push(0, 0, 1) }
       }
+      const v2 = p => p.map(([px, py]) => new THREE.Vector2(px, py))
+      const plano = todos.flat()
+      for (const t of THREE.ShapeUtils.triangulateShape(v2(fuera), todos.slice(1).map(v2)))
+        for (const i of t) { pos.push(plano[i][0], plano[i][1], a); nor.push(0, 0, 1) }
     }
+    for (const {a, poligonos} of huellas) for (const rs of poligonos) prisma(a, rs, true)
+    for (const {a, poligonos} of arboles) for (const rs of poligonos) prisma(a, rs, false)
     if (edificios) {
       escena.remove(edificios)
       edificios.geometry.dispose()

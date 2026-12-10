@@ -314,17 +314,18 @@ def paso_overture(c: dict, carpeta: Path) -> None:
 
 # ------------------------------------------------------------------ teselas
 
-def paso_teselas(salida: Path, ciudades: list[str]) -> None:
-    capas = " ".join(f"/d/{c}/edificios.geojsonl" for c in ciudades)
+def paso_teselas(salida: Path, ciudades: list[str], capa: str = "edificios") -> None:
+    """`SALIDA/CAPA.pmtiles` de `SALIDA/CIUDAD/CAPA.geojsonl`; los árboles en 3D usan la misma."""
+    capas = " ".join(f"/d/{c}/{capa}.geojsonl" for c in ciudades)
     orden = ("apt-get update -qq && apt-get install -y -qq tippecanoe >/dev/null && "
-             f"tippecanoe -o /d/edificios.parcial.pmtiles --force -l edificios -Z14 -z16 "
+             f"tippecanoe -o /d/{capa}.parcial.pmtiles --force -l {capa} -Z14 -z16 "
              f"--no-tile-size-limit --no-feature-limit --simplification=2 -P {capas}")
     # Con tope de memoria: la VM de WSL es la misma de producción y un exceso la cuelga entera.
     subprocess.run(["docker", "run", "--rm", "--memory", "3g", "-v", f"{salida}:/d", "debian:trixie-slim",
                     "sh", "-c", orden],
                    check=True, stdin=subprocess.DEVNULL)
-    (salida / "edificios.parcial.pmtiles").rename(salida / "edificios.pmtiles")
-    print(salida / "edificios.pmtiles", f"{(salida / 'edificios.pmtiles').stat().st_size / 1e6:.0f} MB")
+    (salida / f"{capa}.parcial.pmtiles").rename(salida / f"{capa}.pmtiles")
+    print(salida / f"{capa}.pmtiles", f"{(salida / f'{capa}.pmtiles').stat().st_size / 1e6:.0f} MB")
 
 
 def main() -> None:

@@ -261,6 +261,9 @@ Las de la sesión 37: `--fuente sombra` pide `caminabilidad/sombra_manzanas.csv`
 `--fuente viento`, `viento/MEX_wind-speed_10m.tif` (bajado a mano del Global Wind Atlas,
 `scripts/crudos-ambientales.tsv`). Los edificios en 3D piden `edificios.pmtiles` (`--paso
 teselas`) en la carpeta del plano, junto a `mexico.pmtiles`; sin él, el botón no dibuja nada.
+Los árboles en 3D (sesión 52), `arboles.pmtiles` en la misma carpeta
+(`scripts/caminabilidad/arboles_relieve.py --paso arboles` y `--paso teselas`); sin él, el 3D
+sale sin árboles.
 
 ## Respaldos
 

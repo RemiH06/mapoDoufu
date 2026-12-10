@@ -96,12 +96,17 @@ defmodule MapoWeb.MapaLive.Edificios3d do
           style="--c: rgb(29 27 46 / 0.42); --c-osc: rgb(74 90 156 / 0.6)"
           aria-hidden="true"
         ></span>
-        Sombra de los edificios, desde el zoom 15
+        Sombra de los edificios y los árboles, desde el zoom 15
+      </li>
+      <li>
+        <span class="muestra-grado" style="--c: #4f8a3c; --c-osc: #4f8a3c" aria-hidden="true"></span>
+        Copa de árboles de CHMv2, en columnas de su altura (pasos de 3 m)
       </li>
     </ul>
     <p :if={@edificios} class="cinta-texto">
-      Ilustrativa: el sol de esa hora tapado por los edificios de altura medida (hasta los 6,000
-      más altos y a 1.5 km del centro), sin árboles y en suelo plano; con el sol a menos de 6°
+      Ilustrativa: el sol de esa hora tapado por los edificios de altura medida y las copas
+      de los árboles (hasta 6,000 edificios y 8,000 manchas de copa, las más altas, a 1.5 km del
+      centro), en suelo plano y sin los cerros; con el sol a menos de 6°
       sobre el horizonte, la del suelo se desvanece (toda la calle queda en sombra). La cifra que cuenta es el indicador de sombra, que existe el 21 de junio
       y de diciembre a las 9, 12 y 15 h (las marcas de la barra); si está puesto, va a la misma
       hora.

@@ -656,17 +656,20 @@ al prender el 3D):
   las extrusiones con ese sol.
 - **Sombra:** una capa propia de MapLibre (`renderingMode: "3d"`) dibuja con Three.js en el
   mismo contexto y con la misma profundidad que las extrusiones. Con los 6,000 edificios más
-  altos con altura medida de los mosaicos cargados, desde el zoom 15, arma una malla que no se
+  altos con altura medida y las 8,000 manchas de copa más altas de los mosaicos cargados
+  (sesión 52, "Árboles en 3D"), desde el zoom 15, arma una malla que no se
   ve: tapa el sol (mapa de sombras direccional de 4096 px, 2048 en celular, que cubre 1.5 km
   alrededor del centro) y recibe la sombra de los vecinos, en el suelo y en muros y azoteas.
   Los colores siguen siendo los de MapLibre. Gris oscuro en claro y azul apagado en oscuro,
-  donde la negra no se ve. Es ilustrativa: sin árboles ni relieve, y sin los edificios de
-  altura no medida; la leyenda lo dice.
+  donde la negra no se ve. Es ilustrativa: sin relieve, sin los edificios de altura no
+  medida y, en zonas muy arboladas, sin las copas más bajas que no caben en el tope; la
+  leyenda lo dice.
 - **Cuándo se calcula:** la malla se rehace 300 ms después del último movimiento o mosaico
   (no con `idle`: con el viento animado el plano nunca se queda quieto), solo si llegaron
   mosaicos o se cruzó el zoom 15. Cambiar la hora solo mueve el sol. Cada lectura deja su
   medida en el perfil del navegador (`mapo:sombra`); leer las huellas con
-  `querySourceFeatures`, de 50 a 130 ms en Pixilate, es lo caro.
+  `querySourceFeatures`, de 50 a 130 ms en Pixilate, es lo caro (con los árboles, de 100 a
+  330 ms en Pixilate con Chromium sin GPU).
 - **Clima de esa hora (sesión 47):** al prender el 3D se pide a `mapo_core`
   (`/perfil_zona/clima_hora`, `ambiente_era5.clima_hora`) la temperatura a 2 m y el viento a 10
   m de ERA5 de la zona para junio y diciembre a cada hora local (48 horas, de `fuente_era5_hora`, por
@@ -684,6 +687,34 @@ al prender el 3D):
   del oeste a 3 m/s por la tarde) sale fiel. Con movimiento reducido, las partículas se quedan
   quietas. En el enlace, `viento=1`.
 
+### Árboles en 3D (sesión 52)
+
+Con el 3D prendido, las copas de CHMv2 salen como columnas verdes de su altura y, con los
+edificios, tapan el sol: la sombra en 3D se acerca a la de "todo junto" (que también cuenta la
+copa como columna desde el suelo). Salen de la misma `copa.tif` de 4 m de la sombra
+(`scripts/caminabilidad/arboles_relieve.py`):
+
+```bash
+A="uv run --script scripts/caminabilidad/arboles_relieve.py --ciudades CIUDADES --salida SALIDA"
+$A --paso arboles; $A --paso teselas   # SALIDA/arboles.pmtiles, junto a edificios.pmtiles
+```
+
+- **Solo cerca de la calle:** la copa a 60 m o menos de una manzana. La caja de la ZMG trae
+  La Primavera entera: sin el recorte eran 2.5 millones de manchas y 840 MB; con él, 860 mil y
+  219 MB, y 32 MB de mosaicos.
+- **Sin azoteas:** se quitan los píxeles con edificio de Google; la copa de CHMv2 a veces se
+  sube a una azotea, y en la sombra de "todo junto" ya cuenta lo más alto de los dos.
+- **Manchas:** alturas en pasos de 3 m (la de 4.5 m cae en 6), los pedazos de menos de cuatro
+  píxeles (64 m²) toman la altura de su vecino dentro de la misma copa (ningún árbol suelto se
+  pierde) y cada mancha se simplifica a 2 m. En un cuadro de 8 km del centro de la ZMG, de 123
+  mil manchas a 50 mil, con la misma copa.
+- **En el navegador:** `arboles.pmtiles` (capa `arboles`, zoom 14 a 16, propiedad `a` en
+  metros), en verde (`#4f8a3c`) en claro y oscuro. A Three.js van las 8,000 más altas de los
+  mosaicos cargados, con sus huecos (una copa que rodea un edificio no lo tapa). No desvían el
+  viento: pasa bajo la copa.
+- **Pendiente:** la copa como columna exagera la sombra con el sol bajo: un árbol real deja
+  pasar la luz bajo su copa y entre sus hojas. Es el mismo supuesto que el indicador.
+
 ## Lo que falta
 
 1. Calor, dosel, altura y sombra en más metrópolis (hay trece): agregarla en `CIUDADES` de
@@ -691,14 +722,11 @@ al prender el 3D):
    `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
 2. Validar la sombra (sesión 41) con una foto o una visita.
-3. Árboles en 3D que tapen el sol: las copas de CHMv2 (1.2 m) vueltas manchas con su altura,
-   en mosaicos de las trece como `edificios.pmtiles`, para que la sombra en 3D se acerque a la
-   de "todo junto". Un proceso por ciudad en Pixilate y cientos de MB de mosaicos.
-4. Noche con el alumbrado del censo: cada tramo de calle encendido si el censo vio alumbrado de
+3. Noche con el alumbrado del censo: cada tramo de calle encendido si el censo vio alumbrado de
    cualquier lado (sesión 43). Hace falta sacar las líneas del Marco a mosaicos de las trece.
-5. Nubosidad de esa hora: bajar de ERA5 la nubosidad total o la radiación solar en superficie
+4. Nubosidad de esa hora: bajar de ERA5 la nubosidad total o la radiación solar en superficie
    (`scripts/era5/bajar.py`, a `fuente_era5_hora`) y atenuar el sol del 3D con ella: en las
    tardes de lluvia de Guadalajara el sol casi no pega y la sombra de los edificios importa
    menos. Hace falta su descarga y revisar los datos antes de dibujarla.
-6. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+5. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.
