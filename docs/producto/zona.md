@@ -15,10 +15,14 @@ tablas de Riesgos y Servicios, antes `/riesgos` y `/accesibilidad`), y en la cab
 - "Dibujar en el plano": cada clic pone un vértice, clic en el primero o doble clic
   cierra, Retroceso borra el último, Enter cierra y Esc cancela. De 3 a 200 vértices,
   hasta 10,000 km², sin cruzarse.
+- "Círculo en el plano" (sesión 50; en la 49 solo llegaba por enlace): un clic pone el
+  centro y otro el borde; entre los dos, el círculo sigue al cursor y el aviso dice el radio.
+  Va de 0.1 a 25 km (lo de fuera se ajusta al tope); Retroceso quita el centro y Esc
+  cancela. Da la clave `cir:`.
 - "Que sea mi zona" la guarda en la cuenta. Las vistas abren con ella cuando el enlace
   no trae zona, sin consultar solas. "Es tu zona · Dejar de usarla" la quita.
 - Con la tabla de Riesgos o de Servicios abierta en `/mapa`, otra zona o "Actualizar" del
-  acetato vuelven a consultar. El círculo ya no se dibuja: solo llega en un enlace.
+  acetato vuelven a consultar.
 - En `/mapa`, al cambiar de zona se vuelven a pedir las capas puestas que dependen de ella
   (censo, área por negocio, transporte, municipios, vivienda): si no, el plano seguiría con
   la zona de antes y el enlace ya diría la nueva.
@@ -76,6 +80,34 @@ el punto y coma son válidos en una query y Plug solo parte en `&`. Los enlaces 
 la 29b siguen abriendo porque ya hay citas con ellos: `ent` y `mun` se leen como
 `mun:` (o `ent:` sin municipio) y `modo=circulo&lat&lon&radio` como `cir:`; al abrirlos,
 la URL se reescribe con `zona=`.
+
+## Islas lejanas
+
+El Marco Geoestadístico mete islas lejanas en municipios de tierra firme: Revillagigedo en
+Tecomán (Socorro y Clarión, 150 km² a 700 y 1,100 km) y en Manzanillo (San Benedicto y Roca
+Partida), las cuatro Islas Marías en San Blas, Alacranes en Progreso. Al elegir Tecomán el
+plano se encuadraba con 1,100 km de mar.
+
+Desde la sesión 50, una parte de un municipio o estado que queda fuera de la caja de su
+parte más grande ampliada medio grado (unos 50 km) y **sin ninguna localidad del ITER** no
+se dibuja ni encuadra, y el aviso de la zona lo dice ("2 islas a unos 50 km o más de tierra
+firme y sin localidades (150 km²) no se dibujan ni entran en los promedios de clima"). Es
+`zona.sin_islas_sql`. Por caja y no por distancia: contra la costa de Ensenada la distancia
+tardaba 9 s y la caja, 0.2 s.
+
+- **Las habitadas se quedan:** Guadalupe tiene 113 personas en el ITER (Campamento Oeste) y
+  sigue en San Quintín, que por eso se encuadra hasta -118.4°; Cedros (1,845) sigue en
+  Ensenada. Los enclaves de tierra con gente (Tehuantepec, Tlacolula) también.
+- **Lo que cambia (2026-12-09):** municipios 03001 Comondú (3 islotes, menos de 1 km²),
+  04002 Campeche (3 cayos), 06007 Manzanillo, 06009 Tecomán, 18012 San Blas (237 km²), 31011
+  Celestún y 31059 Progreso (48 cayos y bajos, 234 km²); estados Baja California Sur,
+  Colima, Nayarit y Yucatán.
+- **Clima:** ERA5 e INEGI Climas promedian sin esas islas (`era5.md`). ERA5-Land tomaba a
+  Socorro como tierra: su celda era una de las 7 de Tecomán, con viento del norte de 5 m/s
+  contra casi calma en tierra firme, y le volteaba el viento medio al municipio.
+- **No cambia:** el área (`km2`) y los cálculos por geometría siguen con el polígono del
+  Marco. Las islas no tienen AGEB, manzanas ni negocios, así que las cifras del censo y
+  DENUE no se mueven; un peligro sobre ellas (un sismo cerca de Socorro) sí cuenta.
 
 ## Lo que regresa `mapo_core`
 

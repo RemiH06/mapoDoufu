@@ -22,12 +22,23 @@ export function rangosMinutos(umbral) {
   return [`${mitad} min o menos`, `${mitad} a ${umbral} min`, `${umbral} a ${umbral * 2} min`, `más de ${umbral * 2} min`]
 }
 
+// El último "zona" de la tabla abierta de ese tipo (lo guarda el hook de los
+// mapas chicos, mapas_chicos.js), o null.
+export function datosDeTabla(tipo) {
+  const el = document.getElementById("mapas-chicos")
+  return el?.datosTabla?.tipo === tipo ? el.datosTabla.datos : null
+}
+
 const opacidadPorClase = ["match", ["get", "k"], 0, TINTA[0], 1, TINTA[1], 2, TINTA[2], 3, TINTA[3], 0]
 
 // Pone las capas con el prefijo `p` y sus fichas con `clic`. Con `pintura`
 // (la escala de la cinta en /mapa: cortes, color y opacidad por clase, como el
 // censo), las clases salen de sus cortes; sin ella, del umbral.
-export function pintarServicio(map, ml, p, {plano, destinos, servicio, umbral, titulo}, clic, pintura = null) {
+// Con la tabla de Servicios abierta no llega `plano`: los minutos de todos ya
+// están en los mapas chicos y se toman de ahí (otro servicio solo repinta).
+export function pintarServicio(map, ml, p, datos, clic, pintura = null) {
+  datos.plano ||= datosDeTabla("servicios")?.plano || {type: "FeatureCollection", features: []}
+  const {plano, destinos, servicio, umbral, titulo} = datos
   const tinta = css("--f-movilidad"), linea = css("--line")
   const minutosDe = f => f.properties.m?.[servicio]
   const claseDe = pintura

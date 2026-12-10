@@ -327,6 +327,7 @@ defmodule MapoWeb.MapaLive.Index do
        servicios_opciones: nil,
        servicios_valores: nil,
        servicios_escala: nil,
+       servicios_minutos: nil,
        meta_plantilla: nil,
        meta_valores: %{},
        meta_giro: "",
@@ -450,6 +451,7 @@ defmodule MapoWeb.MapaLive.Index do
       for id <- activas(a), id in @citables, into: %{} do
         {id, a |> citas(id, enlace) |> Enum.reject(&is_nil/1) |> Enum.map(& &1.corta)}
       end
+      |> TablaRiesgos.con_fuentes(a.riesgos_tabla)
 
     publicas = a |> activas() |> Enum.flat_map(&Map.get(por_capa, &1, []))
 

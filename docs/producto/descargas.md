@@ -27,12 +27,18 @@ Lo de la zona completo, aunque no esté prendido en el plano (decisión de Remi,
 2026-11-30). Sale de `laminaMapo.tablas()` del plano de cada vista:
 
 - **`/riesgos`** (hasta la sesión 48): la zona consultada y una tabla por peligro
-  consultado. Desde la 49 es una tabla dentro de `/mapa` y "Descargar" saca lo del acetato,
-  no la gente por peligro: pendiente.
-- **`/accesibilidad`** (hasta la sesión 48; desde la 49, tabla de `/mapa` sin descarga
-  propia todavía): la zona; sus AGEB y localidades con `tipo`, `clave`,
-  `poblacion` y `minutos_<servicio>` de cada servicio calculado; y los destinos
-  de todos los servicios (`servicio`, `nombre`).
+  consultado. Desde la 49 es la tabla de Riesgos de `/mapa`; desde la 50, con la tabla
+  abierta, "Descargar" suma a lo del acetato la **gente por peligro** (`riesgos_gente`): un
+  renglón por peligro y lugar, la zona y cada municipio, con las cifras de su medida y sin
+  geometría (`vista-riesgos.md`).
+- **`/accesibilidad`** (hasta la sesión 48): la zona; sus AGEB y localidades con `tipo`,
+  `clave`, `poblacion` y `minutos_<servicio>` de cada servicio calculado; y los destinos de
+  todos los servicios (`servicio`, `nombre`). Desde la 50, con la tabla de Servicios abierta
+  en `/mapa`, "Descargar" saca esa misma tabla (`servicios_minutos`) en lugar de la del
+  acetato, más los destinos.
+
+Las dos salen del hook de los mapas chicos (`tablasDeTabla` en `mapas_chicos.js`): lo que
+manda el servidor al abrir la tabla ya trae todo.
 - **`/logistica`:** paradas (etiqueta, demanda, horario, ruta, si no entró),
   rutas (vehículo, km, minutos, si es línea recta o ya no corresponde) y, en la
   zona de reparto, las entregas sorteadas, el depósito y la zona.

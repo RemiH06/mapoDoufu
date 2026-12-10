@@ -228,7 +228,22 @@ defmodule MapoWeb.MapaLive.TablaRiesgosTest do
     assert has_element?(lv, "#matriz-14039 td[data-clase='3']", "40 %")
     # Sin sitios de la red no hay medición: no es 0 %.
     assert has_element?(lv, "#matriz-14051 td[data-estado=rayada]", "sin red")
-    assert_push_event(lv, "zona", %{capas: [%{clave: "agua_superficial"}]})
+    assert_push_event(lv, "zona", %{capas: [%{clave: "agua_superficial"}], gente: gente})
+
+    # La gente por peligro, para "Descargar": la zona y cada municipio.
+    agua = Enum.filter(gente, &(&1["clave_peligro"] == "agua_superficial"))
+    assert Enum.map(agua, & &1["cvegeo"]) == [nil, "14039", "14051"]
+
+    assert %{"personas" => 554_252, "lugar" => "Guadalajara", "cerca_m" => 1000} =
+             Enum.at(agua, 1)
+
+    assert %{"sin_medicion" => true, "medida" => "gente"} = Enum.at(agua, 2)
+    assert Enum.any?(gente, &(&1["clave_peligro"] == "sequia" and &1["categoria"] == "D2"))
+
+    # Sin acetato puesto, "Descargar" lleva igual las fuentes de la tabla.
+    render_hook(lv, "lamina", %{})
+    assert_reply(lv, %{fuentes_por_capa: %{"riesgos" => fuentes}})
+    assert "Conagua, RENAMECA" in fuentes and "SMN, Monitor de Sequía" in fuentes
 
     lv |> element("#vista-mapas") |> render_click()
     assert has_element?(lv, "#mapas-chicos:not([hidden]) canvas[data-clave=agua_superficial]")

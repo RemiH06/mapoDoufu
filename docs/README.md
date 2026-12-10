@@ -23,7 +23,7 @@
 - [isocronas.md](producto/isocronas.md): alcances en auto apilados en `/mapa` (hasta cinco), con la gente dentro de cada uno, en todos y en alguno, y cómo se cuenta.
 - [transporte.md](producto/transporte.md): acetato "Transporte público" en `/mapa` (rutas del GTFS con cada cuánto pasan en hora pico, o de OSM sin horarios) y las paradas como servicio en `/accesibilidad`.
 - [perfil.md](producto/perfil.md): `/perfil` de cualquier zona: qué nivel tiene cada dato, cómo se estima una colonia (medido contra manzanas), cómo se buscan zonas parecidas sin puntaje y la ficha A4 para imprimir.
-- [zona.md](producto/zona.md): la zona común de todas las vistas (estado, municipios, metrópoli, colonia, CP, dibujo o círculo), su clave en la URL, la zona guardada en la cuenta y cómo calcula cada vista con ella.
+- [zona.md](producto/zona.md): la zona común de todas las vistas (estado, municipios, metrópoli, colonia, CP, dibujo o círculo), su clave en la URL, la zona guardada en la cuenta, cómo calcula cada vista con ella y las islas lejanas que no se dibujan.
 - [logistica.md](producto/logistica.md): `/logistica`, rutas con flota mixta, varios depósitos, horario y vehículos permitidos por parada, combustible y casetas por ruta, y la zona de reparto (cuántos vehículos hacen falta, con tres sorteos).
 - [marcas.md](producto/marcas.md): marcas del equipo en la sesión y en `/mapa`: las cinco formas y sus topes, la nota larga y el lápiz por persona.
 - [datos-propios.md](producto/datos-propios.md): archivos del equipo (tabla, vectorial, ráster) como acetato, su cruce con fuentes públicas, la distancia entre capas y el valor de un ráster: formatos, límites, ubicación, procedencia, permisos y qué se guarda.
@@ -171,6 +171,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 46: sombra y viento de los edificios en 3D, diciembre 2026](historial/2026-12-sombra-3d.md)
 - [Sesión 47: hora del día y clima de esa hora en 3D, diciembre 2026](historial/2026-12-hora-3d.md)
 - [Sesiones 48 y 49: el catálogo en /datos, "Añadir capa" y /riesgos y /accesibilidad como plantillas de /mapa, diciembre 2026](historial/2026-12-catalogo.md)
+- [Sesión 50: descargar las tablas, círculo en el plano, servicio sin consultar e islas lejanas, diciembre 2026](historial/2026-12-plantillas-islas.md)
 
 ## Gaiarda
 

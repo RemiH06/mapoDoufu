@@ -53,6 +53,13 @@ tarda unos 7 minutos). Cada zona promedia
 las celdas cuyo centro cae dentro (`celdas`); una más chica que una celda usa la más
 cercana y `celdas` vale 0 (Guadalajara tiene 2 celdas de ERA5-Land y 0 de ERA5).
 
+**Sin islas lejanas deshabitadas** (sesión 50, `zona.sin_islas_sql`; ver "Islas lejanas"
+en `../producto/zona.md`). ERA5-Land toma a Socorro como tierra, así que su celda era una
+de las 7 de Tecomán: viento v de -4.9 m/s en 2020 contra -0.07 en tierra firme, y la mitad
+de lluvia. Por eso el viento medio de Tecomán salía del norte y el de Armería y Manzanillo
+del sur. Guadalupe sí entra en San Quintín (tiene gente): 2 de 323 celdas de ERA5-Land y 1
+de 55 de ERA5. Cambiar la regla pide recargar ERA5 e INEGI Climas.
+
 El viento se guarda en componentes: la velocidad de los promedios de u y v es menor que el
 promedio de la velocidad cuando el viento cambia de dirección. Para dirección dominante
 sirve; para velocidad media, es un mínimo.

@@ -117,8 +117,18 @@ defmodule MapoWeb.MapaLive.Servicios do
   def evento("cambiar_servicios", %{"servicios_capa" => params}, socket),
     do: {:noreply, assign(socket, servicios_form: form_servicios(params))}
 
-  def evento("mostrar_servicios", %{"servicios_capa" => params}, socket),
-    do: {:noreply, socket |> poner_servicios(params) |> sincronizar_url()}
+  # Con la tabla abierta, otro servicio con el mismo modo y umbral no consulta.
+  def evento("mostrar_servicios", %{"servicios_capa" => params}, socket) do
+    meta = socket.assigns.servicios_meta
+    form = form_servicios(params).params
+
+    socket =
+      if meta && form["modo"] == meta["modo"] && form["umbral"] == "#{meta["umbral"]}",
+        do: cambiar_servicio(socket, form["servicio"]),
+        else: poner_servicios(socket, params)
+
+    {:noreply, sincronizar_url(socket)}
+  end
 
   # Otra escala para los minutos: los mismos lugares, otros cortes y colores.
   def evento("escala_servicios", %{"escala" => params}, socket) do
@@ -143,7 +153,12 @@ defmodule MapoWeb.MapaLive.Servicios do
   def evento("quitar_servicios", _params, socket) do
     {:noreply,
      socket
-     |> assign(servicios_meta: nil, servicios_valores: nil, servicios_escala: nil)
+     |> assign(
+       servicios_meta: nil,
+       servicios_valores: nil,
+       servicios_escala: nil,
+       servicios_minutos: nil
+     )
      |> push_event("capa_servicios", %{activa: false})
      |> sincronizar_url()}
   end
@@ -177,8 +192,11 @@ defmodule MapoWeb.MapaLive.Servicios do
           s = Enum.find(servicios, &(&1["clave"] == clave))
 
           if s && s["calculado"] do
-            plano = solo_servicio(r["plano"], clave)
-            valores = Enum.map(plano["features"], & &1["properties"]["m"][clave])
+            # Con la tabla abierta, el plano toma los minutos de todos de los mapas
+            # chicos (los manda `TablaServicios.recibir`) y aquí se quedan solo las
+            # cifras, para cambiar de servicio sin volver a consultar.
+            tabla? = socket.assigns.servicios_tabla != nil
+            valores = minutos_de(r["plano"], clave)
             meta_nueva = %{"umbral" => umbral}
 
             escala =
@@ -189,6 +207,7 @@ defmodule MapoWeb.MapaLive.Servicios do
 
             socket
             |> assign(servicios_valores: valores, servicios_escala: escala)
+            |> assign(servicios_minutos: if(tabla?, do: minutos(r, servicios)))
             |> assign(
               servicios_meta:
                 r
@@ -199,7 +218,7 @@ defmodule MapoWeb.MapaLive.Servicios do
             |> push_event("capa_servicios", %{
               activa: true,
               zona: r["zona"]["geojson"],
-              plano: plano,
+              plano: if(!tabla?, do: solo_servicio(r["plano"], clave)),
               destinos: r["destinos"],
               servicio: clave,
               umbral: umbral,
@@ -221,6 +240,47 @@ defmodule MapoWeb.MapaLive.Servicios do
     end
   end
 
+  @doc """
+  Pone otro servicio en el acetato. Con los minutos de todos ya en el plano (la
+  tabla abierta), solo se rehace la escala y el plano repinta; si no, consulta.
+  """
+  def cambiar_servicio(socket, clave) do
+    a = socket.assigns
+    valores = a.servicios_minutos && a.servicios_minutos[clave]
+
+    if a.servicios_meta && valores do
+      meta = Map.put(a.servicios_meta, "servicio", clave)
+      escala = Escala.construir(valores, opciones_servicios(a.servicios_opciones, meta))
+
+      socket
+      |> assign(
+        servicios_meta: meta,
+        servicios_valores: valores,
+        servicios_escala: escala,
+        servicios_form: form_servicios(Map.put(a.servicios_form.params, "servicio", clave))
+      )
+      |> push_event("escala_servicios", %{
+        escala: Escala.para_plano(escala),
+        servicio: clave,
+        titulo: servicio_puesto(meta)["titulo"]
+      })
+      |> actualizar_mesa()
+    else
+      poner_servicios(socket, Map.put(a.servicios_form.params, "servicio", clave))
+    end
+  end
+
+  # Solo los calculados: los demás no se pueden poner.
+  defp minutos(r, servicios) do
+    for s <- servicios,
+        s["calculado"],
+        into: %{},
+        do: {s["clave"], minutos_de(r["plano"], s["clave"])}
+  end
+
+  defp minutos_de(plano, clave),
+    do: Enum.map(plano["features"], &(&1["properties"]["m"] || %{})[clave])
+
   # La escala de los minutos: la que eligió la persona o, por omisión, la
   # lectura de /accesibilidad (la mitad, el umbral y el doble, en la tinta).
   def opciones_servicios(%{} = opciones, _meta), do: opciones
@@ -229,7 +289,8 @@ defmodule MapoWeb.MapaLive.Servicios do
   def opciones_servicios(nil, %{"umbral" => u}),
     do: %{Escala.por_omision() | metodo: "manual", clases: 4, cortes: [u / 2, u * 1.0, u * 2.0]}
 
-  # Los minutos de todos los servicios pesan megas: al plano va solo el que se pinta.
+  # Los minutos de todos los servicios pesan megas: sin la tabla abierta, al
+  # plano va solo el que se pinta.
   defp solo_servicio(plano, clave) do
     update_in(plano["features"], fn fs ->
       Enum.map(fs, &update_in(&1["properties"]["m"], fn m -> Map.take(m || %{}, [clave]) end))

@@ -155,8 +155,14 @@ defmodule MapoWeb.MapaLive.TablaServiciosTest do
 
     html = lv |> element("#ver-tabla-servicios") |> render_click()
     assert_received {"/accesibilidad/zona", %{"zona" => "mun:14061", "modo" => "pie"}}
-    assert_push_event(lv, "capa_servicios", %{activa: true, servicio: "centro_salud"})
-    assert_push_event(lv, "zona", %{plano: %{}})
+    # Con la tabla abierta, el plano toma los minutos de los mapas chicos.
+    assert_push_event(lv, "capa_servicios", %{activa: true, servicio: "centro_salud", plano: nil})
+    assert_push_event(lv, "zona", %{plano: %{}, titulos: titulos})
+
+    assert titulos == %{
+             "centro_salud" => "Centro de salud",
+             "primaria_publica" => "Primaria pública"
+           }
 
     assert html =~ "Servicios de Mezquitic"
     assert has_element?(lv, "#vista-lista[aria-pressed=true]")
@@ -179,21 +185,51 @@ defmodule MapoWeb.MapaLive.TablaServiciosTest do
     refute ultima_ruta(lv) =~ "stabla="
   end
 
-  test "elegir un servicio lo pone en el acetato; uno sin calcular no", %{conn: conn} do
+  test "elegir un servicio lo pone en el acetato sin consultar; uno sin calcular no", %{
+    conn: conn
+  } do
     stub()
     {:ok, lv, _} = live(conn, "/mapa?zona=mun:14061&servicio=centro_salud&stabla=lista")
     assert_receive {"/accesibilidad/zona", _}
     refute_received {"/accesibilidad/zona", _}
 
     lv |> element("#ver-primaria_publica") |> render_click()
-    assert_received {"/accesibilidad/zona", _}
-    assert_push_event(lv, "capa_servicios", %{servicio: "primaria_publica"})
+    refute_received {"/accesibilidad/zona", _}
+
+    assert_push_event(lv, "escala_servicios", %{
+      servicio: "primaria_publica",
+      titulo: "Primaria pública"
+    })
+
     assert has_element?(lv, "#servicio-primaria_publica.activo", "personas de 6 a 11 años")
+    assert has_element?(lv, "#servicios_capa_form option[selected][value=primaria_publica]")
     assert ultima_ruta(lv) =~ "servicio=primaria_publica"
+
+    # Lo mismo desde la cinta, con el mismo modo y umbral.
+    lv
+    |> form("#servicios_capa_form",
+      servicios_capa: %{servicio: "centro_salud", modo: "pie", umbral: "15"}
+    )
+    |> render_submit()
+
+    refute_received {"/accesibilidad/zona", _}
+    assert_push_event(lv, "escala_servicios", %{servicio: "centro_salud"})
 
     render_click(lv, "ver", %{"clave" => "supermercado"})
     refute_received {"/accesibilidad/zona", _}
-    assert has_element?(lv, "#servicio-primaria_publica.activo")
+    assert has_element?(lv, "#servicio-centro_salud.activo")
+
+    # Cerrada la tabla, otro servicio vuelve a consultar.
+    lv |> element("#ver-tabla-servicios") |> render_click()
+
+    lv
+    |> form("#servicios_capa_form",
+      servicios_capa: %{servicio: "primaria_publica", modo: "pie", umbral: "15"}
+    )
+    |> render_submit()
+
+    assert_received {"/accesibilidad/zona", _}
+    assert_push_event(lv, "capa_servicios", %{servicio: "primaria_publica", plano: %{}})
   end
 
   test "la matriz por municipio y la zona fija, que va en el enlace", %{conn: conn} do

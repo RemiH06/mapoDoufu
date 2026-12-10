@@ -122,6 +122,37 @@ async def test_resolver_cada_tipo(conn):
 
 
 @pytest.mark.asyncio
+async def test_islas_lejanas_deshabitadas_no_se_dibujan_ni_encuadran(conn):
+    # Tierra firme de 0.2°, una isla vacía a ~700 km (Socorro en Tecomán), otra con
+    # una localidad a ~250 km (Guadalupe en San Quintín) y un islote vacío a ~5 km.
+    def cuadro(lon, lat, lado):
+        return f"(({lon} {lat}, {lon + lado} {lat}, {lon + lado} {lat + lado}, {lon} {lat + lado}, {lon} {lat}))"
+
+    partes = ", ".join([cuadro(-103.8, 18.9, 0.2), cuadro(-111.0, 18.7, 0.1),
+                        cuadro(-106.2, 18.9, 0.05), cuadro(-103.55, 18.9, 0.02)])
+    await conn.execute("INSERT INTO entidades (cve_ent, nombre, geom) VALUES ('06', 'Colima',"
+                       " ST_SetSRID(%s::geometry, 4326))", (f"MULTIPOLYGON({partes})",))
+    await conn.execute("INSERT INTO municipios (cvegeo, cve_ent, cve_mun, nombre, pob_total, geom)"
+                       " VALUES ('06009', '06', '009', 'Tecomán', 1, ST_SetSRID(%s::geometry, 4326))",
+                       (f"MULTIPOLYGON({partes})",))
+    await conn.execute(
+        "INSERT INTO localidades (cvegeo, cve_ent, cve_mun, cve_loc, nombre, pobtot, datos, geom)"
+        " VALUES ('060090846', '06', '009', '0846', 'Campamento', 113, '{}', ST_SetSRID(ST_MakePoint(-106.18, 18.92), 4326))")
+
+    for clave in ("mun:06009", "ent:06"):
+        r = await z.resolver(conn, z.validar(clave))
+        assert r["bbox"][0] == pytest.approx(-106.2) and r["bbox"][2] == pytest.approx(-103.53), clave
+        assert len(r["geojson"]["coordinates"]) == 3
+        assert r["aviso"] == ("Una isla a unos 50 km o más de tierra firme y sin localidades (117 km²) no se"
+                              " dibuja ni entra en los promedios de clima.")
+        assert r["km2"] > 117 * 3  # el área sigue siendo la del Marco
+
+    # Un dibujo no se toca.
+    cir = await z.resolver(conn, z.validar("cir:-103.75,18.95,2000"))
+    assert cir["aviso"] is None
+
+
+@pytest.mark.asyncio
 async def test_buscar(conn):
     await _base(conn)
     r = (await z.buscar(conn, "guadal"))["resultados"]

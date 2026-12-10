@@ -47,6 +47,10 @@ TOLERANCIA = 0.005  # la mayor, la de un estado
 # tienen de 1 a 5 % en un municipio que no es el suyo (López Cotilla, 1.6 % en
 # Tlajomulco): con 1 % el vecino se colaba en la sequía y las defunciones.
 PARTE_MINIMA = 0.05
+# Una isla fuera de la caja de la parte más grande de su municipio o estado ampliada
+# esto (grados, unos 50 km), sin ninguna localidad del ITER, no se dibuja ni entra en
+# los promedios de clima (`sin_islas_sql`).
+ISLA_LEJANA_GRADOS = 0.5
 
 TIPOS_METROPOLI = {"1": "Zona metropolitana", "2": "Metrópoli municipal", "3": "Zona conurbada"}
 METROPOLIS_CSV = Path(__file__).with_name("metropolis_2020.csv")
@@ -287,20 +291,25 @@ async def resolver(conn, zona: dict) -> dict | None:
     """Nombre, polígono simplificado, área y municipios de una zona validada. None si
     no hay nada cargado con esa clave (un CP sin colonias, municipios sin cargar)."""
     sql, params = geom_sql(zona)
+    t = zona["tipo"]
+    # Lo que se dibuja y encuadra: sin islas lejanas deshabitadas (municipios y estados).
+    dibujo = sin_islas_sql("geom") if t in ("estado", "municipios", "metropoli") else "geom"
     cur = conn.cursor(row_factory=dict_row)
     await cur.execute(
         # Simplificar según el tamaño: una colonia pide metros, un estado no.
-        f"""SELECT ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom, GREATEST(LEAST(
-                     sqrt((ST_XMax(geom) - ST_XMin(geom)) ^ 2 + (ST_YMax(geom) - ST_YMin(geom)) ^ 2) / 1500,
+        f"""SELECT ST_AsGeoJSON(ST_SimplifyPreserveTopology(d, GREATEST(LEAST(
+                     sqrt((ST_XMax(d) - ST_XMin(d)) ^ 2 + (ST_YMax(d) - ST_YMin(d)) ^ 2) / 1500,
                      %(tol)s), 0.00002)), 5) AS gj,
                    (ST_Area(geom::geography) / 1e6)::float AS km2,
-                   ST_XMin(geom) AS x0, ST_YMin(geom) AS y0, ST_XMax(geom) AS x1, ST_YMax(geom) AS y1
-            FROM ({sql}) q WHERE geom IS NOT NULL""", {**params, "tol": TOLERANCIA})
+                   (ST_Area(geom::geography) - ST_Area(d::geography))::float / 1e6 AS km2_islas,
+                   ST_NumGeometries(geom) - ST_NumGeometries(d) AS islas,
+                   ST_XMin(d) AS x0, ST_YMin(d) AS y0, ST_XMax(d) AS x1, ST_YMax(d) AS y1
+            FROM (SELECT geom, {dibujo} AS d FROM ({sql}) q WHERE geom IS NOT NULL) q""",
+        {**params, "tol": TOLERANCIA})
     g = await cur.fetchone()
     if g is None:
         return None
 
-    t = zona["tipo"]
     faltan: list[str] = []
     fuente, metodo, aviso = FUENTE_MARCO, None, None
     if t == "estado":
@@ -362,6 +371,8 @@ async def resolver(conn, zona: dict) -> dict | None:
             detalle = donde or "fuera de los municipios cargados"
             fuente = "dibujado en Mapo"
 
+    aviso = " ".join(a for a in (aviso, _aviso_islas(g["islas"], g["km2_islas"])) if a) or None
+
     return {
         "clave": clave(zona),
         "tipo": t,
@@ -378,6 +389,30 @@ async def resolver(conn, zona: dict) -> dict | None:
         "metodo": metodo,
         "aviso": aviso,
     }
+
+
+def _aviso_islas(n: int, km2: float) -> str | None:
+    if not n:
+        return None
+    cuales, plural = ("Una isla", "") if n == 1 else (f"{n} islas", "n")
+    area = f"{km2:,.0f} km²" if km2 >= 1 else "menos de 1 km²"
+    return (f"{cuales} a unos 50 km o más de tierra firme y sin localidades ({area}) no se"
+            f" dibuja{plural} ni entra{plural} en los promedios de clima.")
+
+
+def sin_islas_sql(geom: str) -> str:
+    """SQL: `geom` (MultiPolygon de un municipio o estado) sin sus islas lejanas
+    deshabitadas: las partes fuera de la caja de la más grande ampliada
+    `ISLA_LEJANA_GRADOS` y sin ninguna localidad del ITER. Por caja y no por distancia:
+    contra la costa de Ensenada la distancia tardaba 9 s. El Marco mete Revillagigedo en Tecomán y Manzanillo, las Islas
+    Marías en San Blas y Alacranes en Progreso: encuadrar Tecomán abarcaba 1,100 km de
+    mar y la celda de ERA5 de Socorro entraba en su promedio. Las habitadas se quedan
+    (Guadalupe en San Quintín, Cedros en Ensenada) y también los enclaves de tierra."""
+    partes = f"(SELECT (ST_Dump({geom})).geom AS g)"
+    return f"""(SELECT ST_Multi(ST_Collect(p.g)) FROM {partes} p
+        WHERE p.g && ST_Expand((SELECT ST_Envelope(q.g) FROM {partes} q ORDER BY ST_Area(q.g) DESC LIMIT 1),
+                               {ISLA_LEJANA_GRADOS})
+           OR EXISTS (SELECT 1 FROM localidades l WHERE l.geom && p.g AND ST_Intersects(p.g, l.geom)))"""
 
 
 def _clasif(clasif: str | None) -> str:

@@ -1,4 +1,5 @@
 import {limpio} from "./leyenda"
+import {tablasDeTabla} from "../mapas_chicos"
 
 // Los datos de los acetatos puestos, para descargarlos (docs/producto/descargas.md).
 
@@ -23,24 +24,33 @@ export function tablasPuestas(servidor) {
   const acetatos = document.getElementById("mapa-tecnico")?.acetatosMapo?.()
   if (!acetatos) return []
   const tablas = []
-  for (const pestana of document.querySelectorAll("#charola .pestana[data-capa][aria-pressed=true]")) {
-    const id = pestana.dataset.capa
+  const ids = [...document.querySelectorAll("#charola .pestana[data-capa][aria-pressed=true]")].map(p => p.dataset.capa)
+  // Una tabla abierta (Riesgos, Servicios) cuenta aunque su acetato no pinte nada.
+  const abierta = document.getElementById("mapas-chicos")?.datosTabla?.tipo
+  if (abierta && !ids.includes(abierta)) ids.push(abierta)
+  for (const id of ids) {
     const titulo = limpio(document.querySelector(`#cinta-${id} .cinta-titulo h2`)?.textContent) || id
     if (id === "propios") {
       tablas.push({id, titulo, propia: true, objetos: 0})
       continue
     }
+    // Con su tabla abierta (Riesgos, Servicios), también lo que bajaba su vista.
+    const deTabla = tablasDeTabla(id)
+    const fuentes = servidor?.fuentes_por_capa?.[id] || []
     for (const {ruta, fc} of coleccionesDe(acetatos[id])) {
+      if (deTabla.some(t => ruta.includes(t.reemplaza))) continue
       const parte = ruta.filter(r => !RUTA_VACIA.has(r))
       tablas.push({
         id,
         nombre: [id, ...parte].join("_"),
         titulo: parte.length ? `${titulo}: ${parte.join(", ")}` : titulo,
-        fuentes: servidor?.fuentes_por_capa?.[id] || [],
+        fuentes,
         objetos: fc.features.length,
         fc,
       })
     }
+    for (const t of deTabla)
+      tablas.push({id, nombre: `${id}_${t.nombre}`, titulo: `${titulo}: ${t.titulo}`, fuentes, objetos: t.fc.features.length, fc: t.fc})
   }
   return tablas
 }

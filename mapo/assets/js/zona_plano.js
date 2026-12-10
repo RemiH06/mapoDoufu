@@ -1,4 +1,4 @@
-import {css, fuente, quitar, bordes, margenHoja} from "./plano"
+import {css, fuente, quitar, bordes, margenHoja, circulo, distancia} from "./plano"
 
 // La zona común en el plano (sesión 29b, docs/producto/zona.md). El selector de
 // zona (MapoWeb.ZonaSelector) manda dos eventos que cualquier hook atiende con
@@ -8,6 +8,8 @@ import {css, fuente, quitar, bordes, margenHoja} from "./plano"
 //   "dibujar_zona"  pasa el plano a modo dibujo: cada clic pone un vértice, clic
 //                   en el primero o doble clic cierra, Retroceso borra el último
 //                   y Esc cancela. Al cerrar, el polígono va al selector.
+//                   Con `forma: "circulo"`, un clic pone el centro y otro el
+//                   borde (de 0.1 a 25 km); el círculo va al selector.
 // Mientras se dibuja, los clics del plano no llegan a la vista (`clics` en
 // plano.js mira `map._dibujandoZona`).
 
@@ -40,12 +42,18 @@ export function conZona(hook, cuando, {margen = margenHoja} = {}) {
     hook.ultimoEncuadre = {recuadro: caja, t: performance.now()}
   }))
 
-  hook.handleEvent("dibujar_zona", cuando(({destino}) => {
+  hook.handleEvent("dibujar_zona", cuando(({destino, forma}) => {
     dibujo?.cancelar()
-    dibujo = dibujar(hook.map, {
-      alTerminar: vertices => { dibujo = null; hook.pushEventTo(destino, "poligono", {vertices}) },
-      alCancelar: () => { dibujo = null; hook.pushEventTo(destino, "cancelar_dibujo", {}) },
-    })
+    const alCancelar = () => { dibujo = null; hook.pushEventTo(destino, "cancelar_dibujo", {}) }
+    dibujo = forma === "circulo"
+      ? dibujarCirculo(hook.map, {
+        alTerminar: c => { dibujo = null; hook.pushEventTo(destino, "circulo", c) },
+        alCancelar,
+      })
+      : dibujar(hook.map, {
+        alTerminar: vertices => { dibujo = null; hook.pushEventTo(destino, "poligono", {vertices}) },
+        alCancelar,
+      })
   }))
 
   hook.handleEvent("cancelar_dibujo_zona", cuando(() => dibujo?.cancelar(true)))
@@ -169,4 +177,98 @@ export function dibujar(map, {alTerminar, alCancelar, inicio = null, tinta = () 
     // `silencio`: lo canceló el servidor, no hace falta avisarle.
     cancelar: (silencio = false) => { terminar(false); if (!silencio) alCancelar() },
   }
+}
+
+// Radio de un círculo de zona: lo que acepta mapo_core (zona.py, `cir:`).
+const RADIO_MIN = 100, RADIO_MAX = 25000
+
+const km = m => (m / 1000).toLocaleString("es-MX", {maximumFractionDigits: m < 1000 ? 2 : 1})
+
+// Un clic pone el centro y otro fija el borde; entre los dos, el círculo sigue
+// al cursor. El radio se queda entre 0.1 y 25 km (lo dice el aviso). Retroceso
+// quita el centro y Esc cancela. Mismo contrato que `dibujar`.
+export function dibujarCirculo(map, {alTerminar, alCancelar}) {
+  let centro = null, radio = null, terminado = false, pendiente = null
+  map._dibujandoZona = true
+  map.doubleClickZoom.disable()
+  const lienzo = map.getCanvas()
+  lienzo.style.cursor = "crosshair"
+  const aviso = document.createElement("div")
+  aviso.className = "aviso-dibujo"
+  aviso.setAttribute("role", "status")
+  map.getContainer().appendChild(aviso)
+
+  // Redondo, para que el nombre y el enlace digan "2.1 km" y no "2.063 km".
+  const acotar = m => {
+    const paso = m >= 1000 ? 100 : 10
+    return Math.min(RADIO_MAX, Math.max(RADIO_MIN, Math.round(m / paso) * paso))
+  }
+
+  const pintar = () => {
+    if (terminado) return
+    aviso.textContent = !centro
+      ? "Toca el plano en el centro del círculo. Esc cancela."
+      : `Radio: ${radio ? km(radio) : "0.1"} km (de 0.1 a 25). Toca otra vez para fijarlo; Retroceso quita el centro, Esc cancela.`
+    const datos = {type: "FeatureCollection", features: [
+      ...(centro && radio ? [circulo(centro, radio)] : []),
+      ...(centro ? [{type: "Feature", properties: {primero: true}, geometry: {type: "Point", coordinates: centro}}] : []),
+    ]}
+    fuente(map, "zdib-f", datos)
+    if (map.getLayer("zdib-vertices")) return
+    const acento = css("--accent")
+    map.addLayer({id: "zdib-relleno", type: "fill", source: "zdib-f", filter: ["==", ["geometry-type"], "Polygon"],
+      paint: {"fill-color": acento, "fill-opacity": 0.12}})
+    map.addLayer({id: "zdib-linea", type: "line", source: "zdib-f", filter: ["==", ["geometry-type"], "Polygon"],
+      paint: {"line-color": acento, "line-width": 2, "line-dasharray": [2, 2]}})
+    map.addLayer({id: "zdib-vertices", type: "circle", source: "zdib-f", filter: ["==", ["geometry-type"], "Point"],
+      paint: {"circle-radius": 5, "circle-color": css("--bg"), "circle-stroke-color": acento, "circle-stroke-width": 2}})
+  }
+
+  const terminar = cerrar => {
+    terminado = true
+    if (pendiente) cancelAnimationFrame(pendiente)
+    map.off("click", alClic)
+    map.off("mousemove", alMover)
+    document.removeEventListener("keydown", alTecla, true)
+    aviso.remove()
+    quitar(map, "zdib")
+    lienzo.style.cursor = ""
+    setTimeout(() => { map._dibujandoZona = false; map.doubleClickZoom.enable() }, 300)
+    if (cerrar) alTerminar({lon: +centro[0].toFixed(5), lat: +centro[1].toFixed(5), radio_m: Math.round(radio)})
+  }
+
+  function alClic(e) {
+    const p = [e.lngLat.lng, e.lngLat.lat]
+    if (!centro) {
+      centro = p
+      radio = null
+      return pintar()
+    }
+    radio = acotar(distancia(centro, p))
+    terminar(true)
+  }
+  function alMover(e) {
+    if (!centro) return
+    radio = acotar(distancia(centro, [e.lngLat.lng, e.lngLat.lat]))
+    if (pendiente) return
+    pendiente = requestAnimationFrame(() => { pendiente = null; pintar() })
+  }
+  function alTecla(e) {
+    if (e.key === "Escape") {
+      e.stopPropagation()
+      terminar(false)
+      alCancelar()
+    } else if (e.key === "Backspace" && centro && !e.target.closest?.("input, textarea")) {
+      e.preventDefault()
+      centro = radio = null
+      pintar()
+    }
+  }
+
+  map.on("click", alClic)
+  map.on("mousemove", alMover)
+  document.addEventListener("keydown", alTecla, true)
+  pintar()
+
+  return {pintar, cancelar: (silencio = false) => { terminar(false); if (!silencio) alCancelar() }}
 }

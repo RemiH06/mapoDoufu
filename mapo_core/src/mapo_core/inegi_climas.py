@@ -24,6 +24,7 @@ from shapely import wkb
 
 from mapo_core import crudos as c
 from mapo_core.db import get_pool
+from mapo_core.zona import sin_islas_sql
 
 ZIP = "inegi/clima/climas_1902-2011.zip"
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
@@ -97,9 +98,11 @@ def de_zona(fuente, geometria, etiquetas: dict | None) -> dict | None:
 async def zonas() -> list[tuple[str, str, object]]:
     pool = await get_pool()
     async with pool.connection() as conn:
-        cur = await conn.execute("""
-            SELECT 'estado', cve_ent, ST_AsBinary(geom) FROM entidades WHERE geom IS NOT NULL
-            UNION ALL SELECT 'municipio', cvegeo, ST_AsBinary(geom) FROM municipios WHERE geom IS NOT NULL""")
+        # Sin sus islas lejanas deshabitadas, como ERA5 (zona.sin_islas_sql).
+        cur = await conn.execute(f"""
+            SELECT 'estado', cve_ent, ST_AsBinary({sin_islas_sql("geom")}) FROM entidades WHERE geom IS NOT NULL
+            UNION ALL SELECT 'municipio', cvegeo, ST_AsBinary({sin_islas_sql("geom")})
+            FROM municipios WHERE geom IS NOT NULL""")
         return [(nivel, clave, wkb.loads(bytes(g))) for nivel, clave, g in await cur.fetchall()]
 
 

@@ -1,6 +1,6 @@
 import {css, bordes} from "./plano"
 import {esPuntos, puntoChico, colorPoligono, opacidadPoligono} from "./peligros"
-import {claseMinutos, TINTA} from "./servicios_capa"
+import {claseMinutos, TINTA, datosDeTabla as datosDe} from "./servicios_capa"
 import {ALREDEDOR, ampliar, esEvento, eventoChico} from "./eventos"
 
 // Mapas chicos lado a lado (/riesgos y /accesibilidad): uno por peligro o servicio,
@@ -9,6 +9,37 @@ import {ALREDEDOR, ampliar, esEvento, eventoChico} from "./eventos"
 // el contorno y los límites municipales bastan para ubicarse. Cada uno es un botón
 // del servidor; aquí solo se dibuja. Sismos, volcanes y ciclones se buscan a
 // kilómetros: los tres comparten un recuadro más grande, la zona ampliada.
+//
+// Lo que llega aquí también lo usan otros (`datosDeTabla`): con la tabla de
+// Servicios, el plano grande pinta con estos minutos de todos los servicios
+// (servicios_capa.js), y "Descargar" suma las tablas de la plantilla
+// (`tablasDeTabla`).
+
+// Lo que bajaban /riesgos y /accesibilidad: la gente por peligro, zona y
+// municipio por municipio (sin geometría), y los minutos a cada servicio por
+// AGEB y localidad con nombres que se leen. `reemplaza` es la parte del acetato
+// que esta tabla sustituye (el plano de Servicios, con sus claves cortas).
+export function tablasDeTabla(tipo) {
+  const d = datosDe(tipo)
+  if (!d) return []
+  if (tipo === "riesgos") {
+    return d.gente?.length ? [{nombre: "gente", titulo: "Gente por peligro", fc: {
+      type: "FeatureCollection",
+      // Primero qué y dónde; luego las cifras de la medida, que cambian por peligro.
+      features: d.gente.map(({peligro, clave_peligro, lugar, cvegeo, medida, cerca_m, ...cifras}) =>
+        ({type: "Feature", geometry: null, properties: {peligro, clave_peligro, lugar, cvegeo, medida, cerca_m, ...cifras}})),
+    }}] : []
+  }
+  const titulos = d.titulos || {}
+  return d.plano?.features.length ? [{nombre: "minutos", titulo: "AGEB y localidades: minutos a cada servicio", reemplaza: "plano", fc: {
+    type: "FeatureCollection",
+    features: d.plano.features.map(({geometry, properties: q}) => ({type: "Feature", geometry, properties: {
+      tipo: q.t === "ageb" ? "AGEB" : "localidad", clave: q.c, poblacion: q.p,
+      ...Object.fromEntries(Object.keys(titulos).map(k => [`minutos_${k}`, q.m?.[k] ?? null])),
+    }})),
+  }}] : []
+}
+
 
 const MARGEN = 6
 
@@ -36,7 +67,13 @@ function trazar(c, geometria, xy) {
 
 export const MapasChicos = {
   mounted() {
-    this.handleEvent("zona", datos => { this.datos = datos; this._pedir() })
+    this.handleEvent("zona", datos => {
+      this.datos = datos
+      // Los eventos llegan ya con el DOM al día: el tipo es el de la tabla abierta.
+      // Se guarda con el id de su acetato: los mapas chicos de Riesgos son de tipo "peligros".
+      this.el.datosTabla = {tipo: this.el.dataset.tipo === "servicios" ? "servicios" : "riesgos", datos}
+      this._pedir()
+    })
     this.handleEvent("estilo", ({umbral}) => { if (this.datos) { this.datos.umbral = umbral; this._pedir() } })
     // Al mostrarse (la vista cambia) o cambiar de ancho, y con el tema.
     this.tamano = new ResizeObserver(() => this._pedir())

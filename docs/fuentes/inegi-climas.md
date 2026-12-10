@@ -44,7 +44,9 @@ de los climas se guardan solo sus resúmenes por zona, como ERA5.
   tipo de clima y la canícula, que ya están en vectorial (`inegi-tematico.md`). Una zona más
   chica que un pixel toma el más cercano (`celdas` = 0). La carga saca los TIFF a una
   carpeta temporal: 106 s para 32 estados y 902 municipios. Con más municipios cargados
-  (sesión 33) hay que volver a correrla.
+  (sesión 33) hay que volver a correrla. Desde la sesión 50 cada zona va sin sus islas
+  lejanas deshabitadas (Revillagigedo en Tecomán, las Marías en San Blas; "Islas lejanas"
+  en `../producto/zona.md`), como ERA5.
 - `fuente_inegi_extremos`: siete índices anuales por estación, con promedio, razón de
   cambio por año, cambio en todo el registro y significancia: días con máxima de más de
   25 °C (`su25`), noches con mínima de más de 20 °C (`tr20`), días en rachas de calor

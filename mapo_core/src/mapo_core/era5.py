@@ -9,7 +9,8 @@ Los crudos los baja `scripts/era5/bajar.py` a `<crudos>/clima/era5/`:
   `fuente_era5_hora`: el régimen de viento y temperatura a lo largo del día.
 
 Cada zona (los 32 estados y los municipios cargados) promedia las celdas cuyo centro cae
-dentro, sin pesos (dentro de un estado el área de una celda cambia menos de 2 %). Una
+dentro, sin sus islas lejanas deshabitadas (`zona.sin_islas_sql`: Socorro entraba en
+Tecomán), sin pesos (dentro de un estado el área de una celda cambia menos de 2 %). Una
 zona más chica que una celda toma la celda más cercana a su centro, y `celdas` lo dice
 (0). Es reanálisis: describe el clima de la celda, no lo que mide una estación.
 """
@@ -25,6 +26,7 @@ import rasterio
 
 from mapo_core import crudos as c
 from mapo_core.db import get_pool
+from mapo_core.zona import sin_islas_sql
 
 CARPETA = "clima/era5"
 # archivo -> (variable en Mapo, conversión del valor crudo)
@@ -84,9 +86,10 @@ async def asignar(transform, forma: tuple[int, int]) -> dict[tuple[str, str], tu
                 for i, (x, y) in enumerate(zip(lon.ravel(), lat.ravel(), strict=True)):
                     await copia.write_row([i, c.punto_ewkb(float(x), float(y))])
             await conn.execute("CREATE INDEX ON era5_celdas USING gist (geom)")
-            cur = await conn.execute("""
-                WITH zonas AS (SELECT 'estado' AS nivel, cve_ent AS clave, geom FROM entidades
-                               UNION ALL SELECT 'municipio', cvegeo, geom FROM municipios)
+            cur = await conn.execute(f"""
+                WITH zonas AS (SELECT 'estado' AS nivel, cve_ent AS clave, {sin_islas_sql("geom")} AS geom
+                               FROM entidades
+                               UNION ALL SELECT 'municipio', cvegeo, {sin_islas_sql("geom")} FROM municipios)
                 SELECT z.nivel, z.clave, array_agg(e.i) FILTER (WHERE e.i IS NOT NULL),
                        (SELECT e2.i FROM era5_celdas e2 ORDER BY e2.geom <-> ST_PointOnSurface(z.geom) LIMIT 1)
                 FROM zonas z LEFT JOIN era5_celdas e ON ST_Contains(z.geom, e.geom)

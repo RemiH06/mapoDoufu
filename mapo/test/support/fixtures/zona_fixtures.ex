@@ -63,6 +63,9 @@ defmodule Mapo.ZonaFixtures do
   def zona("pol:" <> _ = clave),
     do: base(clave, "poligono", "Polígono dibujado", "Guadalajara, Jalisco", [municipio("14039")])
 
+  def zona("cir:" <> _ = clave),
+    do: base(clave, "circulo", "Círculo de 2.5 km", "Guadalajara, Jalisco", [municipio("14039")])
+
   # Lo que mapo_core no tendría cargado.
   def zona(_clave), do: nil
 

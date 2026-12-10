@@ -11,8 +11,14 @@ menos de 1,000 m de un sitio en rojo"). La cercanía y el alrededor son los del 
 `/riesgos` ya no es una vista: sus enlaces (también los de antes de la 29b, con `ent` y `mun`
 o `modo=circulo`) redirigen a `/mapa` con el acetato puesto y la tabla abierta
 (`PlantillaController`). El enlace nuevo guarda los parámetros (`tabla`, `peligro`, `fijas`),
-no el nombre de la plantilla. Un círculo ya no se dibuja en el plano: solo llega en un enlace
-(`zona=cir:lon,lat,metros`).
+no el nombre de la plantilla. El círculo se dibuja otra vez desde la sesión 50, ahora en el
+selector de zona ("Círculo en el plano", `zona.md`), y llega en el enlace como
+`zona=cir:lon,lat,metros`.
+
+"Descargar" con la tabla abierta saca, además de lo del acetato, la **gente por peligro**
+(sesión 50): un renglón por peligro y lugar (la zona y, con varios municipios, cada uno) con
+las cifras de su medida tal cual (`personas`, `total`, `pct`, `detalle`, la categoría de la
+sequía, `sin_medicion`...), la cercanía (`cerca_m`) y sin geometría (`descargas.md`).
 
 Se lee de tres formas (sesión 29g), en el papel de la cinta, que en escritorio se ensancha
 hasta 760 px y recorre el plano:

@@ -3,8 +3,8 @@ defmodule MapoWeb.ZonaSelector do
   Selector de zona común (sesión 29b, docs/producto/zona.md): el mismo en todas
   las vistas. Se escribe un estado, municipio, metrópoli, colonia o código
   postal y se elige de las sugerencias (Enter toma la primera); un municipio
-  elegido puede sumar otros, y "Dibujar en el plano" pasa el plano a modo
-  dibujo (`assets/js/zona_plano.js`).
+  elegido puede sumar otros, y "Dibujar en el plano" o "Círculo en el plano"
+  pasan el plano a modo dibujo (`assets/js/zona_plano.js`).
 
   La zona vive en la vista, no aquí: al elegir, el componente la resuelve con
   mapo_core y le manda `{:zona_elegida, zona}` a la vista, que la guarda y se
@@ -21,6 +21,7 @@ defmodule MapoWeb.ZonaSelector do
   alias Mapo.MapoCore
 
   @max_vertices 200
+  @radio_m 100..25_000
 
   @tipos %{
     "estado" => "Estado",
@@ -179,17 +180,12 @@ defmodule MapoWeb.ZonaSelector do
         </p>
 
         <div class="botones">
-          <button
+          <.dibujar
             :if={@dibujar? and !@sumando}
-            type="button"
-            id={"#{@id}-dibujar"}
-            class="chico"
-            phx-click={if @dibujando, do: "cancelar_dibujo", else: "dibujar"}
-            phx-target={@myself}
-            aria-pressed={to_string(@dibujando)}
-          >
-            {if @dibujando, do: "Dejar de dibujar", else: "Dibujar en el plano"}
-          </button>
+            id={@id}
+            dibujando={@dibujando}
+            myself={@myself}
+          />
           <button
             :if={@zona}
             type="button"
@@ -203,12 +199,41 @@ defmodule MapoWeb.ZonaSelector do
         </div>
       </.form>
 
-      <p :if={@dibujando} class="secundario" role="status">
+      <p :if={@dibujando == "poligono"} class="secundario" role="status">
         Toca el plano para poner los vértices; toca el primero o haz doble clic para cerrar.
+      </p>
+      <p :if={@dibujando == "circulo"} class="secundario" role="status">
+        Toca el centro y luego el borde: de 0.1 a 25 km de radio.
       </p>
       <p :if={@resolviendo} class="secundario" role="status">Buscando la zona...</p>
       <p :if={@error} class="aviso" role="alert">{@error}</p>
     </div>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :dibujando, :any, required: true
+  attr :myself, :any, required: true
+
+  # Polígono o círculo (de 100 m a 25 km, como `cir:` en zona.py); cualquiera deja el que va.
+  defp dibujar(assigns) do
+    ~H"""
+    <button
+      :for={
+        {forma, evento, sufijo, poner, dejar} <- [
+          {"poligono", "dibujar", "dibujar", "Dibujar en el plano", "Dejar de dibujar"},
+          {"circulo", "dibujar_circulo", "circulo", "Círculo en el plano", "Dejar el círculo"}
+        ]
+      }
+      type="button"
+      id={"#{@id}-#{sufijo}"}
+      class="chico"
+      phx-click={if @dibujando, do: "cancelar_dibujo", else: evento}
+      phx-target={@myself}
+      aria-pressed={to_string(@dibujando == forma)}
+    >
+      {if @dibujando == forma, do: dejar, else: poner}
+    </button>
     """
   end
 
@@ -279,11 +304,13 @@ defmodule MapoWeb.ZonaSelector do
        |> dejar_de_dibujar()
        |> assign(editando: false, sumando: false, q: "", resultados: [])}
 
-  def handle_event("dibujar", _params, socket) do
+  def handle_event(evento, _params, socket) when evento in ~w(dibujar dibujar_circulo) do
+    forma = if evento == "dibujar", do: "poligono", else: "circulo"
+
     {:noreply,
      socket
-     |> assign(dibujando: true, error: nil)
-     |> push_event("dibujar_zona", %{destino: "##{socket.assigns.id}"})}
+     |> assign(dibujando: forma, error: nil)
+     |> push_event("dibujar_zona", %{destino: "##{socket.assigns.id}", forma: forma})}
   end
 
   def handle_event("cancelar_dibujo", _params, socket),
@@ -304,7 +331,20 @@ defmodule MapoWeb.ZonaSelector do
 
   def handle_event("poligono", _params, socket), do: {:noreply, assign(socket, dibujando: false)}
 
-  defp dejar_de_dibujar(%{assigns: %{dibujando: true}} = socket),
+  # Lo manda el plano al fijar el borde del círculo (zona_plano.js).
+  def handle_event("circulo", params, socket) do
+    socket = assign(socket, dibujando: false)
+
+    case clave_de_circulo(params) do
+      {:ok, clave} ->
+        {:noreply, elegir(socket, clave)}
+
+      :error ->
+        {:noreply, assign(socket, error: "Ese círculo no sirve: de 0.1 a 25 km de radio.")}
+    end
+  end
+
+  defp dejar_de_dibujar(%{assigns: %{dibujando: forma}} = socket) when is_binary(forma),
     do: socket |> assign(dibujando: false) |> push_event("cancelar_dibujo_zona", %{})
 
   defp dejar_de_dibujar(socket), do: socket
@@ -416,6 +456,18 @@ defmodule MapoWeb.ZonaSelector do
   end
 
   def clave_de_poligono(_vertices), do: :error
+
+  @doc "Clave `cir:` del centro y radio en metros que manda el plano, o `:error`."
+  def clave_de_circulo(%{"lon" => lon, "lat" => lat, "radio_m" => radio})
+      when is_number(lon) and is_number(lat) and is_number(radio) do
+    radio = round(radio)
+
+    if radio in @radio_m and abs(lon) <= 180 and abs(lat) <= 90,
+      do: {:ok, "cir:#{numero(lon)},#{numero(lat)},#{radio}"},
+      else: :error
+  end
+
+  def clave_de_circulo(_params), do: :error
 
   defp numero(x), do: x |> Kernel.*(1.0) |> Float.round(5) |> Float.to_string()
 

@@ -103,9 +103,12 @@ Aerilate.
   matriz o mapas chicos en el papel de la cinta, que en escritorio se ensancha como la de
   Riesgos. No consulta aparte: lee lo que trajo el acetato, que ya pide todos los servicios
   de la zona; el modo y los minutos son los del acetato, y "Actualizar" vuelve a pedir. Elegir
-  un servicio (en la lista, la matriz o un mapa chico) lo pone en el acetato: el plano grande
-  lo pinta. Eso vuelve a pedir la zona, como "Actualizar": antes la vista cambiaba el color
-  sin consultar porque guardaba los minutos de todos en el navegador.
+  un servicio (en la lista, la matriz o un mapa chico) lo pone en el acetato y el plano grande
+  lo pinta sin volver a consultar (sesión 50): con la tabla abierta, los minutos de todos los
+  servicios llegan una vez al navegador (los mapas chicos) y el plano grande los toma de
+  ahí; el servidor guarda solo las cifras de cada servicio, sin geometría, para rehacer la
+  escala, y las suelta al cerrar la tabla. Lo mismo con otro servicio en la cinta y el mismo
+  modo y minutos. Sin la tabla, al plano va solo el servicio pintado y otro vuelve a pedir.
 - Hay una tabla abierta a la vez: abrir la de Riesgos cierra la de Servicios y al revés
   (`MapaLive.Tablas`; comparten eventos e ids).
 - La celda dice qué parte del grupo vive a más de los minutos elegidos, con los mismos
@@ -123,8 +126,10 @@ Aerilate.
   `ent` y `mun` de antes de la 29b; un modo o umbral raro cae al valor inicial (a pie, 15) y
   un servicio que no va en ese modo se deja al acetato (el primero). Las fijas de un enlace
   cuentan contra 60 consultas por hora por cuenta.
-- Pendiente: la descarga de la tabla. "Descargar" de `/mapa` saca el servicio pintado, no
-  los minutos de todos.
+- "Descargar" con la tabla abierta saca lo que bajaba `/accesibilidad` (sesión 50): las AGEB
+  y localidades con `tipo`, `clave`, `poblacion` y `minutos_<servicio>` de cada servicio
+  calculado, en vez de la tabla del acetato con claves cortas, más los destinos de todos los
+  servicios (`descargas.md`).
 - "Cómo citar" en cada servicio: la fuente de los destinos (CLUES, DENUE u OSM), el
   censo y OSM como red, con la fecha del cálculo (`citar.md`).
 

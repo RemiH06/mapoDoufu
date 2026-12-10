@@ -7,7 +7,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
 
   No consulta aparte: lee lo que trajo el acetato (`servicios_meta`, todos los
   servicios con sus curvas), que se pone al abrir la tabla. Elegir un servicio lo
-  pone en el acetato. El modo y los minutos son los del acetato. El estado vive
+  pone en el acetato sin consultar: el plano ya tiene los minutos de todos. El modo y los minutos son los del acetato. El estado vive
   en `servicios_tabla` y va en el enlace (`stabla`, `fijas`); los eventos le
   llegan por `MapaLive.Tablas`.
   """
@@ -108,7 +108,8 @@ defmodule MapoWeb.MapaLive.TablaServicios do
 
   def evento("tabla_servicios", _params, socket) do
     if socket.assigns.servicios_tabla do
-      {:noreply, socket |> assign(servicios_tabla: nil) |> sincronizar_url()}
+      {:noreply,
+       socket |> assign(servicios_tabla: nil, servicios_minutos: nil) |> sincronizar_url()}
     else
       {:noreply,
        socket
@@ -127,7 +128,8 @@ defmodule MapoWeb.MapaLive.TablaServicios do
       else: {:noreply, socket}
   end
 
-  # Elegir un servicio lo pone en el acetato: lo pinta el plano grande.
+  # Elegir un servicio lo pone en el acetato: lo pinta el plano grande, con los
+  # minutos que ya tiene (`Servicios.cambiar_servicio`), sin volver a consultar.
   def evento("ver", %{"clave" => clave}, socket) when is_binary(clave) do
     a = socket.assigns
 
@@ -136,7 +138,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
       {:noreply,
        socket
        |> cambiar(citando: nil)
-       |> Servicios.poner_servicios(Map.put(a.servicios_form.params, "servicio", clave))
+       |> Servicios.cambiar_servicio(clave)
        |> sincronizar_url()}
     else
       {:noreply, socket}
@@ -215,7 +217,9 @@ defmodule MapoWeb.MapaLive.TablaServicios do
       zona: r["zona"]["geojson"],
       limites: r["zona"]["limites"],
       plano: r["plano"],
-      umbral: socket.assigns.servicios_meta["umbral"]
+      umbral: socket.assigns.servicios_meta["umbral"],
+      # Para "Descargar": una columna de minutos por servicio calculado.
+      titulos: for(s <- r["servicios"], s["calculado"], into: %{}, do: {s["clave"], s["titulo"]})
     })
   end
 

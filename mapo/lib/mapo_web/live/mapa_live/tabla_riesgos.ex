@@ -125,7 +125,7 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
       else:
         {:noreply,
          socket
-         |> assign(riesgos_tabla: @vacia, servicios_tabla: nil)
+         |> assign(riesgos_tabla: @vacia, servicios_tabla: nil, servicios_minutos: nil)
          |> consultar()
          |> sincronizar_url()}
   end
@@ -341,11 +341,55 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
       zona: r["zona"]["geojson"],
       limites: r["zona"]["limites"],
       capas: capas,
-      alrededor_km: r["alrededor_km"]
+      alrededor_km: r["alrededor_km"],
+      gente: gente(r)
     })
   end
 
   defp mandar_mapas(socket), do: socket
+
+  @doc """
+  Suma a las fuentes por acetato de "Descargar" las de la tabla consultada: la
+  gente por peligro se baja aunque el acetato no pinte nada.
+  """
+  def con_fuentes(por_capa, %{resultado: %{"bloques" => bloques}}) do
+    de_tabla =
+      for(b <- bloques, is_binary(b["fuente"]), do: b["fuente"]) ++
+        ["INEGI, Censo de Población y Vivienda 2020"]
+
+    Map.update(por_capa, "riesgos", Enum.uniq(de_tabla), &Enum.uniq(&1 ++ de_tabla))
+  end
+
+  def con_fuentes(por_capa, _tabla), do: por_capa
+
+  @doc """
+  La gente por peligro para "Descargar" (lo que bajaba /riesgos): un renglón por
+  peligro y lugar (la zona y, si son varios, cada municipio), con las cifras de
+  su medida tal cual, sin geometría. Sin la medida de un lugar, no hay renglón.
+  """
+  def gente(r) do
+    lugares =
+      [{nil, lugar(r), "zona"}] ++
+        if varios?(r),
+          do: for(m <- r["zona"]["municipios"], do: {m["cvegeo"], m["nombre"], m["cvegeo"]}),
+          else: []
+
+    for %{"medida" => %{} = m} = b <- r["bloques"],
+        {cvegeo, nombre, de} <- lugares,
+        medida = if(de == "zona", do: m["zona"], else: (m["municipios"] || %{})[de]),
+        is_map(medida) do
+      cifras = for {k, v} <- medida, not is_map(v) and not is_list(v), into: %{}, do: {k, v}
+
+      Map.merge(cifras, %{
+        "peligro" => b["titulo"],
+        "clave_peligro" => b["clave"],
+        "lugar" => nombre,
+        "cvegeo" => cvegeo,
+        "medida" => m["tipo"],
+        "cerca_m" => r["cerca_m"]
+      })
+    end
+  end
 
   defp fila_fija(r) do
     clave = r["zona"]["clave"]
