@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from mapo_core import accesibilidad as acc
+from mapo_core import accesibilidad_destinos as ad
 from mapo_core.db import get_pool
 from mapo_core.osrm_client import OSRMClient
 from mapo_core.server import app
@@ -43,10 +44,10 @@ def test_servicios_de_denue_existen_en_el_catalogo():
     clases = rubros.clases()
     for s in acc.SERVICIOS.values():
         if s.fuente == "denue":
-            nombres = s.filtro.get("clases") or acc._clases(s.filtro["rubros"])
+            nombres = s.filtro.get("clases") or ad._clases(s.filtro["rubros"])
             assert nombres and all(n in clases for n in nombres), s.clave
-    assert PRIMARIA in acc._clases(("primaria",))
-    assert "Escuelas de educación primaria del sector privado" not in acc._clases(("primaria",))
+    assert PRIMARIA in ad._clases(("primaria",))
+    assert "Escuelas de educación primaria del sector privado" not in ad._clases(("primaria",))
 
 
 @pytest.mark.asyncio
@@ -227,8 +228,8 @@ async def test_clues_descarta_coordenadas_fuera_de_su_municipio_salvo_por_nombre
             " true, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), '2026-10')",
             (clues, inst, mun, nombre, movil, lat, lon, lon, lat))
 
-    centro, fuente, avisos = await acc.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["centro_salud"])
-    imss, _, _ = await acc.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["umf_imss"])
+    centro, fuente, avisos = await ad.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["centro_salud"])
+    imss, _, _ = await ad.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["umf_imss"])
 
     assert [d["id"] for d in centro] == ["JCSSA1"]
     assert avisos == ["1 con la coordenada fuera de su lugar, descartados: JCSSA2"]
@@ -248,7 +249,7 @@ async def test_estaciones_del_pais_solo_las_del_estado_sin_aviso(conn, pool_de_u
         "Tuzobús,,2.5,2.0,anden\n"  # sin nombre: cada una la suya
         "STC Metro,Zócalo,-99.13,19.43,gtfs\n",  # de otro estado: ni destino ni aviso
         encoding="utf-8")
-    dest, fuente, avisos = await acc.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["transporte_masivo"], archivo)
+    dest, fuente, avisos = await ad.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["transporte_masivo"], archivo)
     assert sorted(d["id"] for d in dest) == ["Mi Tren|Juárez", "Tuzobús|2.0,2.0", "Tuzobús|2.0,2.5"]
     assert avisos == []
     assert fuente.startswith("OpenStreetMap (transporte_masivo_mx.csv,") and fuente.endswith("): Mi Tren, Tuzobús")
@@ -275,13 +276,13 @@ async def _paradas(conn):
 async def test_paradas_del_gtfs_juntan_el_mismo_punto_y_solo_frecuentes_utiles(conn, pool_de_una_conexion):
     await _estado(conn)
     await _paradas(conn)
-    todas, fuente, _ = await acc.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["parada_transporte"])
-    frecuentes, _, _ = await acc.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["parada_frecuente"])
+    todas, fuente, _ = await ad.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["parada_transporte"])
+    frecuentes, _, _ = await ad.destinos(pool_de_una_conexion, "14", acc.SERVICIOS["parada_frecuente"])
     # a y b son el mismo punto a ~10 m; la de relleno cuenta como parada, no como frecuente.
     assert sorted(d["nombre"] for d in todas) == ["Lenta", "Parada", "Relleno"]
     assert [d["nombre"] for d in frecuentes] == ["Parada"]
     assert "jal-setran (frecuencias del 2026-11-25)" in fuente
-    assert await acc.cobertura(pool_de_una_conexion, "14") == {"120"}
+    assert await ad.cobertura(pool_de_una_conexion, "14") == {"120"}
 
 
 @pytest.mark.asyncio
@@ -298,3 +299,50 @@ async def test_sin_gtfs_en_el_municipio_no_se_calcula_y_se_dice(conn, pool_de_un
         app.dependency_overrides.clear()
     parada = next(s for s in datos["servicios"] if s["clave"] == "parada_transporte")
     assert (parada["calculado"], parada["sin_cobertura"]) == (False, True)
+
+
+@pytest.mark.asyncio
+async def test_destinos_del_estado_vecino_cerca_de_la_orilla(conn, pool_de_una_conexion):
+    """Jalisco es el cuadro de 0 a 10; Nayarit, el de 10 a 20 al oriente. La primaria de
+    Nayarit a 0.05° de la orilla entra y es la más cercana; la de 1° adentro, no."""
+    await _estado(conn)
+    await conn.execute(
+        "INSERT INTO entidades (cve_ent, nombre, geom) VALUES ('18', 'Nayarit',"
+        " ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)))", (_cuadro(0, 10, lon=10),))
+    await conn.execute(
+        "INSERT INTO fuente_sep_escuelas (cct, nombre, cve_ent, sostenimiento, tipo, nivel, turnos, geom)"
+        " VALUES ('18DPR0001X', 'Primaria Orilla', '18', 'público', 'escuela', 'primaria', 1,"
+        "         ST_SetSRID(ST_MakePoint(10.05, 1.0), 4326)),"
+        "        ('18DPR0002X', 'Primaria Adentro', '18', 'público', 'escuela', 'primaria', 1,"
+        "         ST_SetSRID(ST_MakePoint(11.0, 1.0), 4326))")
+    await conn.execute(
+        "INSERT INTO fuente_denue_negocios (id, nombre, clase_actividad, lat, lon, cve_ent, cve_mun)"
+        " VALUES ('s1', 'Súper', 'Comercio al por menor en supermercados', 1.0, 9.95, '14', '120')")
+
+    dest, propios, fuente, avisos = await ad.con_vecinos(pool_de_una_conexion, "14",
+                                                         acc.SERVICIOS["primaria_publica"])
+    assert [d["nombre"] for d in dest] == ["Primaria Uno (14DPR0001X)", "Primaria Orilla (18DPR0001X)"]
+    assert propios == 1 and "SEP" in fuente
+    assert avisos[-1] == "1 de estados vecinos (18) en la caja del estado con 0.15° de margen"
+    # Nayarit no tiene supermercado propio: el de Jalisco no basta para calcularlo.
+    assert (await ad.con_vecinos(pool_de_una_conexion, "18", acc.SERVICIOS["supermercado"]))[:2] == ([], 0)
+
+    orilla = "s1.0000,10.0500"
+    osrm = OSRMFalso({(1.0, 5.0): 40.0, (1.0, 1.0): 6.0})
+    resumen = await acc.cargar_estado(pool_de_una_conexion, "14", {"pie": osrm}, servicios=["primaria_publica"],
+                                      avisar=lambda _: None)
+    assert (resumen[0]["destinos"], resumen[0]["vecinos"]) == (1, 1)
+    cur = await conn.execute("SELECT minutos, destino FROM accesibilidad_minutos WHERE clave = '141200001'")
+    assert await cur.fetchone() == (6.0, orilla)
+    cur = await conn.execute("SELECT destinos FROM accesibilidad_cargas WHERE cve_ent = '14'")
+    assert await cur.fetchone() == (1,)  # "en el estado" cuenta solo los propios
+
+    app.dependency_overrides[get_pool] = lambda: pool_de_una_conexion
+    try:
+        datos = TestClient(app).get("/accesibilidad/zona", params={"cve_ent": "14", "cve_mun": "120"}).json()
+    finally:
+        app.dependency_overrides.clear()
+    primaria = next(s for s in datos["servicios"] if s["clave"] == "primaria_publica")
+    assert "otro estado" in primaria["metodo"]
+    nombres = [f["properties"]["n"] for f in datos["destinos"]["features"] if f["properties"]["s"] == "primaria_publica"]
+    assert sorted(nombres) == ["Primaria Orilla (18DPR0001X)", "Primaria Uno (14DPR0001X)"]

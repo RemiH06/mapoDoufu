@@ -176,6 +176,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 52: árboles en 3D que tapan el sol, diciembre 2026](historial/2026-12-arboles-3d.md)
 - [Sesión 53: la noche con el alumbrado del censo, diciembre 2026](historial/2026-12-noche-alumbrado.md)
 - [Sesión 54: nubes de ERA5 en la sombra del 3D, diciembre 2026](historial/2026-12-nubes-3d.md)
+- [Sesión 55: destinos del estado vecino en la accesibilidad, diciembre 2026](historial/2026-12-accesibilidad-vecinos.md)
 
 ## Gaiarda
 

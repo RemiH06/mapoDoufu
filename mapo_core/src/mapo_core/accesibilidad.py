@@ -10,13 +10,12 @@ Los minutos se calculan una vez por estado (`cli accesibilidad`), no al consulta
 son cientos de miles de rutas. Los lugares son los mismos que en /riesgos: el AGEB
 urbano con censo (desde un punto dentro) y, donde no hay AGEB, el punto de la
 localidad del ITER. Los destinos de cada servicio se guardan con la carga, para
-poder decir cuál fue el más cercano.
+poder decir cuál fue el más cercano; desde la sesión 55, también los del estado vecino
+que caen cerca de la orilla (`con_vecinos`).
 """
 
 from __future__ import annotations
 
-import csv
-import datetime
 import json
 import math
 import time
@@ -28,8 +27,9 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from scipy.spatial import cKDTree
 
-from mapo_core import rubros, sep_escuelas, transporte
+from mapo_core import transporte
 from mapo_core import zona as zona_comun
+from mapo_core.accesibilidad_destinos import MARGEN_VECINOS, cobertura, con_vecinos
 from mapo_core.osrm_client import OSRMClient
 from mapo_core.zonas import minutos_por_calle, plano
 
@@ -60,10 +60,6 @@ class Servicio:
     # Solo en los municipios donde la fuente tiene destinos: un GTFS cubre unas
     # ciudades, y fuera de ellas sí hay camiones que no están en ningún feed.
     solo_cobertura: bool = False
-
-
-def _clases(rubros_publicos: tuple[str, ...]) -> list[str]:
-    return sorted(c for c, x in rubros.clases().items() if x.rubro in rubros_publicos and x.sector_publico)
 
 
 SERVICIOS = {s.clave: s for s in (
@@ -100,10 +96,6 @@ SERVICIOS = {s.clave: s for s in (
 )}
 
 
-# Unidades que no son un lugar fijo de consulta general.
-TIPOLOGIAS_FUERA = ("UNIDAD MÓVIL", "UNIDAD DE ESPECIALIDADES MÉDICAS (UNEMES)")
-
-
 class ErrorDeRed(Exception):
     """OSRM no respondió a un lote ni tras reintentar: no se guarda nada a medias."""
 
@@ -135,100 +127,6 @@ async def lugares(pool: AsyncConnectionPool, cve_ent: str) -> list[dict]:
         await cur.execute(_LUGARES_SQL, {"e": cve_ent})
         filas = await cur.fetchall()
     return sorted(filas, key=lambda f: (int(f["lat"] * 20), int(f["lon"] * 20), f["clave"]))
-
-
-async def destinos(pool: AsyncConnectionPool, cve_ent: str, s: Servicio,
-                   estaciones: Path | None = None) -> tuple[list[dict], str, list[str]]:
-    """(destinos, fuente con fecha, avisos). Un destino fuera de su lugar (del estado; en el CLUES, de su
-    municipio) es una coordenada mal capturada: se descarta y se dice. Las estaciones son del país."""
-    avisos: list[str] = []
-    async with pool.connection() as conn:
-        cur = conn.cursor(row_factory=dict_row)
-        if s.fuente == "clues":
-            await cur.execute(
-                # La coordenada tiene que caer a 1 km o menos del municipio que declara, o en
-                # uno cuyo nombre lleve la unidad: el CLUES a veces trae mal la clave
-                # ("UMF 82 Unión de Tula" con la clave de otro municipio) y a veces la
-                # coordenada ("UMF 55 Guadalajara" en Tuxcueca). Ver docs/fuentes/clues.md.
-                """SELECT c.clues AS id, c.nombre || ' (' || c.cve_institucion || ')' AS nombre, c.lat, c.lon,
-                          ST_DWithin(m.geom::geography, c.geom::geography, 1000) OR EXISTS (
-                            SELECT 1 FROM municipios m2 WHERE m2.cve_ent = c.cve_ent AND ST_Covers(m2.geom, c.geom)
-                              AND upper(unaccent(c.nombre)) LIKE '%%' || upper(unaccent(m2.nombre)) || '%%'
-                          ) AS dentro, c.corte
-                   FROM fuente_clues c JOIN municipios m ON m.cve_ent = c.cve_ent AND m.cve_mun = c.cve_mun
-                   WHERE c.cve_ent = %(e)s AND c.tipo = %(tipo)s AND c.estatus = 'EN OPERACION'
-                     AND c.cve_institucion = ANY(%(inst)s) AND c.geom IS NOT NULL
-                     AND c.unidad_movil = '' AND c.tipologia <> ALL(%(fuera)s)""",
-                {"e": cve_ent, "tipo": s.filtro["tipo"], "inst": list(s.filtro["instituciones"]),
-                 "fuera": list(TIPOLOGIAS_FUERA)})
-            filas = await cur.fetchall()
-            corte = filas[0]["corte"] if filas else "sin cargar"
-            fuente = (f"CLUES de la Secretaría de Salud (DGIS), corte {corte}; en operación y fijas de"
-                      f" {', '.join(s.filtro['instituciones'])}")
-        elif s.fuente == "denue":
-            clases = list(s.filtro.get("clases") or _clases(s.filtro["rubros"]))
-            await cur.execute(
-                """SELECT d.id, coalesce(d.nombre, '') AS nombre, d.lat::float8 AS lat, d.lon::float8 AS lon,
-                          ST_Covers(e.geom, ST_SetSRID(ST_MakePoint(d.lon, d.lat), 4326)) AS dentro,
-                          d.actualizado::date::text AS cargado
-                   FROM fuente_denue_negocios d JOIN entidades e ON e.cve_ent = d.cve_ent
-                   WHERE d.cve_ent = %(e)s AND d.clase_actividad = ANY(%(clases)s)
-                     AND d.lat IS NOT NULL AND d.lon IS NOT NULL""",
-                {"e": cve_ent, "clases": clases})
-            filas = await cur.fetchall()
-            fuente = f"DENUE de INEGI, cargado el {filas[0]['cargado'] if filas else 'sin cargar'}"
-        elif s.fuente == "sep":
-            filas, fuente = await sep_escuelas.destinos(cur, cve_ent, s.filtro["nivel"])
-        elif s.fuente == "gtfs":
-            # Los feeds que dan una parada por ruta repiten el punto: se juntan a ~10 m.
-            await cur.execute(
-                """SELECT 'p' || round(p.lat::numeric, 4) || ',' || round(p.lon::numeric, 4) AS id,
-                          min(p.nombre) AS nombre, avg(p.lat) AS lat, avg(p.lon) AS lon, true AS dentro,
-                          string_agg(DISTINCT p.feed, ',') AS feeds
-                   FROM transporte_paradas p JOIN transporte_feeds f USING (feed)
-                   WHERE p.cve_ent = %(e)s AND p.feed <> 'osm'
-                     AND (NOT %(frecuente)s OR (f.frecuencia_util AND p.pasadas_ruta_max >= %(minimo)s))
-                   GROUP BY 1""",
-                {"e": cve_ent, "frecuente": s.filtro["frecuente"], "minimo": transporte.pasadas_frecuente()})
-            filas = await cur.fetchall()
-            feeds = sorted({f for r in filas for f in r["feeds"].split(",")})
-            await cur.execute(
-                "SELECT feed, fecha_ref::text AS ref FROM transporte_feeds WHERE feed = ANY(%(f)s) ORDER BY feed",
-                {"f": feeds})
-            fuente = "GTFS " + "; ".join(f"{r['feed']} (frecuencias del {r['ref']})" for r in await cur.fetchall())
-        else:
-            if estaciones is None:
-                return [], "", ["sin archivo de estaciones (--estaciones)"]
-            with open(estaciones, encoding="utf-8", newline="") as fh:
-                crudas = list(csv.DictReader(fh))
-            await cur.execute(
-                """SELECT ST_Covers(e.geom, ST_SetSRID(ST_MakePoint(x.lon, x.lat), 4326)) AS dentro
-                   FROM unnest(%(lon)s::float8[], %(lat)s::float8[]) AS x(lon, lat), entidades e
-                   WHERE e.cve_ent = %(e)s""",
-                {"e": cve_ent, "lon": [float(r["lon"]) for r in crudas], "lat": [float(r["lat"]) for r in crudas]})
-            crudas = [r for r, f in zip(crudas, await cur.fetchall()) if f["dentro"]]
-            filas = [{"id": f"{r['red']}|{r['nombre'] or r['lat'] + ',' + r['lon']}", "dentro": True,
-                      "nombre": f"{r['nombre']} ({r['red']})", "lat": float(r["lat"]), "lon": float(r["lon"])}
-                     for r in crudas]
-            fecha = datetime.date.fromtimestamp(estaciones.stat().st_mtime).isoformat()
-            de = " y ".join(sorted({"GTFS" if r["origen"] == "gtfs" else "OpenStreetMap" for r in crudas}))
-            fuente = f"{de} ({estaciones.name}, {fecha}): {', '.join(sorted({r['red'] for r in crudas}))}"
-    fuera = [f for f in filas if not f["dentro"]]
-    if fuera:
-        avisos.append(f"{len(fuera)} con la coordenada fuera de su lugar, descartados: "
-                      + ", ".join(sorted(f["id"] for f in fuera)[:20]))
-    # Un mismo id puede repetirse en las estaciones (dos líneas en la misma parada).
-    unicos = {f["id"]: f for f in filas if f["dentro"]}
-    return list(unicos.values()), fuente, avisos
-
-
-async def cobertura(pool: AsyncConnectionPool, cve_ent: str) -> set[str]:
-    """Municipios del estado con paradas de algún GTFS."""
-    async with pool.connection() as conn:
-        cur = await conn.execute(
-            "SELECT DISTINCT cve_mun FROM transporte_paradas WHERE cve_ent = %s AND feed <> 'osm' AND cve_mun IS NOT NULL",
-            (cve_ent,))
-        return {r[0] for r in await cur.fetchall()}
 
 
 def vecinos_en_linea(origenes: list[dict], dest: list[dict], k: int = VECINOS) -> tuple[np.ndarray, np.ndarray]:
@@ -271,7 +169,7 @@ async def cargar_estado(
                 avisar(f"{clave}: ningún municipio del estado tiene paradas de un GTFS, no se calcula")
                 continue
         coords = [(o["lat"], o["lon"]) for o in origenes]
-        dest, fuente, avisos = await destinos(pool, cve_ent, s, estaciones)
+        dest, propios, fuente, avisos = await con_vecinos(pool, cve_ent, s, estaciones)
         if not dest:
             avisar(f"{clave}: sin destinos ({'; '.join(avisos) or 'ninguno en el estado'}), no se calcula")
             continue
@@ -314,9 +212,9 @@ async def cargar_estado(
                            ON CONFLICT (cve_ent, servicio, modo) DO UPDATE SET origenes = EXCLUDED.origenes,
                              destinos = EXCLUDED.destinos, sin_ruta = EXCLUDED.sin_ruta, fuente = EXCLUDED.fuente,
                              red = EXCLUDED.red, segundos = EXCLUDED.segundos, actualizado = now()""",
-                        (cve_ent, clave, modo, len(origenes), len(dest), sin_ruta, fuente, RED[modo], segundos))
-            fila = {"servicio": clave, "modo": modo, "origenes": len(origenes), "destinos": len(dest),
-                    "sin_ruta": sin_ruta, "segundos": segundos, "avisos": avisos}
+                        (cve_ent, clave, modo, len(origenes), propios, sin_ruta, fuente, RED[modo], segundos))
+            fila = {"servicio": clave, "modo": modo, "origenes": len(origenes), "destinos": propios,
+                    "vecinos": len(dest) - propios, "sin_ruta": sin_ruta, "segundos": segundos, "avisos": avisos}
             avisar(json.dumps(fila, ensure_ascii=False))
             resumen.append(fila)
     return resumen
@@ -369,7 +267,8 @@ def metodo(s: Servicio, modo: str) -> str:
               " de su localidad (censo 2020).")
     return (f"Minutos {MODOS[modo]} por calle con OSRM desde ese punto a los {VECINOS} destinos más cercanos en"
             f" línea recta; se toma el menor. El tramo del punto al camino se suma a {ACERCAMIENTO_KMH:.0f} km/h."
-            f" {origen} Solo destinos del mismo estado.{extra}")
+            f" {origen} También cuentan los destinos de otro estado a menos de {MARGEN_VECINOS}° (unos 16 km) de la"
+            f" caja del estado.{extra}")
 
 
 async def lugares_de_zona(cur, z: dict, tolerancia: float) -> list[dict]:
@@ -466,7 +365,8 @@ async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
                  WHERE d.cve_ent = ANY(%(es)s)) q
                WHERE en_zona OR id = ANY(%(ids)s)""",
             {**params, "es": estados, "ids": usados})
-        puntos = await cur.fetchall()
+        # Un destino de la orilla se guarda con cada estado que lo usa (con_vecinos): uno solo.
+        puntos = list({(p["servicio"], p["id"]): p for p in await cur.fetchall()}.values())
 
     servicios = []
     for s in SERVICIOS.values():

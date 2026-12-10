@@ -75,7 +75,18 @@ modo en `accesibilidad_cargas`). Consultar es leer la base.
 - **Nada a medias:** cada servicio y modo se guarda en su propia transacción; si OSRM no
   responde a un lote ni tras reintentar, el comando para y lo ya calculado antes se
   queda.
-- **Destinos mal ubicados:** un destino fuera del estado se descarta. En el CLUES,
+- **Destinos del estado vecino (sesión 55):** cuentan también los de otro estado que caen
+  en la caja del estado con 0.15° de margen (unos 16 km), la misma del OSRM a pie, así que a
+  pie tienen calles. En la orilla el más cercano puede estar del otro lado: una primaria de
+  Nayarit para una ranchería de Jalisco, el Metro para Nezahualcóyotl. Cada vecino pasa por
+  las mismas reglas con su propio estado (abajo). Solo si el estado tiene destinos propios
+  del servicio: uno que el estado no registra (sin GTFS, sin un sistema de transporte masivo
+  que entre) sigue sin calcularse, aunque el vecino lo tenga. "En el estado" cuenta solo los
+  propios; los de la orilla se guardan con cada estado que los usa y el plano los da una vez.
+  Con datos reales, Jalisco suma 889 centros de salud y 6,194 primarias vecinas como
+  candidatos (la caja de un estado abarca mucho de los de alrededor; cada lugar se queda con
+  sus 10 más cercanos).
+- **Destinos mal ubicados:** un destino fuera de su estado se descarta. En el CLUES,
   además, uno a más de 1 km del municipio que declara, salvo que caiga en un municipio
   cuyo nombre lleve la unidad (ver `docs/fuentes/clues.md`). El comando lista los
   descartados.
@@ -175,7 +186,8 @@ para recalcular sin rehacerlos: 17 GB, de 121 MB (Aguascalientes) a 1.4 GB (Pueb
 
 `scripts/vivienda/transporte_masivo_mx.py` arma `mapo_core/data/osm/transporte_masivo_mx.csv`
 (en el servidor, `~/srv/mapo-crudos/osm/`) con solo biblioteca estándar. Es un archivo del
-país: cada estado toma las estaciones que caen en él, sin aviso por las de otro.
+país: cada estado toma las estaciones que caen en él, más las del vecino cerca de la orilla si
+tiene alguna propia (el Estado de México, las del Metro de la Ciudad de México).
 `accesibilidad_estados.sh` lo pasa solo (`SERVICIOS=transporte_masivo MODOS=pie` para
 recalcular nada más eso).
 
@@ -221,5 +233,3 @@ México), más de los 16 GB del WSL de Pixilate: por estado sí cabe, nacional n
   completos; las líneas 4 y 6 de Metrorrey cuando abran.
 - Transporte: las paradas del GTFS ya entran (sesión 27, `transporte.md`), solo donde
   hay GTFS; las de OSM no, porque OSM no dice si la ruta opera.
-- Destinos de otro estado: hoy solo cuentan los del mismo estado; en las orillas el
-  más cercano puede estar del otro lado.
