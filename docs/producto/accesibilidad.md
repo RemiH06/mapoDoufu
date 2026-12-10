@@ -1,8 +1,8 @@
 # Accesibilidad a servicios
 
 Desde la sesión 49 es la tabla del acetato "Servicios" de `/mapa` ("Ver como tabla"), su
-segunda plantilla después de Riesgos (`vista-riesgos.md`); `/accesibilidad` (en el menú,
-"Servicios") redirige ahí. Lo que sigue sobre la pantalla vale para la tabla. Se elige una zona con el selector común
+segunda plantilla después de Riesgos (`vista-riesgos.md`); `/accesibilidad` redirige ahí. Desde la sesión 49 el
+menú ya no trae "Riesgos" ni "Servicios": se llega por "Añadir capa" en `/mapa`. Lo que sigue sobre la pantalla vale para la tabla. Se elige una zona con el selector común
 (municipios, metrópoli, colonia, CP o un dibujo; `zona.md`), cómo se llega (a pie
 o en auto) y a partir de cuántos minutos se cuenta como lejos, y se ve, servicio por
 servicio, cuánta gente de su grupo vive a más de esos minutos del más cercano. Es lo que

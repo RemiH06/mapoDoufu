@@ -119,7 +119,9 @@ la pantalla era un dashboard genérico.
   un LiveComponent: `Cotejo` y `Resultado` mandan sus eventos sin `phx-target`.
   Las dos tablas comparten eventos e ids (`#matriz`, `#mapas-chicos`), así que
   hay una abierta a la vez y `MapaLive.Tablas` manda cada evento a la suya. La
-  de Servicios no consulta aparte: lee lo que trajo el acetato.
+  de Servicios no consulta aparte: lee lo que trajo el acetato. El menú del
+  membrete pierde "Riesgos" y "Servicios" (decisión de Remi): ya están en
+  "Añadir capa"; sus rutas viejas siguen redirigiendo.
 - **Membrete en celular:** un renglón con la marca y la sección actual;
   tocar la sección despliega las demás, el modo y la cuenta. La fila de
   la vista (estado y municipio) va debajo, a todo lo ancho. "Cuenta" es un

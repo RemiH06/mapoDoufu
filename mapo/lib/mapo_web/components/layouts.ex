@@ -171,8 +171,6 @@ defmodule MapoWeb.Layouts do
       {"mapa", "Mapa", ~p"/mapa"},
       {"perfil", "Perfil", ~p"/perfil"},
       {"logistica", "Logística", ~p"/logistica"},
-      {"riesgos", "Riesgos", ~p"/riesgos"},
-      {"accesibilidad", "Servicios", ~p"/accesibilidad"},
       {"datos", "Datos", ~p"/datos"},
       {"equipos", "Equipos", ~p"/teams"}
     ]

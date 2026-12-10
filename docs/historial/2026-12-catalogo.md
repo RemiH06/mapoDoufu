@@ -175,3 +175,7 @@ Validado con `mix precommit` (660 pruebas) y `scripts/capturas/servicios49.js` e
 seis vistas, sin errores ni scroll lateral: un enlace viejo de Guadalajara abre la lista, el
 supermercado en el plano, la matriz de la metrópoli con Guadalajara fija (9 renglones) y 11
 mapas chicos dibujados.
+
+Después, a pedido de Remi, el menú del membrete dejó de traer "Riesgos" y "Servicios": los dos
+están en "Añadir capa" de `/mapa`. `/riesgos` y `/accesibilidad` siguen redirigiendo para los
+enlaces guardados y citados.
