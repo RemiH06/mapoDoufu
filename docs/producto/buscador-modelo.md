@@ -52,7 +52,8 @@ con producción y con los Bakers: sin paralelizar y con cuota propia.
 - Esquema JSON de la plantilla: el de `evaluar.py` (`esquema()`), con los valores cerrados del
   catálogo.
 - Modelo concreto: el de `principal` en la marcha; sin medir todavía.
-- Alta en Wicker: hecha (cliente `mapo`, nivel bajo).
+- Alta en Wicker: el cliente `mapo` (nivel bajo) se usó para la medición y se revocó el
+  2026-12-09, al descartar el modelo. Volver a medir pide un alta nueva.
 
 ## Medición (sesión 51, 2026-12-09)
 

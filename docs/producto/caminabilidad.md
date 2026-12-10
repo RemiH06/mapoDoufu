@@ -766,7 +766,8 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
    `scripts/ambiental/ciudades.py` y `edificios.py`, correr `ciudades.sh`,
    `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
-2. Validar la sombra (sesión 41) con una foto o una visita.
+2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
+   (2026-12-09): con casas cuadra; con torres no se pudo decir.
 3. Nubosidad de esa hora: bajar de ERA5 la nubosidad total o la radiación solar en superficie
    (`scripts/era5/bajar.py`, a `fuente_era5_hora`) y atenuar el sol del 3D con ella: en las
    tardes de lluvia de Guadalajara el sol casi no pega y la sombra de los edificios importa
