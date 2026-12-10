@@ -38,11 +38,12 @@ cercanos en línea recta, así que el costo casi no cambia.
 
 ## En producción
 
-Recalculada la tarde del 2026-12-10 con los grafos a pie ya hechos: unos 50 minutos. Pixilate
-se reinició a medias (apagado no limpio, 16:14) con Nuevo León en curso; se retomó del 19 al
+Recalculada la tarde del 2026-12-10 con los grafos a pie ya hechos: unos 50 minutos. Un apagón
+reinició Pixilate a las 16:14 con Nuevo León en curso; se retomó del 19 al
 32 y Nuevo León se corrió solo, porque el `osrm_pie` que volvió con el reinicio impedía
 levantar el suyo. Si pasa otra vez: `docker compose ... --profile calculo rm -sf osrm_pie`
-antes de relanzar.
+antes de relanzar. Al final, las 536 cargas (32 estados, cada servicio y modo) tenían fecha
+del día.
 
 Contra los minutos de antes (guardados aparte): lugares que quedan más cerca y su gente
 (`POBTOT` del lugar, no el grupo del servicio), y la que pasa de más de 15 minutos a 15 o
