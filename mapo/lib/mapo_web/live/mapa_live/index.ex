@@ -171,7 +171,7 @@ defmodule MapoWeb.MapaLive.Index do
           resumen={@calle_resumen}
           edificios={@calle_3d}
           sol={@calle_sol}
-          viento={@calle_viento}
+          extras={%{viento: @calle_viento, noche: @calle_noche}}
           clima={@calle_clima}
         />
         <.cinta_servicios
@@ -271,7 +271,7 @@ defmodule MapoWeb.MapaLive.Index do
     sesiones = if cuenta?, do: Sesiones.list_sesiones_del_usuario(scope), else: []
 
     {:ok,
-     assign(socket,
+     assign(MapoWeb.MapaLive.Edificios3d.inicial(socket),
        cuenta?: cuenta?,
        ip: if(cuenta?, do: nil, else: MapoWeb.UserAuth.meta(socket)[:ip] || "sin-ip"),
        # La mesa neutra desde el primer render (el hook la pone al navegar).
@@ -319,10 +319,6 @@ defmodule MapoWeb.MapaLive.Index do
        calle_form: to_form(%{"indicador" => "banqueta"}, as: "calle_capa"),
        calle_indicador: nil,
        calle_resumen: nil,
-       calle_3d: false,
-       calle_sol: "dic_09",
-       calle_viento: false,
-       calle_clima: nil,
        # nil: los cortes de omisión salen del umbral (mitad, umbral y doble).
        servicios_opciones: nil,
        servicios_valores: nil,

@@ -715,6 +715,51 @@ $A --paso arboles; $A --paso teselas   # SALIDA/arboles.pmtiles, junto a edifici
 - **Pendiente:** la copa como columna exagera la sombra con el sol bajo: un árbol real deja
   pasar la luz bajo su copa y entre sus hojas. Es el mismo supuesto que el indicador.
 
+### Noche con el alumbrado (sesión 53)
+
+Con "Edificios en 3D" prendido, el botón "Noche" junto a la barra de la hora apaga el sol y
+la sombra, oscurece el plano y enciende cada frente de calle si el censo vio alumbrado en su
+calle, de cualquier lado (el mismo alumbrado de la calle de "Calles en metros"). En el enlace,
+`noche=1`.
+
+```bash
+uv run --script scripts/caminabilidad/calles.py --paso lineas --marco CRUDOS/marco/2020 \
+  --entorno CRUDOS/entorno --ciudades CIUDADES --salida SALIDA
+uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
+```
+
+- **Líneas:** la línea de cada frente de calle del Marco Geoestadístico 2020 en los municipios
+  de cada metrópoli (los de su `ciudad.json`; la de CDMX cruza tres estados), con `l` = 1 si su
+  calle tiene alumbrado de cualquier lado, 0 si no y sin `l` si el censo no lo especificó.
+  Cada estado tarda segundos.
+- **Mosaicos:** `alumbrado.pmtiles` (capa `alumbrado`, zoom 14 a 16), 93 MB de las trece, con
+  el mismo tippecanoe de los edificios.
+- **En el navegador:** un velo de `#05070f` al 80 % sobre el plano y los acetatos, las calles
+  alumbradas en ámbar (`#ffd27a`) con un halo, las que no en gris azulado y las sin dato
+  punteadas; los edificios y las copas en tonos oscuros de sus mismos colores, con luz de luna.
+  Las calles van debajo de los edificios: un edificio tapa la calle de atrás. El clima es el
+  de las 22 h de la temporada (ERA5).
+- **Lo que no dice:** cuántos postes hay, si prenden ni cuánta luz dan. Es lo que vio el
+  censo en febrero de 2020.
+
+| Metrópoli | Líneas de frente | Con alumbrado de la calle |
+|---|---:|---:|
+| CDMX | 846,573 | 72.4 % |
+| Guadalajara | 243,264 | 70.8 % |
+| Monterrey | 276,101 | 77.0 % |
+| Puebla | 171,268 | 64.5 % |
+| Toluca | 129,994 | 50.5 % |
+| Tijuana | 110,851 | 66.3 % |
+| Juárez | 104,677 | 69.3 % |
+| Mérida | 94,613 | 77.7 % |
+| León | 86,156 | 76.5 % |
+| Querétaro | 76,725 | 66.2 % |
+| San Luis Potosí | 71,406 | 74.7 % |
+| Hermosillo | 68,115 | 70.4 % |
+| Aguascalientes | 51,987 | 80.8 % |
+
+(Por número de líneas, no por metros: en metros, la ZMG da 78.7 %.)
+
 ## Lo que falta
 
 1. Calor, dosel, altura y sombra en más metrópolis (hay trece): agregarla en `CIUDADES` de
@@ -722,11 +767,9 @@ $A --paso arboles; $A --paso teselas   # SALIDA/arboles.pmtiles, junto a edifici
    `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
    rehacer las teselas. Unos 25 minutos por ciudad mediana.
 2. Validar la sombra (sesión 41) con una foto o una visita.
-3. Noche con el alumbrado del censo: cada tramo de calle encendido si el censo vio alumbrado de
-   cualquier lado (sesión 43). Hace falta sacar las líneas del Marco a mosaicos de las trece.
-4. Nubosidad de esa hora: bajar de ERA5 la nubosidad total o la radiación solar en superficie
+3. Nubosidad de esa hora: bajar de ERA5 la nubosidad total o la radiación solar en superficie
    (`scripts/era5/bajar.py`, a `fuente_era5_hora`) y atenuar el sol del 3D con ella: en las
    tardes de lluvia de Guadalajara el sol casi no pega y la sombra de los edificios importa
    menos. Hace falta su descarga y revisar los datos antes de dibujarla.
-5. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+4. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.

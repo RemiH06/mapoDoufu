@@ -7,6 +7,10 @@
 // Con ellos, la luz del sol de la temporada y la hora elegidas (hora_3d.js mueve la hora sin
 // esperar al servidor, entre la salida y la puesta que se calculan aquí), la sombra que los edificios proyectan y el viento de ERA5 (luz_3d.js, con
 // Three.js).
+// De noche ("Noche", docs/producto/caminabilidad.md, "Noche con el alumbrado"): sin sol, el plano
+// oscurecido y cada frente de calle del Marco Geoestadístico encendido si el censo 2020 vio
+// alumbrado en su calle, de cualquier lado (alumbrado.pmtiles, propiedad `l`: 1 sí, 0 no, sin
+// ella no especificado; scripts/caminabilidad/calles.py --paso lineas).
 // Va aparte de mapa_tecnico.js, que ya está en su tope de tamaño.
 
 import {oscuro} from "./plano"
@@ -19,6 +23,22 @@ const ARBOLES = "e3d:arboles"
 const FUENTE_ARBOLES = "e3d_arboles"
 const VERDE = "#4f8a3c"
 const LUZ = "e3d:luz"
+const OSCURO = "e3d:oscuro"
+const HALO = "e3d:halo"
+const SIN_DATO = "e3d:alumbrado_sin_dato"
+const ALUMBRADO = "e3d:alumbrado"
+const FUENTE_ALUMBRADO = "e3d_alumbrado"
+// Los colores de la leyenda (MapaLive.Edificios3d): encendida, apagada, sin dato.
+const ENCENDIDA = "#ffd27a"
+const APAGADA = "#6b7194"
+const SIN_DATO_COLOR = "#3d4260"
+const NOCHE = [OSCURO, HALO, SIN_DATO, ALUMBRADO]
+// La hora del clima de la noche (la misma de MapaLive.Edificios3d).
+const HORA_NOCHE = "22"
+const LUZ_NOCHE = {anchor: "map", color: "#8fa3e8", intensity: 0.2, position: [1.5, 200, 40]}
+const colorEdificios = (c, sin) =>
+  ["case", ["has", "a"], ["step", ["get", "a"], c[0], 6, c[1], 12, c[2], 30, c[3]], sin]
+const grosor = (a, b) => ["interpolate", ["linear"], ["zoom"], 14, a, 17, b]
 // Desde el zoom 15 una pantalla trae pocos miles de huellas; en el 14, decenas de miles.
 const ZOOM_SOMBRA = 15
 const TOPE = 6000
@@ -30,6 +50,10 @@ const LUZ_OMISION = {anchor: "viewport", color: "#ffffff", intensity: 0.5, posit
 // usa ninguna coropleta: los edificios se distinguen del acetato que tengan debajo.
 const COLORES = ["#d8daeb", "#b2abd2", "#8073ac", "#542788"]
 const SIN_ALTURA = "#bdbdbd"
+// De noche, los mismos morados y el verde mucho más oscuros: la luz de MapLibre casi no los apaga.
+const COLORES_NOCHE = ["#3b3d57", "#353163", "#2c2558", "#231343"]
+const SIN_ALTURA_NOCHE = "#34353c"
+const VERDE_NOCHE = "#1f3a19"
 
 // La frase de la temperatura y el viento de esa hora, como clima_ahora de MapaLive.Edificios3d.
 const climaAhora = c => c?.t == null ? "" :
@@ -42,6 +66,7 @@ export function conEdificios(hook, cuando) {
   let hora = "dic_09"
   let clima = null // el viento y la temperatura de ERA5 de la zona por mes y hora, o nulo
   let viento = false // las partículas
+  let noche = false
   let escuchando = false
   let sucio = true
   let cerca = false
@@ -55,7 +80,7 @@ export function conEdificios(hook, cuando) {
     if (!activa || !map?.getLayer(CAPA)) return
     const tope = nombres(map)
     const capas = map.getStyle().layers.map(l => l.id)
-    const orden = [CAPA, ARBOLES, LUZ].filter(id => map.getLayer(id))
+    const orden = [...NOCHE, CAPA, ARBOLES, LUZ].filter(id => map.getLayer(id))
     if (tope && capas[capas.indexOf(tope) - 1] !== orden.at(-1))
       for (const id of orden) map.moveLayer(id, tope)
   }
@@ -69,15 +94,19 @@ export function conEdificios(hook, cuando) {
     window.mapoDia = {jun: diaSolar("jun", lng, lat), dic: diaSolar("dic", lng, lat)}
     window.dispatchEvent(new CustomEvent("mapo:dia", {detail: window.mapoDia}))
   }
+  // El clima de esa hora; de noche, el de las 22 h de la temporada.
+  const climaHora = () => clima?.[noche ? `${hora.split("_")[0]}_${HORA_NOCHE}` : horaClima(hora)] ?? null
   // La luz va con el sol del centro del plano; la sombra y el viento, con las huellas cargadas.
+  // De noche no hay sol: la luz de luna y sin sombra.
   const calcular = releer => {
     const map = hook.map
     if (!activa) return
-    const s = sol(map)
-    map.setLight({anchor: "map", color: "#ffffff", intensity: 0.6, position: [1.5, s.azimut, 90 - s.elevacion]})
+    const s = noche ? {azimut: 0, elevacion: -10} : sol(map)
+    map.setLight(noche ? LUZ_NOCHE :
+      {anchor: "map", color: "#ffffff", intensity: 0.6, position: [1.5, s.azimut, 90 - s.elevacion]})
     if (!luz) return
     luz.sol(s)
-    luz.viento(viento ? clima?.[horaClima(hora)] ?? null : null)
+    luz.viento(viento ? climaHora() : null)
     if (!releer) return
     avisarDia(map)
     // Con su medida en el perfil del navegador ("mapo:sombra"), para ver que no trabe el plano.
@@ -98,13 +127,39 @@ export function conEdificios(hook, cuando) {
     luz.tema(oscuro())
     calcular(true)
   }
+  // El plano oscurecido y las calles, debajo de los edificios: las extrusiones las tapan.
+  const ponerNoche = () => {
+    const map = hook.map
+    if (!map.getSource(FUENTE_ALUMBRADO))
+      map.addSource(FUENTE_ALUMBRADO, {
+        type: "vector",
+        url: `pmtiles://${location.origin}/mosaicos/alumbrado.pmtiles`,
+        attribution: "INEGI, Censo 2020 (Entorno Urbano) y Marco Geoestadístico 2020",
+      })
+    if (!map.getSource(OSCURO))
+      map.addSource(OSCURO, {type: "geojson", data: {type: "Polygon",
+        coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]]}})
+    const linea = (id, filtro, paint) => map.addLayer({
+      id, type: "line", source: FUENTE_ALUMBRADO, "source-layer": "alumbrado", minzoom: 14, filter: filtro,
+      layout: {"line-cap": "round", "line-join": "round"}, paint,
+    }, nombres(map))
+    map.addLayer({id: OSCURO, type: "fill", source: OSCURO,
+      paint: {"fill-color": "#05070f", "fill-opacity": 0.8}}, nombres(map))
+    linea(HALO, ["==", ["get", "l"], 1],
+      {"line-color": "#ffb347", "line-width": grosor(6, 24), "line-blur": grosor(5, 18), "line-opacity": 0.35})
+    linea(SIN_DATO, ["!", ["has", "l"]],
+      {"line-color": SIN_DATO_COLOR, "line-width": grosor(1, 2.5), "line-dasharray": [1, 2]})
+    linea(ALUMBRADO, ["has", "l"], {"line-color": ["match", ["get", "l"], 1, ENCENDIDA, APAGADA],
+      "line-width": grosor(1, 3)})
+  }
   const poner = () => {
     const map = hook.map
-    for (const id of [LUZ, ARBOLES, CAPA]) if (map.getLayer(id)) map.removeLayer(id)
+    for (const id of [LUZ, ARBOLES, CAPA, ...NOCHE]) if (map.getLayer(id)) map.removeLayer(id)
     if (!activa) {
       map.setLight(LUZ_OMISION)
       return
     }
+    if (noche) ponerNoche()
     if (!map.getSource(FUENTE))
       map.addSource(FUENTE, {
         type: "vector",
@@ -115,8 +170,7 @@ export function conEdificios(hook, cuando) {
       id: CAPA, type: "fill-extrusion", source: FUENTE, "source-layer": "edificios", minzoom: 14,
       paint: {
         "fill-extrusion-height": ["coalesce", ["get", "a"], 0],
-        "fill-extrusion-color": ["case", ["has", "a"],
-          ["step", ["get", "a"], COLORES[0], 6, COLORES[1], 12, COLORES[2], 30, COLORES[3]], SIN_ALTURA],
+        "fill-extrusion-color": colorEdificios(noche ? COLORES_NOCHE : COLORES, noche ? SIN_ALTURA_NOCHE : SIN_ALTURA),
         "fill-extrusion-opacity": 0.85,
       },
     }, nombres(map))
@@ -128,7 +182,8 @@ export function conEdificios(hook, cuando) {
       })
     map.addLayer({
       id: ARBOLES, type: "fill-extrusion", source: FUENTE_ARBOLES, "source-layer": "arboles", minzoom: 14,
-      paint: {"fill-extrusion-height": ["get", "a"], "fill-extrusion-color": VERDE, "fill-extrusion-opacity": 0.8},
+      paint: {"fill-extrusion-height": ["get", "a"], "fill-extrusion-color": noche ? VERDE_NOCHE : VERDE,
+        "fill-extrusion-opacity": 0.8},
     }, nombres(map))
     calcular(false)
     // Three.js se baja la primera vez que se prende el 3D.
@@ -160,8 +215,10 @@ export function conEdificios(hook, cuando) {
   hook.handleEvent("edificios_3d", cuando(datos => {
     activa = datos.activa
     if (datos.hora) hora = datos.hora
+    if ("noche" in datos) noche = !!datos.noche
     if (!activa) {
       viento = false
+      noche = false
       clima = null
     }
     sucio = true
@@ -175,7 +232,7 @@ export function conEdificios(hook, cuando) {
         hora = e.detail
         calcular(false)
         const cifra = document.getElementById("calle_clima_ahora")
-        if (cifra) cifra.textContent = climaAhora(clima?.[horaClima(hora)])
+        if (cifra) cifra.textContent = climaAhora(climaHora())
       })
       map.on("styledata", subir)
       map.on("sourcedata", e => {
@@ -201,6 +258,10 @@ export function conEdificios(hook, cuando) {
   hook.handleEvent("clima_3d", cuando(datos => {
     clima = datos.horas
     calcular(false)
+  }))
+  hook.handleEvent("noche_3d", cuando(datos => {
+    noche = datos.activa
+    poner()
   }))
   hook.handleEvent("viento_3d", cuando(datos => {
     viento = datos.activo

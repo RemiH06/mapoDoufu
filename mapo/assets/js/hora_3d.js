@@ -9,7 +9,7 @@
 // última hora en el enlace; con movimiento reducido no corre.
 //
 // Sin edificios en 3D (solo la sombra por manzana puesta, data-marcas) la barra se detiene en las
-// tres horas que tienen indicador: 9, 12 y 15 h.
+// tres horas que tienen indicador: 9, 12 y 15 h. De noche (data-noche) la barra se apaga.
 
 const MS_POR_MINUTO = 10 // unas 13 h de sol en 8 s
 const reducido = () => matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -55,8 +55,14 @@ export const Hora3d = {
     if (boton) boton.textContent = this.recorriendo ? "Detener" : "Recorrer el día"
     const d = this.dia?.[this.mes()]
     const marcas = "marcas" in this.el.dataset
+    const noche = "noche" in this.el.dataset
     r.step = marcas ? "180" : "5"
-    if (marcas) {
+    r.disabled = noche
+    if (noche && this.recorriendo) return this.detener()
+    if (noche) {
+      this.el.querySelector("[data-dia]").textContent =
+        "De noche no hay sol ni sombra: las calles se encienden con el alumbrado que vio el censo. La hora vuelve con «Volver al día»."
+    } else if (marcas) {
       [r.min, r.max] = ["540", "900"]
       this.el.querySelector("[data-dia]").textContent =
         "La sombra por manzana existe a las 9, 12 y 15 h. Con los edificios en 3D, la barra va de la salida a la puesta del sol."
@@ -67,6 +73,10 @@ export const Hora3d = {
         `Sale el sol a las ${reloj(d.sale)} y se pone a las ${reloj(d.pone)}, en el centro del plano.`
     }
     if (this.recorriendo) return
+    if (noche) {
+      this.el.querySelector("[data-reloj]").textContent = "noche"
+      return
+    }
     const servidor = Number(this.el.dataset.minuto)
     const minuto = Math.min(Number(r.max), Math.max(Number(r.min), servidor))
     r.value = String(minuto)

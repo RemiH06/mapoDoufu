@@ -5,7 +5,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   3D"): el botón, la leyenda de alturas, la temporada (verano o invierno) y la hora
   (una barra de la salida a la puesta del sol), la sombra que proyectan con esa luz,
   la temperatura y el viento de ERA5 de la zona a esa hora. Si hay una sombra puesta en el acetato y la hora es una de las
-  seis del indicador, cambiar la hora la cambia también.
+  seis del indicador, cambiar la hora la cambia también. La noche, en `Noche3d`.
   """
 
   use MapoWeb, :html
@@ -16,6 +16,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
 
   alias Mapo.MapoCore
   alias MapoWeb.MapaLive.Calle
+  alias MapoWeb.MapaLive.Noche3d
 
   # Las dos temporadas: el 21 de junio (verano) y el 21 de diciembre (invierno), los días de la
   # sombra por manzana.
@@ -44,6 +45,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   attr :sol, :string, required: true
   attr :clima, :map, default: nil
   attr :viento, :boolean, default: false
+  attr :noche, :boolean, default: false
   attr :indicador, :string, default: nil
 
   def cinta_3d(assigns) do
@@ -58,7 +60,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
         mes: mes,
         minuto: minuto,
         nombre_mes: nombre_mes(mes),
-        ahora: assigns.clima && assigns.clima["horas"][clave_clima(mes, minuto)],
+        ahora: assigns.clima && assigns.clima["horas"][clave_clima(mes, minuto, assigns.noche)],
         sombra_fija: sombra_fija(assigns.indicador, assigns.sol),
         sombra?: hora_sombra != nil,
         acelerado: @acelerado
@@ -78,7 +80,14 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       Desde el zoom 14, en las trece metrópolis. Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
-    <.hora_3d :if={@edificios or @sombra?} mes={@mes} minuto={@minuto} solo_marcas={!@edificios} />
+    <.hora_3d
+      :if={@edificios or @sombra?}
+      mes={@mes}
+      minuto={@minuto}
+      solo_marcas={!@edificios}
+      noche={@edificios and @noche}
+    />
+    <Noche3d.leyenda :if={@edificios and @noche} />
     <p :if={@edificios} class="cinta-texto">
       <%!-- edificios_3d.js lo reescribe al arrastrar la barra o recorrer el día. --%>
       <strong id="calle_clima_ahora">{clima_ahora(@ahora)}</strong>
@@ -89,7 +98,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       </span>
       <span :if={!@clima}>Sin clima de ERA5 en esa zona.</span>
     </p>
-    <ul :if={@edificios} class="cinta-clases" aria-label="Sombra en 3D">
+    <ul :if={@edificios and !@noche} class="cinta-clases" aria-label="Sombra en 3D">
       <li>
         <span
           class="muestra-grado"
@@ -103,7 +112,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
         Copa de árboles de CHMv2, en columnas de su altura (pasos de 3 m)
       </li>
     </ul>
-    <p :if={@edificios} class="cinta-texto">
+    <p :if={@edificios and !@noche} class="cinta-texto">
       Ilustrativa: el sol de esa hora tapado por los edificios de altura medida y las copas
       de los árboles (hasta 6,000 edificios y 8,000 manchas de copa, las más altas, a 1.5 km del
       centro), en suelo plano y sin los cerros; con el sol a menos de 6°
@@ -136,6 +145,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
   attr :mes, :string, required: true
   attr :minuto, :integer, required: true
   attr :solo_marcas, :boolean, default: false, doc: "sin 3D: solo las 9, 12 y 15 h de la sombra"
+  attr :noche, :boolean, default: false
 
   # La temporada y la barra del día. La barra la maneja hora_3d.js (phx-update="ignore": su
   # mínimo y su máximo salen del sol en el centro del plano); el servidor le pasa la hora en
@@ -159,6 +169,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       data-mes={@mes}
       data-minuto={@minuto}
       data-marcas={@solo_marcas}
+      data-noche={@noche}
       class="cinta-campos hora-3d"
     >
       <fieldset class="hora-3d-temporada">
@@ -190,13 +201,22 @@ defmodule MapoWeb.MapaLive.Edificios3d do
         <p class="hora-3d-dia" data-dia></p>
       </div>
       <button
-        :if={!@solo_marcas}
+        :if={!@solo_marcas and !@noche}
         type="button"
         class="boton hora-3d-recorrer"
         data-recorrer
         aria-pressed="false"
       >
         Recorrer el día
+      </button>
+      <button
+        :if={!@solo_marcas}
+        type="button"
+        class="boton hora-3d-recorrer"
+        phx-click="noche_3d"
+        aria-pressed={"#{@noche}"}
+      >
+        {if @noche, do: "Volver al día", else: "Noche"}
       </button>
     </.form>
     """
@@ -265,8 +285,9 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     "#{mes}_#{dos(div(minuto, 60))}#{if m != 0, do: dos(m)}"
   end
 
-  # El clima de ERA5 va por hora entera: la más cercana.
-  defp clave_clima(mes, minuto), do: "#{mes}_#{dos(div(minuto + 30, 60))}"
+  # El clima de ERA5 va por hora entera: la más cercana; de noche, la de Noche3d.
+  defp clave_clima(mes, _minuto, true), do: Noche3d.clave_clima(mes)
+  defp clave_clima(mes, minuto, _noche), do: "#{mes}_#{dos(div(minuto + 30, 60))}"
 
   @doc "La hora normalizada si es válida (junio o diciembre, de 5 a 21 h en pasos de 5 minutos); si no, nil."
   def sol_valido(sol) when is_binary(sol) do
@@ -410,7 +431,12 @@ defmodule MapoWeb.MapaLive.Edificios3d do
 
     socket
     |> assign(calle_3d: activa, calle_sol: sol)
-    |> then(&if(activa, do: &1, else: assign(&1, calle_viento: false, calle_clima: nil)))
+    |> then(
+      &if(activa,
+        do: &1,
+        else: assign(&1, calle_viento: false, calle_noche: false, calle_clima: nil)
+      )
+    )
     |> push_event("edificios_3d", %{activa: activa, encuadrar: true, hora: sol})
     |> then(&if(activa, do: poner_clima(&1), else: &1))
     |> actualizar_mesa()
@@ -424,6 +450,17 @@ defmodule MapoWeb.MapaLive.Edificios3d do
 
   defp hora_puesta(_clave, socket), do: socket.assigns.calle_sol
 
+  @doc "Lo del 3D al montar /mapa: apagado, a las 9 h de invierno."
+  def inicial(socket),
+    do:
+      assign(socket,
+        calle_3d: false,
+        calle_sol: @sol_omision,
+        calle_viento: false,
+        calle_noche: false,
+        calle_clima: nil
+      )
+
   @doc "La hora del sol para el enlace: la de omisión no se escribe."
   def sol_url(%{calle_3d: true, calle_sol: hora}) when hora != @sol_omision, do: hora
   def sol_url(_assigns), do: nil
@@ -432,8 +469,13 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     sol = sol_valido(params["sol"]) || @sol_omision
 
     socket
-    |> assign(calle_3d: true, calle_sol: sol, calle_viento: params["viento"] == "1")
-    |> push_event("edificios_3d", %{activa: true, hora: sol})
+    |> assign(
+      calle_3d: true,
+      calle_sol: sol,
+      calle_viento: params["viento"] == "1",
+      calle_noche: params["noche"] == "1"
+    )
+    |> push_event("edificios_3d", %{activa: true, hora: sol, noche: params["noche"] == "1"})
     |> poner_clima()
     |> then(
       &if(&1.assigns.calle_viento, do: push_event(&1, "viento_3d", %{activo: true}), else: &1)

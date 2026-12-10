@@ -282,8 +282,8 @@ defmodule MapoWeb.MapaLive.Citas do
   defp fuente_puesta(%{grados_fuente: f}, "grados") when is_binary(f),
     do: f |> MapoWeb.MapaLive.Grados.cita() |> elem(0) |> Cita.autor()
 
-  defp fuente_puesta(%{calle_indicador: nil, calle_3d: true}, "calle"),
-    do: "Overture Maps, Google Research"
+  defp fuente_puesta(%{calle_indicador: nil, calle_3d: true} = a, "calle"),
+    do: "Overture Maps, Google Research" <> if(a[:calle_noche], do: ", INEGI", else: "")
 
   defp fuente_puesta(%{calle_indicador: i}, "calle") when is_binary(i) do
     i
@@ -355,9 +355,11 @@ defmodule MapoWeb.MapaLive.Citas do
     end
   end
 
-  # Los edificios en 3D: las huellas de Overture y la altura de Google; con el viento, ERA5.
+  # Los edificios en 3D: las huellas de Overture y la altura de Google; con el clima, ERA5; de
+  # noche, el alumbrado del censo con las líneas del Marco.
   defp citas_3d(%{calle_3d: true} = a, enlace) do
-    for({r, que} <- [{"overture", "Huellas de edificios"}, {"edificios", "Altura de edificios"}],
+    for(
+      {r, que} <- [{"overture", "Huellas de edificios"}, {"edificios", "Altura de edificios"}],
       do:
         Cita.armar(MapoWeb.PerfilDocumentos.Calle.ref(r),
           que: "#{que} en 3D, trece metrópolis",
@@ -371,6 +373,18 @@ defmodule MapoWeb.MapaLive.Citas do
             enlace: enlace
           )
         ],
+        else: []
+      ) ++
+      if(a[:calle_noche],
+        do:
+          for(
+            r <- ~w(entorno marco),
+            do:
+              Cita.armar(MapoWeb.PerfilDocumentos.Calle.ref(r),
+                que: "Alumbrado de la calle por frente, de noche en 3D",
+                enlace: enlace
+              )
+          ),
         else: []
       )
   end

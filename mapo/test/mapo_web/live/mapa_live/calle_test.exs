@@ -100,7 +100,8 @@ defmodule MapoWeb.MapaLive.CalleTest do
         Req.Test.json(conn, %{
           "horas" => %{
             "dic_09" => %{"de" => 45, "rumbo" => "del noreste", "ms" => 2.0, "t" => 14.26},
-            "jun_16" => %{"t" => 27.0}
+            "jun_16" => %{"t" => 27.0},
+            "dic_22" => %{"t" => 9.5}
           },
           "nivel" => "municipio",
           "anios" => 30
@@ -393,6 +394,40 @@ defmodule MapoWeb.MapaLive.CalleTest do
     stub_estados_y_municipio(&mapo_core/1)
     {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1&viento=1")
     assert_push_event(lv, "viento_3d", %{activo: true})
+  end
+
+  test "la noche apaga la barra, enciende el alumbrado y va al enlace y a la cita", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    render_click(lv, "edificios_3d", %{})
+    assert has_element?(lv, "#calle_sol_form button", "Noche")
+
+    html = render_click(lv, "noche_3d", %{})
+    assert_push_event(lv, "noche_3d", %{activa: true})
+    assert_patch(lv) =~ "noche=1"
+    assert has_element?(lv, "#calle_sol_form[data-noche]")
+    assert has_element?(lv, "#calle_sol_form button", "Volver al día")
+    refute html =~ "Recorrer el día"
+    refute html =~ "Sombra de los edificios"
+    assert html =~ "Calle con alumbrado, de cualquier lado"
+    assert html =~ "viento de las 22 h."
+    assert html =~ "9.5 °C a 2 m."
+
+    lv |> element("#citar-calle") |> render_click()
+    assert has_element?(lv, "#cita-calle", "Alumbrado de la calle por frente")
+
+    render_click(lv, "noche_3d", %{})
+    assert_push_event(lv, "noche_3d", %{activa: false})
+    refute has_element?(lv, "#calle_sol_form[data-noche]")
+
+    # Al quitar el 3D, la noche se va con él.
+    render_click(lv, "noche_3d", %{})
+    render_click(lv, "edificios_3d", %{})
+    refute render(lv) =~ "Volver al día"
+
+    stub_estados_y_municipio(&mapo_core/1)
+    {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1&noche=1")
+    assert_push_event(lv, "edificios_3d", %{activa: true, noche: true})
+    assert has_element?(lv, "#calle_sol_form[data-noche]")
   end
 
   test "el enlace pone el acetato", %{conn: conn} do

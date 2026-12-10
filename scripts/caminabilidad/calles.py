@@ -1,10 +1,13 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["geopandas>=1.0", "pyogrio", "pandas", "numpy"]
+# dependencies = ["geopandas>=1.0", "pyogrio", "pandas", "numpy", "shapely>=2"]
 # ///
 """Calle a pie en metros (docs/producto/caminabilidad.md, "Calles en metros").
 
     uv run --script scripts/caminabilidad/calles.py --paso frentes --marco MARCO --entorno ENTORNO --salida SALIDA [ent ...]
+    uv run --script scripts/caminabilidad/calles.py --paso lineas --marco MARCO --entorno ENTORNO --salida SALIDA \
+        --ciudades CIUDADES [ciudad ...]
+    uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA [ciudad ...]
 
 MARCO es la carpeta `marco/2020` de los crudos ambientales (scripts/crudos-ambientales.tsv);
 cada estado tarda segundos.
@@ -17,11 +20,18 @@ cada estado tarda segundos.
   además, los metros cuya calle tiene alumbrado de cualquiera de los dos lados (el censo
   pregunta por "este lado de la manzana": un poste en la acera de enfrente cuenta para la
   otra). Salida `SALIDA/frentes_EE.csv`.
+- `lineas`: para la noche en 3D (docs/producto/caminabilidad.md, "Noche con el alumbrado"), la
+  línea de cada frente de calle de los municipios de cada metrópoli (CIUDADES es la salida de
+  `scripts/ambiental/ciudades.sh`, con su `ciudad.json`), en grados, con `l` = 1 si su calle
+  tiene alumbrado de cualquier lado, 0 si no y sin `l` si el censo no lo especificó. Salida
+  `SALIDA/CIUDAD/alumbrado.geojsonl`.
+- `teselas`: `SALIDA/alumbrado.pmtiles` con tippecanoe, como `edificios.py --paso teselas`.
 """
 from __future__ import annotations
 
 import argparse
 import io
+import json
 import sys
 import time
 import zipfile
@@ -67,6 +77,13 @@ def _marco(ruta: Path, ent: str) -> pd.DataFrame:
         ["cvegeo", "cveft", "m", "tramo"]]
 
 
+def _alumbrado_calle(f: pd.DataFrame) -> np.ndarray:
+    """Alumbrado de la calle de cada frente: "1" si algún frente de su tramo lo tiene, "3" si no y
+    el censo lo dijo de este lado, "9" si no se especificó."""
+    alumbrada = f[f.ALUMPUB == "1"].tramo.unique()
+    return np.where(f.tramo.isin(alumbrada), "1", np.where(f.ALUMPUB.isin(["1", "3"]), "3", "9"))
+
+
 def paso_frentes(a, ent: str) -> None:
     t0 = time.time()
     censo = _censo(a.entorno / f"Censo2020_CEU_{ABR[ent]}_csv.zip")
@@ -76,10 +93,7 @@ def paso_frentes(a, ent: str) -> None:
     print(f"{ent}: {len(censo):,} frentes de calle en el censo, {sin_linea.sum():,} sin línea en el Marco "
           f"({100 * sin_linea.mean():.2f} %); {time.time() - t0:.0f} s", flush=True)
     f = f[~sin_linea]
-    # Alumbrado de la calle: algún frente del tramo lo tiene.
-    alumbrada = f[f.ALUMPUB == "1"].tramo.unique()
-    f["alumbrado_calle"] = np.where(f.tramo.isin(alumbrada), "1",
-                                    np.where(f.ALUMPUB.isin(["1", "3"]), "3", "9"))
+    f["alumbrado_calle"] = _alumbrado_calle(f)
     lados = f.groupby("tramo").size()
     print(f"  tramos: {len(lados):,}; con un lado {100 * (lados == 1).mean():.1f} %, dos {100 * (lados == 2).mean():.1f} %,"
           f" más {100 * (lados > 2).mean():.1f} %")
@@ -95,15 +109,67 @@ def paso_frentes(a, ent: str) -> None:
     print(f"  {len(salida):,} manzanas en {a.salida / f'frentes_{ent}.csv'}; {time.time() - t0:.0f} s")
 
 
+def paso_lineas(a, ciudades: list[str]) -> None:
+    import pyogrio
+    import shapely
+
+    # Los municipios de cada metrópoli, por estado: una metrópoli puede cruzar estados (CDMX).
+    por_ent: dict[str, dict[str, set[str]]] = {}
+    for nombre in ciudades:
+        c = json.loads((a.ciudades / nombre / "ciudad.json").read_text())
+        for mun in c["municipios"]:
+            por_ent.setdefault(mun[:2], {}).setdefault(nombre, set()).add(mun[2:])
+    salidas = {}
+    for nombre in ciudades:
+        (a.salida / nombre).mkdir(parents=True, exist_ok=True)
+        salidas[nombre] = (a.salida / nombre / "alumbrado.parcial").open("w")
+    for ent, cuales in sorted(por_ent.items()):
+        t0 = time.time()
+        censo = _censo(a.entorno / f"Censo2020_CEU_{ABR[ent]}_csv.zip")[["cvegeo", "cveft", "ALUMPUB"]]
+        muns = sorted(set().union(*cuales.values()))
+        # El filtro `where` solo ve las columnas que se leen: CVE_MUN va en `columns`.
+        fm = pyogrio.read_dataframe(f"/vsizip/{a.marco}/{ent}_{a.nombres[ent]}.zip/conjunto_de_datos/{ent}fm.shp",
+                                    columns=["CVEGEO", "CVE_LOC", "CVE_MUN", "CVEVIAL", "CVESEG", "CVEFT"],
+                                    where="CVE_MUN IN ({})".format(",".join(f"'{m}'" for m in muns)))
+        fm["tramo"] = ent + fm.CVE_MUN + fm.CVE_LOC + fm.CVEVIAL + fm.CVESEG
+        f = fm.rename(columns={"CVEGEO": "cvegeo"}).assign(cveft=fm.CVEFT.astype(int)).merge(
+            censo, on=["cvegeo", "cveft"], how="inner")
+        f["l"] = _alumbrado_calle(f)
+        f = f.to_crs(4326)
+        geoms = shapely.to_geojson(shapely.set_precision(f.geometry.values, 1e-6))
+        for nombre, mis in cuales.items():
+            dentro = f.CVE_MUN.isin(mis).to_numpy()
+            for g, l in zip(geoms[dentro], f.l.to_numpy()[dentro]):
+                props = '{"l":1}' if l == "1" else '{"l":0}' if l == "3" else "{}"
+                salidas[nombre].write(f'{{"type":"Feature","properties":{props},"geometry":{g}}}\n')
+            print(f"{ent} {nombre}: {dentro.sum():,} líneas de frente, "
+                  f"{100 * (f.l[dentro] == '1').mean():.1f} % alumbradas; {time.time() - t0:.0f} s", flush=True)
+    for nombre, arch in salidas.items():
+        arch.close()
+        (a.salida / nombre / "alumbrado.parcial").rename(a.salida / nombre / "alumbrado.geojsonl")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--paso", required=True, choices=["frentes"])
-    ap.add_argument("--marco", type=Path, required=True, help="carpeta con los zips EE_nombre.zip del Marco 2020")
-    ap.add_argument("--entorno", type=Path, required=True, help="carpeta con los zips del Entorno Urbano")
+    ap.add_argument("--paso", required=True, choices=["frentes", "lineas", "teselas"])
+    ap.add_argument("--marco", type=Path, help="carpeta con los zips EE_nombre.zip del Marco 2020")
+    ap.add_argument("--entorno", type=Path, help="carpeta con los zips del Entorno Urbano")
+    ap.add_argument("--ciudades", type=Path, help="salida de ciudades.sh (lineas)")
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("ent", nargs="*", help="estados; todos si no se dan")
+    ap.add_argument("ent", nargs="*", help="estados (frentes) o metrópolis (lineas, teselas); todos si no se dan")
     a = ap.parse_args()
+    if a.paso != "frentes":
+        sys.path.insert(0, str(Path(__file__).parent))
+        import edificios as ed
+
+        ciudades = a.ent or ed.CIUDADES
+        if a.paso == "teselas":
+            return ed.paso_teselas(a.salida.resolve(), ciudades, "alumbrado")
+    if not (a.marco and a.entorno) or (a.paso == "lineas" and not a.ciudades):
+        sys.exit("faltan --marco, --entorno o --ciudades")
     a.nombres = {p.name[:2]: p.stem[3:] for p in a.marco.glob("??_*.zip")}
+    if a.paso == "lineas":
+        return paso_lineas(a, ciudades)
     for ent in a.ent or sorted(ABR):
         if ent not in a.nombres:
             sys.exit(f"falta el zip del Marco de {ent} en {a.marco}")

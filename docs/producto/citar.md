@@ -40,7 +40,8 @@ que se está viendo y un texto de cita listo para copiar. Hecho en la sesión 24
 | `servicio`, `modo`, `umbral` | Acetato "Servicios" | Los servicios del modo, `pie` o `auto`, de 1 a 120 minutos; lo raro cae a centro de salud, a pie, 15 |
 | `grado` | Acetato "Rezago y marginación": `rezago` (CONEVAL) o `marginacion` (CONAPO) | Esas dos; lo demás se ignora |
 | `calle` | Acetato "Calle a pie": `banqueta`, `rampa`, `paso_peatonal`, `arboles`, `alumbrado`, `restriccion_peatones`, `recubrimiento`, `temperatura`, `dosel`, `altura`, `sombra_jun_09` a `sombra_dic_15`, `cruces`, `puntas`, `perimetro`, `mezcla` o `viento` | Esos veintiuno; lo demás se ignora |
-| `edificios` | Edificios en 3D del acetato "Calle a pie" | `1`; lo demás se ignora |
+| `edificios`, `viento`, `noche` | Edificios en 3D del acetato "Calle a pie", sus partículas de viento y la noche con el alumbrado (`caminabilidad.md`) | `1`; lo demás se ignora; sin `edificios=1` los otros dos no cuentan |
+| `sol` | Temporada y hora del 3D, como `jun_1545` | Junio o diciembre, de 5 a 21 h en pasos de 5 minutos; lo demás cae a `dic_09` |
 | `alcance` | Alcances en auto: `lat,lon,minutos`, hasta cinco separados por `;` (`isocronas.md`) | Lat 14 a 33.5, lon −119 a −85, de 1 a 120 minutos; uno que no pasa se salta |
 | `ver` | Cinta abierta | Los acetatos de la pantalla, menos "Tus datos" |
 | `meta`, `meta_val`, `meta_giro`, `meta_punto`, `meta_fuera` | Meta guiada: plantilla, valor de cada criterio (`id:valor`, vacío es lo de la zona), giro, punto y criterios apagados (`metas.md`) | `MapoWeb.Metas.de_url/1`; uno fuera de rango ignora la meta entera |

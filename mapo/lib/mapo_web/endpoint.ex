@@ -51,7 +51,7 @@ defmodule MapoWeb.Endpoint do
   plug Plug.Static,
     at: "/mosaicos",
     from: {Application, :get_env, [:mapo, :plano_dir, "/plano"]},
-    only: ~w(mexico.pmtiles edificios.pmtiles arboles.pmtiles)
+    only: ~w(mexico.pmtiles edificios.pmtiles arboles.pmtiles alumbrado.pmtiles)
 
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.

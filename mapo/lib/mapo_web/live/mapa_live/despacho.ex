@@ -26,6 +26,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   @por_modulo [
     {Calle, ~w(mostrar_calle cambiar_calle quitar_calle)},
     {Edificios3d, ~w(edificios_3d sol_3d viento_3d)},
+    {MapoWeb.MapaLive.Noche3d, ~w(noche_3d)},
     {Coloreado, ~w(mostrar_coloreado quitar_coloreado)},
     {Coropleta, ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)},
     {Grados, ~w(mostrar_grados quitar_grados)},
