@@ -67,8 +67,9 @@ los nuevos.
 
 ## Pendiente
 
-- DMARC de `mail.mapo.remlam.dev` está en `p=none`: subirlo a `quarantine` cuando un
-  correo real de AhaSend pase SPF y DKIM (está en "Para Remi" de `steps.md`).
+- DMARC de `mail.mapo.remlam.dev`: en `p=quarantine` desde el 2026-12-10, después de que un
+  correo real de AhaSend pasara SPF, DKIM (`d=mail.mapo.remlam.dev`) y DMARC alineados.
+  Subirlo a `p=reject` hacia fin de diciembre si los correos siguen llegando.
 - Cambiar el correo desde la configuración todavía dice si el nuevo ya tiene cuenta
   (requiere sesión y modo sudo).
 - Las pruebas intermitentes, si vuelven a salir: anotar la semilla.
