@@ -13,6 +13,7 @@ de construir.
   de rubro y siete apodos de lugar. La lectura del texto pasó a `buscador_lectura.py`. Reglas
   en `../producto/buscador.md`.
 - **Resultado:** de 21 a 82 bien de 102; las completas y mal, de 11 a 5.
-- **Mapo como cliente de Wicker** (`mapo`, nivel bajo). El modelo no se pudo medir: en nivel
-  bajo solo responde `principal` si ya está cargado, y no lo estaba. Lo que sigue, en
-  `../producto/buscador-modelo.md`, "Lo que falta".
+- **El modelo, descartado.** Mapo es cliente de Wicker (`mapo`, nivel bajo) y se midió con
+  `principal` (Qwen3.6 35B-A3B): 88 bien contra 82, pero las completas y mal suben de 5 a 13
+  y tarda 5.5 s de mediana (hasta 80 s). No entra. Detalle en
+  `../producto/buscador-modelo.md`, "Medición".

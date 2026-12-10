@@ -1,9 +1,10 @@
 # Propuesta: un modelo chico que traduzca preguntas del buscador
 
-Estado: medición a la mitad (sesión 51, 2026-12-09). El conjunto de prueba y el evaluador
-están hechos y el analizador ya se amplió con lo que mostró la medición; falta correr el
-modelo, que no se pudo (ver "Medición"). Nada del modelo entra al buscador. El buscador de
-hoy está en `buscador.md`.
+Estado: **medida y descartada** (sesión 51, 2026-12-09). El modelo arregla 12 preguntas y
+descompone 7, sube las plantillas completas y mal de 5 a 13 y tarda 5.5 s de mediana (hasta
+80 s): no cumple ninguna de las dos condiciones de "Cómo se decide si entra". Se queda el
+analizador, que se amplió con lo que mostró la medición. El buscador de hoy está en
+`buscador.md`.
 
 ## Qué haría y qué no
 
@@ -75,6 +76,7 @@ red `wicker`.
 |---|---|---|---|---|
 | Analizador de antes | 21 | 55 | 26 | 11 |
 | Analizador ampliado (esta sesión) | 82 | 10 | 10 | 5 |
+| Analizador ampliado + modelo | 88 | 1 | 13 | 13 |
 
 Lo que aprendimos antes de llegar al modelo:
 
@@ -90,19 +92,25 @@ Lo que aprendimos antes de llegar al modelo:
   son sinónimos de frase ("lugares para cortarse el pelo", "doctores de animales") y
   preguntas fuera de plantilla.
 
-**Por qué no se midió el modelo.** Wicker da a un contenedor de Docker de Pixilate solo el
-nivel bajo (la entrada 8064 lo es siempre), y el nivel bajo solo usa `principal`, que la
-marcha decide (Bonsai 27B en alta, Qwen 35B-A3B en baja, nada en `ninguna`), y nunca carga un
-modelo que no esté en la GPU. Durante la sesión `principal` no estaba cargado: todas las
-llamadas dieron 503. Dos consecuencias para el diseño, ya medidas:
+**El modelo.** `principal` de la marcha media (Qwen3.6 35B-A3B), por Wicker en nivel bajo, con
+la salida forzada por el esquema. Lo llamaron 36 preguntas (las que el analizador deja con
+huecos, aunque sea porque la plantilla correcta los tiene).
 
-- En producción el modelo no estaría siempre: depende de la marcha y de lo cargado. El
-  buscador debe seguir sin él (como dice "Dónde corre").
-- No existe en llama-swap un modelo de 3 a 4 mil millones de parámetros; el que respondería
-  es el de la marcha.
+- **Arregló 12:** sinónimos de frase ("lugares para cortarse el pelo", "un local de
+  micheladas", "doctor para niños"), un apodo ("Tlaque") y cuatro preguntas fuera de
+  plantilla que dejó sin intención.
+- **Descompuso 7, todas completas y mal,** que Enter resolvería solas: "Zapo" como
+  Zapotlanejo, "Ixtlahuacán" (hay dos) con uno elegido, "meseros jóvenes" como 18 a 24 años,
+  "chavos de prepa" como 12 a 14, "cuántas farmacias abrieron este año" como el conteo de hoy,
+  "carnicerías y pollerías" como comida preparada y "la zona metropolitana" como cinco
+  municipios a ojo. Justo lo que el analizador evita: adivinar.
+- **Tiempo:** mediana 5.5 s, máxima 80 s; ninguna bajo los 3 s del plan. Comparte la GPU con
+  los Bakers y espera turno.
+- **Disponibilidad:** en nivel bajo solo responde si `principal` ya está cargado (si hay otro
+  modelo, 503). En marcha `ninguna` no hay modelo. Durante la sesión dio 503 hasta que la
+  marcha cambió.
 
-**Lo que falta.** Correr `evaluar.py` (las dos formas: analizador + modelo, y `--siempre`
-para el modelo solo) cuando `principal` esté cargado, o con una llave de nivel medio solo
-para medir. Con eso, decidir con la regla de "Cómo se decide si entra". Mapo ya es cliente
-de Wicker (`mapo`, nivel bajo); la llave vive en el `.env` de la laptop y en
-`~/.config/mapo-wicker.env` del WSL de Pixilate, nunca en el repo.
+**Decisión:** no entra. Lo que sí sirve de la medición: los sinónimos de frase que el modelo
+acertó son candidatos para `rubros.csv` si se ven en preguntas reales, y el conjunto de
+prueba se queda para medir cualquier cambio al analizador. Si algún día se vuelve a
+intentar, repetir `evaluar.py` (con `--siempre` para el modelo solo) y exigir lo mismo.
