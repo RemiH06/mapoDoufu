@@ -112,6 +112,67 @@ def test_minutos_sin_palabra_de_intencion_es_cuantos_cerca():
     assert (plantilla["intencion"], plantilla["minutos"]) == ("cuantos_cerca", 30)
 
 
+def test_errores_de_dedo_se_corrigen_y_se_dice():
+    r = _entender("cuantas farmasias hay en tlaquepake")
+    assert r["plantilla"]["rubro"] == "farmacia"
+    assert r["plantilla"]["municipios"] == ["098"]
+    assert "Leí «farmasias» como Farmacia." in r["avisos"]
+
+
+def test_una_palabra_parecida_a_dos_largos_no_se_corrige():
+    # "tienda" se parece a "tiendita" pero le sobran letras; "Mascotas" no es otro municipio.
+    r = _entender("cuantas tiendas de comida para perro hay en Zapopan")
+    assert r["plantilla"]["rubro"] is None
+
+
+def test_cifras_con_letra_y_horas():
+    assert _entender("farmacias a diez minutos")["plantilla"]["minutos"] == 10
+    assert _entender("hospitales a una hora y media")["plantilla"]["minutos"] == 90
+    assert _entender("tienditas a un cuarto de hora")["plantilla"]["minutos"] == 15
+    p = _entender("busco gente de dieciocho a veinticuatro años en Zapopan")["plantilla"]
+    assert (p["intencion"], p["edad"]) == ("donde_contratar", "p_18a24")
+
+
+def test_rango_sin_anos_solo_al_contratar():
+    assert _entender("dónde busco adolescentes de 15 a 17 para trabajar en Zapopan")["plantilla"]["edad"] == "p_15a17"
+    assert _entender("farmacias de 15 a 17 en Zapopan")["plantilla"]["edad"] is None
+
+
+def test_otras_formas_de_preguntar():
+    casos = {
+        "qué onda con Zapopan": "perfil",
+        "cuántos habitantes tiene Zapopan": "perfil",
+        "total de bancos en Zapopan": "cuantos",
+        "quiero emprender una cafetería en Zapopan": "donde_poner",
+        "dónde busco viejitos para trabajar en Guadalajara": "donde_contratar",
+    }
+    for texto, intencion in casos.items():
+        assert _entender(texto)["plantilla"]["intencion"] == intencion, texto
+
+
+def test_lo_que_no_es_del_buscador_no_llena_la_intencion():
+    for texto in (
+        "cuánto cuesta la gasolina en Tlaquepaque",
+        "cuántas farmacias abrieron este año en Zapopan",
+        "dónde está el ayuntamiento de Zapopan",
+    ):
+        r = _entender(texto)
+        assert r["plantilla"]["intencion"] is None, texto
+        assert r["avisos"], texto
+
+
+def test_del_gobierno_e_imss_son_publico():
+    p = _entender("dónde faltan clínicas del gobierno en Tlaquepaque")["plantilla"]
+    assert (p["rubro"], p["solo_publicos"]) == ("consultorio_medico", True)
+    assert _entender("cuántos hospitales del IMSS hay en Guadalajara")["plantilla"]["solo_publicos"]
+
+
+def test_zona_metropolitana_no_es_el_municipio():
+    r = _entender("dónde pongo una farmacia en la zona metropolitana de Guadalajara")
+    assert r["plantilla"]["municipios"] == []
+    assert any("zona metropolitana" in a for a in r["avisos"])
+
+
 def test_catalogo_no_ofrece_sectores_no_buscables():
     sectores = {s["sector"] for s in buscador.catalogo()["sectores"]}
     assert "industria" not in sectores

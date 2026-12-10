@@ -6,7 +6,7 @@
 - [rubros.md](producto/rubros.md): enfoques temáticos con su fuente y los casos de ejemplo por rubro.
 - [requisitos.md](producto/requisitos.md): requerimientos funcionales y no funcionales, con su estado.
 - [buscador.md](producto/buscador.md): intenciones y parámetros del modo buscador, zonas candidatas y la tabla de rubros de DENUE.
-- [buscador-modelo.md](producto/buscador-modelo.md): propuesta de un modelo chico que traduzca preguntas complejas a la plantilla del buscador (sin construir).
+- [buscador-modelo.md](producto/buscador-modelo.md): propuesta de un modelo chico que traduzca preguntas a la plantilla del buscador: conjunto de prueba, medición del analizador y lo que falta para medir el modelo.
 - [actualizacion.md](producto/actualizacion.md): la revisión de cada mañana (5:00): qué fuentes se recargan solas, cómo se detecta un cambio (huella), los chequeos antes de reemplazar, el correo de avisos y el orden con el respaldo.
 - [pipeline-datos.md](producto/pipeline-datos.md): dónde se rompe la obtención y lectura de cada fuente, cómo detectarlo sin una persona y qué hacer; base para automatizar.
 - [dataset-vivienda.md](producto/dataset-vivienda.md): tabla tipo Boston Housing por AGEB de una zona metropolitana, equivalencias, método de cada columna y el pipeline de valor catastral.
@@ -172,6 +172,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 47: hora del día y clima de esa hora en 3D, diciembre 2026](historial/2026-12-hora-3d.md)
 - [Sesiones 48 y 49: el catálogo en /datos, "Añadir capa" y /riesgos y /accesibilidad como plantillas de /mapa, diciembre 2026](historial/2026-12-catalogo.md)
 - [Sesión 50: descargar las tablas, círculo en el plano, servicio sin consultar e islas lejanas, diciembre 2026](historial/2026-12-plantillas-islas.md)
+- [Sesión 51: el buscador medido con 102 preguntas y el analizador ampliado, diciembre 2026](historial/2026-12-buscador-lectura.md)
 
 ## Gaiarda
 

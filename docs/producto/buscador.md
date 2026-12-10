@@ -117,7 +117,35 @@ Reglas del analizador (`mapo_core/src/mapo_core/buscador.py`):
   edad implica `donde_contratar`, las únicas intenciones que los usan.
 - **`donde_contratar` y `perfil` no usan rubro.** Si la pregunta nombra
   uno, se quita y se avisa.
-- **"Centro de salud" implica `solo_publicos`.**
+- **"Centro de salud" implica `solo_publicos`.** También "del gobierno", "IMSS",
+  "ISSSTE" y "seguro social". En "clínicas del gobierno" el gobierno no es un
+  segundo rubro (Oficina de gobierno): dice público.
+- **Errores de dedo.** Un pedazo de una a tres palabras que no es de ningún
+  término se lee como el término que más se le parece, si se parece mucho
+  (0.85 de `difflib`), empieza con la misma letra, le sobra o le falta una letra
+  a lo más y no hay otro igual de parecido. Se dice: "Leí «farmasias» como
+  Farmacia." Así "tienda" no se vuelve "tiendita" ni "Chapalita" Chapala.
+- **La palabra en plural admite su singular** ("medicina" por "medicinas").
+- **Cifras con letra y horas.** "A diez minutos", "un cuarto de hora" (15), "media
+  hora", "hora y media" (90), "dos horas"; "de dieciocho a veinticuatro años".
+  Un rango sin "años" ("de 15 a 17") solo cuenta como edad si se habla de
+  contratar. "Viejitos", "jubilados" y "personas mayores" son 60 o más.
+- **Más formas de preguntar.** Perfil: "qué onda con", "dime algo de", "datos de",
+  "resumen de", "cuántos habitantes". Contar: "hay muchas", "cantidad de", "total
+  de", "existen". Dónde poner: "emprender", "invertir", "competencia", "necesitan",
+  "me recomiendas", "tiene sentido". Contratar: "necesito personal", "para trabajar".
+- **Lo que no es del buscador no llena la intención** y lo dice: precios ("cuánto
+  cuesta la gasolina"), cambios en el tiempo ("cuántas abrieron", "cerraron",
+  "cambió", "desde 2019") y ubicar un lugar ("dónde está el ayuntamiento"). Antes
+  esas tres se resolvían solas con una respuesta a otra pregunta.
+- **"Zona metropolitana de Guadalajara" no es el municipio de Guadalajara:** se
+  quita y se pide elegir la metrópoli en la zona de arriba.
+
+La lectura del texto (palabras de intención, cifras, minutos, edades, errores de
+dedo) vive en `buscador_lectura.py`; `buscador.interpretar` la junta. Las
+preguntas de `tests/buscador_modelo/preguntas.jsonl` (ver `buscador-modelo.md`)
+miden el analizador entero: `python tests/buscador_modelo/evaluar.py
+--solo-analizador`.
 
 ## Pantalla
 

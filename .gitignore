@@ -52,3 +52,4 @@ scripts/capturas/salida/
 
 # Mapa base (PMTiles de México, 1.2 GB; scripts/plano/extraer.sh)
 /plano/
+mapo_core/tests/buscador_modelo/resultados-*.jsonl

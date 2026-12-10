@@ -21,6 +21,8 @@ from functools import cache
 from pydantic import BaseModel, Field
 
 from mapo_core import buscador_contexto, consultas, patrones, rubros
+from mapo_core import buscador_lectura as lectura
+from mapo_core.buscador_lectura import GRUPOS_EDAD, NOMBRES_EDAD  # noqa: F401 (las piden otros)
 from mapo_core import zonas as zonas_candidatas
 from mapo_core.isocronas import calcular_isocrona
 from mapo_core.voronoi import calcular_voronoi
@@ -31,25 +33,6 @@ INTENCIONES = {
     "cuantos_cerca": "Contar negocios cerca de un punto",
     "donde_contratar": "Dónde buscar gente por edad",
     "perfil": "Perfil de un municipio",
-}
-
-# Solo los grupos que trae el censo por AGEB (docs/producto/buscador.md).
-GRUPOS_EDAD = {
-    (0, 2): "p_0a2",
-    (3, 5): "p_3a5",
-    (6, 11): "p_6a11",
-    (12, 14): "p_12a14",
-    (15, 17): "p_15a17",
-    (18, 24): "p_18a24",
-}
-NOMBRES_EDAD = {
-    "p_0a2": "0 a 2 años",
-    "p_3a5": "3 a 5 años",
-    "p_6a11": "6 a 11 años",
-    "p_12a14": "12 a 14 años",
-    "p_15a17": "15 a 17 años",
-    "p_18a24": "18 a 24 años",
-    "p_60ymas": "60 años o más",
 }
 
 # Arriba de esto no se dibuja un punto por negocio: el navegador se traba y
@@ -63,21 +46,6 @@ _REQUISITOS = {
     "donde_contratar": ("edad", "municipios"),
     "perfil": ("municipio",),
 }
-
-# El orden importa: "¿dónde busco gente...?" es contratar aunque diga dónde.
-_PALABRAS_INTENCION = [
-    ("perfil", r"\bcomo es\b|\bcomo esta\b|\bperfil\b|\bhablame de\b"),
-    (
-        "donde_contratar",
-        r"contrat|reclut|\bmano de obra\b|\bbusco (?:a )?(?:gente|personal|trabajadores|empleados)\b",
-    ),
-    ("cuantos", r"\bcuant[oa]s?\b|\bnumero de\b"),
-    ("donde_poner", r"\bdonde\b|\bconviene\b|\bfalta(?:n)?\b|\bpongo\b|\bponer\b|\babro\b|\babrir\b"),
-]
-_CERCA = r"\bcerca\b|\ba la redonda\b|\balrededor\b|\bde aqui\b"
-_PUBLICOS = r"\bpublic[oa]s?\b|\bdel gobierno\b|\bgubernamental(?:es)?\b"
-# "Centro de salud" es un término de rubro, pero además quiere decir público.
-_IMPLICA_PUBLICOS = r"\bcentros? de salud\b"
 
 
 class Plantilla(BaseModel):
@@ -149,20 +117,18 @@ def catalogo() -> dict:
 # --- Interpretar -------------------------------------------------------------
 
 
-def _patron(termino: str) -> str:
-    """Cada palabra admite su plural ("consultorios medicos")."""
-    return r"\b" + r"\s".join(re.escape(p) + r"(?:s|es)?" for p in termino.split()) + r"\b"
-
-
 @cache
 def _patrones_rubros() -> list[tuple[re.Pattern, str, str]]:
-    return [(re.compile(_patron(t)), tipo, clave) for t, (tipo, clave) in rubros.terminos().items()]
+    return [(re.compile(lectura.patron(t)), tipo, clave) for t, (tipo, clave) in rubros.terminos().items()]
 
 
-def _buscar_terminos(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> list[tuple[int, int, str, str]]:
+def _buscar_terminos(
+    texto: str, cve_ent: str, municipios: list[tuple[str, str]], corregidos: list | None = None
+) -> list[tuple[int, int, str, str]]:
     """Todas las coincidencias (inicio, fin, tipo, clave), y luego se quedan
     las más largas sin traslape: "tienda de mascotas" le gana al municipio
-    Mascota, "San Juan de los Lagos" a "Lagos"."""
+    Mascota, "San Juan de los Lagos" a "Lagos". Lo que se leyó por parecido
+    (error de dedo) se agrega además a `corregidos`."""
     candidatos = []
     for patron, tipo, clave in _patrones_rubros():
         candidatos += [(m.start(), m.end(), tipo, clave) for m in patron.finditer(texto)]
@@ -179,36 +145,11 @@ def _buscar_terminos(texto: str, cve_ent: str, municipios: list[tuple[str, str]]
     for c in sorted(candidatos, key=lambda c: (c[0] - c[1], c[0])):
         if all(c[1] <= a[0] or c[0] >= a[1] for a in aceptados):
             aceptados.append(c)
-    return sorted(aceptados)
-
-
-def _minutos(texto: str) -> int | None:
-    if m := re.search(r"\b(\d{1,3})\s*(?:min|mins|minutos?)\b", texto):
-        return int(m.group(1)) or None
-    if re.search(r"\bmedia hora\b", texto):
-        return 30
-    if re.search(r"\buna hora\b", texto):
-        return 60
-    return None
-
-
-def _edad(texto: str) -> tuple[str | None, str | None]:
-    """(indicador del censo, aviso). Un rango que no es un grupo del censo no
-    se aproxima: se avisa."""
-    if re.search(r"\badultos mayores\b|\btercera edad\b|\b60 (?:anos )?(?:o|y) mas\b|\bmayores de 60\b", texto):
-        return "p_60ymas", None
-    if m := re.search(r"\b(\d{1,3})\s+(?:a|y)\s+(\d{1,3})\s+anos\b", texto):
-        rango = (int(m.group(1)), int(m.group(2)))
-        if rango in GRUPOS_EDAD:
-            return GRUPOS_EDAD[rango], None
-        grupos = ", ".join(NOMBRES_EDAD.values())
-        return None, (
-            f"El censo por AGEB no trae el grupo de {rango[0]} a {rango[1]} años y no se aproxima. "
-            f"Los grupos son: {grupos}."
-        )
-    if m := re.search(r"\bmayores de (\d{1,3})\b", texto):
-        return None, f"El censo por AGEB no trae mayores de {m.group(1)}; el grupo más alto es 60 años o más."
-    return None, None
+    vocabulario = list(rubros.terminos().items()) + [(n, ("municipio", cve)) for n, cve in nombres]
+    parecidos = lectura.parecidos(texto, aceptados, vocabulario)
+    if corregidos is not None:
+        corregidos += parecidos
+    return sorted(aceptados + parecidos)
 
 
 def _nombre(tipo: str, clave: str, municipios: dict[str, str]) -> str:
@@ -227,7 +168,7 @@ def _avisos_de_marca(norm: str, encontrados: list[tuple[int, int, str, str]]) ->
         if tipo != "rubro":
             continue
         rubro = rubros.rubros()[clave]
-        if any(re.fullmatch(_patron(rubros.normalizar(m)), norm[inicio:fin]) for m in rubro.marcas):
+        if any(re.fullmatch(lectura.patron(rubros.normalizar(m)), norm[inicio:fin]) for m in rubro.marcas):
             avisos.append(
                 f"DENUE clasifica por giro, no por marca: la cifra son todos los negocios de "
                 f"{rubro.nombre}, no solo los de la marca que nombraste."
@@ -249,13 +190,29 @@ def giro_tecnico(texto: str) -> tuple[list[str] | None, str | None]:
     return rubros.clases_con_texto(texto) or None, None
 
 
+def _depurar(norm: str, encontrados: list, avisos: list[str]) -> tuple[list, bool]:
+    """Quita lo que no es lo que parece: "zona metropolitana de Guadalajara" no
+    es el municipio, y en "clínicas del gobierno" el gobierno dice público, no
+    es otro rubro. Regresa lo encontrado y si quedó dicho público."""
+    metropoli = [e for e in encontrados if e[2] == "municipio" and re.search(lectura.METROPOLI, norm[: e[0]])]
+    if metropoli:
+        avisos.append("Para una zona metropolitana, elígela en la zona de arriba.")
+        encontrados = [e for e in encontrados if e not in metropoli]
+    del_gobierno = [e for e in encontrados if e[3] == "oficina_de_gobierno" and re.search(r"\bdel?\s*$", norm[: e[0]])]
+    if del_gobierno and any(e[2] == "rubro" and e[3] != "oficina_de_gobierno" for e in encontrados):
+        return [e for e in encontrados if e not in del_gobierno], True
+    return encontrados, False
+
+
 def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> dict:
     """Texto libre -> plantilla con lo reconocido, lo que falta y los avisos.
     `municipios` son los (cve_mun, nombre) del estado elegido."""
     norm = rubros.normalizar(texto)
-    encontrados = _buscar_terminos(norm, cve_ent, municipios)
+    corregidos: list[tuple[int, int, str, str]] = []
+    encontrados = _buscar_terminos(norm, cve_ent, municipios, corregidos)
     nombres_mun = dict(municipios)
     avisos: list[str] = []
+    encontrados, por_gobierno = _depurar(norm, encontrados, avisos)
 
     def de_tipo(tipo: str) -> list[str]:
         return list(dict.fromkeys(clave for _, _, t, clave in encontrados if t == tipo))
@@ -283,17 +240,18 @@ def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> 
     for inicio, fin, _, _ in encontrados:
         resto = resto[:inicio] + " " * (fin - inicio) + resto[fin:]
 
-    p.minutos = _minutos(resto)
-    p.edad, aviso_edad = _edad(resto)
+    p.minutos = lectura.minutos(resto)
+    p.edad, aviso_edad = lectura.edad(resto, contratar=bool(re.search(lectura.PALABRAS_INTENCION[1][1], resto)))
     if aviso_edad:
         avisos.append(aviso_edad)
-    p.solo_publicos = bool(re.search(_PUBLICOS, resto) or re.search(_IMPLICA_PUBLICOS, norm))
+    p.solo_publicos = por_gobierno or bool(
+        re.search(lectura.PUBLICOS, resto) or re.search(lectura.IMPLICA_PUBLICOS, norm)
+    )
 
-    for intencion, patron in _PALABRAS_INTENCION:
-        if re.search(patron, resto):
-            p.intencion = intencion
-            break
-    if p.intencion == "cuantos" and (p.minutos or re.search(_CERCA, resto)):
+    p.intencion, aviso_fuera = lectura.intencion(resto)
+    if aviso_fuera:
+        avisos.append(aviso_fuera)
+    if p.intencion == "cuantos" and (p.minutos or re.search(lectura.CERCA, resto)):
         p.intencion = "cuantos_cerca"
     # Sin palabra de intención, minutos y edad solo caben en una.
     if p.intencion is None and p.minutos:
@@ -315,6 +273,11 @@ def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> 
         p.rubro = p.sector = None
 
     avisos += _avisos_de_marca(norm, encontrados)
+    avisos += [
+        f"Leí «{norm[i:f]}» como {_nombre(t, c, nombres_mun)}."
+        for i, f, t, c in corregidos
+        if (i, f, t, c) in encontrados
+    ]
 
     if not encontrados and p.intencion is None:
         avisos.append("No reconocí ninguna pregunta, rubro ni municipio. Llena la plantilla a mano.")
@@ -383,7 +346,11 @@ def sugerir(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> dict
 
     nombres_mun = dict(municipios)
     vocabulario = _vocabulario() + [(rubros.normalizar(n), n, "municipio", cve) for cve, n in municipios]
-    vocabulario += [(a, nombres_mun[cve], "municipio", cve) for a, cve in rubros.alias_municipios().get(cve_ent, []) if cve in nombres_mun]
+    vocabulario += [
+        (a, nombres_mun[cve], "municipio", cve)
+        for a, cve in rubros.alias_municipios().get(cve_ent, [])
+        if cve in nombres_mun
+    ]
 
     # El pedazo puede ser de varias palabras ("tienda de mas"): primero el más
     # largo, que es el más preciso. El signo de apertura no es del término.
@@ -539,9 +506,7 @@ async def _por_municipio(pool, cve_ent: str, p: Plantilla, clases: list[str], av
 
     total = sum(conteo.values())
     if len(puntos) < total:
-        avisos.append(
-            f"{total - len(puntos)} {_unidad(p)[0]} sin ubicación en DENUE: cuentan, pero no se dibujan."
-        )
+        avisos.append(f"{total - len(puntos)} {_unidad(p)[0]} sin ubicación en DENUE: cuentan, pero no se dibujan.")
 
     filas = []
     for cve in p.municipios:
@@ -556,7 +521,10 @@ async def _por_municipio(pool, cve_ent: str, p: Plantilla, clases: list[str], av
         _habitantes_por_negocio(cifras, filas, avisos)
         cifras["formula"] = f"habitantes por {_unidad(p)[1]} = población total ÷ {_unidad(p)[0]} del rubro"
         capas["coropleta"] = {
-            "geojson": {"type": "FeatureCollection", "features": await consultas.coropleta(pool, "pobtot", cve_ent, p.municipios)},
+            "geojson": {
+                "type": "FeatureCollection",
+                "features": await consultas.coropleta(pool, "pobtot", cve_ent, p.municipios),
+            },
             "indicador": "pobtot",
             "etiqueta": "Población total",
         }

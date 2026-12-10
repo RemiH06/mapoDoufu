@@ -1,0 +1,102 @@
+{"id": "dedo-01", "tipo": "dedo", "cve_ent": "14", "texto": "cuantas farmasias hay en zapopan", "esperado": {"intencion": "cuantos", "rubro": "farmacia", "municipios": ["120"]}}
+{"id": "dedo-02", "tipo": "dedo", "cve_ent": "14", "texto": "donde pongo una floreria en tlaquepake", "esperado": {"intencion": "donde_poner", "rubro": "floreria", "municipios": ["098"]}}
+{"id": "dedo-03", "tipo": "dedo", "cve_ent": "14", "texto": "cuántos gimansios hay en guadalajara", "esperado": {"intencion": "cuantos", "rubro": "gimnasio", "municipios": ["039"]}}
+{"id": "dedo-04", "tipo": "dedo", "cve_ent": "14", "texto": "dónde abro una taqueria en Guadalajra", "esperado": {"intencion": "donde_poner", "rubro": "taqueria", "municipios": ["039"]}}
+{"id": "dedo-05", "tipo": "dedo", "cve_ent": "14", "texto": "cuantas papelerias ay en tonala", "esperado": {"intencion": "cuantos", "rubro": "papeleria", "municipios": ["101"]}}
+{"id": "dedo-06", "tipo": "dedo", "cve_ent": "14", "texto": "cuántos dentiztas hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "dentista", "municipios": ["120"]}}
+{"id": "dedo-07", "tipo": "dedo", "cve_ent": "14", "texto": "donde pongo una vetrinaria en tlajomulco", "esperado": {"intencion": "donde_poner", "rubro": "veterinaria", "municipios": ["097"]}}
+{"id": "dedo-08", "tipo": "dedo", "cve_ent": "14", "texto": "cuantas lavanderias hay en Zapopn", "esperado": {"intencion": "cuantos", "rubro": "lavanderia", "municipios": ["120"]}}
+{"id": "dedo-09", "tipo": "dedo", "cve_ent": "14", "texto": "como es Tonalla", "esperado": {"intencion": "perfil", "municipios": ["101"]}}
+{"id": "dedo-10", "tipo": "dedo", "cve_ent": "14", "texto": "cuantos hospitales ahy en Tlaquepaque", "esperado": {"intencion": "cuantos", "rubro": "hospital", "municipios": ["098"]}}
+{"id": "dedo-11", "tipo": "dedo", "cve_ent": "14", "texto": "donde pongo una pizeria en zapopan", "esperado": {"intencion": "donde_poner", "rubro": "comida_rapida", "municipios": ["120"]}}
+{"id": "dedo-12", "tipo": "dedo", "cve_ent": "14", "texto": "cuántas farmacias hay a 10 minutso de aquí", "esperado": {"intencion": "cuantos_cerca", "rubro": "farmacia", "minutos": 10}}
+{"id": "dedo-13", "tipo": "dedo", "cve_ent": "14", "texto": "dónde busco gente de 18 a 24 añso en Zapopan", "esperado": {"intencion": "donde_contratar", "edad": "p_18a24", "municipios": ["120"]}}
+{"id": "dedo-14", "tipo": "dedo", "cve_ent": "14", "texto": "cuantas ferreterias hay en el slato", "esperado": {"intencion": "cuantos", "rubro": "ferreteria", "municipios": ["070"]}}
+{"id": "dedo-15", "tipo": "dedo", "cve_ent": "14", "texto": "donde pongo una cafeteria en puerto vayarta", "esperado": {"intencion": "donde_poner", "rubro": "cafeteria_y_neveria", "municipios": ["067"]}}
+{"id": "sinonimo-01", "tipo": "sinonimo", "cve_ent": "14", "texto": "dónde pongo un consultorio de dientes en Zapopan", "esperado": {"intencion": "donde_poner", "rubro": "dentista", "municipios": ["120"]}}
+{"id": "sinonimo-02", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos talleres de bicis hay en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "taller_de_bicicletas", "municipios": ["039"]}}
+{"id": "sinonimo-03", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántas tiendas de ropa de segunda hay en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "segunda_mano", "municipios": ["039"]}}
+{"id": "sinonimo-04", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos doctores de animales hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "veterinaria", "municipios": ["120"]}}
+{"id": "sinonimo-05", "tipo": "sinonimo", "cve_ent": "14", "texto": "dónde pongo un lugar para hacer ejercicio en Tlaquepaque", "esperado": {"intencion": "donde_poner", "rubro": "gimnasio", "municipios": ["098"]}}
+{"id": "sinonimo-06", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos lugares para cortarse el pelo hay en Tonalá", "esperado": {"intencion": "cuantos", "rubro": "estetica", "municipios": ["101"]}}
+{"id": "sinonimo-07", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos lugares donde arreglan coches hay en Tonalá", "esperado": {"intencion": "cuantos", "rubro": "taller_mecanico", "municipios": ["101"]}}
+{"id": "sinonimo-08", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos lugares que venden medicina hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "farmacia", "municipios": ["120"]}}
+{"id": "sinonimo-09", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos lugares para estacionarse hay en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "estacionamiento", "municipios": ["039"]}}
+{"id": "sinonimo-10", "tipo": "sinonimo", "cve_ent": "14", "texto": "dónde pongo una tienda de vapes en Zapopan", "esperado": {"intencion": "donde_poner", "rubro": "tabaqueria", "municipios": ["120"]}}
+{"id": "sinonimo-11", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos sitios de lavado de carros hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "autolavado", "municipios": ["120"]}}
+{"id": "sinonimo-12", "tipo": "sinonimo", "cve_ent": "14", "texto": "dónde pongo un consultorio de doctor para niños en Tonalá", "esperado": {"intencion": "donde_poner", "rubro": "consultorio_especialista", "municipios": ["101"]}}
+{"id": "sinonimo-13", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántas tiendas de comida para perro hay en Tlaquepaque", "esperado": {"intencion": "cuantos", "rubro": "tienda_de_mascotas", "municipios": ["098"]}}
+{"id": "sinonimo-14", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos lugares de fiestas infantiles hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "salon_de_fiestas", "municipios": ["120"]}}
+{"id": "sinonimo-15", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántas escuelitas de futbol hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "escuela_de_deporte", "municipios": ["120"]}}
+{"id": "sinonimo-16", "tipo": "sinonimo", "cve_ent": "14", "texto": "dónde pongo un local de micheladas en Tlaquepaque", "esperado": {"intencion": "donde_poner", "rubro": "bar_y_cantina", "municipios": ["098"]}}
+{"id": "sinonimo-17", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos lugares de sushi hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "restaurante", "municipios": ["120"]}}
+{"id": "sinonimo-18", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos consultorios de dentista hay en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "dentista", "municipios": ["120"]}}
+{"id": "sinonimo-19", "tipo": "sinonimo", "cve_ent": "14", "texto": "cuántos lugares de comida china hay en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "restaurante", "municipios": ["039"]}}
+{"id": "sinonimo-20", "tipo": "sinonimo", "cve_ent": "14", "texto": "dónde pongo un puesto de jugos en Tonalá", "esperado": {"intencion": "donde_poner", "rubro": "cafeteria_y_neveria", "municipios": ["101"]}}
+{"id": "intencion-01", "tipo": "intencion", "cve_ent": "14", "texto": "qué onda con Zapopan", "esperado": {"intencion": "perfil", "municipios": ["120"]}}
+{"id": "intencion-02", "tipo": "intencion", "cve_ent": "14", "texto": "dime algo de Tlaquepaque", "esperado": {"intencion": "perfil", "municipios": ["098"]}}
+{"id": "intencion-03", "tipo": "intencion", "cve_ent": "14", "texto": "quiero emprender una cafetería en Zapopan", "esperado": {"intencion": "donde_poner", "rubro": "cafeteria_y_neveria", "municipios": ["120"]}}
+{"id": "intencion-04", "tipo": "intencion", "cve_ent": "14", "texto": "hay muchas farmacias en Tonalá?", "esperado": {"intencion": "cuantos", "rubro": "farmacia", "municipios": ["101"]}}
+{"id": "intencion-05", "tipo": "intencion", "cve_ent": "14", "texto": "me gustaría saber la cantidad de gasolineras en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "gasolinera", "municipios": ["039"]}}
+{"id": "intencion-06", "tipo": "intencion", "cve_ent": "14", "texto": "en qué zona de Zapopan me recomiendas un gimnasio para invertir", "esperado": {"intencion": "donde_poner", "rubro": "gimnasio", "municipios": ["120"]}}
+{"id": "intencion-07", "tipo": "intencion", "cve_ent": "14", "texto": "quiero contratar meseros jóvenes en Guadalajara", "esperado": {"intencion": "donde_contratar", "municipios": ["039"]}}
+{"id": "intencion-08", "tipo": "intencion", "cve_ent": "14", "texto": "datos generales de Tonalá", "esperado": {"intencion": "perfil", "municipios": ["101"]}}
+{"id": "intencion-09", "tipo": "intencion", "cve_ent": "14", "texto": "resumen de Puerto Vallarta", "esperado": {"intencion": "perfil", "municipios": ["067"]}}
+{"id": "intencion-10", "tipo": "intencion", "cve_ent": "14", "texto": "necesito personal de 18 a 24 años en Tlaquepaque", "esperado": {"intencion": "donde_contratar", "edad": "p_18a24", "municipios": ["098"]}}
+{"id": "intencion-11", "tipo": "intencion", "cve_ent": "14", "texto": "tiene sentido otra farmacia en Tonalá", "esperado": {"intencion": "donde_poner", "rubro": "farmacia", "municipios": ["101"]}}
+{"id": "intencion-12", "tipo": "intencion", "cve_ent": "14", "texto": "existen dentistas en Juanacatlán?", "esperado": {"intencion": "cuantos", "rubro": "dentista", "municipios": ["051"]}}
+{"id": "intencion-13", "tipo": "intencion", "cve_ent": "14", "texto": "cuál es la competencia de taquerías en Tlaquepaque", "esperado": {"intencion": "donde_poner", "rubro": "taqueria", "municipios": ["098"]}}
+{"id": "intencion-14", "tipo": "intencion", "cve_ent": "14", "texto": "qué zonas de Guadalajara necesitan más guarderías", "esperado": {"intencion": "donde_poner", "rubro": "guarderia", "municipios": ["039"]}}
+{"id": "intencion-15", "tipo": "intencion", "cve_ent": "14", "texto": "total de bancos en Zapopan", "esperado": {"intencion": "cuantos", "rubro": "banco", "municipios": ["120"]}}
+{"id": "intencion-16", "tipo": "intencion", "cve_ent": "14", "texto": "cuántos habitantes tiene Zapopan", "esperado": {"intencion": "perfil", "municipios": ["120"]}}
+{"id": "intencion-17", "tipo": "intencion", "cve_ent": "14", "texto": "qué negocios le faltan a Tonalá", "esperado": {"intencion": "donde_poner", "municipios": ["101"]}}
+{"id": "lugar-01", "tipo": "lugar", "cve_ent": "14", "texto": "cuántas farmacias hay en Tlaque", "esperado": {"intencion": "cuantos", "rubro": "farmacia", "municipios": ["098"]}}
+{"id": "lugar-02", "tipo": "lugar", "cve_ent": "14", "texto": "dónde pongo una taquería en Tlajo", "esperado": {"intencion": "donde_poner", "rubro": "taqueria", "municipios": ["097"]}}
+{"id": "lugar-03", "tipo": "lugar", "cve_ent": "14", "texto": "cómo es la perla tapatía", "esperado": {"intencion": "perfil", "municipios": ["039"]}}
+{"id": "lugar-04", "tipo": "lugar", "cve_ent": "14", "texto": "cuántos gimnasios hay en Zapo", "esperado": {"intencion": "cuantos", "rubro": "gimnasio", "municipios": ["120"]}}
+{"id": "lugar-05", "tipo": "lugar", "cve_ent": "14", "texto": "cómo es Cd. Guzmán", "esperado": {"intencion": "perfil", "municipios": ["023"]}}
+{"id": "lugar-06", "tipo": "lugar", "cve_ent": "14", "texto": "cuántos hoteles hay en PV", "esperado": {"intencion": "cuantos", "rubro": "hotel", "municipios": ["067"]}}
+{"id": "lugar-07", "tipo": "lugar", "cve_ent": "19", "texto": "dónde pongo una cafetería en San Nico", "esperado": {"intencion": "donde_poner", "rubro": "cafeteria_y_neveria", "municipios": ["046"]}}
+{"id": "lugar-08", "tipo": "lugar", "cve_ent": "09", "texto": "cuántas farmacias hay en Iztapa", "esperado": {"intencion": "cuantos", "rubro": "farmacia", "municipios": ["007"]}}
+{"id": "lugar-09", "tipo": "lugar", "cve_ent": "09", "texto": "cómo es la BJ", "esperado": {"intencion": "perfil", "municipios": ["014"]}}
+{"id": "lugar-10", "tipo": "lugar", "cve_ent": "09", "texto": "cuántos bares hay en la Cuau", "esperado": {"intencion": "cuantos", "rubro": "bar_y_cantina", "municipios": ["015"]}}
+{"id": "lugar-11", "tipo": "lugar", "cve_ent": "14", "texto": "cuántas tiendas de abarrotes hay en Guadalajara y Zapo", "esperado": {"intencion": "cuantos", "rubro": "tienda_de_abarrotes", "municipios": ["039", "120"]}}
+{"id": "lugar-12", "tipo": "lugar", "cve_ent": "14", "texto": "cómo es Ixtlahuacán", "esperado": {"intencion": "perfil"}}
+{"id": "edad_min-01", "tipo": "edad_min", "cve_ent": "14", "texto": "cuántas farmacias hay a diez minutos de aquí", "esperado": {"intencion": "cuantos_cerca", "rubro": "farmacia", "minutos": 10}}
+{"id": "edad_min-02", "tipo": "edad_min", "cve_ent": "14", "texto": "cuántas tienditas hay a un cuarto de hora", "esperado": {"intencion": "cuantos_cerca", "rubro": "tienda_de_abarrotes", "minutos": 15}}
+{"id": "edad_min-03", "tipo": "edad_min", "cve_ent": "14", "texto": "cuántos cajeros tengo a 5 minutitos", "esperado": {"intencion": "cuantos_cerca", "rubro": "banco", "minutos": 5}}
+{"id": "edad_min-04", "tipo": "edad_min", "cve_ent": "14", "texto": "dónde busco viejitos para trabajar en Guadalajara", "esperado": {"intencion": "donde_contratar", "edad": "p_60ymas", "municipios": ["039"]}}
+{"id": "edad_min-05", "tipo": "edad_min", "cve_ent": "14", "texto": "dónde hay chavos de prepa en Zapopan para contratar", "esperado": {"intencion": "donde_contratar", "edad": "p_15a17", "municipios": ["120"]}}
+{"id": "edad_min-06", "tipo": "edad_min", "cve_ent": "14", "texto": "busco gente de dieciocho a veinticuatro años en Tonalá", "esperado": {"intencion": "donde_contratar", "edad": "p_18a24", "municipios": ["101"]}}
+{"id": "edad_min-07", "tipo": "edad_min", "cve_ent": "14", "texto": "cuántos súper tengo a veinte minutos", "esperado": {"intencion": "cuantos_cerca", "rubro": "supermercado", "minutos": 20}}
+{"id": "edad_min-08", "tipo": "edad_min", "cve_ent": "14", "texto": "dónde recluto jubilados en Zapopan", "esperado": {"intencion": "donde_contratar", "edad": "p_60ymas", "municipios": ["120"]}}
+{"id": "edad_min-09", "tipo": "edad_min", "cve_ent": "14", "texto": "cuántas primarias hay a quince minutos", "esperado": {"intencion": "cuantos_cerca", "rubro": "primaria", "minutos": 15}}
+{"id": "edad_min-10", "tipo": "edad_min", "cve_ent": "14", "texto": "dónde busco adolescentes de 15 a 17 para trabajar en Tonalá", "esperado": {"intencion": "donde_contratar", "edad": "p_15a17", "municipios": ["101"]}}
+{"id": "edad_min-11", "tipo": "edad_min", "cve_ent": "14", "texto": "gente de 25 a 40 años en Zapopan para contratar", "esperado": {"intencion": "donde_contratar", "municipios": ["120"]}}
+{"id": "edad_min-12", "tipo": "edad_min", "cve_ent": "14", "texto": "cuántos hospitales hay a una hora y media", "esperado": {"intencion": "cuantos_cerca", "rubro": "hospital", "minutos": 90}}
+{"id": "fuera-01", "tipo": "fuera", "cve_ent": "14", "texto": "municipios de Jalisco con más de 50 mil habitantes y rezago alto", "esperado": null}
+{"id": "fuera-02", "tipo": "fuera", "cve_ent": "14", "texto": "colonias pobres de Guadalajara", "esperado": null}
+{"id": "fuera-03", "tipo": "fuera", "cve_ent": "14", "texto": "cómo cambió el empleo en Zapopan de 2019 a 2024", "esperado": null}
+{"id": "fuera-04", "tipo": "fuera", "cve_ent": "14", "texto": "cuánto cuesta la gasolina en Tlaquepaque", "esperado": null}
+{"id": "fuera-05", "tipo": "fuera", "cve_ent": "14", "texto": "qué ruta de camión me lleva a Tonalá", "esperado": null}
+{"id": "fuera-06", "tipo": "fuera", "cve_ent": "14", "texto": "dónde llueve más en Jalisco", "esperado": null}
+{"id": "fuera-07", "tipo": "fuera", "cve_ent": "14", "texto": "cuántas cafeterías hay en Chapalita", "esperado": null}
+{"id": "fuera-08", "tipo": "fuera", "cve_ent": "14", "texto": "qué tan caminable es la colonia Americana", "esperado": null}
+{"id": "fuera-09", "tipo": "fuera", "cve_ent": "14", "texto": "cuál es el municipio más seguro de Jalisco", "esperado": null}
+{"id": "fuera-10", "tipo": "fuera", "cve_ent": "14", "texto": "dónde hay más contaminación en Guadalajara", "esperado": null}
+{"id": "fuera-11", "tipo": "fuera", "cve_ent": "14", "texto": "cuánto vale un terreno en Zapopan", "esperado": null}
+{"id": "fuera-12", "tipo": "fuera", "cve_ent": "14", "texto": "cuál es la mejor zona para vivir en Zapopan", "esperado": null}
+{"id": "fuera-13", "tipo": "fuera", "cve_ent": "14", "texto": "cuántos accidentes de tránsito hubo en Guadalajara", "esperado": null}
+{"id": "fuera-14", "tipo": "fuera", "cve_ent": "14", "texto": "a qué hora se pone el sol en Vallarta", "esperado": null}
+{"id": "fuera-15", "tipo": "fuera", "cve_ent": "14", "texto": "qué empresas contratan en Zapopan", "esperado": null}
+{"id": "fuera-16", "tipo": "fuera", "cve_ent": "14", "texto": "compara Zapopan con Guadalajara", "esperado": null}
+{"id": "fuera-17", "tipo": "fuera", "cve_ent": "14", "texto": "cuántas farmacias abrieron este año en Zapopan", "esperado": null}
+{"id": "fuera-18", "tipo": "fuera", "cve_ent": "14", "texto": "hola", "esperado": null}
+{"id": "fuera-19", "tipo": "fuera", "cve_ent": "14", "texto": "dónde está el ayuntamiento de Zapopan", "esperado": null}
+{"id": "fuera-20", "tipo": "fuera", "cve_ent": "14", "texto": "cuántos negocios cerraron por la pandemia en Tlaquepaque", "esperado": null}
+{"id": "varios-01", "tipo": "varios", "cve_ent": "14", "texto": "cuántas carnicerías y pollerías hay en Tonalá", "esperado": {"intencion": "cuantos", "municipios": ["101"]}}
+{"id": "varios-02", "tipo": "varios", "cve_ent": "14", "texto": "cuántas farmacias del Similares hay en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "farmacia", "municipios": ["039"]}}
+{"id": "varios-03", "tipo": "varios", "cve_ent": "14", "texto": "cuántos hospitales del IMSS hay en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "hospital", "municipios": ["039"], "solo_publicos": true}}
+{"id": "varios-04", "tipo": "varios", "cve_ent": "14", "texto": "dónde faltan clínicas del gobierno en Tlaquepaque", "esperado": {"intencion": "donde_poner", "rubro": "consultorio_medico", "municipios": ["098"], "solo_publicos": true}}
+{"id": "varios-05", "tipo": "varios", "cve_ent": "14", "texto": "cuántas escuelas hay en Guadalajara, Zapopan, Tlaquepaque y Tonalá", "esperado": {"intencion": "cuantos", "sector": "educacion", "municipios": ["039", "120", "098", "101"]}}
+{"id": "varios-06", "tipo": "varios", "cve_ent": "14", "texto": "dónde pongo un negocio de comida en la zona metropolitana de Guadalajara", "esperado": {"intencion": "donde_poner", "sector": "alimentos_preparados"}}
