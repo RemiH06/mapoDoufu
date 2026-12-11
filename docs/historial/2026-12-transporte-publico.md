@@ -35,6 +35,14 @@ estimado.
 - `MapoWeb.Accesibilidad`: el modo y las citas de Servicios salen de `Cotejo` (que bajó de
   582 a 525 líneas).
 
+- **Cargado en producción** el 2026-12-11 en los ocho estados con feed de frecuencias de
+  verdad (01, 09, 14, 15, 16, 20, 22 y 31; unas tres horas y media en total, la mayoría de
+  Jalisco y la CDMX). Cifras en `../producto/accesibilidad.md`.
+- **Revisado en el navegador** en producción (`scripts/capturas/servicios56.js`), en
+  escritorio y celular, sin errores de consola. Salieron dos textos: el aviso de una zona sin
+  GTFS no decía por qué no se calcula, y la tabla decía "por calle, sin tráfico" también en
+  transporte.
+
 ## Lo revisado y descartado
 
 - **Silla de ruedas de los GTFS.** Solo SEMOVI distingue parada por parada (1,188
@@ -50,6 +58,4 @@ estimado.
 
 ## Lo que quedó
 
-- Cargar el modo en producción en los estados con GTFS después del despliegue
-  (`steps.md`).
 - Los minutos a la parada en el precio estimado: no se tocó en esta sesión.

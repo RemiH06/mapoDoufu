@@ -150,6 +150,26 @@ defmodule MapoWeb.MapaLive.ServiciosTest do
       refute has_element?(lv, "#servicios_capa_form option[value=parada_transporte]")
       assert has_element?(lv, "#cinta-servicios [data-lamina-nota]", "en transporte público")
     end
+
+    test "sin GTFS en la zona, el aviso dice por qué no se calcula", %{conn: conn} do
+      stub_estados_y_municipio(fn conn ->
+        servicio = %{"clave" => "centro_salud", "calculado" => false, "sin_cobertura" => true}
+
+        Req.Test.json(
+          conn,
+          Map.merge(respuesta_servicios(), %{"modo" => "tp", "servicios" => [servicio]})
+        )
+      end)
+
+      {:ok, lv, _html} = live(conn, "/mapa?zona=mun:14039")
+
+      html =
+        render_submit(lv, "mostrar_servicios", %{
+          "servicios_capa" => %{"servicio" => "centro_salud", "modo" => "tp", "umbral" => "15"}
+        })
+
+      assert html =~ "en transporte público en Guadalajara: ningún GTFS con horarios reales"
+    end
   end
 
   describe "citas en transporte público" do

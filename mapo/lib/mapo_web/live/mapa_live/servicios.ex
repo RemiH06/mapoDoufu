@@ -230,7 +230,7 @@ defmodule MapoWeb.MapaLive.Servicios do
             put_flash(
               socket,
               :error,
-              "Ese servicio no se calcula #{frase_modo(modo)} en #{zona["nombre"]}."
+              "Ese servicio no se calcula #{frase_modo(modo)} en #{zona["nombre"]}#{motivo(s)}."
             )
           end
 
@@ -239,6 +239,11 @@ defmodule MapoWeb.MapaLive.Servicios do
       end
     end
   end
+
+  defp motivo(%{"sin_cobertura" => true}),
+    do: ": ningún GTFS con horarios reales tiene paradas ahí"
+
+  defp motivo(_s), do: ""
 
   @doc """
   Pone otro servicio en el acetato. Con los minutos de todos ya en el plano (la

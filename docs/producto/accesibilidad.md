@@ -295,6 +295,28 @@ media hora. Gana menos que en Guadalajara porque el GTFS de SEMOVI no trae los m
 concesionados fuera de los corredores: el método lo dice ("solo cuentan las rutas de un
 GTFS").
 
+**En producción** (cargado el 2026-12-11, salidas de 7 a 9). Todos los lugares, urbanos y
+rurales, de los municipios con paradas, sin pesar por población; hospital público:
+
+| Estado | Lugares | r5 | El transporte gana a pie | Mediana a pie | En transporte | A más de 30 min a pie | En transporte |
+|---|---|---|---|---|---|---|---|
+| Aguascalientes | 1,240 | 3 min | 64 % | 88 | 54 | 85.2 % | 76.3 % |
+| Ciudad de México | 3,031 | 81 min | 51 % | 28 | 22 | 45.5 % | 31.6 % |
+| Jalisco | 4,161 | 65 min | 68 % | 81 | 44 | 83.8 % | 66.0 % |
+| Estado de México | 2,225 | 35 min | 17 % | 39 | 35 | 64.7 % | 60.0 % |
+| Michoacán | 835 | 6 min | 60 % | 126 | 55 | 88.6 % | 70.1 % |
+| Oaxaca | 302 | 1 min | 38 % | 107 | 66 | 79.9 % | 68.9 % |
+| Querétaro | 1,241 | 4 min | 60 % | 154 | 73 | 94.5 % | 87.3 % |
+| Yucatán | 1,643 | 3 min | 51 % | 95 | 66 | 87.1 % | 81.9 % |
+
+El Estado de México gana poco porque ahí los feeds son sobre todo los de la CDMX, que apenas
+entran en sus municipios: las combis y los camiones concesionados no están en ningún GTFS.
+Su cifra es un techo del tiempo, no lo que tarda la gente. Baja California Sur no tiene el
+modo: su único feed es de relleno.
+
+Los lotes son de 100 lugares (`R5_LOTE`) y el contenedor, de 5 GB (`R5_MEMORIA=5g`): con
+lotes de 500 Jalisco se quedaba sin memoria.
+
 **Qué se ve.** El mismo acetato y la misma tabla. En un municipio sin GTFS el servicio dice
 por qué no se calcula, como las paradas; la gente de esos lugares va en "sin calcular", no
 en "sin ruta" (desde esta sesión también en las paradas, que antes la contaban sin ruta).

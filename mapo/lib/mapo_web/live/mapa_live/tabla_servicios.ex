@@ -82,7 +82,9 @@ defmodule MapoWeb.MapaLive.TablaServicios do
         <Cotejo.vistas vista={vista(@tabla, @meta)} />
       </div>
       <p :if={@meta} class="secundario">
-        Cada servicio por separado, con la gente que lo usa, sin índice. Minutos por calle, sin tráfico.
+        Cada servicio por separado, con la gente que lo usa, sin índice. {como_se_miden(
+          @meta["modo"]
+        )}
       </p>
 
       <Resultado.resultado
@@ -101,6 +103,11 @@ defmodule MapoWeb.MapaLive.TablaServicios do
     </section>
     """
   end
+
+  defp como_se_miden("tp"),
+    do: "Minutos a pie y en camión o tren, con los horarios de los GTFS."
+
+  defp como_se_miden(_modo), do: "Minutos por calle, sin tráfico."
 
   defp vista(%{vista: v}, _meta) when v in @vistas, do: v
   defp vista(_tabla, meta), do: if(Resultado.varios?(meta), do: "matriz", else: "lista")
