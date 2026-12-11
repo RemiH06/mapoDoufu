@@ -35,8 +35,8 @@ inclina la balanza directo hacia Elixir/Phoenix desde el arranque.
   antes.
 - **HeidiSQL**: cliente de base de datos de escritorio, sin curva de
   aprendizaje, usable desde ya (no es específico de Mapo).
-- **Gatling**: pruebas de carga, tiene sentido hasta que Mapo esté vivo
-  y con usuarios reales, no desde el diseño inicial.
+- **Gatling**: pruebas de carga del buscador desde el 2026-12-10
+  (`scripts/carga/`, `../guias/carga.md`).
 
 **Motor VRP (decidido): OR-Tools, no heurística propia.** Se evaluó
 escribir el heurístico a mano (extender el TSP de Gaiarda, vecino más

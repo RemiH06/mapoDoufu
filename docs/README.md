@@ -89,6 +89,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 ## Guías
 
 - [replicar.md](guias/replicar.md): rehacer el paquete ambiental o el dataset de vivienda para otra zona, con la procedencia de cada dato, y subirlos a Mapo.
+- [Prueba de carga del buscador](guias/carga.md)
 
 ## Desarrollo
 
