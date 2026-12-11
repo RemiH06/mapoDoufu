@@ -16,7 +16,9 @@ estimado.
 - **Modo `tp`** en la tabla y el acetato de Servicios: `transporte_r5.py` (el GTFS de un día),
   `accesibilidad_tp.py` y `cli accesibilidad-tp preparar|cargar` (`cli_tp.py`), y
   `scripts/r5/` (imagen con Java, `calcular.py` y `accesibilidad_tp.sh`). El tiempo es el
-  menor entre r5 y el tiempo a pie ya guardado.
+  menor entre r5 y el tiempo a pie ya guardado, y de r5 solo cuenta lo que gana a pie con el
+  mismo r5: la primera carga (`0c4f204`, Aguascalientes) contaba como transporte a quien solo
+  caminaba, por el minuto que la calle de r5 sale más rápida que la del OSRM.
 - **Los feeds no comparten fecha** (SEMOVI casi todo en 2025, Metrobús desde mayo de 2026):
   cada uno va con su día de referencia, puesto en un miércoles común.
 - **r5 rechazaba SEMOVI y Metrobús** por enteros `0.0`, una agencia que faltaba y una tabla

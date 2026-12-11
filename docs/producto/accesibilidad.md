@@ -247,11 +247,16 @@ cálculo a pie de cada estado, en tres pasos:
    del estado con su margen (el de Aguascalientes entra en la de Jalisco).
 2. r5 en su contenedor: de cada lugar a cada destino, la mediana de las salidas de 7:00 a
    9:00 (la hora pico de las frecuencias), con la espera y los transbordos; a pie a 5 km/h
-   sobre el mismo `pie.osm.pbf` del OSRM a pie, hasta 120 minutos.
-3. `cli accesibilidad-tp cargar`: por lugar y servicio, el menor entre r5 y el tiempo a pie
-   ya guardado. Ir a pie también es ir en transporte público, y así el modo nunca sale peor
-   que a pie por diferencias entre los dos modelos de la calle; un lugar que r5 no alcanza
-   en 120 minutos se queda con su tiempo a pie (que puede pasar de 120 o no tener ruta).
+   sobre el mismo `pie.osm.pbf` del OSRM a pie, hasta 120 minutos. También a pie con el mismo
+   r5, y solo se guarda lo que en transporte gana a eso: con transporte, r5 considera también
+   caminar todo el camino, y su calle sale cerca de un minuto más rápida que la del OSRM
+   (abajo). Sin esa comparación, en Aguascalientes el 95 % de los lugares salía "en
+   transporte" hasta para la primaria, por la pura diferencia entre los dos modelos.
+3. `cli accesibilidad-tp cargar`: por lugar y servicio, el menor entre lo de r5 y el tiempo
+   a pie ya guardado. Ir a pie también es ir en transporte público: el modo nunca sale peor
+   que a pie, y donde el transporte no gana queda el mismo tiempo que en el modo a pie; un
+   lugar que r5 no alcanza en 120 minutos se queda con su tiempo a pie (que puede pasar de
+   120 o no tener ruta).
 
 **Un día común.** r5 calcula en una fecha y los feeds de un estado no comparten ninguna: el
 de SEMOVI acaba casi todo el 2025-12-31 (solo sigue el Trolebús 13) y los de Metrobús y El

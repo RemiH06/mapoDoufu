@@ -7,7 +7,8 @@ módulo pone lo que necesita y guarda lo que regresa, en tres pasos por estado:
 1. `preparar`: lugares (solo en municipios con paradas de un GTFS), destinos (los ya
    guardados por `cli accesibilidad`, con los del vecino) y cada feed que toca la caja del
    estado, reducido a un día (transporte_r5.un_dia).
-2. scripts/r5/calcular.py: minutos de cada lugar a cada destino, de 7 a 9 de la mañana.
+2. scripts/r5/calcular.py: minutos de cada lugar a cada destino, de 7 a 9 de la mañana, solo
+   donde el transporte gana a ir a pie con el mismo r5.
 3. `cargar`: el menor por lugar y servicio, contra los minutos a pie ya guardados.
 """
 
