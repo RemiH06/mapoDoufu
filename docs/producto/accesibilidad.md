@@ -244,7 +244,12 @@ cálculo a pie de cada estado, en tres pasos:
 1. `cli accesibilidad-tp preparar`: los lugares de los municipios con paradas de un GTFS
    (como las paradas; fuera de ellos hay camiones que ningún feed publica), los destinos ya
    guardados de cada servicio (con los del estado vecino) y cada feed con paradas en la caja
-   del estado con su margen (el de Aguascalientes entra en la de Jalisco).
+   del estado con su margen (el de Aguascalientes entra en la de Jalisco). Solo feeds con
+   frecuencias de verdad: los de relleno (Toluca, Uruapan, Oaxaca de Juárez, Salina Cruz y
+   Cabo San Lucas; `../fuentes/gtfs.md`) no entran, como no entran al plano ni a las
+   paradas frecuentes. Con ellos r5 calcularía una espera inventada: en Oaxaca la primaria
+   salía "en transporte" en el 38 % de los lugares, contra 2 a 11 % en los demás estados. Un
+   municipio cuyo único feed es de relleno queda sin cobertura, y lo dice.
 2. r5 en su contenedor: de cada lugar a cada destino, la mediana de las salidas de 7:00 a
    9:00 (la hora pico de las frecuencias), con la espera y los transbordos; a pie a 5 km/h
    sobre el mismo `pie.osm.pbf` del OSRM a pie, hasta 120 minutos. También a pie con el mismo

@@ -19,6 +19,10 @@ estimado.
   menor entre r5 y el tiempo a pie ya guardado, y de r5 solo cuenta lo que gana a pie con el
   mismo r5: la primera carga (`0c4f204`, Aguascalientes) contaba como transporte a quien solo
   caminaba, por el minuto que la calle de r5 sale más rápida que la del OSRM.
+- **Sin los feeds de frecuencia de relleno** (Toluca, Uruapan, Oaxaca de Juárez, Salina Cruz
+  y Cabo San Lucas): la segunda carga (`e3a3241`) los usaba y Oaxaca daba la primaria "en
+  transporte" en el 38 % de los lugares. Baja California Sur, cuyo único feed es de relleno,
+  queda sin el modo.
 - **Los feeds no comparten fecha** (SEMOVI casi todo en 2025, Metrobús desde mayo de 2026):
   cada uno va con su día de referencia, puesto en un miércoles común.
 - **r5 rechazaba SEMOVI y Metrobús** por enteros `0.0`, una agencia que faltaba y una tabla

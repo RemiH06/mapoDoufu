@@ -353,10 +353,15 @@ async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
         for r in await cur.fetchall():
             cargas.setdefault(r["servicio"], {})[r["cve_ent"]] = r
         municipios = [(m["cve_ent"], m["cve_mun"]) for m in resuelta["municipios"]]
+        # En transporte público solo cuentan los feeds con frecuencias de verdad (como en el
+        # plano): con las de relleno, r5 inventaría la espera (accesibilidad_tp.py).
+        util = modo == "tp"
         await cur.execute(
-            """SELECT DISTINCT cve_ent || cve_mun AS mun FROM transporte_paradas WHERE feed <> 'osm'
-               AND (cve_ent, cve_mun) IN (SELECT * FROM unnest(%(e)s::text[], %(m)s::text[]))""",
-            {"e": [e for e, _ in municipios], "m": [m for _, m in municipios]})
+            """SELECT DISTINCT p.cve_ent || p.cve_mun AS mun
+               FROM transporte_paradas p JOIN transporte_feeds f USING (feed)
+               WHERE p.feed <> 'osm' AND (NOT %(util)s OR f.frecuencia_util)
+               AND (p.cve_ent, p.cve_mun) IN (SELECT * FROM unnest(%(e)s::text[], %(m)s::text[]))""",
+            {"e": [e for e, _ in municipios], "m": [m for _, m in municipios], "util": util})
         muns_gtfs = {f["mun"] for f in await cur.fetchall()}
         con_gtfs = bool(muns_gtfs)
         muns = [e + m for e, m in municipios]
@@ -365,7 +370,8 @@ async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
         await cur.execute(
             """SELECT DISTINCT f.feed, f.titulo, f.productor, f.pagina, f.licencia, f.fecha_ref::text AS fecha_ref
                FROM transporte_feeds f JOIN transporte_paradas p USING (feed)
-               WHERE p.cve_ent = ANY(%(es)s) AND f.feed <> 'osm' ORDER BY f.feed""", {"es": estados})
+               WHERE p.cve_ent = ANY(%(es)s) AND f.feed <> 'osm' AND (NOT %(util)s OR f.frecuencia_util)
+               ORDER BY f.feed""", {"es": estados, "util": util})
         feeds_gtfs = await cur.fetchall()
         usados = sorted({d for por_lugar in minutos.values() for _, d in por_lugar.values() if d})
         await cur.execute(

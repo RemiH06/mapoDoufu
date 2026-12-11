@@ -24,7 +24,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from mapo_core import transporte, transporte_r5
 from mapo_core.accesibilidad import RED, SERVICIOS, ConsultaInvalida, lugares, vecinos_en_linea
-from mapo_core.accesibilidad_destinos import MARGEN_VECINOS, cobertura
+from mapo_core.accesibilidad_destinos import MARGEN_VECINOS
 
 MODO = "tp"
 # r5 deja de buscar a los 120 minutos (accesibilidad.MAX_MINUTOS).
@@ -41,14 +41,30 @@ def dia_comun(hoy: datetime.date) -> datetime.date:
     return hoy + datetime.timedelta(days=(2 - hoy.weekday()) % 7 or 7)
 
 
-async def feeds_del_estado(pool: AsyncConnectionPool, cve_ent: str) -> list[str]:
-    """Los feeds con paradas en la caja del estado con su margen: la del OSRM a pie, que es
-    la red que r5 recibe (el Metro para el Estado de México)."""
+# Solo los feeds con frecuencias de verdad: los de relleno (la misma cantidad de pasadas en
+# casi todas sus rutas, docs/fuentes/gtfs.md) no los usa el plano ni las paradas frecuentes,
+# y con ellos r5 calcularía una espera inventada. En Oaxaca, la primaria salía "en
+# transporte" en el 38 % de los lugares contra 2 a 11 % en los demás estados.
+_UTIL = "f.feed <> 'osm' AND f.frecuencia_util"
+
+
+async def cobertura(pool: AsyncConnectionPool, cve_ent: str) -> set[str]:
+    """Municipios del estado con paradas de un GTFS con frecuencias de verdad."""
     async with pool.connection() as conn:
         cur = await conn.execute(
-            """SELECT DISTINCT p.feed FROM transporte_paradas p,
-                 (SELECT ST_Expand(ST_Extent(geom)::geometry, %s) AS b FROM entidades WHERE cve_ent = %s) x
-               WHERE p.feed <> 'osm' AND p.geom && x.b ORDER BY 1""", (MARGEN_VECINOS, cve_ent))
+            f"""SELECT DISTINCT p.cve_mun FROM transporte_paradas p JOIN transporte_feeds f USING (feed)
+                WHERE p.cve_ent = %s AND p.cve_mun IS NOT NULL AND {_UTIL}""", (cve_ent,))
+        return {r[0] for r in await cur.fetchall()}
+
+
+async def feeds_del_estado(pool: AsyncConnectionPool, cve_ent: str) -> list[str]:
+    """Los feeds útiles con paradas en la caja del estado con su margen: la del OSRM a pie,
+    que es la red que r5 recibe (el Metro para el Estado de México)."""
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            f"""SELECT DISTINCT p.feed FROM transporte_paradas p JOIN transporte_feeds f USING (feed),
+                  (SELECT ST_Expand(ST_Extent(geom)::geometry, %s) AS b FROM entidades WHERE cve_ent = %s) x
+                WHERE {_UTIL} AND p.geom && x.b ORDER BY 1""", (MARGEN_VECINOS, cve_ent))
         return [r[0] for r in await cur.fetchall() if r[0] in transporte.FEEDS]
 
 
@@ -60,7 +76,8 @@ async def preparar(pool: AsyncConnectionPool, cve_ent: str, carpeta: Path, *, gt
     cubiertos = await cobertura(pool, cve_ent)
     origenes = [o for o in await lugares(pool, cve_ent) if o["cve_mun"] in cubiertos]
     if not origenes:
-        raise ConsultaInvalida(f"el estado {cve_ent} no tiene municipios con paradas de un GTFS")
+        raise ConsultaInvalida(f"el estado {cve_ent} no tiene municipios con paradas de un GTFS"
+                               " con frecuencias de verdad")
     claves = servicios_tp()
     async with pool.connection() as conn:
         cur = await conn.execute(

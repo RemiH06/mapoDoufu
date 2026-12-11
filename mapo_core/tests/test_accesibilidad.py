@@ -415,7 +415,8 @@ async def test_tp_prepara_solo_donde_hay_gtfs_y_carga_lo_de_r5(conn, pool_de_una
     assert super_["calculado"] and "R5" in super_["red"] and "jal-setran del 2026-11-25" in super_["red"]
     assert super_["dentro"][3] == 1000 and super_["dentro"][50] == 2040
     assert "transporte público con R5" in super_["metodo"]
-    assert [f["feed"] for f in super_["feeds"]] == ["jal-setran", "relleno"]
+    # Se cita el feed que se usó; el de frecuencia de relleno no entra.
+    assert [f["feed"] for f in super_["feeds"]] == ["jal-setran"]
     # A una parada se llega a pie: ni paradas ni estaciones en transporte público.
     assert {s["clave"] for s in datos["servicios"]}.isdisjoint({"parada_transporte", "transporte_masivo"})
 
@@ -426,4 +427,9 @@ async def test_tp_sin_gtfs_en_el_estado_no_se_prepara(conn, pool_de_una_conexion
 
     await _estado(conn)
     with pytest.raises(acc.ConsultaInvalida, match="no tiene municipios con paradas"):
+        await tp.preparar(pool_de_una_conexion, "14", tmp_path)
+    # Solo un feed de frecuencia de relleno: tampoco, su espera sería inventada.
+    await _paradas(conn)
+    await conn.execute("DELETE FROM transporte_paradas WHERE feed = 'jal-setran'")
+    with pytest.raises(acc.ConsultaInvalida, match="frecuencias de verdad"):
         await tp.preparar(pool_de_una_conexion, "14", tmp_path)
