@@ -23,6 +23,9 @@ estimado.
   y Cabo San Lucas): la segunda carga (`e3a3241`) los usaba y Oaxaca daba la primaria "en
   transporte" en el 38 % de los lugares. Baja California Sur, cuyo único feed es de relleno,
   queda sin el modo.
+- **Lotes de 100 lugares:** en la carga, Jalisco se quedó sin memoria a los 1,000 lugares con
+  lotes de 500: no Java, sino las matrices de pandas (500 lugares por 28,794 destinos, dos
+  veces). Con 100 cabe en 5 GB.
 - **Los feeds no comparten fecha** (SEMOVI casi todo en 2025, Metrobús desde mayo de 2026):
   cada uno va con su día de referencia, puesto en un miércoles común.
 - **r5 rechazaba SEMOVI y Metrobús** por enteros `0.0`, una agencia que faltaba y una tabla

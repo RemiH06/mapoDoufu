@@ -22,7 +22,10 @@ import geopandas as gpd  # noqa: E402
 import pandas as pd  # noqa: E402
 import r5py  # noqa: E402
 
-LOTE = 500
+# Lugares por matriz. r5py regresa cada par lugar-destino como un renglón de pandas: con 500
+# lugares y los 28,794 destinos de Jalisco eran 14 millones de renglones por matriz, y Python
+# pasó del tope de 5 GB del contenedor (Java tenía 4). Con 100, una quinta parte.
+LOTE = int(os.environ.get("R5_LOTE", "100"))
 MAX_MIN = 120
 
 
