@@ -678,14 +678,11 @@ al prender el 3D):
   0.4 m/s; nubes en el 51 % del cielo", promedio de 10 años de ese mes a esa hora, en celdas
   de unos 28 km. Es el régimen del clima, no el de un día: sin pronóstico, sin lluvia
   dibujada. Lo que falta se dice ("Sin clima de ERA5 en esa zona"). Cita ERA5.
-- **Nubes (sesión 54):** la nubosidad total de ERA5 de esa hora aclara la sombra en la misma
-  proporción (opacidad por `1 - nubes/100`, en el suelo y sobre los edificios; `luz_3d.js`).
-  La nubosidad media es la fracción de cielo cubierto, así que con 70 % el sol pega directo
-  más o menos 3 de cada 10 días: la sombra que queda es la esperada, no la de un día
-  despejado. En Guadalajara, en junio va de 48 % al mediodía a 72 % a las 19 h; en
-  diciembre, de 38 a 46 % todo el día. Límite: cuenta igual un cirro delgado, que deja
-  pasar casi todo el sol, que una tormenta; por eso en secas puede aclarar de más. De noche
-  no aplica. Sin dato de nubes, la sombra va completa.
+- **Nubes (sesiones 54 y 55):** la leyenda dice la nubosidad total de ERA5 de esa hora (la
+  fracción del cielo cubierto en promedio). En la 54 aclaraba la sombra en la misma proporción;
+  desde la 55 la sombra va completa, porque el efecto casi no se notaba y una media de 10 años
+  no dice si ese día habrá sol. En Guadalajara, en junio va de 48 % al mediodía a 72 % a las
+  19 h; en diciembre, de 38 a 46 % todo el día.
 - **Viento:** el botón "Viento" dentro del 3D prende partículas que cruzan 1 km alrededor del
   centro con el rumbo de esa hora, 60 veces más rápido, y al tener un edificio enfrente giran
   hacia el lado libre y luego regresan a su rumbo: dibujo, no física; el viento de cada calle

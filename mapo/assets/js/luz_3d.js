@@ -51,15 +51,12 @@ export function crearLuz(map) {
 
   // Con el sol casi en el horizonte todo el suelo queda en sombra y se vería el borde del plano
   // de 3 km: bajo 6° de elevación, la sombra del suelo se desvanece.
-  // Con nubes, la sombra se aclara en la misma proporción: es el promedio de ERA5 de esa hora,
-  // y con el 70 % del cielo cubierto el sol pega directo, más o menos, 3 de cada 10 días.
   let opacidadSuelo = 0.42
   let opacidadEdificios = 0.42
   let bajo = 1
-  let cielo = 1
   const opacarSuelo = () => {
-    sombraSuelo.opacity = opacidadSuelo * bajo * cielo
-    sombraEdificios.opacity = opacidadEdificios * cielo
+    sombraSuelo.opacity = opacidadSuelo * bajo
+    sombraEdificios.opacity = opacidadEdificios
   }
   const tema = oscuro => {
     // En oscuro, negra no se ve sobre el plano: en el suelo va en azul apagado (como en la
@@ -129,11 +126,10 @@ export function crearLuz(map) {
     map.triggerRepaint()
   }
 
-  // nubes: % del cielo cubierto, o nulo si no se sabe (y entonces cielo despejado).
-  const ponerSol = ({azimut, elevacion}, nubes = null) => {
+  // La nubosidad de ERA5 solo va en la leyenda (sesión 55): aclarar la sombra casi no se notaba.
+  const ponerSol = ({azimut, elevacion}) => {
     encendida = elevacion > 0
     bajo = Math.min(1, Math.max(0, elevacion / 6))
-    cielo = 1 - Math.min(100, Math.max(0, nubes ?? 0)) / 100
     opacarSuelo()
     const az = azimut * Math.PI / 180
     const el = elevacion * Math.PI / 180

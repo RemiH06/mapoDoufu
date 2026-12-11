@@ -106,7 +106,7 @@ export function conEdificios(hook, cuando) {
     map.setLight(noche ? LUZ_NOCHE :
       {anchor: "map", color: "#ffffff", intensity: 0.6, position: [1.5, s.azimut, 90 - s.elevacion]})
     if (!luz) return
-    luz.sol(s, noche ? null : climaHora()?.nubes)
+    luz.sol(s)
     luz.viento(viento ? climaHora() : null)
     if (!releer) return
     avisarDia(map)
