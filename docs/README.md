@@ -18,7 +18,7 @@
 - [vista-vivienda.md](producto/vista-vivienda.md): acetato de vivienda en `/mapa`, un indicador de una sola fuente a la vez (por municipio, o el valor de suelo por AGEB) y la ficha con SHF, SNIIV, Intercensal y ENVI por separado.
 - [precio-estimado.md](producto/precio-estimado.md): precio de vivienda estimado por AGEB como rango con cobertura medida; hecha la forma (catastro y rango conformal, validados por bloques), pendiente la escala de mercado.
 - [citar.md](producto/citar.md): enlace permanente de `/mapa` y su tabla de Riesgos (qué parámetros guarda y cómo se validan) y "Cómo citar" con la fuente original primero, en APA y BibTeX, con la versión de la tabla.
-- [accesibilidad.md](producto/accesibilidad.md): la tabla de Servicios en `/mapa` (antes `/accesibilidad`), cuánta gente vive a más de N minutos a pie o en auto de cada servicio (salud, escuelas por nivel, supermercado, estaciones de transporte masivo de 13 sistemas del país), cada uno con su grupo de población; cómo se calcula por estado y por qué las escuelas solo desde AGEB.
+- [accesibilidad.md](producto/accesibilidad.md): la tabla de Servicios en `/mapa` (antes `/accesibilidad`), cuánta gente vive a más de N minutos a pie, en auto o en transporte público (r5 con los GTFS) de cada servicio (salud, escuelas por nivel, supermercado, estaciones de transporte masivo de 13 sistemas del país), cada uno con su grupo de población; cómo se calcula por estado y por qué las escuelas solo desde AGEB.
 - [escalas.md](producto/escalas.md): escala de color por clases (paleta, método, clases, invertir), lecturas del censo (conteo en círculos, tasas, combinados con su fórmula), dos indicadores (círculos, 3x3, altura) y la confianza como transparencia.
 - [isocronas.md](producto/isocronas.md): alcances en auto apilados en `/mapa` (hasta cinco), con la gente dentro de cada uno, en todos y en alguno, y cómo se cuenta.
 - [transporte.md](producto/transporte.md): acetato "Transporte público" en `/mapa` (rutas del GTFS con cada cuánto pasan en hora pico, o de OSM sin horarios) y las paradas como servicio en `/accesibilidad`.
@@ -178,6 +178,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 53: la noche con el alumbrado del censo, diciembre 2026](historial/2026-12-noche-alumbrado.md)
 - [Sesión 54: nubes de ERA5 en la sombra del 3D, diciembre 2026](historial/2026-12-nubes-3d.md)
 - [Sesión 55: destinos del estado vecino en la accesibilidad, diciembre 2026](historial/2026-12-accesibilidad-vecinos.md)
+- [Sesión 56: viajes en transporte público con r5, y lo revisado de silla de ruedas, piso táctil y ciclovías, diciembre 2026](historial/2026-12-transporte-publico.md)
 
 ## Gaiarda
 

@@ -8,6 +8,7 @@ defmodule MapoWeb.PlantillaController do
 
   use MapoWeb, :controller
 
+  alias MapoWeb.Accesibilidad
   alias MapoWeb.Cotejo
   alias MapoWeb.MapaLive.TablaRiesgos
   alias MapoWeb.MapaLive.TablaServicios
@@ -22,7 +23,7 @@ defmodule MapoWeb.PlantillaController do
   servicio (si no, el acetato pone el primero), la vista (`stabla`) y las fijas.
   """
   def accesibilidad(conn, params) do
-    modo = if params["modo"] in ~w(pie auto), do: params["modo"], else: "pie"
+    modo = Accesibilidad.modo(params["modo"])
     servicios = for {c, _, _} <- Cotejo.servicios(modo), do: c
 
     query =

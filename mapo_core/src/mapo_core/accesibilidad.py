@@ -38,12 +38,16 @@ MAX_MINUTOS = 120
 VECINOS = 10
 # El tramo del punto al camino más cercano se suma a paso de peatón (foot.lua: 5 km/h).
 ACERCAMIENTO_KMH = 5.0
-MODOS = {"pie": "a pie", "auto": "en auto"}
+MODOS = {"pie": "a pie", "auto": "en auto", "tp": "en transporte público"}
 # Datos de OSM con que se preparó cada OSRM (docs/fuentes/osrm.md).
 RED = {
     "pie": "OSM de Geofabrik del 2026-11-20, perfil foot.lua de OSRM 26.7.3 (5 km/h)",
     "auto": "OSM de Geofabrik del 2026-08-01, perfil car.lua de OSRM 26.7.3 (sin tráfico)",
+    "tp": "OSM de Geofabrik del 2026-11-20 a pie a 5 km/h y los GTFS de Mapo, con R5 de Conveyal (r5py)",
 }
+# En transporte público (sesión 56): solo a donde se va en camión o tren; a una parada se
+# llega a pie. Se calcula con r5 fuera de mapo_core (scripts/r5/), ver transporte_r5.py.
+CON_TP = ("pie", "auto", "tp")
 
 
 @dataclass(frozen=True)
@@ -66,24 +70,24 @@ SERVICIOS = {s.clave: s for s in (
     # Atiende a quien llegue, con o sin seguridad social: Secretaría de Salud,
     # IMSS-Bienestar, servicios estatales y municipales.
     Servicio("centro_salud", "Centro de salud", "POBTOT", "personas", "clues",
-             {"tipo": "DE CONSULTA EXTERNA", "instituciones": ("SSA", "IMB", "IMO", "SME", "SMM")}),
+             {"tipo": "DE CONSULTA EXTERNA", "instituciones": ("SSA", "IMB", "IMO", "SME", "SMM")}, modos=CON_TP),
     # La clínica del IMSS solo atiende a sus afiliados: se cuenta a esa gente.
     Servicio("umf_imss", "Clínica del IMSS", "PDER_IMSS", "personas afiliadas al IMSS", "clues",
-             {"tipo": "DE CONSULTA EXTERNA", "instituciones": ("IMS",)}),
+             {"tipo": "DE CONSULTA EXTERNA", "instituciones": ("IMS",)}, modos=CON_TP),
     Servicio("hospital_publico", "Hospital público", "POBTOT", "personas", "clues",
-             {"tipo": "DE HOSPITALIZACIÓN", "instituciones": ("SSA", "IMB", "IMO", "SME", "SMM", "IMS", "IST")}),
+             {"tipo": "DE HOSPITALIZACIÓN", "instituciones": ("SSA", "IMB", "IMO", "SME", "SMM", "IMS", "IST")}, modos=CON_TP),
     # Sesión 32: del catálogo de la SEP, que sí trae las escuelas del campo (DENUE solo las
     # de las ciudades); antes solo se calculaban desde AGEB. Ver docs/fuentes/sep.md.
     Servicio("preescolar_publico", "Preescolar pública", "P_3A5", "personas de 3 a 5 años", "sep",
-             {"nivel": "preescolar"}),
+             {"nivel": "preescolar"}, modos=CON_TP),
     Servicio("primaria_publica", "Primaria pública", "P_6A11", "personas de 6 a 11 años", "sep",
-             {"nivel": "primaria"}),
+             {"nivel": "primaria"}, modos=CON_TP),
     Servicio("secundaria_publica", "Secundaria pública", "P_12A14", "personas de 12 a 14 años", "sep",
-             {"nivel": "secundaria"}),
+             {"nivel": "secundaria"}, modos=CON_TP),
     Servicio("media_superior_publica", "Bachillerato público", "P_15A17", "personas de 15 a 17 años", "sep",
-             {"nivel": "media superior"}),
+             {"nivel": "media superior"}, modos=CON_TP),
     Servicio("supermercado", "Supermercado", "POBTOT", "personas", "denue",
-             {"clases": ("Comercio al por menor en supermercados",)}),
+             {"clases": ("Comercio al por menor en supermercados",)}, modos=CON_TP),
     # A una estación se llega a pie: en auto no dice nada que sirva.
     Servicio("transporte_masivo", "Estación de transporte masivo", "POBTOT", "personas", "estaciones",
              modos=("pie",)),
@@ -265,6 +269,14 @@ def metodo(s: Servicio, modo: str) -> str:
               " AGEB no se calculan, porque DENUE casi no registra sus escuelas." if s.solo_agebs else
               "Toda la gente de un AGEB urbano cuenta en un punto dentro de él; donde no hay AGEB, en el punto"
               " de su localidad (censo 2020).")
+    if modo == "tp":
+        return ("Minutos en transporte público con R5 (Conveyal) desde ese punto, con las rutas y horarios de los"
+                " GTFS que tocan el estado y la calle de OSM a 5 km/h: la mediana de las salidas de 7 a 9 de la"
+                " mañana del día de referencia de cada feed (un miércoles), con la espera y los transbordos. Si a"
+                " pie se llega antes, cuenta a pie; si en 120 minutos no se llega, también. Solo cuentan las rutas"
+                " de un GTFS (las concesionadas que no están en ninguno, no). " + origen
+                + f" También cuentan los destinos de otro estado a menos de {MARGEN_VECINOS}° de la caja del estado."
+                " Solo en los municipios con paradas en algún GTFS.")
     return (f"Minutos {MODOS[modo]} por calle con OSRM desde ese punto a los {VECINOS} destinos más cercanos en"
             f" línea recta; se toma el menor. El tramo del punto al camino se suma a {ACERCAMIENTO_KMH:.0f} km/h."
             f" {origen} También cuentan los destinos de otro estado a menos de {MARGEN_VECINOS}° (unos 16 km) de la"
@@ -373,14 +385,17 @@ async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
         if modo not in s.modos:
             continue
         por_estado = cargas.get(s.clave, {})
-        sin_cobertura = s.solo_cobertura and not con_gtfs
+        # Las paradas y todo en transporte público: solo donde hay un GTFS.
+        de_gtfs = s.solo_cobertura or modo == "tp"
+        sin_cobertura = de_gtfs and not con_gtfs
         base = {"clave": s.clave, "titulo": s.titulo, "grupo": s.grupo, "grupo_etiqueta": s.grupo_etiqueta,
                 "calculado": bool(por_estado) and not sin_cobertura, "sin_cobertura": sin_cobertura}
         if not por_estado or sin_cobertura:
             servicios.append(base)
             continue
         por_lugar = minutos.get(s.clave, {})
-        cuenta = lambda u: u["cve_ent"] in por_estado and (u["tipo"] == "ageb" or not s.solo_agebs)  # noqa: E731
+        cuenta = lambda u: (u["cve_ent"] in por_estado and (u["tipo"] == "ageb" or not s.solo_agebs)  # noqa: E731
+                            and (not de_gtfs or u["cve_ent"] + u["cve_mun"] in muns_gtfs))
         cubiertos = [u for u in lugares_zona if cuenta(u)]
         curva_de = lambda us: curva(  # noqa: E731
             [(_valor(u["d"], s.grupo), por_lugar.get(u["clave"], (None, None))[0]) for u in us])
@@ -389,7 +404,7 @@ async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
         por_mun = {}
         for mun in muns:
             suyos = [u for u in cubiertos if u["cve_ent"] + u["cve_mun"] == mun]
-            con_gtfs_mun = not s.solo_cobertura or mun in muns_gtfs
+            con_gtfs_mun = not de_gtfs or mun in muns_gtfs
             otros = [_valor(u["d"], s.grupo) for u in lugares_zona
                      if u["cve_ent"] + u["cve_mun"] == mun and not cuenta(u)]
             por_mun[mun] = {**curva_de(suyos), "lugares": len(suyos) if con_gtfs_mun else 0,
@@ -406,7 +421,7 @@ async def zona(pool: AsyncConnectionPool, z: dict, modo: str) -> dict | None:
                           "destinos_estado": sum(r["destinos"] for r in por_estado.values()),
                           "metodo": metodo(s, modo),
                           "destinos_zona": sum(1 for p in puntos if p["servicio"] == s.clave and p["en_zona"]),
-                          **({"feeds": feeds_gtfs} if s.fuente == "gtfs" else {})})
+                          **({"feeds": feeds_gtfs} if de_gtfs else {})})
 
     lugares_gj = {"type": "FeatureCollection", "features": [
         {"type": "Feature", "geometry": json.loads(u["gj"]),

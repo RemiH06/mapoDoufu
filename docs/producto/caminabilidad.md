@@ -231,6 +231,11 @@ aplicación no admite robots: el GeoTIFF se baja una vez, a mano.
   con los aforos de Datos Viales de la SICT en carreteras, más aeropuertos y vías de tren,
   marcado como estimado; en calles sin aforo, `null`. No se probó.
 - **Atropellamientos:** ATUS es municipal; solo algunas ciudades los publican con ubicación.
+- **Piso táctil (OSM):** revisado el 2026-12-10. Jalisco trae 134 elementos con
+  `tactile_paving` contra unos 10,300 cruces y la CDMX 1,318 contra unos 13,600: con esa
+  cobertura un cruce sin etiqueta no dice nada.
+- **Ciclovías de OSM:** el censo ya da la ciclovía de cada frente de manzana (arriba); no se
+  agregó otra fuente.
 
 ## Los componentes no se repiten
 

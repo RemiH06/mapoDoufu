@@ -3,8 +3,8 @@
 Desde la sesión 49 es la tabla del acetato "Servicios" de `/mapa` ("Ver como tabla"), su
 segunda plantilla después de Riesgos (`vista-riesgos.md`); `/accesibilidad` redirige ahí. Desde la sesión 49 el
 menú ya no trae "Riesgos" ni "Servicios": se llega por "Añadir capa" en `/mapa`. Lo que sigue sobre la pantalla vale para la tabla. Se elige una zona con el selector común
-(municipios, metrópoli, colonia, CP o un dibujo; `zona.md`), cómo se llega (a pie
-o en auto) y a partir de cuántos minutos se cuenta como lejos, y se ve, servicio por
+(municipios, metrópoli, colonia, CP o un dibujo; `zona.md`), cómo se llega (a pie,
+en auto o en transporte público, desde la sesión 56) y a partir de cuántos minutos se cuenta como lejos, y se ve, servicio por
 servicio, cuánta gente de su grupo vive a más de esos minutos del más cercano. Es lo que
 un municipio necesita saber y no puede calcular sin un SIG. Nunca un índice: cada
 servicio va por separado, con su grupo de población, su fuente y su método.
@@ -13,11 +13,11 @@ servicio va por separado, con su grupo de población, su fuente y su método.
 
 | Servicio | Destinos | Grupo | Modos |
 |---|---|---|---|
-| Centro de salud | CLUES: consulta externa en operación, fija, de Secretaría de Salud, IMSS-Bienestar (`IMB`, `IMO`), servicios estatales o municipales; sin UNEME | Personas (`POBTOT`) | pie, auto |
-| Clínica del IMSS | CLUES: consulta externa del IMSS ordinario (`IMS`) | Personas afiliadas al IMSS (`PDER_IMSS`) | pie, auto |
-| Hospital público | CLUES: hospitalización de las instituciones anteriores, IMSS e ISSSTE | Personas | pie, auto |
-| Preescolar, primaria, secundaria y bachillerato públicos | Catálogo de Centros de Trabajo de la SEP: escuelas y planteles públicos de cada nivel (`../fuentes/sep.md`) | Personas de 3 a 5, 6 a 11, 12 a 14 y 15 a 17 años | pie, auto |
-| Supermercado | DENUE: "Comercio al por menor en supermercados" | Personas | pie, auto |
+| Centro de salud | CLUES: consulta externa en operación, fija, de Secretaría de Salud, IMSS-Bienestar (`IMB`, `IMO`), servicios estatales o municipales; sin UNEME | Personas (`POBTOT`) | pie, auto, transporte público |
+| Clínica del IMSS | CLUES: consulta externa del IMSS ordinario (`IMS`) | Personas afiliadas al IMSS (`PDER_IMSS`) | pie, auto, transporte público |
+| Hospital público | CLUES: hospitalización de las instituciones anteriores, IMSS e ISSSTE | Personas | pie, auto, transporte público |
+| Preescolar, primaria, secundaria y bachillerato públicos | Catálogo de Centros de Trabajo de la SEP: escuelas y planteles públicos de cada nivel (`../fuentes/sep.md`) | Personas de 3 a 5, 6 a 11, 12 a 14 y 15 a 17 años | pie, auto, transporte público |
+| Supermercado | DENUE: "Comercio al por menor en supermercados" | Personas | pie, auto, transporte público |
 | Estación de transporte masivo | GTFS de la CDMX y OSM, en 13 sistemas de 6 estados (`transporte_masivo_mx.csv`; ver "Transporte masivo") | Personas | solo a pie |
 | Parada de transporte público | GTFS: toda parada con rutas (sesión 27, `transporte.md`) | Personas | solo a pie; solo municipios con GTFS |
 | Parada con paso cada 15 minutos o menos | GTFS: alguna ruta pasa 8 veces o más de 7 a 9 de un día hábil | Personas | solo a pie; solo municipios con GTFS |
@@ -93,7 +93,7 @@ modo en `accesibilidad_cargas`). Consultar es leer la base.
 
 ## Qué manda mapo_core
 
-`GET /accesibilidad/zona?zona=<clave>&modo=pie|auto` (siguen valiendo `cve_ent` y
+`GET /accesibilidad/zona?zona=<clave>&modo=pie|auto|tp` (siguen valiendo `cve_ent` y
 `cve_mun`). Un lugar es de la zona si su punto (el de dentro del AGEB, o el de la
 localidad) cae en ella; hasta 5,000 km². Por servicio: `total` (personas del grupo),
 `sin_ruta`, `reservados` (lugares con `*` de INEGI, no se cuentan como cero),
@@ -217,6 +217,79 @@ A pie, 15 minutos, gente que vive más lejos de una estación: Ciudad de México
 (4,312,325 de 9,209,808), Monterrey 67.5 %, Pachuca 66.5 %, Campeche 85.9 %, Guadalajara
 45.4 % (igual que antes). Cada estado tardó de 1 a 6 s. En Campeche 398 localidades quedan
 sin ruta: están a más de 140 km en línea recta, como pasa con el supermercado.
+
+## En transporte público (sesión 56)
+
+Tercer modo de la tabla y del acetato ("En transporte público", `modo=tp`), para los
+servicios a los que se va en camión o tren: salud, escuelas y supermercado. No para las
+paradas ni las estaciones: a ellas se llega a pie.
+
+**Con qué.** R5 de Conveyal (MIT) por r5py (MIT o GPL-3.0; se usa como MIT), en su propio
+contenedor con Java (`scripts/r5/`), no en la imagen de mapo_core. Se midió antes en
+Pixilate (2026-12-10), con tope de 6 GB al contenedor y 5 GB a Java:
+
+| Estado | Lugares | Feeds | Red | Matriz en transporte | Pico |
+|---|---|---|---|---|---|
+| Jalisco (todo el estado) | 14,948 | SETRAN | 94 s (5 s desde caché) | 24 min | 4.8 GiB |
+| Ciudad de México | 3,031 | SEMOVI, Metrobús, El Insurgente | 36 s | 35 min | 4.5 GiB |
+
+Cabe un estado a la vez. OpenTripPlanner no se midió: arma un viaje a la vez como servidor
+que se queda arriba (4 GB de montón solo para servir, según su documentación); aquí lo que
+hace falta son matrices de muchos lugares a muchos destinos, una vez por estado, que es para
+lo que está hecho R5.
+
+**Cómo se calcula.** `scripts/r5/accesibilidad_tp.sh 09 14 ...` en el servidor, después del
+cálculo a pie de cada estado, en tres pasos:
+
+1. `cli accesibilidad-tp preparar`: los lugares de los municipios con paradas de un GTFS
+   (como las paradas; fuera de ellos hay camiones que ningún feed publica), los destinos ya
+   guardados de cada servicio (con los del estado vecino) y cada feed con paradas en la caja
+   del estado con su margen (el de Aguascalientes entra en la de Jalisco).
+2. r5 en su contenedor: de cada lugar a cada destino, la mediana de las salidas de 7:00 a
+   9:00 (la hora pico de las frecuencias), con la espera y los transbordos; a pie a 5 km/h
+   sobre el mismo `pie.osm.pbf` del OSRM a pie, hasta 120 minutos.
+3. `cli accesibilidad-tp cargar`: por lugar y servicio, el menor entre r5 y el tiempo a pie
+   ya guardado. Ir a pie también es ir en transporte público, y así el modo nunca sale peor
+   que a pie por diferencias entre los dos modelos de la calle; un lugar que r5 no alcanza
+   en 120 minutos se queda con su tiempo a pie (que puede pasar de 120 o no tener ruta).
+
+**Un día común.** r5 calcula en una fecha y los feeds de un estado no comparten ninguna: el
+de SEMOVI acaba casi todo el 2025-12-31 (solo sigue el Trolebús 13) y los de Metrobús y El
+Insurgente empiezan en mayo y junio de 2026. Cada feed se reduce a su día de referencia
+(el miércoles con más viajes, el mismo de las frecuencias, `../fuentes/gtfs.md`) y ese día se
+pone en un miércoles común (`transporte_r5.un_dia`). El método lo dice: son los horarios
+de ese día de cada feed, no los de hoy.
+
+**Lo que r5 rechaza y Mapo corrige** (en la copia de un día, sin tocar el feed): enteros
+escritos `0.0` (`direction_id` y `exact_times` de SEMOVI), una ruta de la agencia `SEMOVI`
+que no está en su `agency.txt` (se agrega) y una tabla vacía (`calendar_dates.txt` de
+Metrobús). Paradas, viajes y horarios van como vienen.
+
+**Validación.** A pie, r5 a 5 km/h contra el OSRM a pie de producción, mismos lugares y
+destinos: mediana de -0.4 a -1.1 minutos y más de 5 minutos de diferencia en 1 a 1.6 % de
+los AGEB de la ZMG y de la CDMX (2 a 6 % en todo Jalisco, por las rancherías). Con la
+velocidad de r5 por omisión (3.6 km/h) salía 36 % más lento: por eso los 5 km/h.
+
+Lo que cambia, con los cuatro servicios medidos (2026-12-10, salidas de 8 a 9; AGEB de los
+siete municipios de la ZMG):
+
+| Servicio | Mediana a pie | En transporte | A más de 30 min a pie | En transporte |
+|---|---|---|---|---|
+| Centro de salud | 17 | 15 | 20.9 % | 6.8 % |
+| Hospital público | 48 | 29 | 74.4 % | 47.3 % |
+| Primaria pública | 8 | 7 | 3.4 % | 1.8 % |
+| Supermercado | 20 | 15 | 27.4 % | 10.6 % |
+
+En la CDMX el hospital pasa de 26 a 21 minutos de mediana y de 42.5 % a 31.4 % a más de
+media hora. Gana menos que en Guadalajara porque el GTFS de SEMOVI no trae los microbuses
+concesionados fuera de los corredores: el método lo dice ("solo cuentan las rutas de un
+GTFS").
+
+**Qué se ve.** El mismo acetato y la misma tabla. En un municipio sin GTFS el servicio dice
+por qué no se calcula, como las paradas; la gente de esos lugares va en "sin calcular", no
+en "sin ruta" (desde esta sesión también en las paradas, que antes la contaban sin ruta).
+"Cómo citar" da la fuente de los destinos, cada GTFS como red (con su día de referencia),
+el censo y OSM.
 
 ## Costo
 

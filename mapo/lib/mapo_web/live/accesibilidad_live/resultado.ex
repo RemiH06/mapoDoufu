@@ -13,10 +13,9 @@ defmodule MapoWeb.AccesibilidadLive.Resultado do
   import MapoWeb.Cifras
   import MapoWeb.Iconos, only: [icono: 1]
 
+  alias MapoWeb.Accesibilidad
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
-
-  @frase_modo %{"pie" => "a pie", "auto" => "en auto"}
 
   attr :resultado, :map, required: true
   attr :vista, :string, required: true
@@ -30,7 +29,7 @@ defmodule MapoWeb.AccesibilidadLive.Resultado do
   attr :cita_enlace, :string, default: nil
 
   def resultado(assigns) do
-    assigns = assign(assigns, frase: @frase_modo[assigns.resultado["modo"]])
+    assigns = assign(assigns, frase: Accesibilidad.frase_modo(assigns.resultado["modo"]))
 
     ~H"""
     <div id="accesibilidad-resultado" class="riesgos-resultado">
@@ -223,7 +222,7 @@ defmodule MapoWeb.AccesibilidadLive.Resultado do
 
   defp por_que_no(_s, resultado) do
     estados = if varios_estados?(resultado), do: "estos estados", else: "este estado"
-    "Todavía no se calcula #{@frase_modo[resultado["modo"]]} para #{estados}."
+    "Todavía no se calcula #{Accesibilidad.frase_modo(resultado["modo"])} para #{estados}."
   end
 
   defp sin_calcular_por_que(%{"estados_sin_calcular" => [_ | _]} = s) do

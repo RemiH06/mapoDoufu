@@ -16,6 +16,7 @@ defmodule MapoWeb.MapaLive.Servicios do
   import MapoWeb.MapaLive.Url
 
   alias Mapo.MapoCore
+  alias MapoWeb.Accesibilidad
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.Leyenda
@@ -51,7 +52,7 @@ defmodule MapoWeb.MapaLive.Servicios do
         field={@form[:modo]}
         type="select"
         label="Cómo se llega"
-        options={[{"A pie", "pie"}, {"En auto", "auto"}]}
+        options={Accesibilidad.modos()}
         class="cinta-control"
       />
       <.input
@@ -75,7 +76,7 @@ defmodule MapoWeb.MapaLive.Servicios do
     </.form>
 
     <p :if={is_nil(@meta)} class="cinta-texto">
-      Minutos por calle de cada AGEB y localidad al más cercano. Hasta 5,000 km²; hoy solo está calculado Jalisco.
+      Minutos de cada AGEB y localidad al más cercano, por calle o, en transporte público, con las rutas y horarios de los GTFS (solo donde hay uno). Hasta 5,000 km².
     </p>
 
     <p :if={@servicio} class="cinta-texto" data-lamina-nota>
@@ -110,8 +111,7 @@ defmodule MapoWeb.MapaLive.Servicios do
   def servicio_puesto(meta),
     do: Enum.find(meta["servicios"], &(&1["clave"] == meta["servicio"]))
 
-  defp frase_modo("auto"), do: "en auto"
-  defp frase_modo(_modo), do: "a pie"
+  defp frase_modo(modo), do: Accesibilidad.frase_modo(modo)
 
   # Al pasar a auto se van los servicios que solo van a pie.
   def evento("cambiar_servicios", %{"servicios_capa" => params}, socket),
@@ -164,7 +164,7 @@ defmodule MapoWeb.MapaLive.Servicios do
   end
 
   defp form_servicios(params) do
-    modo = if params["modo"] in ~w(pie auto), do: params["modo"], else: "pie"
+    modo = Accesibilidad.modo(params["modo"])
     claves = for {c, _, _} <- Cotejo.servicios(modo), do: c
     servicio = if params["servicio"] in claves, do: params["servicio"], else: hd(claves)
 

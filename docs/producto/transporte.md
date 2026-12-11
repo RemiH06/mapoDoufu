@@ -68,9 +68,9 @@ lugares (los municipios de la ZMG, Vallarta, Tepatitlán, Lagos y Zapotlanejo); 
 
 ## Lo que no hace
 
-- No hay viajes puerta a puerta en transporte público (r5 u OpenTripPlanner): con
-  frecuencias y OSRM a pie se responde "quién vive cerca de un servicio frecuente", que
-  es lo que un municipio puede usar sin enrutador.
+- Viajes puerta a puerta: desde la sesión 56, los minutos en transporte público de cada
+  lugar a cada servicio se calculan con R5 en la accesibilidad ("En transporte público",
+  `accesibilidad.md`). No hay un planeador de un viaje de A a B en pantalla.
 - Las paradas de OSM no cuentan en la accesibilidad: OSM no dice si la ruta opera.
 - Viajes de la gente: no los hay. Lo más cercano es el contexto de demanda de la cinta
   (abajo).

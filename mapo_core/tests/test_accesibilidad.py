@@ -346,3 +346,84 @@ async def test_destinos_del_estado_vecino_cerca_de_la_orilla(conn, pool_de_una_c
     assert "otro estado" in primaria["metodo"]
     nombres = [f["properties"]["n"] for f in datos["destinos"]["features"] if f["properties"]["s"] == "primaria_publica"]
     assert sorted(nombres) == ["Primaria Orilla (18DPR0001X)", "Primaria Uno (14DPR0001X)"]
+
+
+def test_tp_el_menor_entre_r5_y_a_pie():
+    from mapo_core.accesibilidad_tp import combinar
+
+    assert combinar((3.0, "s1"), (4.0, "s2")) == (3.0, "s1")
+    # A pie llega antes: cuenta a pie (el mismo modelo de calle que el modo a pie).
+    assert combinar((9.0, "s1"), (4.0, "s2")) == (4.0, "s2")
+    # r5 no llegó en 120 minutos: a pie, que puede pasar de 120 o no tener ruta.
+    assert combinar(None, (130.0, "s2")) == (130.0, "s2")
+    assert combinar(None, (None, None)) == (None, None)
+    assert combinar((50.0, "s1"), (None, None)) == (50.0, "s1")
+
+
+@pytest.mark.asyncio
+async def test_tp_prepara_solo_donde_hay_gtfs_y_carga_lo_de_r5(conn, pool_de_una_conexion, tmp_path):
+    import datetime
+
+    from test_transporte import BASE, _gtfs
+
+    from mapo_core import accesibilidad_tp as tp
+
+    await _estado(conn)
+    await _paradas(conn)
+    await conn.execute("UPDATE transporte_paradas SET geom = ST_SetSRID(ST_MakePoint(lon, lat), 4326)")
+    await conn.execute(
+        "INSERT INTO fuente_denue_negocios (id, nombre, clase_actividad, lat, lon, cve_ent, cve_mun)"
+        " VALUES ('s1', 'Súper', 'Comercio al por menor en supermercados', 5.0, 0.005, '14', '120')")
+    osrm = OSRMFalso({(1.0, 5.0): 4.0, (2.0, 5.0): 25.0, (7.0, 5.0): None})
+    await acc.cargar_estado(pool_de_una_conexion, "14", {"pie": osrm}, servicios=["supermercado"],
+                            avisar=lambda _: None)
+
+    # El GTFS de prueba de test_transporte, como si ya estuviera bajado.
+    gtfs = tmp_path / "crudos"
+    gtfs.mkdir()
+    _gtfs(gtfs / "jal-setran.zip", BASE)
+    carpeta = tmp_path / "14"
+    avisos = []
+    datos = await tp.preparar(pool_de_una_conexion, "14", carpeta, gtfs=gtfs, hoy=datetime.date(2026, 11, 22),
+                              avisar=avisos.append)
+    # Solo el feed del catálogo (no el de relleno), en el miércoles que sigue.
+    assert list(datos["feeds"]) == ["jal-setran"] and datos["dia"] == "2026-11-25"
+    assert (datos["lugares"], datos["destinos"]) == (3, 1)
+    assert (carpeta / "gtfs" / "jal-setran.zip").exists()
+    assert "sin destinos guardados" in avisos[0]  # salud y escuelas no se calcularon aquí
+
+    # Lo que regresaría r5: el AGEB 1 a 3 minutos, la ranchería a 50; el AGEB 2 no llegó.
+    (carpeta / "minutos.csv").write_text(
+        "lugar,servicio,minutos,destino\n141200001,supermercado,3,supermercado|s1\n"
+        "141200099,supermercado,50,supermercado|s1\n", encoding="utf-8")
+    resumen = await tp.cargar(pool_de_una_conexion, "14", carpeta, avisar=lambda _: None)
+    assert resumen == [{"servicio": "supermercado", "modo": "tp", "origenes": 3, "en_transporte": 2,
+                        "sin_ruta": 0}]
+    cur = await conn.execute("SELECT clave, minutos, destino FROM accesibilidad_minutos WHERE modo = 'tp'"
+                             " ORDER BY clave")
+    assert await cur.fetchall() == [("141200001", 3.0, "s1"), ("141200002", 25.0, "s1"), ("141200099", 50.0, "s1")]
+    with pytest.raises(acc.ConsultaInvalida):
+        await tp.cargar(pool_de_una_conexion, "09", carpeta)
+
+    app.dependency_overrides[get_pool] = lambda: pool_de_una_conexion
+    try:
+        datos = TestClient(app).get("/accesibilidad/zona", params={"cve_ent": "14", "cve_mun": "120",
+                                                                   "modo": "tp"}).json()
+    finally:
+        app.dependency_overrides.clear()
+    super_ = next(s for s in datos["servicios"] if s["clave"] == "supermercado")
+    assert super_["calculado"] and "R5" in super_["red"] and "jal-setran del 2026-11-25" in super_["red"]
+    assert super_["dentro"][3] == 1000 and super_["dentro"][50] == 2040
+    assert "transporte público con R5" in super_["metodo"]
+    assert [f["feed"] for f in super_["feeds"]] == ["jal-setran", "relleno"]
+    # A una parada se llega a pie: ni paradas ni estaciones en transporte público.
+    assert {s["clave"] for s in datos["servicios"]}.isdisjoint({"parada_transporte", "transporte_masivo"})
+
+
+@pytest.mark.asyncio
+async def test_tp_sin_gtfs_en_el_estado_no_se_prepara(conn, pool_de_una_conexion, tmp_path):
+    from mapo_core import accesibilidad_tp as tp
+
+    await _estado(conn)
+    with pytest.raises(acc.ConsultaInvalida, match="no tiene municipios con paradas"):
+        await tp.preparar(pool_de_una_conexion, "14", tmp_path)

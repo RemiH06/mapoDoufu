@@ -13,6 +13,7 @@ defmodule MapoWeb.MapaLive.Citas do
   import MapoWeb.MapaLive.Vivienda, only: [fuente_vivienda: 1]
 
   alias Mapo.MapoCore
+  alias MapoWeb.Accesibilidad
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
   alias MapoWeb.LecturaCenso
@@ -139,7 +140,7 @@ defmodule MapoWeb.MapaLive.Citas do
   end
 
   def citas(a, "servicios", enlace) do
-    Cotejo.citas_servicio(
+    Accesibilidad.citas_servicio(
       a.servicios_meta,
       a.servicios_meta["servicio"],
       a.servicios_meta["umbral"],

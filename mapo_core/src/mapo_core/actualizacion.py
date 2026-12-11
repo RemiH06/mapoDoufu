@@ -186,7 +186,8 @@ def _gtfs(clave: str) -> Fuente:
         elif fin and fin - hoy() <= AVISO_VIGENCIA:
             salida.append(f"vence el {fin}")
         if resultado == "recargada":
-            salida.append("recalcular las paradas en /accesibilidad de sus estados (cli accesibilidad)")
+            salida.append("recalcular las paradas en /accesibilidad de sus estados (cli accesibilidad)"
+                          " y el transporte público (scripts/r5/accesibilidad_tp.sh)")
             if clave == "jal-setran":
                 salida.append("volver a correr scripts/transporte/auditoria_zmg.py y copiar padron_zmg.csv")
         return salida

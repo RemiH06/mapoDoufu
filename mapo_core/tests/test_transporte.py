@@ -264,3 +264,50 @@ def test_padron_zmg_cuadra(tmp_path):
 
 def test_color_de_ruta_solo_si_es_hexadecimal():
     assert (tr._color("ff8800"), tr._color(""), tr._color(None), tr._color("rojo00")) == ("#FF8800", None, None, None)
+
+
+def test_un_dia_para_r5_corrige_lo_que_r5_rechaza(tmp_path):
+    from mapo_core import transporte_r5 as r5
+
+    # Como SEMOVI: enteros "0.0" y una ruta de una agencia que no está en agency.txt; como
+    # Metrobús, una tabla vacía. El servicio es de 2026 y el día común, de 2027.
+    feo = {**BASE,
+           "routes.txt": BASE["routes.txt"] + "\nRS,SEMOVI,S1,Sin agencia,3.0",
+           "trips.txt": BASE["trips.txt"].replace("t1,0,s1", "t1,0.0,s1") + "\nRS,LV,s9,1.0,",
+           "stop_times.txt": BASE["stop_times.txt"] + "\ns9,07:20:00,07:20:00,P1,1.0\ns9,07:40:00,07:40:00,P3,2",
+           "frequencies.txt": "trip_id,start_time,end_time,headway_secs,exact_times\nf1,06:00:00,10:00:00,600,0.0",
+           "fare_attributes.txt": "fare_id,price,currency_type,payment_method,transfers"}
+    origen = _gtfs(tmp_path / "feo.zip", feo)
+    r = r5.un_dia(origen, tmp_path / "r5.zip", datetime.date(2027, 3, 3), excluir_agencias=("V",), hoy=HOY)
+    assert r["fecha_ref"] == datetime.date(2026, 11, 25)
+    assert (r["rutas"], r["viajes"]) == (3, 4)
+    with zipfile.ZipFile(tmp_path / "r5.zip") as z:
+        nombres = set(z.namelist())
+        leer = lambda n: z.read(n).decode().splitlines()  # noqa: E731
+        # Solo el día, en la fecha común; sin la tabla vacía ni las que r5 no usa.
+        assert nombres.isdisjoint({"calendar.txt", "fare_attributes.txt", "shapes.txt"})
+        assert leer("calendar_dates.txt") == ["service_id,date,exception_type", "LV,20270303,1"]
+        viajes = leer("trips.txt")
+        assert all(",DOM," not in v for v in viajes) and "R1,LV,t1,0,s1" in viajes and "RS,LV,s9,1," in viajes
+        agencias = leer("agency.txt")
+        assert agencias[-1].startswith("SEMOVI,SEMOVI,") and not any(a.startswith("V,") for a in agencias)
+        assert "RS,SEMOVI,S1,Sin agencia,3" in leer("routes.txt")
+        assert leer("frequencies.txt")[1].endswith(",0")
+        horarios = leer("stop_times.txt")
+        assert "s9,07:20:00,07:20:00,P1,1" in horarios
+        assert not any(h.startswith(("t3,", "v1,")) for h in horarios)
+
+
+def test_un_dia_sin_viajes_no_escribe(tmp_path):
+    from mapo_core import transporte_r5 as r5
+
+    sin = {**BASE, "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,"
+                                   "start_date,end_date", "calendar_dates.txt": "service_id,date,exception_type"}
+    r = r5.un_dia(_gtfs(tmp_path / "x.zip", sin), tmp_path / "r5.zip", datetime.date(2027, 3, 3), hoy=HOY)
+    assert r["viajes"] == 0 and not (tmp_path / "r5.zip").exists()
+
+
+def test_entero_de_gtfs():
+    from mapo_core.transporte_r5 import entero
+
+    assert [entero(v) for v in ("0.0", "1", " 2 ", "", "x", "1.5")] == ["0", "1", "2", "", "", ""]

@@ -13,6 +13,7 @@ import asyncio
 from mapo_core import (
     censo_downloader,
     cli_ambiental,
+    cli_tp,
     dataset_vivienda,
     denue_downloader,
     enigh_downloader,
@@ -567,9 +568,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     )
     p_denue.set_defaults(fn=_denue)
 
-    p_tax = subparsers.add_parser(
-        "taxonomia", help="Agrupa rubros por su patrón en una zona y escribe rubros/taxonomia.csv"
-    )
+    p_tax = subparsers.add_parser("taxonomia", help="Agrupa rubros por su patrón en una zona y escribe rubros/taxonomia.csv")
     p_tax.add_argument("--estado", required=True)
     p_tax.add_argument("--municipios", required=True, help="cve_mun separados por coma")
     p_tax.add_argument("--zona", required=True, help="Nombre de la zona, como se muestra en pantalla")
@@ -586,9 +585,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_sesnsp.add_argument("--archivo", required=True, help="Ruta al CSV de SESNSP ya descargado")
     p_sesnsp.set_defaults(fn=_sesnsp)
 
-    p_enoe = subparsers.add_parser(
-        "enoe", help="Descarga la tasa de desocupacion por entidad de un trimestre de ENOE"
-    )
+    p_enoe = subparsers.add_parser("enoe", help="Descarga la tasa de desocupacion por entidad de un trimestre de ENOE")
     p_enoe.add_argument("--anio", required=True, type=int, help="Ej. 2025 (obligatorio, solo 2023 en adelante)")
     p_enoe.add_argument("--trimestre", required=True, help="trim1, trim2, trim3 o trim4 (obligatorio)")
     p_enoe.set_defaults(fn=_enoe)
@@ -639,6 +636,8 @@ def _construir_parser() -> argparse.ArgumentParser:
     p_acc.add_argument("--osrm-pie", help="URL del OSRM con foot.lua (si no, MAPO_OSRM_PIE_URL)")
     p_acc.add_argument("--osrm-auto", help="URL del OSRM con car.lua (si no, MAPO_OSRM_URL)")
     p_acc.set_defaults(fn=_accesibilidad)
+
+    cli_tp.registrar(subparsers)
 
     p_sim = subparsers.add_parser(
         "similares", help="Variables de zonas parecidas: sin --estado, los estados y metrópolis (después de los estados)"

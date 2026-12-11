@@ -19,6 +19,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
 
   alias Mapo.Limite
   alias Mapo.MapoCore
+  alias MapoWeb.Accesibilidad
   alias MapoWeb.AccesibilidadLive.Resultado
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
@@ -180,7 +181,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
         {:noreply,
          cambiar(socket,
            citando: clave,
-           citas: Cotejo.citas_servicio(r, clave, r["umbral"], enlace),
+           citas: Accesibilidad.citas_servicio(r, clave, r["umbral"], enlace),
            cita_enlace: enlace
          )}
     end
@@ -278,7 +279,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
         |> Enum.take(@max_fijas)
 
       t = %{@vacia | vista: if(v in @vistas, do: v), fijas_url: claves}
-      modo = if params["modo"] in ~w(pie auto), do: params["modo"], else: "pie"
+      modo = Accesibilidad.modo(params["modo"])
 
       socket
       |> assign(servicios_tabla: t)

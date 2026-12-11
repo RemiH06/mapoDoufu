@@ -186,3 +186,16 @@ ZMG (`../producto/transporte.md`). La tabla va en `mapo_core`
   el 2026-12-31); Querétaro (2026-10-17) y Aguascalientes (2025-12-31) siguen
   vencidos, sin feed nuevo en su URL original ni en el hub.
 - Paradas de OSM en la accesibilidad (hoy solo GTFS: OSM no dice si la ruta opera).
+
+## En transporte público, con r5 (sesión 56)
+
+La accesibilidad en transporte público (`../producto/accesibilidad.md`) le pasa a R5 una copia
+de cada feed reducida a su día de referencia y puesta en un miércoles común
+(`transporte_r5.un_dia`), porque los feeds de un estado no comparten fecha. En la copia se
+corrige lo que R5 rechaza y la lectura de Mapo tolera: enteros escritos `0.0`, rutas de una
+agencia que no está en `agency.txt` y tablas vacías. El feed cargado no cambia.
+
+Silla de ruedas (`wheelchair_boarding`, `wheelchair_accessible`), revisado el 2026-12-10: solo
+SEMOVI lo da parada por parada; Va y Ven, Zamora, Huatulco y Salina Cruz ponen el mismo valor
+en todo el feed. No se carga.
+

@@ -15,7 +15,6 @@ defmodule MapoWeb.Cotejo do
   import MapoWeb.Cifras
   import MapoWeb.Iconos, only: [icono: 1]
 
-  alias MapoWeb.Cita
   alias MapoWeb.Iconos
 
   # Los peligros de la matriz, con las claves de mapo_core/riesgos.py: nombre corto
@@ -523,60 +522,4 @@ defmodule MapoWeb.Cotejo do
   }
 
   def fuente_peligro(clave), do: @fuente_bloque[clave] || MapoWeb.Eventos.fuentes(clave)
-
-  # De dónde salen los destinos de cada servicio.
-  @fuente_destinos %{
-    "centro_salud" => "clues",
-    "umf_imss" => "clues",
-    "hospital_publico" => "clues",
-    "transporte_masivo" => "osm"
-  }
-
-  @frase_modo %{"pie" => "a pie", "auto" => "en auto"}
-
-  @doc "Las referencias de un servicio: sus destinos, la gente y la red."
-  def citas_servicio(resultado, clave, umbral, enlace) do
-    s = Enum.find(resultado["servicios"], &(&1["clave"] == clave))
-    modo = @frase_modo[resultado["modo"]]
-    lugar = resultado["zona"]["nombre"]
-    version = "calculado el #{s["fecha"]}"
-
-    que = "#{s["titulo"]}: #{s["grupo_etiqueta"]} a más de #{umbral} minutos #{modo}, #{lugar}"
-
-    destinos =
-      case s["feeds"] do
-        [_ | _] = feeds ->
-          for f <- feeds,
-              do:
-                Cita.gtfs(f,
-                  que: que,
-                  datos: "frecuencias del #{f["fecha_ref"]}",
-                  version: version,
-                  enlace: enlace
-                )
-
-        _ ->
-          [
-            Cita.armar(@fuente_destinos[clave] || "denue",
-              que: que,
-              version: version,
-              enlace: enlace
-            )
-          ]
-      end
-
-    destinos ++
-      [
-        Cita.armar("censo",
-          que: "#{s["grupo_etiqueta"]} por AGEB urbano y localidad, #{lugar}",
-          datos: "2020",
-          enlace: enlace
-        ),
-        Cita.armar("osm",
-          que: "minutos #{modo} por calle; #{s["red"]}",
-          version: version,
-          enlace: enlace
-        )
-      ]
-  end
 end

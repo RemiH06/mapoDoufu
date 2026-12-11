@@ -1,0 +1,60 @@
+"""Minutos en transporte público de cada lugar a cada destino, con r5 (sesión 56).
+
+Uso, dentro de la imagen de scripts/r5/Dockerfile:
+    python calcular.py CARPETA RED.osm.pbf
+CARPETA es la de `cli accesibilidad-tp preparar` (lugares.csv, destinos.csv, gtfs/*.zip,
+datos.json); escribe ahí minutos.csv con lugar, servicio, minutos y destino: el más cercano
+de cada servicio, solo si se llega en 120 minutos o menos. Memoria de Java en R5PY_MEM.
+"""
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+carpeta, red_pbf = Path(sys.argv[1]), sys.argv[2]
+sys.argv[1:] = ["--max-memory", os.environ.get("R5PY_MEM", "5G")]  # antes de importar r5py
+
+import geopandas as gpd  # noqa: E402
+import pandas as pd  # noqa: E402
+import r5py  # noqa: E402
+
+LOTE = 500
+MAX_MIN = 120
+
+
+def puntos(ruta: Path) -> gpd.GeoDataFrame:
+    df = pd.read_csv(ruta, dtype={"id": str})
+    return gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df.lon, df.lat), crs="EPSG:4326")
+
+
+datos = json.loads((carpeta / "datos.json").read_text(encoding="utf-8"))
+lugares, destinos = puntos(carpeta / "lugares.csv"), puntos(carpeta / "destinos.csv")
+gtfs = sorted(str(p) for p in (carpeta / "gtfs").glob("*.zip"))
+print(f"{datos['cve_ent']}: {len(lugares)} lugares, {len(destinos)} destinos, {len(gtfs)} GTFS", flush=True)
+
+inicio = time.time()
+red = r5py.TransportNetwork(red_pbf, gtfs)
+print(f"red en {time.time() - inicio:.0f} s", flush=True)
+
+salida = dt.datetime.fromisoformat(f"{datos['dia']}T{datos['salida']}")
+partes = []
+for i in range(0, len(lugares), LOTE):
+    m = r5py.TravelTimeMatrix(
+        red, origins=lugares.iloc[i:i + LOTE], destinations=destinos, departure=salida,
+        departure_time_window=dt.timedelta(minutes=datos["ventana_min"]),
+        transport_modes=[r5py.TransportMode.TRANSIT, r5py.TransportMode.WALK],
+        max_time=dt.timedelta(minutes=MAX_MIN), speed_walking=5.0, snap_to_network=True)
+    m = pd.DataFrame(m.drop(columns="geometry", errors="ignore")).dropna(subset=["travel_time"])
+    m["servicio"] = m.to_id.str.split("|").str[0]
+    menor = m.loc[m.groupby(["from_id", "servicio"]).travel_time.idxmin()]
+    partes.append(menor.rename(columns={"from_id": "lugar", "travel_time": "minutos", "to_id": "destino"})
+                  [["lugar", "servicio", "minutos", "destino"]])
+    print(f"  {min(i + LOTE, len(lugares))} de {len(lugares)} en {time.time() - inicio:.0f} s", flush=True)
+
+tmp = carpeta / "minutos.csv.tmp"
+pd.concat(partes).to_csv(tmp, index=False)
+tmp.replace(carpeta / "minutos.csv")
+print(f"listo en {time.time() - inicio:.0f} s", flush=True)

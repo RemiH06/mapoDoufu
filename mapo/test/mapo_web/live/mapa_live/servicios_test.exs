@@ -136,5 +136,61 @@ defmodule MapoWeb.MapaLive.ServiciosTest do
       refute has_element?(lv, opcion)
       assert has_element?(lv, "#servicios_capa_form option[value=centro_salud][selected]")
     end
+
+    test "en transporte público pide ese modo y lo dice", %{conn: conn} do
+      stub_estados_y_municipio(fn conn ->
+        assert conn.query_params["modo"] == "tp"
+        Req.Test.json(conn, Map.put(respuesta_servicios(), "modo", "tp"))
+      end)
+
+      {:ok, lv, _html} =
+        live(conn, "/mapa?zona=mun:14039&servicio=centro_salud&modo=tp&umbral=15&ver=servicios")
+
+      assert has_element?(lv, "#servicios_capa_form option[value=tp][selected]")
+      refute has_element?(lv, "#servicios_capa_form option[value=parada_transporte]")
+      assert has_element?(lv, "#cinta-servicios [data-lamina-nota]", "en transporte público")
+    end
+  end
+
+  describe "citas en transporte público" do
+    test "los destinos de su fuente y los GTFS como red; las paradas, del GTFS" do
+      feed = %{
+        "feed" => "jal-setran",
+        "titulo" => "Jalisco",
+        "productor" => "SETRAN",
+        "pagina" => "https://x.test",
+        "licencia" => nil,
+        "fecha_ref" => "2026-12-16"
+      }
+
+      servicio = fn clave ->
+        %{
+          "clave" => clave,
+          "titulo" => "T",
+          "grupo_etiqueta" => "personas",
+          "fecha" => "2026-12-11",
+          "red" => "R5",
+          "feeds" => [feed]
+        }
+      end
+
+      resultado = %{
+        "modo" => "tp",
+        "zona" => %{"nombre" => "Guadalajara"},
+        "servicios" => [servicio.("supermercado"), servicio.("parada_transporte")]
+      }
+
+      textos = fn clave ->
+        resultado
+        |> MapoWeb.Accesibilidad.citas_servicio(clave, 15, "https://mapo.test")
+        |> Enum.map_join("\n", &inspect/1)
+      end
+
+      super = textos.("supermercado")
+      assert super =~ "DENUE" and super =~ "SETRAN" and super =~ "viajes del 2026-12-16"
+      assert super =~ "en transporte público"
+      paradas = textos.("parada_transporte")
+      assert paradas =~ "frecuencias del 2026-12-16" and not (paradas =~ "viajes del")
+    end
   end
 end

@@ -9,7 +9,7 @@ archivo 889 assets/css/mesa.css
 archivo 897 assets/css/perfil.css
 archivo 825 assets/js/mapa_tecnico.js
 archivo 506 assets/js/marcas.js
-archivo 582 lib/mapo_web/cotejo.ex
+archivo 525 lib/mapo_web/cotejo.ex
 archivo 528 lib/mapo_web/escala.ex
 archivo 973 lib/mapo_web/live/buscador_live/index.ex
 archivo 760 lib/mapo_web/live/config_live/index.ex
