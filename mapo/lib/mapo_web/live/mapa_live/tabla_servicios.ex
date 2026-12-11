@@ -82,9 +82,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
         <Cotejo.vistas vista={vista(@tabla, @meta)} />
       </div>
       <p :if={@meta} class="secundario">
-        Cada servicio por separado, con la gente que lo usa, sin índice. {como_se_miden(
-          @meta["modo"]
-        )}
+        Cada servicio por separado, con la gente que lo usa, sin índice. {como_se_miden(@meta["modo"])}
       </p>
 
       <Resultado.resultado
