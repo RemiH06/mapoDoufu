@@ -58,4 +58,5 @@ estimado.
 
 ## Lo que quedó
 
-- Los minutos a la parada en el precio estimado: no se tocó en esta sesión.
+- Los minutos a la parada en el precio estimado: medidos el 2026-12-12 y descartados, no
+  mejoran el modelo (`../producto/precio-estimado.md`).

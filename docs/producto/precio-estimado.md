@@ -201,6 +201,29 @@ anuncia, no la vivienda típica; la SHF mide otra población todavía (avalúos 
 crédito en todo el estado). Una cifra agregada solo calibra si mide la misma
 población que lo que se predice.
 
+### Los minutos a la parada no entran (2026-12-12)
+
+Se probó si caminar menos a una parada mejora el precio estimado, con los minutos de la
+accesibilidad (`accesibilidad.md`) en las 787 AGEB con precio de oferta y 20 particiones
+80/20 por bloques de 3 km. No mejora:
+
+| Modelo | RMSE log con los 44 rasgos | Más parada y parada frecuente | Más además estación y hospital y bachillerato en transporte |
+|---|---|---|---|
+| Lasso | 0.406 | 0.406 | 0.408 |
+| Ridge | 0.411 | 0.411 | 0.414 |
+| Bosque | 0.402 | 0.404 | 0.405 |
+
+- **Casi todas tienen parada cerca:** la mediana es de 3 minutos a pie y nueve de cada diez
+  AGEB quedan a 10 o menos. Lo que casi no cambia no separa precios.
+- **El signo va al revés:** más lejos de la parada, un poco más caro (Spearman 0.14). Con la
+  escolaridad y los demás rasgos queda en +4.5 % por desviación estándar (p = 0.03). Es una
+  asociación (los fraccionamientos caros suelen tener menos camiones), no un efecto de la
+  parada.
+- **La estación de transporte masivo tampoco** (+1.1 %, p = 0.89).
+
+Vale para el precio de oferta de julio de 2024 en seis municipios. No dice qué pasa con los
+precios cuando se abre una línea: para eso hacen falta precios de antes y después.
+
 ## Validación
 
 Sin precios reales no hay forma de medir el error en pesos. Opciones legales
