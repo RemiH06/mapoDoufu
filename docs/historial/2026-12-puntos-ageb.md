@@ -56,4 +56,5 @@ consola.
 Desplegada (`29a64a8`) el 2026-12-13. La API da lo mismo que en pruebas: 78 candidatas para florería y
 43 para farmacia en Zapopan, la AGEB 1193 a 4.13 minutos, de 2.3 a 2.8 s la primera vez y 10 ms
 después. `/mapa` con uno y dos alcances, sin cuenta, en escritorio y celular, sin errores de consola
-(`scripts/capturas/prod58.js`). `/buscador` pide cuenta y en producción no se revisó en navegador.
+(`scripts/capturas/prod58.js`). En `/buscador`, que pide cuenta, Remi
+comprobó que "Ver" dibuja la isócrona.
