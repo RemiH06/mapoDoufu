@@ -1,6 +1,8 @@
 # Sesión 59: tablas ligadas al plano, mapas guardados y combinados (diciembre 2026)
 
-2026-12-13.
+2026-12-13. Desplegada (`ff4a53a`) y cargada en producción el mismo día: 754,965 manzanas de 23
+metrópolis en las tres tablas, los tres mosaicos y el inventario. Revisado ahí sin cuenta: copa y 3D de
+Campeche, altura de Saltillo y copa de Guadalajara, sin errores.
 
 ## Qué se hizo
 
