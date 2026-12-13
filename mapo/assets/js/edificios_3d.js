@@ -41,6 +41,8 @@ const colorEdificios = (c, sin) =>
 const grosor = (a, b) => ["interpolate", ["linear"], ["zoom"], 14, a, 17, b]
 // Desde el zoom 15 una pantalla trae pocos miles de huellas; en el 14, decenas de miles.
 const ZOOM_SOMBRA = 15
+// Desde aquí hay mosaicos de edificios: más lejos, el botón busca a dónde acercar.
+const ZOOM_EDIFICIOS = 14
 const TOPE = 6000
 const TOPE_ARBOLES = 8000
 // La luz de omisión del estilo, para regresarla al quitar los edificios.
@@ -213,6 +215,18 @@ export function conEdificios(hook, cuando) {
     sucio = false
     calcular(true)
   }
+  // Inclina y acerca a la calle. De lejos, el centro del plano puede ser campo (el de casi
+  // cualquier municipio grande): mapo_core dice dónde vive más gente de lo que se ve, o nada si
+  // en el centro ya hay gente.
+  const acercar = () => {
+    const map = hook.map
+    const ir = centro => map.easeTo({pitch: 55, zoom: Math.max(map.getZoom(), 15), ...(centro && {center: centro})})
+    if (map.getZoom() >= ZOOM_EDIFICIOS) return ir()
+    const {lat, lng: lon} = map.getCenter()
+    const b = map.getBounds()
+    const vista = {lat, lon, oeste: b.getWest(), sur: b.getSouth(), este: b.getEast(), norte: b.getNorth()}
+    hook.pushEvent("centro_3d", vista, r => activa && ir(r?.centro))
+  }
   hook.handleEvent("edificios_3d", cuando(datos => {
     activa = datos.activa
     if (datos.hora) hora = datos.hora
@@ -246,7 +260,7 @@ export function conEdificios(hook, cuando) {
     if (activa) {
       map.dragRotate.enable()
       // Solo con el botón: desde un enlace el encuadre de la zona llega después y lo pisaría.
-      if (datos.encuadrar) map.easeTo({pitch: 55, zoom: Math.max(map.getZoom(), 15)})
+      if (datos.encuadrar) acercar()
     } else {
       map.dragRotate.disable()
       map.easeTo({pitch: 0, bearing: 0})

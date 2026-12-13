@@ -207,6 +207,40 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
             for cvegeo, geom, v, pob in filas if geom is not None]
 
 
+# Con gente a esta distancia del centro del plano (grados, unos 500 m), el 3D no se mueve.
+CERCA = 0.005
+# Lado del cuadro en que se junta la gente para hallar dónde vive más (grados, unos 2 km).
+CUADRO = 0.02
+
+
+async def centro_3d(pool: AsyncConnectionPool, zona: dict, lat: float, lon: float,
+                    caja: tuple[float, float, float, float]) -> list[float] | None:
+    """A dónde acercar los edificios en 3D: el punto [lon, lat] con más gente de lo que se ve
+    (`caja`: oeste, sur, este, norte) de la zona, entre las AGEB que tienen edificios medidos.
+    `None` si ya vive gente en el centro del plano o si no hay edificios a la vista. El centro de
+    un municipio grande suele ser campo: el de Culiacán cae a 30 km de la ciudad."""
+    cte, donde, params = zona_comun.filtro_agebs(zona, "a")
+    previo = f"{cte}, " if cte else ""
+    sql = f"""WITH {previo}vivas AS (
+            SELECT c.pobtot, ST_PointOnSurface(a.geom) AS p,
+                   ST_DWithin(a.geom, ST_SetSRID(ST_MakePoint(%(lon)s, %(lat)s), 4326), %(cerca)s) AS cerca
+            FROM agebs a JOIN fuente_censo_poblacion c ON c.cvegeo = a.cvegeo AND c.nivel = 'ageb'
+            WHERE {donde} AND c.pobtot > 0
+              AND a.geom && ST_MakeEnvelope(%(oeste)s, %(sur)s, %(este)s, %(norte)s, 4326)
+              AND EXISTS (SELECT 1 FROM manzanas m JOIN fuente_sombra_manzana s ON s.cvegeo = m.cvegeo
+                          WHERE m.ageb = a.cvegeo))
+        SELECT (array_agg(ST_X(p) ORDER BY pobtot DESC))[1], (array_agg(ST_Y(p) ORDER BY pobtot DESC))[1]
+        FROM vivas WHERE NOT (SELECT coalesce(bool_or(cerca), false) FROM vivas)
+        GROUP BY floor(ST_X(p) / %(cuadro)s), floor(ST_Y(p) / %(cuadro)s)
+        ORDER BY sum(pobtot) DESC LIMIT 1"""
+    oeste, sur, este, norte = caja
+    async with pool.connection() as conn:
+        fila = await (await conn.execute(sql, params | {
+            "lat": lat, "lon": lon, "cerca": CERCA, "cuadro": CUADRO,
+            "oeste": oeste, "sur": sur, "este": este, "norte": norte})).fetchone()
+    return [round(fila[0], 5), round(fila[1], 5)] if fila else None
+
+
 # ---------------------------------------------------------------- /perfil
 
 async def resumen(conn, zona: dict) -> dict | None:

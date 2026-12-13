@@ -94,6 +94,11 @@ defmodule MapoWeb.MapaLive.CalleTest do
       {"/fuentes/carga", _} ->
         Req.Test.json(conn, %{"cargada" => "2026-12-06"})
 
+      {"/caminabilidad/centro", _} ->
+        assert conn.params["zona"] == "mun:14039"
+        assert conn.params["oeste"] == "-103.5"
+        Req.Test.json(conn, %{"centro" => [-103.29, 20.69]})
+
       {"/perfil_zona/clima_hora", _} ->
         assert conn.params["zona"] == "mun:14039"
 
@@ -300,6 +305,25 @@ defmodule MapoWeb.MapaLive.CalleTest do
     stub_estados_y_municipio(&mapo_core/1)
     {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1")
     assert_push_event(lv, "edificios_3d", %{activa: true})
+  end
+
+  test "al acercar el 3D desde lejos, contesta dónde vive gente; con basura, nada", %{conn: conn} do
+    lv = montar_con_municipio(conn, &mapo_core/1)
+    render_click(lv, "edificios_3d", %{})
+
+    vista = %{
+      "lat" => 20.6,
+      "lon" => -103.3,
+      "oeste" => -103.5,
+      "sur" => 20.5,
+      "este" => -103.1,
+      "norte" => 20.8
+    }
+
+    render_hook(lv, "centro_3d", vista)
+    assert_reply(lv, %{centro: [-103.29, 20.69]})
+    render_hook(lv, "centro_3d", %{vista | "lat" => "x"})
+    assert_reply(lv, %{centro: nil})
   end
 
   test "la temporada y la hora del 3D salen solo con los edificios y van al enlace", %{conn: conn} do

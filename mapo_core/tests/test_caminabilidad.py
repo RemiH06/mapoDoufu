@@ -112,6 +112,34 @@ async def test_por_manzana_hay_tope(conn, pool_de_una_conexion, monkeypatch):
         await caminabilidad.capa(pool_de_una_conexion, "banqueta", zona_comun.validar("mun:14039"))
 
 
+async def test_el_3d_se_acerca_a_donde_vive_gente(conn, pool_de_una_conexion):
+    """Solo la AGEB izquierda tiene edificios medidos: desde el campo lleva ahí; con gente en el
+    centro, o sin edificios a la vista, no mueve el plano."""
+    await _manzanas(conn)
+    zona, todo = zona_comun.validar("mun:14039"), (-103.5, 20.5, -103.2, 20.7)
+
+    async def centro(lon, caja=todo, z=zona):
+        return await caminabilidad.centro_3d(pool_de_una_conexion, z, 20.605, lon, caja)
+
+    lon, lat = await centro(-103.32)
+    assert -103.40 < lon < -103.39 and 20.60 < lat < 20.61
+    assert await centro(-103.395) is None
+    assert await centro(-103.32, (-103.35, 20.5, -103.2, 20.7)) is None
+    assert await centro(-103.32, z=zona_comun.validar("col:14039_0001")) == [lon, lat]
+
+
+async def test_la_ruta_del_centro_valida_lo_que_se_ve(conn, pool_de_una_conexion):
+    await _manzanas(conn)
+    vista = {"zona": "mun:14039", "lat": 20.605, "lon": -103.32, "oeste": -103.5, "sur": 20.5, "este": -103.2, "norte": 20.7}
+    app.dependency_overrides[get_pool] = lambda: pool_de_una_conexion
+    try:
+        cliente = TestClient(app)
+        assert len(cliente.get("/caminabilidad/centro", params=vista).json()["centro"]) == 2
+        assert cliente.get("/caminabilidad/centro", params=vista | {"lat": 95}).status_code == 422
+    finally:
+        app.dependency_overrides.clear()
+
+
 async def test_red_y_mezcla_por_ageb(conn, pool_de_una_conexion):
     """La SQL de la carga: los cruces a 12 m o menos cuentan como uno, la mezcla sale de los
     sectores de los negocios y una AGEB con pocos negocios queda sin mezcla."""

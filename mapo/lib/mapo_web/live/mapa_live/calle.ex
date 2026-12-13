@@ -297,7 +297,7 @@ defmodule MapoWeb.MapaLive.Calle do
         put_flash(socket, :error, "Elige una zona primero.")
 
       zona ->
-        case MapoCore.caminabilidad(clave, zona["clave"]) do
+        case MapoCore.Calle.caminabilidad(clave, zona["clave"]) do
           {:ok, %{"features" => []}} ->
             put_flash(
               socket,

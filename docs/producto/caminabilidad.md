@@ -499,8 +499,11 @@ Wind Atlas (DTU).
 color por las clases de la validación (menos de 6 m, 6 a 12, 12 a 30 y 30 o más, en
 morados que ninguna coropleta usa, para distinguirlos del acetato de abajo), con el error
 mediano de cada clase en la leyenda, encima de los acetatos y debajo de los nombres. El botón
-inclina el plano a 55° y lo acerca al zoom 15; desde un enlace solo se prende la capa (el
-encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las 22 metrópolis. En el enlace, `edificios=1`. Cita a
+inclina el plano a 55° y lo acerca al zoom 15. Si el plano está a menos de zoom 14 y a 500 m de
+su centro no vive nadie (en los municipios grandes suele ser campo), va a donde vive más gente de
+lo que se ve: `GET /caminabilidad/centro` junta las AGEB con edificios medidos en cuadros de unos
+2 km y da la más poblada del cuadro con más gente. Con gente en el centro, no se mueve de ahí.
+Desde un enlace solo se prende la capa (el encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las 22 metrópolis. En el enlace, `edificios=1`. Cita a
 Overture (ODbL) y a Google. Desde la sesión 46 llevan la luz del sol, su sombra y el viento
 ("Sombra y viento en 3D").
 

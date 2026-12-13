@@ -160,3 +160,20 @@ async def caminabilidad_capa(
     except caminabilidad.ConsultaInvalida as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"type": "FeatureCollection", "features": features}
+
+
+@router.get("/caminabilidad/centro")
+async def caminabilidad_centro(
+    zona: str = Query(max_length=6_000),
+    lat: float = Query(ge=-90, le=90),
+    lon: float = Query(ge=-180, le=180),
+    oeste: float = Query(ge=-180, le=180),
+    sur: float = Query(ge=-90, le=90),
+    este: float = Query(ge=-180, le=180),
+    norte: float = Query(ge=-90, le=90),
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """A dónde acercar los edificios en 3D: `centro` ([lon, lat]) es donde vive más gente de lo
+    que se ve de la zona; `null` si ya hay gente en el centro del plano (`lat`, `lon`) o si no hay
+    edificios medidos a la vista."""
+    return {"centro": await caminabilidad.centro_3d(pool, zona_de(zona), lat, lon, (oeste, sur, este, norte))}
