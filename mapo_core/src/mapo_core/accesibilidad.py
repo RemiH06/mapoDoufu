@@ -146,6 +146,19 @@ def vecinos_en_linea(origenes: list[dict], dest: list[dict], k: int = VECINOS) -
     return distancias[:, 0] * 1000, indices.reshape(len(origenes), k)
 
 
+def sumar_frecuentes(origenes: list[dict], dest: list[dict], frecuentes: list[dict],
+                     vecinos: np.ndarray) -> np.ndarray:
+    """`vecinos` con, además, las paradas frecuentes más cercanas de cada lugar. Las paradas van
+    tan juntas que las más cercanas en línea recta pueden quedar todas del otro lado de una
+    barranca o una autopista, y la frecuente salía a menos minutos que "cualquier parada"."""
+    posicion = {d["id"]: i for i, d in enumerate(dest)}
+    frecuentes = [f for f in frecuentes if f["id"] in posicion]
+    if not frecuentes:
+        return vecinos
+    _, v = vecinos_en_linea(origenes, frecuentes)
+    return np.hstack([vecinos, np.array([posicion[f["id"]] for f in frecuentes])[v]])
+
+
 async def cargar_estado(
     pool: AsyncConnectionPool,
     cve_ent: str,
@@ -178,6 +191,9 @@ async def cargar_estado(
             avisar(f"{clave}: sin destinos ({'; '.join(avisos) or 'ninguno en el estado'}), no se calcula")
             continue
         linea_m, vecinos = vecinos_en_linea(origenes, dest)
+        if clave == "parada_transporte":
+            frecuentes, *_ = await con_vecinos(pool, cve_ent, SERVICIOS["parada_frecuente"], estaciones)
+            vecinos = sumar_frecuentes(origenes, dest, frecuentes, vecinos)
         dest_latlon = np.array([(d["lat"], d["lon"]) for d in dest], dtype=float)
         async with pool.connection() as conn:
             async with conn.transaction():
@@ -263,7 +279,8 @@ def metodo(s: Servicio, modo: str) -> str:
         extra = (" Las paradas del GTFS en el mismo punto (a unos 10 m) cuentan como una."
                  + (f" Frecuente: alguna ruta pasa {transporte.pasadas_frecuente()} veces o más de 7 a 9 de la mañana"
                     f" de un miércoles (cada {transporte.FRECUENTE_MIN} minutos o menos); los feeds con frecuencia de"
-                    " relleno no cuentan." if s.filtro.get("frecuente") else "")
+                    " relleno no cuentan." if s.filtro.get("frecuente") else
+                    f" También se mide a las {VECINOS} paradas frecuentes más cercanas.")
                  + " Solo en los municipios con paradas en algún GTFS.")
     origen = ("Toda la gente de un AGEB urbano cuenta en un punto dentro de él (censo 2020); las localidades sin"
               " AGEB no se calculan, porque DENUE casi no registra sus escuelas." if s.solo_agebs else

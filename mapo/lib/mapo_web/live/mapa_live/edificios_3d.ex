@@ -77,7 +77,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       </li>
     </ul>
     <p :if={@edificios} class="cinta-texto">
-      Desde el zoom 14, en las trece metrópolis. Huellas de Overture con la altura de Google
+      Desde el zoom 14, en las 22 metrópolis. Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
     <.hora_3d

@@ -49,11 +49,13 @@ VENTANA = 2048  # píxeles de 4 m: 8.2 km
 MARGEN = 100  # 400 m
 FRANJA = 1.0  # píxeles: la banqueta es el anillo de 4 m alrededor de la manzana
 HORAS = [(mes, h) for mes in ("06", "12") for h in (9, 12, 15)]
-# Por clave de metrópoli o, si no está, por estado. Tijuana y Juárez cambian de horario en
-# verano: el 21 de junio va con el de verano.
+# Por clave de metrópoli o, si no está, por estado. Tijuana, Mexicali y Juárez cambian de
+# horario en verano: el 21 de junio va con el de verano. Al agregar una, también en `sol.js`.
 ZONA_HORARIA = {"26": "America/Hermosillo", "31": "America/Merida", "02": "America/Tijuana",
+                "25": "America/Mazatlan", "23": "America/Cancun",
                 "08.2.03": "America/Ciudad_Juarez"}
-CIUDADES = ["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags"]
+CIUDADES = ["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags",
+            "lag", "mxl", "sal", "chi", "cul", "cue", "mor", "vil", "can"]
 
 
 def _ciudad(ciudades: Path, nombre: str) -> dict:

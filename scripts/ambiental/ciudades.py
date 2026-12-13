@@ -53,6 +53,16 @@ CIUDADES = {
     "slp": ("24.1.01", "San Luis Potosí", 32614, "ampliacion"),
     "tol": ("15.1.01", "Toluca", 32614, "ampliacion"),
     "ags": ("01.1.01", "Aguascalientes", 32613, "ampliacion"),
+    # Sesión 57: nueve más.
+    "lag": ("05.1.01", "La Laguna", 32613, "ampliacion"),
+    "mxl": ("02.2.03", "Mexicali", 32611, "ampliacion"),
+    "sal": ("05.1.04", "Saltillo", 32614, "ampliacion"),
+    "chi": ("08.1.01", "Chihuahua", 32613, "ampliacion"),
+    "cul": ("25.2.01", "Culiacán", 32613, "ampliacion"),
+    "cue": ("17.1.02", "Cuernavaca", 32614, "ampliacion"),
+    "mor": ("16.1.02", "Morelia", 32614, "ampliacion"),
+    "vil": ("27.1.01", "Villahermosa", 32615, "ampliacion"),
+    "can": ("23.1.01", "Cancún", 32616, "ampliacion"),
 }
 
 # Variables del censo 2020 por AGEB (nombres de INEGI) que viajan a la tabla.
@@ -263,8 +273,11 @@ def unidades_reales(base: Path, ciudad: str, anio: int, meses: list[str]) -> Non
                     capas.append(np.where(d == src.nodata, np.nan, d / 10000))
                     perfil = src.profile
         if capas:
+            # Por franjas: nanmedian sobre la caja completa pasaba de 3 GB en Mexicali.
+            med = np.empty_like(capas[0])
             with np.errstate(all="ignore"):
-                med = np.nanmedian(np.stack(capas), axis=0)
+                for r in range(0, med.shape[0], 512):
+                    med[r:r + 512] = np.nanmedian(np.stack([d[r:r + 512] for d in capas]), axis=0)
             perfil = perfil | {"count": 1, "dtype": "float32", "nodata": -9999, "compress": "deflate", "predictor": 3}
             with rasterio.open(ndvi, "w", **perfil) as dst:
                 dst.write(np.where(np.isnan(med), -9999, med).astype(np.float32), 1)

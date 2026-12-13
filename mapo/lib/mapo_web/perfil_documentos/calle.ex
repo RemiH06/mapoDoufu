@@ -22,7 +22,8 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
   ]
 
   @metropolis "Guadalajara, Monterrey, Valle de México, Puebla, León, Mérida, Hermosillo, Querétaro,
-               Tijuana, Juárez, San Luis Potosí, Toluca y Aguascalientes"
+               Tijuana, Juárez, San Luis Potosí, Toluca, Aguascalientes, La Laguna, Mexicali, Saltillo,
+               Chihuahua, Culiacán, Cuernavaca, Morelia, Villahermosa y Cancún"
 
   @refs %{
     "entorno" => %{

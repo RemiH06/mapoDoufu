@@ -1,19 +1,22 @@
 // La posición del sol de los edificios en 3D y las huellas que tapan su luz
 // (docs/producto/caminabilidad.md, "Sombra y viento en 3D"). El día 21 de cada mes de 2025 a
 // cualquier hora local, como la sombra por manzana (scripts/caminabilidad/edificios.py), que
-// solo existe en junio y diciembre a las 9, 12 y 15 h; Tijuana y Juárez, con su horario de
-// verano. El sol, con las fórmulas de la NOAA y su refracción (difiere de pvlib en centésimas
+// solo existe en junio y diciembre a las 9, 12 y 15 h; Tijuana, Mexicali y Juárez, con su
+// horario de verano. El sol, con las fórmulas de la NOAA y su refracción (difiere de pvlib en centésimas
 // de grado).
 
 const rad = g => g * Math.PI / 180
 const grados = r => r * 180 / Math.PI
 
 // Las zonas de ZONA_HORARIA de edificios.py, por dónde cae el punto: Baja California, Juárez,
-// Sonora y, lo demás, la del centro (Mérida tiene el mismo desfase todo el año).
+// Sonora, Culiacán, Cancún y, lo demás, la del centro (Mérida tiene el mismo desfase todo el
+// año). Cortes a ojo: bastan para las metrópolis con 3D, no para todo el país.
 export function zonaHoraria(lng, lat) {
   if (lng < -114.7 && lat > 28) return "America/Tijuana"
   if (lat > 30.5 && lng > -107.5 && lng < -105.5) return "America/Ciudad_Juarez"
   if (lng < -108.4 && lat > 26.2) return "America/Hermosillo"
+  if (lng < -106.8 && lat < 26.2) return "America/Mazatlan"
+  if (lng > -87.5) return "America/Cancun"
   return "America/Mexico_City"
 }
 

@@ -284,7 +284,7 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_m
   ventanas para que el Valle de México quepa en memoria; en la ZMG da lo mismo que el estudio
   (diferencia máxima 0.005). 429,739 manzanas en unos 40 minutos; la carga, tres segundos.
   Fuera de esas metrópolis no hay renglón y la pantalla dice dónde sí hay. La sesión 38 sumó
-  seis más (sección "Seis metrópolis más"): 567,775 manzanas en trece.
+  seis más (sección "Seis metrópolis más") y la 57 nueve: 749,493 manzanas en 22.
 
 | Metrópoli | Manzanas | Sin píxel de temperatura | Temperatura mediana | Dosel de franja mediano |
 |---|---|---|---|---|
@@ -301,6 +301,19 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_m
 | San Luis Potosí | 16,874 | 2,093 | 39.0 °C | 0.0 % |
 | Toluca | 22,102 | 990 | 39.4 °C | 0.2 % |
 | Aguascalientes | 16,935 | 1,654 | 41.5 °C | 0.2 % |
+| La Laguna | 29,347 | 3,020 | 39.1 °C | 0.8 % |
+| Mexicali | 19,207 | 332 | 46.3 °C | 2.5 % |
+| Saltillo | 20,674 | 3,541 | 38.3 °C | 0.0 % |
+| Chihuahua | 25,836 | 1,873 | 40.2 °C | 0.0 % |
+| Culiacán | 20,974 | 2,469 | 41.4 °C | 6.0 % |
+| Cuernavaca | 22,586 | 3,240 | 40.9 °C | 2.0 % |
+| Morelia | 20,050 | 1,675 | 42.3 °C | 0.0 % |
+| Villahermosa | 8,183 | 843 | 40.3 °C | 3.3 % |
+| Cancún | 14,861 | 3,909 | 38.8 °C | 6.6 % |
+
+Casi siempre, la manzana sin píxel es más chica que uno de Landsat (30 m). En Cancún (2,524) y
+Culiacán (1,896) además caen en huecos del compuesto: ahí no hubo lectura útil de marzo a mayo
+de 2025, y se quedan sin dato.
 
 ### API
 
@@ -444,6 +457,31 @@ trece, `edificios.pmtiles` pesa 763 MB.
 norte, pero su sol de las 9 de invierno ya va más alto que en el centro, por el huso
 horario, y sus casas son bajas.
 
+### Nueve metrópolis más (sesión 57)
+
+El 2026-12-12 se sumaron La Laguna, Mexicali, Saltillo, Chihuahua, Culiacán, Cuernavaca,
+Morelia, Villahermosa y Cancún con `metropolis.sh` ("Agregar una metrópoli"), en Pixilate y con
+tope de 3 GB: de 20 a 50 minutos por ciudad y otros 20 de teselas. Las claves de las 181,718
+manzanas son las mismas en calor, sombra y copa. Mexicali va con el horario de verano de
+Tijuana, Culiacán con la hora del Pacífico (`America/Mazatlan`) y Cancún con la suya. Con las
+22, `edificios.pmtiles` pesa 967 MB (eran 763), `arboles.pmtiles` 436 (331) y
+`alumbrado.pmtiles` 118 (93).
+
+| Metrópoli | Edificios | Con altura | Sin franja | Área con edificio | Altura media | Sombra dic 9 h |
+|---|---|---|---|---|---|---|
+| La Laguna | 755,332 | 65.7 % | 45 | 35.9 % | 3.7 m | 20.0 % |
+| Mexicali | 590,939 | 57.0 % | 31 | 29.2 % | 3.3 m | 5.3 % |
+| Saltillo | 368,045 | 67.2 % | 26 | 34.2 % | 4.2 m | 16.7 % |
+| Chihuahua | 455,484 | 64.0 % | 0 | 34.1 % | 4.0 m | 25.3 % |
+| Culiacán | 462,977 | 60.3 % | 8 | 34.4 % | 4.0 m | 5.5 % |
+| Cuernavaca | 820,162 | 58.5 % | 775 | 31.6 % | 4.2 m | 16.7 % |
+| Morelia | 296,552 | 64.6 % | 17 | 34.2 % | 4.5 m | 16.7 % |
+| Villahermosa | 393,230 | 63.8 % | 386 | 44.3 % | 4.5 m | 7.6 % |
+| Cancún | 192,388 | 60.9 % | 1,356 | 35.9 % | 3.9 m | 6.8 % |
+
+(medianas por manzana). El viento del Global Wind Atlas tiene un hueco sobre Torreón: 218 AGEB
+de La Laguna no traen dato.
+
 ### API, acetato y documento
 
 `GET /caminabilidad` acepta además `altura` (m), `sombra_jun_09` a `sombra_dic_15` (% de la
@@ -462,7 +500,7 @@ color por las clases de la validación (menos de 6 m, 6 a 12, 12 a 30 y 30 o má
 morados que ninguna coropleta usa, para distinguirlos del acetato de abajo), con el error
 mediano de cada clase en la leyenda, encima de los acetatos y debajo de los nombres. El botón
 inclina el plano a 55° y lo acerca al zoom 15; desde un enlace solo se prende la capa (el
-encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las trece metrópolis. En el enlace, `edificios=1`. Cita a
+encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las 22 metrópolis. En el enlace, `edificios=1`. Cita a
 Overture (ODbL) y a Google. Desde la sesión 46 llevan la luz del sol, su sombra y el viento
 ("Sombra y viento en 3D").
 
@@ -527,29 +565,38 @@ Los enlaces viejos con `calle=sombra_dic_09` siguen siendo de edificios solos; l
 llevan `calle=sombra_total_dic_09`. Tabla `fuente_sombra_total_manzana`
 (`esquema/13_sombra_total.sql`), fuente `sombra_total` en `/datos`.
 
-Las trece, con la versión 2 de la copa (567,775 manzanas). Banqueta bajo copa en
+Las 22, con la versión 2 de la copa (749,493 manzanas). Banqueta bajo copa en
 promedio y con alguna copa; sombra a las 9 h de diciembre, mediana de las manzanas; relieve,
 % de las manzanas con algo de banqueta a la sombra de un cerro a esa hora:
 
 | Metrópoli | Manzanas | Bajo copa (media) | Con copa | Edificios | Árboles | Todo junto | Relieve |
 |---|---|---|---|---|---|---|---|
+| Cancún | 14,861 | 21.6 % | 77.0 % | 6.8 | 36.4 | 47.5 | 0.0 % |
+| Culiacán | 20,974 | 15.8 % | 80.5 % | 5.5 | 24.4 | 33.3 | 0.0 % |
 | Mérida | 24,527 | 14.2 % | 84.3 % | 4.9 | 19.7 | 28.4 | 0.0 % |
+| Cuernavaca | 22,586 | 12.3 % | 70.4 % | 16.7 | 17.9 | 39.0 | 1.1 % |
 | Monterrey | 74,839 | 12.2 % | 79.8 % | 27.1 | 21.2 | 48.7 | 1.1 % |
+| Villahermosa | 8,183 | 10.8 % | 69.9 % | 7.6 | 14.3 | 26.9 | 0.0 % |
 | Valle de México | 188,572 | 10.1 % | 62.9 % | 23.2 | 9.9 | 37.9 | 1.2 % |
 | Guadalajara | 61,499 | 9.1 % | 71.6 % | 24.7 | 14.6 | 40.5 | 0.3 % |
+| La Laguna | 29,347 | 8.0 % | 72.8 % | 20.0 | 15.4 | 37.8 | 1.2 % |
 | León | 25,515 | 6.9 % | 63.7 % | 18.8 | 8.8 | 33.3 | 0.2 % |
 | Hermosillo | 20,445 | 6.7 % | 72.9 % | 14.5 | 14.1 | 32.1 | 0.5 % |
+| Mexicali | 19,207 | 6.1 % | 77.5 % | 5.3 | 12.2 | 20.5 | 0.0 % |
 | Puebla | 34,342 | 5.2 % | 56.3 % | 15.0 | 4.2 | 24.2 | 0.0 % |
 | Juárez | 24,860 | 5.0 % | 68.2 % | 9.1 | 6.6 | 18.6 | 0.1 % |
 | Aguascalientes | 16,935 | 4.9 % | 53.0 % | 21.9 | 5.2 | 34.0 | 0.2 % |
+| Morelia | 20,050 | 4.9 % | 52.7 % | 16.7 | 4.5 | 26.9 | 1.0 % |
 | Toluca | 22,102 | 4.8 % | 57.6 % | 14.7 | 4.1 | 23.5 | 1.1 % |
 | San Luis Potosí | 16,874 | 4.5 % | 49.3 % | 25.0 | 4.3 | 35.0 | 0.5 % |
 | Querétaro | 25,965 | 4.2 % | 50.7 % | 20.4 | 3.8 | 29.7 | 0.4 % |
 | Tijuana | 31,300 | 3.7 % | 51.9 % | 9.2 | 4.7 | 18.2 | 1.1 % |
+| Saltillo | 20,674 | 2.8 % | 39.7 % | 16.7 | 1.2 | 25.0 | 0.8 % |
+| Chihuahua | 25,836 | 2.6 % | 48.3 % | 25.3 | 4.9 | 33.7 | 1.9 % |
 
 Con la versión 2 de la copa (sesión 44) ya no hay medianas de 0 en árboles: en todas, la mitad
-o más de las manzanas tiene alguna copa sobre su banqueta, salvo San Luis Potosí (49 %). Con la
-versión 1, siete de las trece daban 0 y Tijuana tenía 1.7 % de banqueta bajo copa contra 3.7 %
+o más de las manzanas tiene alguna copa sobre su banqueta, salvo San Luis Potosí (49 %), Chihuahua
+(48 %) y Saltillo (40 %). Con la versión 1, siete de las trece de entonces daban 0 y Tijuana tenía 1.7 % de banqueta bajo copa contra 3.7 %
 de ahora. El relieve pesa en pocas manzanas (las de
 ladera de Monterrey, Tijuana, Toluca y el Valle de México), pero ahí puede tapar la banqueta
 entera a primera hora. Todo junto en la ZMG tardó 15 minutos; el Valle de México, 31.
@@ -653,9 +700,10 @@ al prender el 3D):
   del 3D). Entre marcas, el acetato se queda en su hora y la leyenda dice en cuál; cambiar de
   temporada sí le cambia el mes (de junio a las 12 h a diciembre a las 12 h).
 - **El sol**, con las fórmulas de la NOAA y su refracción, en el centro del plano. La zona
-  horaria es la de `edificios.py` (Tijuana y Juárez con horario de verano de marzo a
-  noviembre, Sonora sin él, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de
-  zonas del navegador (`Intl`). Contra pvlib, en las trece metrópolis y las seis horas: la
+  horaria es la de `edificios.py` (Tijuana, Mexicali y Juárez con horario de verano de marzo a
+  noviembre, Sonora sin él, Sinaloa con la del Pacífico, Quintana Roo con la suya, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de
+  zonas del navegador (`Intl`). Contra pvlib, en las trece metrópolis de la sesión 46 y las seis horas (en la 57, Cancún,
+  Culiacán y Mexicali a cuatro horas, también en centésimas de grado): la
   elevación difiere menos de 0.01° y el azimut menos de 0.02°, salvo Mérida a mediodía de
   junio (0.09°, con el sol a 87.5°, donde el azimut casi no mueve la sombra). MapLibre ilumina
   las extrusiones con ese sol.
@@ -742,7 +790,7 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
   de cada metrópoli (los de su `ciudad.json`; la de CDMX cruza tres estados), con `l` = 1 si su
   calle tiene alumbrado de cualquier lado, 0 si no y sin `l` si el censo no lo especificó.
   Cada estado tarda segundos.
-- **Mosaicos:** `alumbrado.pmtiles` (capa `alumbrado`, zoom 14 a 16), 93 MB de las trece, con
+- **Mosaicos:** `alumbrado.pmtiles` (capa `alumbrado`, zoom 14 a 16), 118 MB de las 22, con
   el mismo tippecanoe de los edificios.
 - **En el navegador:** un velo de `#05070f` al 80 % sobre el plano y los acetatos, las calles
   alumbradas en ámbar (`#ffd27a`) con un halo, las que no en gris azulado y las sin dato
@@ -761,22 +809,49 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
 | Toluca | 129,994 | 50.5 % |
 | Tijuana | 110,851 | 66.3 % |
 | Juárez | 104,677 | 69.3 % |
+| La Laguna | 98,640 | 74.1 % |
 | Mérida | 94,613 | 77.7 % |
+| Chihuahua | 93,326 | 65.3 % |
+| Cuernavaca | 90,922 | 59.4 % |
 | León | 86,156 | 76.5 % |
 | Querétaro | 76,725 | 66.2 % |
 | San Luis Potosí | 71,406 | 74.7 % |
+| Mexicali | 70,687 | 67.9 % |
 | Hermosillo | 68,115 | 70.4 % |
+| Saltillo | 67,366 | 72.1 % |
+| Morelia | 66,818 | 66.6 % |
+| Culiacán | 61,690 | 71.5 % |
 | Aguascalientes | 51,987 | 80.8 % |
+| Cancún | 49,411 | 63.5 % |
+| Villahermosa | 33,373 | 62.1 % |
 
 (Por número de líneas, no por metros: en metros, la ZMG da 78.7 %.)
 
+## Agregar una metrópoli
+
+1. Su renglón en `CIUDADES` de `scripts/ambiental/ciudades.py` (clave de Metrópolis de México
+   2020 y zona UTM) y su clave corta en `CIUDADES` de `scripts/caminabilidad/edificios.py` y
+   `ambiente_manzanas.py`. Los AGEB y las manzanas de sus estados ya deben estar en la base.
+2. Si no va con la hora del centro, su zona en `ZONA_HORARIA` de `edificios.py` y en
+   `zonaHoraria` de `mapo/assets/js/sol.js`; sin eso la sombra sale corrida una hora. La del
+   clima (`_ZONAS` de `ambiente_era5.py`) ya cubre los estados.
+3. En Pixilate, todo en orden y con tope de memoria:
+
+   ```bash
+   systemd-run --user --unit=metropolis -p MemoryMax=3G \
+     bash scripts/caminabilidad/metropolis.sh ciudad ...
+   ```
+
+   Corre de los rásteres a las manchas de copa, junta los CSV de todas en `juntos/` y rehace
+   `edificios.pmtiles`, `arboles.pmtiles` y `alumbrado.pmtiles`. Se puede relanzar.
+4. A mano: los CSV a `caminabilidad/` de los crudos y
+   `cli ambiental --fuente ambiente_manzana,sombra,sombra_total`; los `.pmtiles`, a la carpeta
+   del plano. Al final, los textos que dicen cuántas metrópolis hay.
+
 ## Lo que falta
 
-1. Calor, dosel, altura y sombra en más metrópolis (hay trece): agregarla en `CIUDADES` de
-   `scripts/ambiental/ciudades.py` y `edificios.py`, correr `ciudades.sh`,
-   `ambiente_manzanas.py` y `edificios.py` (solo y con tope de memoria), juntar los CSV y
-   rehacer las teselas. Unos 25 minutos por ciudad mediana.
+1. Calor, dosel, altura y sombra en más metrópolis (hay 22): cómo, en "Agregar una metrópoli".
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
-3. Edificios en 3D fuera de las trece metrópolis: los mosaicos y las teselas son por ciudad;
+3. Edificios en 3D fuera de las 22 metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.

@@ -21,7 +21,7 @@ from mapo_core import crudos as c
 ARCHIVO = "caminabilidad/sombra_manzanas.csv"
 HORAS = ["sombra_jun_09", "sombra_jun_12", "sombra_jun_15", "sombra_dic_09", "sombra_dic_12", "sombra_dic_15"]
 COLUMNAS = ["cvegeo", "metropoli", "px_banqueta", "edificio_pct", "altura_media_m", "altura_max_m", *HORAS]
-MINIMO = 300_000  # trece metrópolis desde la sesión 38
+MINIMO = 600_000  # 22 metrópolis desde la sesión 57, unas 749 mil
 ARCHIVO_TOTAL = "caminabilidad/sombra_total_manzanas.csv"
 DE_QUE = ("arboles", "relieve", "total")
 HORAS_TOTAL = [h.replace("sombra_", f"sombra_{de}_") for de in DE_QUE for h in HORAS]

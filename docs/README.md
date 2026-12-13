@@ -54,7 +54,7 @@ Una por fuente: de dónde sale, cómo se carga, sus problemas conocidos y las ci
 - [osrm.md](fuentes/osrm.md): ruteo por carretera, demo público contra servidor propio, y el perfil a pie por estado.
 - [ambientales.md](fuentes/ambientales.md): agua, acuíferos, descargas, emisiones, uso de suelo, incendios y más, en crudo, y cómo recortarlas a una zona como paquete para SIG.
 - [localidades.md](fuentes/localidades.md): las 189,432 localidades del Censo 2020 (ITER) de todo el país, con su punto, validadas contra los totales; destino de la distancia en Mapo.
-- [entorno-urbano.md](fuentes/entorno-urbano.md): lo que vio el Censo 2020 en cada frente de manzana (banqueta, rampa, árboles...), los cruces de calles de OSM y la mezcla de DENUE por AGEB, el calor, el dosel, la altura y la sombra de edificios por manzana de trece metrópolis, y el viento por AGEB: de dónde salen y cómo se cargan.
+- [entorno-urbano.md](fuentes/entorno-urbano.md): lo que vio el Censo 2020 en cada frente de manzana (banqueta, rampa, árboles...), los cruces de calles de OSM y la mezcla de DENUE por AGEB, el calor, el dosel, la altura y la sombra de edificios por manzana de 22 metrópolis, y el viento por AGEB: de dónde salen y cómo se cargan.
 - [edificios.md](fuentes/edificios.md): huellas de edificios de Overture Maps (OSM, Microsoft y Google) recortadas a una caja, con su validación contra el censo por manzana y cuántos traen altura en México (1.7 %, casi todos en Tijuana).
 - [iieg-oferta.md](fuentes/iieg-oferta.md): precios de oferta de vivienda del IIEG por anuncio y colonia, seis municipios de la ZMG; el MEDV del dataset de vivienda desde la v8.
 - [shf.md](fuentes/shf.md): índice SHF de precios de la vivienda, trimestral desde 2005, por estado, 8 zonas metropolitanas y 74 municipios; qué municipios forman cada zona y con cuántos avalúos.
@@ -179,6 +179,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 54: nubes de ERA5 en la sombra del 3D, diciembre 2026](historial/2026-12-nubes-3d.md)
 - [Sesión 55: destinos del estado vecino en la accesibilidad, diciembre 2026](historial/2026-12-accesibilidad-vecinos.md)
 - [Sesión 56: viajes en transporte público con r5, y lo revisado de silla de ruedas, piso táctil y ciclovías, diciembre 2026](historial/2026-12-transporte-publico.md)
+- [Sesión 57: calor, dosel, sombra y 3D en nueve metrópolis más, y paradas que salían lejos, diciembre 2026](historial/2026-12-nueve-metropolis.md)
 
 ## Gaiarda
 

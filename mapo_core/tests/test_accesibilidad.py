@@ -50,6 +50,20 @@ def test_servicios_de_denue_existen_en_el_catalogo():
     assert "Escuelas de educación primaria del sector privado" not in ad._clases(("primaria",))
 
 
+def test_cualquier_parada_se_mide_tambien_a_las_frecuentes():
+    # Doce paradas junto al lugar (todas del otro lado de una barranca) y la frecuente, más lejos.
+    juntas = [{"id": f"p{i}", "lat": 20.0, "lon": -103.0 + i * 1e-4} for i in range(12)]
+    frecuente = {"id": "f", "lat": 20.05, "lon": -103.0}
+    dest = [*juntas, frecuente]
+    lugar = [{"lat": 20.0, "lon": -103.0}]
+    _, vecinos = acc.vecinos_en_linea(lugar, dest)
+    assert 12 not in vecinos[0]
+    # Una frecuente que no está entre las paradas no estorba.
+    con = acc.sumar_frecuentes(lugar, dest, [frecuente, {"id": "otra", "lat": 20.0, "lon": -103.0}], vecinos)
+    assert con.shape == (1, acc.VECINOS + 1) and 12 in con[0]
+    assert acc.sumar_frecuentes(lugar, dest, [], vecinos) is vecinos
+
+
 @pytest.mark.asyncio
 async def test_acercamiento_suma_el_tramo_al_camino_a_paso_de_peaton():
     def handler(request):
