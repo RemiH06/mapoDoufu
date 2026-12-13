@@ -180,7 +180,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 55: destinos del estado vecino en la accesibilidad, diciembre 2026](historial/2026-12-accesibilidad-vecinos.md)
 - [Sesión 56: viajes en transporte público con r5, y lo revisado de silla de ruedas, piso táctil y ciclovías, diciembre 2026](historial/2026-12-transporte-publico.md)
 - [Sesión 57: calor, dosel, sombra y 3D en nueve metrópolis más, y paradas que salían lejos, diciembre 2026](historial/2026-12-nueve-metropolis.md)
-- [Sesión 58: el botón de 3D acerca a donde vive gente, diciembre 2026](historial/2026-12-centro-3d.md)
+- [Sesión 57, después: el botón de 3D acerca a donde vive gente, diciembre 2026](historial/2026-12-centro-3d.md)
 
 ## Gaiarda
 

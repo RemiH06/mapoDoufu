@@ -1,7 +1,7 @@
-// Sesión 58: "Edificios en 3D" desde el municipio entero, en los que tienen campo en el centro.
+// Sesión 57, después: "Edificios en 3D" desde el municipio entero, en los que tienen campo en el centro.
 // Anota a dónde mandó el servidor el plano (null: ya había gente en el centro) y toma la captura.
 //
-//   node centro58.js <corrida>      # ZONAS=25006,02002 para elegir municipios
+//   node centro57.js <corrida>      # ZONAS=25006,02002 para elegir municipios
 const path = require("path");
 const { chromium } = require("playwright");
 const { BASE, conectado, quieto, porCadaVista, carpeta } = require("./comun");
@@ -9,7 +9,7 @@ const { BASE, conectado, quieto, porCadaVista, carpeta } = require("./comun");
 const ZONAS = (process.env.ZONAS || "25006,02002,08019,05035,16053,14039").split(",");
 
 (async () => {
-  const dir = carpeta(process.argv[2] || "centro58");
+  const dir = carpeta(process.argv[2] || "centro57");
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   await porCadaVista(browser, undefined, async (ctx, tn, modo) => {
     for (const z of ZONAS) {
