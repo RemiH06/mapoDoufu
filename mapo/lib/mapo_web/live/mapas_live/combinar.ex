@@ -6,6 +6,8 @@ defmodule MapoWeb.MapasLive.Combinar do
   - **Agregar:** los acetatos de los dos. Donde chocan, se pregunta.
   - **Cruzar:** los lugares que cumplen los criterios de los dos, cada uno por
     separado (`MapoWeb.Mapas.Cruce`).
+
+  Los planes de /logistica se combinan entre ellos (`MapasLive.Planes`).
   """
 
   use MapoWeb, :live_view
@@ -16,7 +18,10 @@ defmodule MapoWeb.MapasLive.Combinar do
   alias MapoWeb.GuardarMapa
   alias MapoWeb.Mapas.Combinar
   alias MapoWeb.Mapas.Cruce
+  alias MapoWeb.MapasLive.Planes
   alias MapoWeb.ZonaSelector
+
+  @modos ~w(agregar cruzar juntos recalcular)
 
   @impl true
   def render(assigns) do
@@ -47,11 +52,13 @@ defmodule MapoWeb.MapasLive.Combinar do
           <div class="doc-seccion">
             <fieldset>
               <legend class="etiqueta">Cómo</legend>
-              <.opcion name="modo" value="agregar" puesto={@modo}>
-                <b>Agregar:</b> un mapa con los acetatos de los dos.
-              </.opcion>
-              <.opcion name="modo" value="cruzar" puesto={@modo}>
-                <b>Cruzar:</b> los lugares que cumplen los criterios de los dos, por AGEB.
+              <.opcion
+                :for={{valor, titulo, que} <- modos(@planes?)}
+                name="modo"
+                value={valor}
+                puesto={@modo}
+              >
+                <b>{titulo}:</b> {que}
               </.opcion>
             </fieldset>
           </div>
@@ -59,7 +66,7 @@ defmodule MapoWeb.MapasLive.Combinar do
           <p :if={@error} class="doc-seccion aviso" role="alert">{@error}</p>
 
           <div :if={@listo?} class="doc-seccion" id="combinar-detalle">
-            <fieldset :if={length(@zonas) > 1}>
+            <fieldset :if={not @planes? and length(@zonas) > 1}>
               <legend class="etiqueta">La zona no es la misma. ¿Cuál queda?</legend>
               <.opcion
                 :for={{valor, texto, _clave} <- @zonas}
@@ -74,6 +81,18 @@ defmodule MapoWeb.MapasLive.Combinar do
               </p>
             </fieldset>
 
+            <Planes.detalle :if={@planes?} planes={@planes} modo={@modo} />
+            <fieldset :if={@modo == "recalcular" and @planes.opciones != []}>
+              <legend class="etiqueta">No calculan igual. ¿Con qué opciones?</legend>
+              <.opcion
+                :for={{valor, texto} <- @planes.opciones}
+                name="elegido[opciones]"
+                value={valor}
+                puesto={@elegido["opciones"]}
+              >
+                {texto}
+              </.opcion>
+            </fieldset>
             <.agregar
               :if={@modo == "agregar"}
               choques={@choques}
@@ -90,7 +109,7 @@ defmodule MapoWeb.MapasLive.Combinar do
               ocultas?={@ocultas?}
             />
 
-            <label :if={@modo == "agregar" or @criterios != []} class="combinar-nombre">
+            <label :if={@crea?} class="combinar-nombre">
               <span class="etiqueta">Nombre del mapa nuevo</span>
               <input
                 type="text"
@@ -102,7 +121,7 @@ defmodule MapoWeb.MapasLive.Combinar do
                 class="campo"
               />
             </label>
-            <div :if={@modo == "agregar" or @criterios != []} class="doc-botones">
+            <div :if={@crea?} class="doc-botones">
               <button class="boton primario" phx-disable-with="Guardando...">
                 Crear y abrir el mapa
               </button>
@@ -212,6 +231,20 @@ defmodule MapoWeb.MapasLive.Combinar do
     """
   end
 
+  defp modos(false) do
+    [
+      {"agregar", "Agregar", "un mapa con los acetatos de los dos."},
+      {"cruzar", "Cruzar", "los lugares que cumplen los criterios de los dos, por AGEB."}
+    ]
+  end
+
+  defp modos(true) do
+    [
+      {"juntos", "Ver juntos", "los dos planes en el mismo plano, cada uno con su flota."},
+      {"recalcular", "Recalcular juntos", "un solo plan con las paradas y las flotas de los dos."}
+    ]
+  end
+
   defp sugerido("cruzar", a, b), do: recortar("#{a.nombre} × #{b.nombre}")
   defp sugerido(_modo, a, b), do: recortar("#{a.nombre} + #{b.nombre}")
   defp recortar(texto), do: String.slice(texto, 0, 120)
@@ -237,7 +270,7 @@ defmodule MapoWeb.MapasLive.Combinar do
   def handle_event("cambiar", params, socket) do
     a = socket.assigns
     mismo? = params["a"] == id(a.a) and params["b"] == id(a.b)
-    modo = if params["modo"] in ~w(agregar cruzar), do: params["modo"], else: a.modo
+    modo = if params["modo"] in @modos, do: params["modo"], else: a.modo
     igual? = mismo? and modo == a.modo
 
     # Con otros mapas, lo que se había decidido era de otro choque.
@@ -265,14 +298,13 @@ defmodule MapoWeb.MapasLive.Combinar do
     a = socket.assigns
 
     with true <- a.listo?,
-         {:ok, zona} <- zona_final(a),
-         {:ok, nuevos} <- combinado(a, zona),
+         {:ok, vista, nuevos} <- combinado(a),
          {:ok, mapa} <-
            Mapas.crear(a.current_scope, %{
              "nombre" => params["nombre"],
-             "vista" => "mapa",
+             "vista" => vista,
              "params" => nuevos,
-             "versiones" => Versiones.de("mapa", nuevos),
+             "versiones" => Versiones.de(vista, nuevos),
              "origenes" => [Mapas.origen(a.a), Mapas.origen(a.b)]
            }) do
       {:noreply, push_navigate(socket, to: GuardarMapa.ruta(mapa))}
@@ -301,6 +333,15 @@ defmodule MapoWeb.MapasLive.Combinar do
     end
   end
 
+  defp combinado(%{planes?: true} = a),
+    do: Planes.combinado(a.planes, a.modo, a.elegido["opciones"])
+
+  defp combinado(a) do
+    with {:ok, zona} <- zona_final(a),
+         {:ok, params} <- combinado(a, zona),
+         do: {:ok, "mapa", params}
+  end
+
   defp combinado(%{modo: "cruzar", criterios: []}, _zona), do: {:error, "No hay nada que cruzar."}
   defp combinado(%{modo: "cruzar"} = a, zona), do: {:ok, Combinar.cruzar(a.criterios, zona)}
 
@@ -317,17 +358,45 @@ defmodule MapoWeb.MapasLive.Combinar do
     buscar = fn id -> Enum.find(socket.assigns.mapas, &(to_string(&1.id) == id)) end
     a = buscar.(id_a)
     b = if id_b != id_a, do: buscar.(id_b)
-    socket = assign(socket, a: a, b: b, error: nil, listo?: false)
+    planes? = Enum.any?([a, b], &(&1 != nil and Planes.de_logistica?(&1)))
+    modos = planes? |> modos() |> Enum.map(&elem(&1, 0))
+    modo = if socket.assigns.modo in modos, do: socket.assigns.modo, else: hd(modos)
+
+    socket =
+      assign(socket,
+        a: a,
+        b: b,
+        error: nil,
+        listo?: false,
+        crea?: false,
+        planes?: planes?,
+        planes: nil,
+        modo: modo
+      )
 
     cond do
       is_nil(a) or is_nil(b) or not connected?(socket) ->
         socket
+
+      planes? ->
+        preparar_planes(socket, a, b)
 
       is_nil(socket.assigns.catalogo) ->
         assign(socket, error: "mapo_core no responde ahorita. Inténtalo en un momento.")
 
       true ->
         preparar(socket, a, b)
+    end
+  end
+
+  defp preparar_planes(socket, a, b) do
+    case Planes.preparar(a, b, socket.assigns.elegido["opciones"]) do
+      {:ok, planes} ->
+        crea? = socket.assigns.modo == "juntos" or match?({:ok, _}, planes.unido)
+        assign(socket, planes: planes, listo?: true, crea?: crea?)
+
+      {:error, motivo} ->
+        assign(socket, error: motivo)
     end
   end
 
@@ -358,6 +427,7 @@ defmodule MapoWeb.MapasLive.Combinar do
           pa: pa,
           pb: pb,
           listo?: true,
+          crea?: socket.assigns.modo == "agregar" or criterios != [],
           choques: Combinar.choques(pa, pb, catalogo),
           puestos: Enum.uniq(Combinar.puestos(pa) ++ Combinar.puestos(pb)),
           criterios: criterios,

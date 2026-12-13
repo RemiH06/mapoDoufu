@@ -25,6 +25,7 @@ function pin(p) {
 }
 
 function textoFicha(p) {
+  if (p.fija) return `<div class="ficha"><b>${escapar(p.nombre)}</b>${p.deposito ? "" : `<p>Demanda ${cifra(p.demanda)}</p>`}</div>`
   const quitar = `<button type="button" class="chico" data-accion="quitar" data-id="${p.id}">Quitar</button>`
   if (p.deposito) {
     const dejar = p.quitar_deposito
@@ -166,7 +167,7 @@ export const LogisticaMap = {
       if (!m) {
         const el = document.createElement("div")
         el.className = "marca-parada"
-        m = new this.ml.Marker({element: el, draggable: true})
+        m = new this.ml.Marker({element: el, draggable: !p.fija})
           .setLngLat([p.lon, p.lat])
           // En este orden: `addTo` quita el oyente de Enter y espacio que pone `setPopup`.
           .addTo(this.map)
@@ -199,7 +200,7 @@ export const LogisticaMap = {
     if (!this.rutas.length) return
     const features = this.rutas.map((r, k) => ({
       type: "Feature",
-      properties: {k: k % TINTAS.length, recta: !r.geometria || !this.vigente},
+      properties: {k: (r.k ?? k) % TINTAS.length, recta: !r.geometria || !this.vigente},
       geometry: r.geometria || {type: "LineString", coordinates: r.puntos.map(([lat, lon]) => [lon, lat])},
     }))
     fuente(map, "log-rutas-f", {type: "FeatureCollection", features})
@@ -260,7 +261,7 @@ export const LogisticaMap = {
 
   _leyenda() {
     const filas = this.rutas.map((r, k) => ({
-      muestra: muestraColor(this._tinta(k), "linea", {ancho: 3, guiones: !r.geometria || !this.vigente}),
+      muestra: muestraColor(this._tinta(r.k ?? k), "linea", {ancho: 3, guiones: !r.geometria || !this.vigente}),
       texto: [r.nombre || `Ruta ${k + 1}`, r.km != null && `${cifra(r.km, 1)} km`, r.minutos != null && `${cifra(r.minutos)} min`].filter(Boolean).join(", "),
     }))
     const deposito = {muestra: muestraColor(css("--text")), texto: "Depósito"}
@@ -284,7 +285,7 @@ export const LogisticaMap = {
       features: this.paradas.map(p => punto([p.lon, p.lat], {
         etiqueta: String(p.etiqueta), nombre: p.nombre, deposito: p.deposito, demanda: p.deposito ? null : p.demanda,
         recibe_de: p.ventana?.ini || "", recibe_hasta: p.ventana?.fin || "",
-        ruta: nombreRuta(p.ruta), no_entro: !!p.omitida,
+        ruta: p.ruta_nombre ?? nombreRuta(p.ruta), no_entro: !!p.omitida,
       }))}})
     if (this.entregas.puntos.length) tablas.push({id: "entregas", nombre: "entregas", titulo: "Entregas sorteadas", fc: {type: "FeatureCollection",
       features: this.entregas.puntos.map(([lon, lat, k], i) => punto([lon, lat], {entrega: i + 1, ruta: nombreRuta(k), no_entro: k < 0}))}})

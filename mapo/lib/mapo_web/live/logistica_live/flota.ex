@@ -45,6 +45,12 @@ defmodule MapoWeb.LogisticaLive.Flota do
 
   def tipo(clave), do: Enum.find(@tipos, &(&1.clave == clave))
 
+  @doc "Un grupo de la flota con los valores de partida de su tipo."
+  def grupo(id, clave) do
+    t = tipo(clave)
+    %{id: id, tipo: clave, n: 1, cap: t.cap, rend: t.rend, dep: 1}
+  end
+
   def nombre_tipo(clave), do: tipo(clave).nombre
 
   def opciones_tipo, do: Enum.map(@tipos, &{&1.nombre, &1.clave})

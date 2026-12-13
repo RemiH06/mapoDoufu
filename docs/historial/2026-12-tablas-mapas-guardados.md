@@ -16,6 +16,8 @@
   Lo oculto no se descarga, salvo que se pida.
 - **59c, combinar dos mapas** (`docs/producto/mapas-guardados.md`). Agregar (los acetatos de los
   dos, preguntando donde chocan) y cruzar (los criterios de los dos, por lugar).
+- **59d, logística** (`docs/producto/logistica.md`). El plan va en el enlace y se guarda; dos
+  planes se ven juntos, cada uno con su flota, o se recalculan en uno. El cálculo se cancela.
 - **El viento del 3D cubre toda la vista** (`4093ca9`, `docs/producto/caminabilidad.md`): era un
   cuadro de 1 km que se quedaba donde se prendió.
 
@@ -40,6 +42,12 @@
 - **Cerca o lejos se pregunta** en servicios y riesgos: el acetato pinta los dos lados, y escoger
   uno en silencio cambiaría la respuesta.
 
+- **Recalcular juntos se midió antes de ofrecerlo** (Remi quería las dos): de 6 a 14 s con hasta
+  150 paradas. Lo que lo limita es el tope de la hoja, no el tiempo.
+- **"Ver juntos" es otra vista, no otro modo de la hoja:** la hoja edita un plan; ahí no se edita
+  nada y cada plan conserva su flota.
+- **Abrir un plan lo recalcula.** Un mapa guarda parámetros, y los precios cambian.
+
 ## Bugs que salieron
 
 - Un mapa sin parámetros se guardaba: `validate_change` no corre cuando el valor es el de
@@ -52,6 +60,9 @@
 
 ## Validación
 
+- Planes: `scripts/capturas/planes59.js`, en escritorio y celular. Guadalajara 52.6 km y Zapopan
+  30.4 km por separado; recalculados en uno, 72.2 km. En escritorio la consola deja dos "Error" de
+  MapLibre justo al cambiar de página; no se siguió de dónde salen.
 - Cruce de Zapopan con los criterios de las florerías: las mismas 78 AGEB que da el buscador, una
   por una. En navegador, `scripts/capturas/combinar59.js` y `viento59.js`, en escritorio y celular.
 

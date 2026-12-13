@@ -14,7 +14,7 @@ archivo 528 lib/mapo_web/escala.ex
 archivo 714 lib/mapo_web/live/buscador_live/index.ex
 archivo 760 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
-archivo 693 lib/mapo_web/live/logistica_live/index.ex
+archivo 632 lib/mapo_web/live/logistica_live/index.ex
 archivo 692 lib/mapo_web/live/mapa_live/index.ex
 archivo 974 test/mapo_web/live/buscador_live/index_test.exs
 archivo 507 test/mapo_web/live/config_live_test.exs

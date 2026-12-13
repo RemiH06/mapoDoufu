@@ -9,7 +9,10 @@ defmodule MapoWeb.LogisticaLive.Index do
 
   alias Mapo.{Limite, MapoCore}
   alias MapoWeb.Cita
+  alias MapoWeb.GuardarMapa
+  alias MapoWeb.LogisticaLive.Calculo
   alias MapoWeb.LogisticaLive.Flota
+  alias MapoWeb.LogisticaLive.Url
   alias MapoWeb.LogisticaLive.Zona
   alias MapoWeb.ZonaSelector
 
@@ -29,10 +32,9 @@ defmodule MapoWeb.LogisticaLive.Index do
   #
   # El estado vive aquí; el hook solo dibuja y avisa.
 
-  @letras ~w(A B C D E F G H I J)
-  @max_paradas 50
-  @max_vehiculos length(@letras)
-  @max_depositos 5
+  @max_paradas Url.max_paradas()
+  @max_vehiculos Calculo.max_vehiculos()
+  @max_depositos Url.max_depositos()
 
   @claves_tipo Flota.claves_tipo()
   @jornadas [{"Sin límite", ""}] ++ for(h <- 4..12, do: {"#{h} horas", "#{h}"})
@@ -83,6 +85,11 @@ defmodule MapoWeb.LogisticaLive.Index do
           >
             {if @plegada, do: "Ver hoja", else: "Plegar"}
           </button>
+          <GuardarMapa.boton_guardar
+            :if={@modo == "zona" or @paradas != []}
+            id="guardar-plan"
+            class="chico"
+          />
           <span :if={@modo == "paradas"} class="tipo">{num_paradas(@paradas)} paradas</span>
         </div>
 
@@ -113,13 +120,16 @@ defmodule MapoWeb.LogisticaLive.Index do
         ayuda_datos="Las paradas o entregas y las rutas calculadas, tal como se ven en el plano."
         vacio="Calcula las rutas primero."
       />
+      <GuardarMapa.guardar
+        vista="logistica"
+        params={@url_params}
+        scope={@current_scope}
+        mapa={@mapa_abierto}
+        sugerido={if @modo == "zona", do: "Zona de reparto", else: "Hoja de ruta"}
+      />
     </Layouts.app>
     """
   end
-
-  # ------------------------------------------------------------------ paradas
-
-  # ------------------------------------------------------------------ zona
 
   # ------------------------------------------------------------------ mount
 
@@ -148,14 +158,46 @@ defmodule MapoWeb.LogisticaLive.Index do
        zform: zona_form(zona_params_iniciales()),
        zres: nil,
        zcalculando: false,
-       zerror: nil
+       zerror: nil,
+       url_params: [],
+       url_escrita: [],
+       abierto?: false
      )
+     |> GuardarMapa.montar(&Url.sincronizar/1)
      |> ZonaSelector.con_zona_inicial()}
+  end
+
+  # El enlace se lee una vez, al conectar; después lo escribe `Url.sincronizar`.
+  # `rutas=1` dice que estaba calculado: se calcula de nuevo, con los datos del día.
+  @impl true
+  def handle_params(params, _uri, socket) do
+    if connected?(socket) and not socket.assigns.abierto? do
+      socket = socket |> assign(abierto?: true) |> Url.abrir(params)
+      a = socket.assigns
+      socket = if(a.modo == "zona", do: pintar_zona(socket), else: pintar_paradas(socket))
+
+      cond do
+        params["rutas"] != "1" ->
+          {:noreply, Url.sincronizar(socket)}
+
+        a.modo == "zona" and a.zdep != nil ->
+          handle_event("simular", %{"zona" => a.zform.params}, socket)
+
+        a.modo == "paradas" and num_paradas(a.paradas) > 0 ->
+          handle_event("calcular", %{}, socket)
+
+        true ->
+          {:noreply, Url.sincronizar(socket)}
+      end
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true
   def handle_info({:zona_elegida, zona}, socket) do
-    {:noreply, socket |> assign(zona: zona, zres: nil, zerror: nil) |> pintar_zona()}
+    {:noreply,
+     socket |> assign(zona: zona, zres: nil, zerror: nil) |> pintar_zona() |> Url.sincronizar()}
   end
 
   # ------------------------------------------------------------------ eventos
@@ -163,12 +205,17 @@ defmodule MapoWeb.LogisticaLive.Index do
   @impl true
   def handle_event("modo", %{"modo" => modo}, socket) when modo in ["paradas", "zona"] do
     socket = assign(socket, modo: modo)
-    {:noreply, if(modo == "zona", do: pintar_zona(socket), else: pintar_paradas(socket))}
+    socket = if(modo == "zona", do: pintar_zona(socket), else: pintar_paradas(socket))
+    {:noreply, Url.sincronizar(socket)}
   end
 
   def handle_event("poner", %{"lat" => lat, "lon" => lon}, %{assigns: %{modo: "zona"}} = socket)
       when is_number(lat) and is_number(lon) do
-    {:noreply, socket |> assign(zdep: %{lat: lat, lon: lon}, zres: nil) |> pintar_zona()}
+    {:noreply,
+     socket
+     |> assign(zdep: %{lat: lat, lon: lon}, zres: nil)
+     |> pintar_zona()
+     |> Url.sincronizar()}
   end
 
   def handle_event("poner", %{"lat" => lat, "lon" => lon}, socket)
@@ -252,7 +299,7 @@ defmodule MapoWeb.LogisticaLive.Index do
   # Quién puede llegar a una parada: se marca o desmarca un tipo de la flota.
   def handle_event("tipo_parada", %{"id" => id, "tipo" => tipo}, socket)
       when tipo in @claves_tipo do
-    en_flota = tipos_flota(socket.assigns.flota)
+    en_flota = Calculo.tipos_flota(socket.assigns.flota)
 
     {:noreply,
      actualizar(socket, entero(id), fn p ->
@@ -403,7 +450,7 @@ defmodule MapoWeb.LogisticaLive.Index do
       {:noreply,
        put_flash(socket, :error, "Agrega al menos 2 paradas (la primera es el depósito).")}
     else
-      {foto, vehiculos, solicitud} = solicitud(paradas, flota, opciones)
+      {foto, vehiculos, solicitud} = Calculo.solicitud(paradas, flota, opciones)
 
       {:noreply,
        socket
@@ -415,44 +462,23 @@ defmodule MapoWeb.LogisticaLive.Index do
     end
   end
 
-  def handle_event(evento, params, socket) when evento in ~w(zcambio simular),
-    do: Zona.evento(evento, params, socket)
+  def handle_event("cancelar", _params, socket) do
+    {:noreply,
+     socket
+     |> cancel_async(:vrp)
+     |> cancel_async(:zona)
+     |> assign(calculando: false, zcalculando: false)}
+  end
+
+  def handle_event(evento, params, socket) when evento in ~w(zcambio simular) do
+    {:noreply, socket} = Zona.evento(evento, params, socket)
+    {:noreply, Url.sincronizar(socket)}
+  end
 
   # ------------------------------------------------------------------ respuestas
 
   @impl true
   def handle_async(:vrp, {:ok, {estado, foto, vehiculos, {:ok, resultado}}}, socket) do
-    rutas =
-      for ruta <- resultado["rutas"], length(ruta["orden_paradas"]) > 2 do
-        visitadas = Enum.map(ruta["orden_paradas"], &Enum.at(foto, &1))
-        v = Enum.at(vehiculos, ruta["vehiculo_id"])
-
-        %{
-          letra: Enum.at(@letras, ruta["vehiculo_id"]),
-          tipo: v.tipo,
-          cap: v.capacidad,
-          ids: Enum.map(visitadas, & &1.id),
-          km: ruta["distancia_km"] / 1,
-          minutos: ruta["minutos"],
-          carga: ruta["carga"],
-          combustible: ruta["combustible"],
-          casetas: ruta["casetas"],
-          km_cuota: ruta["km_cuota"],
-          libre: ruta["libre"],
-          geometria: ruta["geometria"],
-          puntos: Enum.map(visitadas, &[&1.lat, &1.lon])
-        }
-      end
-
-    calculo = %{
-      metodo: resultado["metodo"],
-      total: resultado["distancia_total_km"] / 1,
-      totales: resultado["totales"],
-      rutas: rutas,
-      omitidas:
-        Enum.map(resultado["omitidas"] || [], &{Enum.at(foto, &1["parada"]).id, &1["motivo"]})
-    }
-
     # Si la persona siguió editando mientras se calculaba, el resultado ya
     # llega viejo.
     a = socket.assigns
@@ -460,8 +486,14 @@ defmodule MapoWeb.LogisticaLive.Index do
 
     {:noreply,
      socket
-     |> assign(calculo: calculo, vigente: vigente, calculando: false, flota_abierta: false)
-     |> pintar_paradas()}
+     |> assign(
+       calculo: Calculo.leer(resultado, foto, vehiculos),
+       vigente: vigente,
+       calculando: false,
+       flota_abierta: false
+     )
+     |> pintar_paradas()
+     |> Url.sincronizar()}
   end
 
   def handle_async(:vrp, {:ok, {_estado, _foto, _veh, {:error, {:status, 422, cuerpo}}}}, socket) do
@@ -473,6 +505,9 @@ defmodule MapoWeb.LogisticaLive.Index do
 
     {:noreply, assign(socket, calculando: false, error: mensaje)}
   end
+
+  # La canceló quien la pidió: no es un fallo.
+  def handle_async(_calculo, {:exit, {:shutdown, :cancel}}, socket), do: {:noreply, socket}
 
   def handle_async(:vrp, _fallo, socket) do
     {:noreply,
@@ -494,7 +529,8 @@ defmodule MapoWeb.LogisticaLive.Index do
       primero: primero
     }
 
-    {:noreply, socket |> assign(zres: zres, zcalculando: false) |> pintar_zona()}
+    {:noreply,
+     socket |> assign(zres: zres, zcalculando: false) |> pintar_zona() |> Url.sincronizar()}
   end
 
   def handle_async(:zona, {:ok, {_solicitud, {:error, {:status, status, cuerpo}}}}, socket)
@@ -517,11 +553,6 @@ defmodule MapoWeb.LogisticaLive.Index do
   end
 
   # ------------------------------------------------------------------ paradas: estado
-
-  defp grupo(id, clave) do
-    t = tipo(clave)
-    %{id: id, tipo: clave, n: 1, cap: t.cap, rend: t.rend, dep: 1}
-  end
 
   defp cambiar_grupo(flota, id, fun),
     do: Enum.map(flota, &if(&1.id == id, do: fun.(&1), else: &1))
@@ -559,60 +590,7 @@ defmodule MapoWeb.LogisticaLive.Index do
     socket
     |> assign(paradas: paradas, vigente: false, error: nil)
     |> pintar_paradas()
-  end
-
-  defp tipos_flota(flota), do: flota |> Enum.map(& &1.tipo) |> Enum.uniq()
-
-  # Lo que va a mapo_core: los depósitos sin vehículos no van (serían una entrega
-  # más), y cada grupo se abre en sus vehículos, con su letra en orden.
-  defp solicitud(paradas, flota, opciones) do
-    con_vehiculos = MapSet.new(flota, & &1.dep)
-    foto = Enum.reject(paradas, &(&1.dep && not MapSet.member?(con_vehiculos, &1.dep)))
-
-    indice =
-      for {p, i} <- Enum.with_index(foto), p.dep, into: %{}, do: {p.dep, i}
-
-    vehiculos =
-      for g <- flota, _ <- 1..g.n do
-        t = tipo(g.tipo)
-
-        %{
-          capacidad: g.cap,
-          deposito: indice[g.dep],
-          tipo: g.tipo,
-          clase: t.clase,
-          combustible: t.comb,
-          rendimiento_km_l: g.rend
-        }
-      end
-
-    paradas_req =
-      Enum.map(foto, fn p ->
-        base = %{lat: p.lat, lon: p.lon, demanda: if(p.dep, do: 0, else: p.demanda)}
-
-        if p.dep do
-          base
-        else
-          base
-          |> Map.put(:servicio_min, opciones.servicio)
-          |> Map.put(:tipos, p.tipos)
-          |> Map.merge(
-            if p.ventana,
-              do: %{ventana_inicio_min: p.ventana.ini, ventana_fin_min: p.ventana.fin},
-              else: %{}
-          )
-        end
-      end)
-
-    solicitud = %{
-      paradas: paradas_req,
-      vehiculos: vehiculos,
-      deposito: vehiculos |> hd() |> Map.fetch!(:deposito),
-      jornada_min: opciones.jornada_h && opciones.jornada_h * 60,
-      evitar_cuotas: opciones.sin_cuotas
-    }
-
-    {foto, vehiculos, solicitud}
+    |> Url.sincronizar()
   end
 
   # ------------------------------------------------------------------ paradas: plano
@@ -621,46 +599,12 @@ defmodule MapoWeb.LogisticaLive.Index do
   # y las rutas del cálculo vigente o no.
   defp pintar_paradas(socket) do
     %{paradas: paradas, calculo: calculo, vigente: vigente, flota: flota} = socket.assigns
-    en_flota = Enum.map(tipos_flota(flota), &%{clave: &1, nombre: nombre_tipo(&1)})
-    multiples = length(depositos(paradas)) > 1
-
-    marcas =
-      Enum.map(paradas, fn p ->
-        %{
-          id: p.id,
-          lat: p.lat,
-          lon: p.lon,
-          demanda: p.demanda,
-          deposito: p.dep != nil,
-          etiqueta: etiqueta(p),
-          nombre: nombre(p),
-          ruta: ruta_de(p.id, calculo),
-          omitida: omitida?(p.id, calculo),
-          ventana: p.ventana && %{ini: hora(p.ventana.ini), fin: hora(p.ventana.fin)},
-          tipos: p.tipos || Enum.map(en_flota, & &1.clave),
-          flota: en_flota,
-          quitar_deposito: p.dep != nil and multiples
-        }
-      end)
-
-    # Con nombre, km y minutos para la leyenda y los datos de "Descargar".
-    rutas =
-      if calculo,
-        do:
-          Enum.map(calculo.rutas, fn r ->
-            r
-            |> Map.take([:geometria, :puntos, :km, :minutos])
-            |> Map.put(:nombre, "#{r.letra}, #{nombre_tipo(r.tipo)}")
-          end),
-        else: []
 
     socket
     |> push_event("entregas", %{puntos: [], deposito: nil})
-    |> push_event("paradas", %{paradas: marcas, vigente: vigente})
-    |> push_event("rutas", %{rutas: rutas})
+    |> push_event("paradas", %{paradas: Calculo.marcas(paradas, flota, calculo), vigente: vigente})
+    |> push_event("rutas", %{rutas: Calculo.rutas(calculo)})
   end
-
-  # ------------------------------------------------------------------ costos en texto
 
   defp minutos_de(texto) when is_binary(texto) do
     case Regex.run(~r/^(\d{1,2}):(\d{2})$/, texto) do
@@ -674,8 +618,6 @@ defmodule MapoWeb.LogisticaLive.Index do
   end
 
   defp minutos_de(_), do: nil
-
-  # ------------------------------------------------------------------ zona: estado
 
   # ------------------------------------------------------------------ números
 

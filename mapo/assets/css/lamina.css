@@ -420,4 +420,24 @@
   .hoja-cab .tipo {
     white-space: nowrap;
   }
+
+  /* En /logistica: título y cuenta arriba, botones en su renglón. Un plan
+     guardado puede tener un nombre largo. */
+  .logistica .hoja-cab:has(#guardar-plan, [data-abrir-lamina]) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .logistica .hoja-cab:has(#guardar-plan, [data-abrir-lamina]) h1 {
+    flex: 1 0 calc(100% - 90px);
+    max-width: calc(100% - 90px);
+    overflow-wrap: anywhere;
+  }
+  .logistica .hoja-cab .tipo {
+    order: 1;
+  }
+  .logistica .hoja-cab .chico {
+    order: 2;
+    margin-left: 0;
+    white-space: nowrap;
+  }
 }

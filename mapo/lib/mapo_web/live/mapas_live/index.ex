@@ -12,7 +12,12 @@ defmodule MapoWeb.MapasLive.Index do
   alias Mapo.Teams
   alias MapoWeb.GuardarMapa
 
-  @vistas %{"buscador" => "Buscador", "mapa" => "Mapa"}
+  @vistas %{
+    "buscador" => "Buscador",
+    "mapa" => "Mapa",
+    "logistica" => "Logística",
+    "logistica/juntos" => "Logística, planes juntos"
+  }
 
   @impl true
   def render(assigns) do
@@ -27,7 +32,8 @@ defmodule MapoWeb.MapasLive.Index do
         <div class="doc-seccion">
           <p :if={@mios == []} class="nota">
             Todavía no guardas ninguno. En el <.link navigate={~p"/buscador"}>Buscador</.link>
-            o en el <.link navigate={~p"/mapa"}>Mapa</.link>, usa "Guardar en mapa".
+            en el <.link navigate={~p"/mapa"}>Mapa</.link>
+            o en <.link navigate={~p"/logistica"}>Logística</.link>, usa "Guardar en mapa".
           </p>
 
           <p :if={length(@mios) + length(@ajenos) > 1} class="doc-botones">

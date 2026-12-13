@@ -102,6 +102,9 @@ defmodule MapoWeb.LogisticaLive.Zona do
           >
             {if @zcalculando, do: "Sorteando y repartiendo...", else: "Simular el reparto"}
           </button>
+          <button :if={@zcalculando} type="button" class="boton" phx-click="cancelar">
+            Cancelar
+          </button>
         </div>
       </.form>
     </div>

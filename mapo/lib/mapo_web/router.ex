@@ -117,6 +117,7 @@ defmodule MapoWeb.Router do
       live "/buscador", BuscadorLive.Index, :index
       live "/perfil", PerfilLive.Index, :index
       live "/logistica", LogisticaLive.Index, :index
+      live "/logistica/juntos", LogisticaLive.Juntos, :juntos
       live "/datos", InventarioLive.Index, :index
       live "/mapas", MapasLive.Index, :index
       live "/mapas/combinar", MapasLive.Combinar, :combinar

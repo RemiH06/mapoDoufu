@@ -59,6 +59,9 @@ defmodule MapoWeb.GuardarMapa do
   El enlace que abre un mapa guardado. Lo oculto que no cabe en el enlace va como
   `ocultas=mapa` (`c_ocultas` en /mapa): la vista lo lee del mapa.
   """
+  # Los planes de logística juntos van completos en el mapa: no caben en un enlace.
+  def ruta(%Mapa{vista: "logistica/juntos"} = m), do: "/logistica/juntos?mapa=#{m.id}"
+
   def ruta(%Mapa{} = m) do
     params =
       Map.new(m.params, fn {k, texto} ->
@@ -192,6 +195,10 @@ defmodule MapoWeb.GuardarMapa do
 
   defp listo(socket, {:error, mensaje}), do: {:noreply, assign(socket, error: mensaje)}
 
+  defp falta("buscador"), do: "resuelve una pregunta primero."
+  defp falta("logistica"), do: "pon una parada primero."
+  defp falta(_mapa), do: "pon una zona o un acetato primero."
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -206,9 +213,7 @@ defmodule MapoWeb.GuardarMapa do
         <h2 id="guardar-titulo">Guardar en mapa</h2>
 
         <p :if={@params == %{}} class="leyenda">
-          Todavía no hay nada que guardar: {if @vista == "buscador",
-            do: "resuelve una pregunta primero.",
-            else: "pon una zona o un acetato primero."}
+          Todavía no hay nada que guardar: {falta(@vista)}
         </p>
 
         <div :if={@mapa} id="guardar-abierto" class="guardar-abierto">

@@ -1,12 +1,12 @@
 # Mapas guardados
 
-"Guardar en mapa", en `/buscador` y `/mapa`, guarda lo que hay puesto con un nombre para
+"Guardar en mapa", en `/buscador`, `/mapa` y `/logistica`, guarda lo que hay puesto con un nombre para
 abrirlo otro día o seguirlo. La lista está en `/mapas` ("Guardados" en el membrete).
 
 ## Qué se guarda
 
 **Parámetros, no resultados.** Lo mismo que lleva el enlace de la vista (`citar.md`): zona,
-acetatos con sus opciones, pregunta, criterios. Al abrir se calcula con los datos del día.
+acetatos con sus opciones, pregunta, criterios, o el plan de reparto. Al abrir se calcula con los datos del día.
 
 - **Lo oculto va completo**, aunque no quepa en el enlace (`tablas.md`). Ahí el enlace dice
   `ocultas=mapa` (`c_ocultas` en `/mapa`) y la vista lo lee del mapa guardado.
@@ -67,6 +67,12 @@ Qué cruza y qué no:
 Lo que piden los dos va una vez. Caben 12 criterios. Dos giros a la vez se resuelven con el
 cruce; en "Agregar" hay que escoger uno, porque `/mapa` tiene una sola copia de cada acetato.
 
+## Combinar dos planes de reparto
+
+Dos hojas de ruta se ven juntas, cada una con su flota y su color, o se recalculan en un solo
+plan (`logistica.md`). Un plan solo se combina con otro plan: ni con un mapa ni con una zona de
+reparto.
+
 ## Cómo está hecho
 
 - `Mapo.Mapas` y la tabla `mapas` (`params` y `versiones` en JSON; `origenes`, de qué mapas
@@ -75,5 +81,7 @@ cruce; en "Agregar" hay que escoger uno, porque `/mapa` tiene una sola copia de 
   mapa de `?mapa=ID`. Los parámetros los arma el servidor, no el navegador, y al abrir pasan
   por la misma validación que cualquier enlace.
 - `MapoWeb.Mapas.Combinar` (choques y zonas), `MapoWeb.Mapas.Cruce` (de un mapa a sus criterios
-  y su texto en el enlace) y `MapasLive.Combinar` (la pantalla).
-- Revisión en navegador: `scripts/capturas/guardar59.js`, `zonas59.js` y `combinar59.js`.
+  y su texto en el enlace) y `MapasLive.Combinar` (la pantalla). Los planes de reparto, en `MapasLive.Planes`,
+  `LogisticaLive.Url` (el plan como enlace) y `LogisticaLive.Juntos`.
+- Revisión en navegador: `scripts/capturas/guardar59.js`, `zonas59.js`, `combinar59.js` y
+  `planes59.js`.

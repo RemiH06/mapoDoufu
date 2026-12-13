@@ -41,6 +41,9 @@ defmodule Mapo.Mapas.Versiones do
   def tablas("buscador", %{"que" => "donde_poner"}), do: ["censo", "denue"]
   def tablas("buscador", _params), do: ["denue"]
 
+  # Los precios y las calles de un plan no tienen fecha de carga en Mapo.
+  def tablas("logistica" <> _, _params), do: []
+
   def tablas(_mapa, p) do
     [
       (p["censo"] || p["candidatas"]) && "censo",

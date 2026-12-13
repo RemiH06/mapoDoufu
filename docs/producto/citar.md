@@ -102,6 +102,20 @@ respuesta tiene "Cómo citar" al pie, con las fuentes de su intención (DENUE, e
 censo y OSM según el caso, la ENOE en "dónde contratar") y el IMSS si salió el
 empleo formal del rubro. El enlace es el de lo resuelto, con la plantilla.
 
+### `/logistica`
+
+| Parámetro | Qué es | Se valida contra |
+|---|---|---|
+| `paradas` | Cada una `lat,lon` y `d1` si es depósito, o su demanda, su horario en minutos del día (`540-780`) y quién puede llegar (`moto+van`); separadas por `;` | El recuadro de México, 50 paradas, 5 depósitos y los tipos de vehículo; lo que no se entiende se salta |
+| `flota` | Cada grupo `tipo,cuántos,capacidad,km por litro,depósito` | Los tipos, 10 vehículos en total y los depósitos del plan |
+| `jornada`, `servicio`, `cuotas=no` | Las opciones del cálculo | De 4 a 12 h; de 0 a 120 min |
+| `modo=zona`, `zona`, `deposito` | Zona de reparto y su depósito | La zona común y el recuadro |
+| `entregas`, `fuente`, `rubro`, `tipo`, `cap`, `rend`, `max_veh`, `jornada_h`, `sin_cuotas` | Su formulario | Lo mismo que al escribirlo a mano |
+| `rutas=1` | Estaba calculado: al abrir se vuelve a calcular | Solo `1` |
+| `mapa` | El mapa guardado abierto | Que la cuenta lo pueda ver |
+
+`/logistica/juntos` solo lleva `mapa`: son los planes de ese mapa guardado.
+
 ## El texto de la cita
 
 Botón "Cómo citar" en la cinta de cada acetato público puesto y en cada bloque

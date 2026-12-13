@@ -217,11 +217,11 @@ defmodule MapoWeb.LogisticaLive.Hoja do
         <button
           type="button"
           class="boton primario"
-          phx-click="calcular"
-          disabled={num_paradas(@paradas) < 1 or @calculando or (@calculo && @vigente)}
+          phx-click={if @calculando, do: "cancelar", else: "calcular"}
+          disabled={num_paradas(@paradas) < 1 or (!@calculando && @calculo && @vigente)}
         >
           {cond do
-            @calculando -> "Calculando..."
+            @calculando -> "Calculando... Cancelar"
             @calculo -> "Recalcular rutas"
             true -> "Calcular rutas"
           end}
@@ -284,7 +284,7 @@ defmodule MapoWeb.LogisticaLive.Hoja do
 
   attr :totales, :map, required: true
 
-  defp totales(assigns) do
+  def totales(assigns) do
     ~H"""
     <dl class="costos-total">
       <div :if={@totales["combustible"]["costo"] > 0}>
@@ -386,7 +386,7 @@ defmodule MapoWeb.LogisticaLive.Hoja do
     |> Enum.join(" · ")
   end
 
-  defp tinta(k), do: "--v: var(#{Enum.at(@tintas, rem(k, length(@tintas)))})"
+  def tinta(k), do: "--v: var(#{Enum.at(@tintas, rem(k, length(@tintas)))})"
 
   defp costos(ruta) do
     [

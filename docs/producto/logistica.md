@@ -68,6 +68,40 @@ Medido en dev contra el OSRM de producción (2026-11-26):
 | ZMG, 60 entregas, camionetas de 25, 8 h, 5 min | 3 vehículos, de 314 a 330 km, gasolina de $945 a $995 | 20 s |
 | ZMG, 40 farmacias de DENUE, hasta 5 motos, 90 min | 5 motos; se atienden 23 o 24, de 1 a 4 fuera de alcance, el resto por falta de flota | 23 s |
 
+## Enlace, guardar y combinar (sesión 59d)
+
+El plan va en el enlace (`citar.md`) y "Guardar en mapa" lo guarda con un nombre
+([mapas-guardados.md](mapas-guardados.md)): paradas con su demanda, horario y quién puede
+llegar, flota y opciones; en la zona de reparto, la zona, el depósito y el formulario. No se
+guardan las rutas: `rutas=1` dice que estaba calculado y al abrirlo se calcula otra vez, con los
+precios del día. Mientras calcula, el botón dice "Cancelar" y deja todo como estaba.
+
+Dos hojas de ruta guardadas se combinan en `/mapas/combinar`, de dos maneras:
+
+- **Ver juntos** (`/logistica/juntos`): cada plan se calcula por su cuenta, con su flota, y se
+  dibujan en el mismo plano, uno por color, aunque sean de ciudades distintas. Hasta 5 planes;
+  se calculan uno tras otro y se puede cancelar.
+- **Recalcular juntos:** un solo plan con las paradas, los depósitos y las flotas de los dos. Si
+  las opciones difieren (jornada, minutos, cuotas), se pregunta cuáles quedan. Solo si cabe en
+  los topes de la hoja (50 paradas, 5 depósitos, 10 vehículos); si no, se dice cuál se pasa. Con
+  los depósitos a más de 80 km se avisa que casi nunca se gana algo: cada vehículo sale y vuelve
+  a su depósito.
+
+Una zona de reparto se guarda, pero no se combina.
+
+**Cuánto tarda** (pruebas contra el OSRM de producción, 2026-12-13). El buscador de rutas tiene un tope
+de 5 s; lo demás es la matriz y el trazo:
+
+| Paradas, con 9 vehículos | En una ciudad | Entre tres ciudades |
+|---|---|---|
+| 15 | 5.7 s | 9.6 s |
+| 50 | 6.0 s | 14.0 s |
+| 100 | 6.8 s | 10.7 s |
+| 150 | 7.7 s | 9.8 s |
+
+Recalcular juntos no es lento; su límite es que cambia la respuesta. Dos planes de Guadalajara y
+Zapopan, de 52.6 y 30.4 km (83.0), quedan en 72.2 km con un solo vehículo.
+
 ## Costos
 
 - **Combustible:** km de la ruta entre el rendimiento, por la mediana del litro en el

@@ -8,7 +8,8 @@ defmodule Mapo.Mapas.Mapa do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @vistas ~w(buscador mapa)
+  # Las rutas de cada vista: `GuardarMapa.ruta/1` abre `/VISTA`.
+  @vistas ~w(buscador mapa logistica logistica/juntos)
   # Caben las 5,000 AGEB ocultas del tope de las zonas candidatas.
   @max_bytes 100_000
 
