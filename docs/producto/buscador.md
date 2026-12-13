@@ -260,12 +260,34 @@ segundos y no debe retrasar la respuesta.
 
 ### Cómo se miden los minutos
 
-Con la matriz de OSRM que usa `/logistica`, desde un punto dentro de cada AGEB
-(`ST_PointOnSurface`) hasta los 10 negocios del rubro más cercanos en línea
-recta; gana el más cercano por calle. No se usa una isócrona por negocio: serían
+Con la matriz de OSRM que usa `/logistica`, desde tres puntos de cada AGEB donde
+vive gente hasta los 10 negocios del rubro más cercanos en línea recta; de cada
+punto gana el más cercano por calle, y de la AGEB cuenta el punto de en medio (la
+mediana de los tres). No se usa una isócrona por negocio: serían
 cientos de polígonos aproximados y solo dirían sí o no para un umbral fijo. La
 matriz da el dato exacto y cualquier umbral se resuelve filtrando.
 
+- **Dónde caen los puntos.** Dentro de manzanas con gente (`manzanas.pobtot`),
+  repartidos por población: se recorren las manzanas vecinas juntas y cada punto
+  cae en la que contiene 1/6, 1/2 y 5/6 de la gente
+  (`consultas.puntos_habitados`). Una manzana muy poblada puede llevar dos o los
+  tres. Una AGEB sin manzanas con gente (354 de las 4,932 de Jalisco) se mide
+  desde un solo punto (`ST_PointOnSurface`), como antes.
+- **La mediana y no el promedio.** Un punto dentro de un coto no arrastra a los
+  otros dos, y la cifra es de un lugar de verdad: la isócrona de "ver zona" sale
+  de ese mismo punto.
+- **Por qué tres.** Medido el 2026-12-13 en Zapopan contra todas sus manzanas
+  habitadas (13,973), con el indicador y los minutos en su mediana. Candidatas
+  equivocadas, las que sobran más las que faltan:
+
+  | Rubro | Un punto (antes) | Uno habitado | Tres | Cinco |
+  |---|---|---|---|---|
+  | Florería | 42 | 41 | 22 | 18 |
+  | Farmacia | 32 | 23 | 12 | 10 |
+  | Supermercado | 27 | 25 | 18 | 13 |
+
+  Las AGEB con más de un minuto de error bajan de unas 60 a unas 11, de 540. Cinco
+  mejoran poco más y en Jalisco tardan unos 4 segundos más que tres.
 - **Cuentan los negocios de todo el estado**, no solo los de los municipios de la
   pregunta: la competencia cruza la frontera municipal. La del estado sí la
   ignora, porque solo Jalisco tiene DENUE cargado.
@@ -274,14 +296,14 @@ matriz da el dato exacto y cualquier umbral se resuelve filtrando.
   206 de 540 AGEB y tomar 5, de 26. Contra 30, tomar 10 cambia de 0 a 11 de 540
   (peor caso, 3.9 minutos de más), y las candidatas casi no se mueven: 99 contra
   99 en florería, 93 contra 92 en farmacia.
-- **Por lotes de 25 AGEB.** `osrm-routed` rechaza más de 10,000 celdas por
+- **Por lotes de 25 puntos.** `osrm-routed` rechaza más de 10,000 celdas por
   llamada, y así funciona sin cambiar su configuración.
 - **Sin OSRM** se cae a línea recta a 30 km/h y se avisa (`metodo`), como el
   círculo de las isócronas. Si falla un lote, se descarta todo: no se mezclan
   métodos.
-- **Tope de 5,000 AGEB.** Cabe Jalisco entero (4,932): medido el 2026-12-04 en pruebas,
-  6.9 s y menos de 100 MB de memoria, contra 5 s de la zona metropolitana. Hasta entonces
-  el tope era 2,000, por una estimación en dev de casi un minuto que no se sostuvo. Un
+- **Tope de 5,000 AGEB.** Cabe Jalisco entero (4,932): con tres puntos, de 10 a 12 s la
+  primera vez, contra 5 a 7 s de la zona metropolitana y 2 s de Zapopan (2026-12-13, en
+  pruebas). Un
   estado más grande recibe el aviso en vez del cálculo.
 - **Se guardan en memoria** los minutos de las últimas 32 consultas (y los
   patrones del rubro). Mover un criterio tarda de 20 a 40 ms. La llave lleva la
@@ -294,11 +316,12 @@ matriz da el dato exacto y cualquier umbral se resuelve filtrando.
 
 - **El censo cuenta dónde vive la gente**, no dónde trabaja o pasa. Una zona de
   oficinas sale vacía.
-- **Un solo punto por AGEB.** Si cae dentro de un coto, salir a la calle pública
-  ya le suma minutos y la zona parece más lejos de lo que está. Pasa poco, pero
-  puede hacer candidata a una zona que no lo es: la AGEB 1193 de Zapopan da 5.4
-  minutos a la florería más cercana y su isócrona de 5 minutos casi no sale del
-  coto. Por eso se puede ver cada zona antes de creerle.
+- **Tres puntos no son toda la AGEB.** Cerca del umbral todavía se equivoca: en
+  Zapopan, de las 78 candidatas para florería, 11 no lo serían midiendo todas las
+  manzanas. Y donde la mayoría vive en cotos, la mediana también sale de un coto, que
+  es lo que le toca a esa gente. La AGEB 1193 de Zapopan, que con un punto daba 5.4
+  minutos a la florería más cercana, da 4.1 (3.9 con todas sus manzanas). Por eso se
+  puede ver cada zona antes de creerle.
 - **Son minutos en auto:** el mapa de OSRM está preparado solo para auto. Una
   florería de barrio se decide a pie, y ahí la cifra es una aproximación.
 - **DENUE no dice cuánto vende nadie.** Sin competencia cerca no prueba que haya

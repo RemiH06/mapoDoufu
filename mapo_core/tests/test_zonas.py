@@ -6,7 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from mapo_core import zonas
+from mapo_core import consultas, zonas
 from mapo_core.db import get_pool
 from mapo_core.server import app, get_osrm_client
 
@@ -258,6 +258,44 @@ async def test_sin_negocios_la_distancia_no_descarta_y_se_avisa(conn, pool_de_un
     assert datos["criterios"]["minutos"] is None
     assert datos["total_candidatas"] == 1
     assert "no descarta" in datos["avisos"][0]
+
+
+async def _manzana(conn, ageb, sufijo, lat, pobtot):
+    await conn.execute(
+        """INSERT INTO manzanas (cvegeo, cve_ent, cve_mun, ageb, pobtot, geom)
+           VALUES (%(cvegeo)s, '14', '120', %(ageb)s, %(pobtot)s,
+                   ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%(geojson)s), 4326)))""",
+        {"cvegeo": ageb + sufijo, "ageb": ageb, "pobtot": pobtot, "geojson": json.dumps(_cuadro(lat, 0.002))},
+    )
+
+
+@pytest.mark.asyncio
+async def test_un_coto_no_arrastra_a_su_ageb(conn, pool_de_una_conexion):
+    await _municipio(conn)
+    ageb = await _ageb(conn, "0001", 1.0, 300)
+    for sufijo, lat, pobtot in [("001", 1.1, 100), ("002", 1.2, 100), ("003", 1.3, 100), ("004", 1.4, 0)]:
+        await _manzana(conn, ageb, sufijo, lat, pobtot)
+    await _negocio(conn, "n1", 5.0)
+    osrm = OSRMFalso({(1.1, 5.0): 3.0, (1.2, 5.0): 20.0, (1.3, 5.0): 4.0})
+
+    fila = _pedir(pool_de_una_conexion, osrm, minimo=0, minutos=0).json()["filas"][0]
+
+    # La mediana de 3, 4 y 20, y el punto es el que la midió: de ahí sale la isócrona.
+    assert fila["minutos"] == 4.0
+    assert round(fila["lat"], 2) == 1.3
+
+
+@pytest.mark.asyncio
+async def test_los_puntos_van_donde_vive_la_gente(conn, pool_de_una_conexion):
+    await _municipio(conn)
+    ageb = await _ageb(conn, "0001", 1.0, 1000)
+    await _manzana(conn, ageb, "001", 1.1, 900)
+    await _manzana(conn, ageb, "002", 1.2, 50)
+    await _manzana(conn, ageb, "003", 1.3, 50)
+
+    puntos = await consultas.puntos_habitados(pool_de_una_conexion, "14", ["120"], 3)
+
+    assert [round(lat, 2) for lat, _ in puntos[ageb]] == [1.1, 1.1, 1.1]
 
 
 @pytest.mark.asyncio

@@ -6,7 +6,7 @@ defmodule MapoWeb.BuscadorLive.Index do
   import MapoWeb.BuscadorLive.Respuesta
 
   alias Mapo.{Limite, MapoCore}
-  alias MapoWeb.BuscadorLive.Url
+  alias MapoWeb.BuscadorLive.{Capas, Url}
   alias MapoWeb.Cita
   alias MapoWeb.Escala
   alias MapoWeb.ZonaSelector
@@ -598,12 +598,18 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   def handle_async(:resolver, {:ok, {:ok, resultado}}, socket) do
-    capas = resultado["capas"] && Map.update(resultado["capas"], "coropleta", nil, &densidad/1)
+    capas =
+      resultado["capas"] && Map.update(resultado["capas"], "coropleta", nil, &Capas.densidad/1)
+
     escala = capas["coropleta"] && Escala.de_geojson(capas["coropleta"]["geojson"])
 
     socket =
       Enum.reduce(@capas, socket, fn id, socket ->
-        push_event(socket, "capa_#{id}", datos_capa(id, capas[id], escala))
+        push_event(
+          socket,
+          "capa_#{id}",
+          Capas.datos(id, capas[id], escala, socket.assigns.resuelta)
+        )
       end)
 
     %{texto: texto, zona: zona, resuelta: plantilla} = socket.assigns
@@ -699,12 +705,8 @@ defmodule MapoWeb.BuscadorLive.Index do
          "metodo" => resultado["cifras"]["metodo"]
        }
      )
-     |> push_event("capa_puntos", datos_capa("puntos", capas["puntos"], nil))
-     |> push_event(
-       "capa_isocrona",
-       datos_capa("isocrona", capas["isocrona"], nil)
-       |> Map.put("origen", Map.take(fila, ~w(lat lon)))
-     )}
+     |> push_event("capa_puntos", Capas.datos("puntos", capas["puntos"]))
+     |> push_event("capa_isocrona", Capas.datos("isocrona", capas["isocrona"], nil, fila))}
   end
 
   def handle_async(:ver_zona, _fallo, socket) do
@@ -812,43 +814,6 @@ defmodule MapoWeb.BuscadorLive.Index do
       patron_error: nil
     )
   end
-
-  # La población por AGEB es un conteo: como coropleta, una AGEB grande se ve
-  # más poblada por ser grande. Se pinta como personas por km²
-  # (docs/producto/escalas.md); sin área, sin dato.
-  defp densidad(nil), do: nil
-
-  defp densidad(capa) do
-    features =
-      Enum.map(capa["geojson"]["features"], fn f ->
-        update_in(f["properties"], fn p ->
-          area = p["area_km2"]
-          v = p["valor_choropleth"]
-          d = if is_number(v) and is_number(area) and area > 0, do: Float.round(v / area, 1)
-          Map.put(p, "valor_choropleth", d)
-        end)
-      end)
-
-    capa
-    |> put_in(["geojson", "features"], features)
-    |> Map.put("etiqueta", "#{capa["etiqueta"]} por km²")
-  end
-
-  defp datos_capa(_id, nil, _escala), do: %{activa: false}
-
-  defp datos_capa("coropleta", capa, escala) do
-    %{
-      activa: true,
-      geojson: capa["geojson"],
-      etiqueta: capa["etiqueta"],
-      escala: Escala.para_plano(escala)
-    }
-  end
-
-  defp datos_capa("voronoi", capa, _), do: %{activa: true, geojson: capa["celdas"]}
-  defp datos_capa("isocrona", capa, _), do: Map.put(capa, "activa", true)
-  defp datos_capa("puntos", puntos, _), do: %{activa: true, puntos: puntos}
-  defp datos_capa(id, _capa, _) when id in ~w(zonas focos), do: %{activa: false}
 
   # El plano sale con la respuesta, o antes si la pregunta pide un punto.
   defp sin_plano?(%{resultado: resultado, plantilla: plantilla}),

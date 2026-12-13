@@ -125,8 +125,9 @@ async def _minutos(
         agebs = await consultas.puntos_de_agebs(pool, cve_ent, cve_muns)
         negocios = await consultas.ubicaciones_de_clases(pool, cve_ent, clases)
         if agebs and negocios:
-            minutos, metodo = await zonas.minutos_a_negocios(osrm, agebs, negocios)
-            por_ageb |= minutos
+            habitados = await consultas.puntos_habitados(pool, cve_ent, cve_muns, zonas.PUNTOS_POR_AGEB)
+            minutos, metodo = await zonas.minutos_a_negocios(osrm, agebs, habitados, negocios)
+            por_ageb |= {cvegeo: m for cvegeo, (m, _, _) in minutos.items()}
             metodos.add(metodo)
 
     # Si un estado cayó a línea recta, se dice aunque otro haya salido por calle.
@@ -254,7 +255,10 @@ async def calcular(
             resultado[clave][nombre] = por_ageb.get(clave)
         numericas.append(nombre)
         if como == "carretera_real":
-            metodo.append(f"{nombre}: minutos en auto, por calle, de un punto dentro del AGEB al negocio más cercano.")
+            metodo.append(
+                f"{nombre}: minutos en auto, por calle, al negocio más cercano: el de en medio de tres puntos del"
+                " AGEB donde vive gente, o de uno solo si no tiene manzanas con gente."
+            )
         else:
             metodo.append(f"{nombre}: línea recta a velocidad asumida, porque OSRM no respondió. No es tiempo por calle.")
             avisos.append("OSRM no respondió: los minutos son línea recta, no tiempo real por calle.")

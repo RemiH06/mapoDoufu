@@ -613,7 +613,7 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
     assert_receive {:resolver, %{"plantilla" => %{"lat" => 20.6767, "lon" => -103.3475}}}
     assert html =~ "por carretera real (OSRM)"
     assert html =~ "Solo cuentan los negocios"
-    assert_push_event(lv, "capa_isocrona", %{"activa" => true, "metodo" => "osrm_real"})
+    assert_push_event(lv, "capa_isocrona", %{isocronas: [%{origen: %{lat: 20.6767}}]})
     assert_push_event(lv, "capa_puntos", %{activa: true})
     assert_push_event(lv, "piel", %{piel: "movilidad"})
   end
@@ -866,10 +866,7 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
       assert_receive {:cerca, %{"plantilla" => %{"intencion" => "cuantos_cerca", "minutos" => 2}}}
       assert html =~ "0 negocios a 2 minutos en auto de 0001"
 
-      assert_push_event(view, "capa_isocrona", %{
-        "activa" => true,
-        "origen" => %{"lat" => 20.7, "lon" => -103.4}
-      })
+      assert_push_event(view, "capa_isocrona", %{isocronas: [%{origen: %{lat: 20.7}}]})
 
       view |> form("#criterios_form", criterios: %{minutos: "3"}) |> render_change()
 

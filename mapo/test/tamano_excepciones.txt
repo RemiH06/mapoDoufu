@@ -11,12 +11,12 @@ archivo 825 assets/js/mapa_tecnico.js
 archivo 506 assets/js/marcas.js
 archivo 525 lib/mapo_web/cotejo.ex
 archivo 528 lib/mapo_web/escala.ex
-archivo 973 lib/mapo_web/live/buscador_live/index.ex
+archivo 938 lib/mapo_web/live/buscador_live/index.ex
 archivo 760 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 693 lib/mapo_web/live/logistica_live/index.ex
 archivo 772 lib/mapo_web/live/mapa_live/index.ex
-archivo 978 test/mapo_web/live/buscador_live/index_test.exs
+archivo 975 test/mapo_web/live/buscador_live/index_test.exs
 archivo 507 test/mapo_web/live/config_live_test.exs
 archivo 700 test/mapo_web/live/perfil_live/index_test.exs
 plantilla 188 lib/mapo_web/descarga.ex

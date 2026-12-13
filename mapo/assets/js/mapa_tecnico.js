@@ -120,7 +120,7 @@ export const MapaTecnico = {
           const ahora = this.el.getBoundingClientRect()
           map.resize()
           const e = this.ultimoEncuadre
-          if (e && performance.now() - e.t < 2000) map.fitBounds(e.recuadro, {padding: this._margen(e.recuadro), animate: false})
+          if (e && performance.now() - e.t < 2000) map.fitBounds(e.recuadro, {padding: this._margen(e.recuadro), maxZoom: e.maxZoom, animate: false})
           // Un panBy cortaría una animación en curso (un encuadre a medio camino).
           else if (!map.isMoving()) map.panBy([(ahora.left + ahora.width / 2) - (antes.left + antes.width / 2), 0], {animate: false})
           antes = ahora
@@ -241,8 +241,8 @@ export const MapaTecnico = {
     this.map.resize()
     const recuadro = this.datos[id] && datos.encuadrar !== false && this._recuadro(id, this.datos[id])
     if (recuadro) {
-      this.map.fitBounds(recuadro, {padding: this._margen(recuadro)})
-      this.ultimoEncuadre = {recuadro, t: performance.now()}
+      this.ultimoEncuadre = {recuadro, maxZoom: id === "isocrona" ? 15 : 19, t: performance.now()} // 15: un alcance corto puede ser casi un punto
+      this.map.fitBounds(recuadro, {padding: this._margen(recuadro), maxZoom: this.ultimoEncuadre.maxZoom})
     }
     // El encuadre cancela la inclinación de la altura: va al terminar.
     if (id === "coropleta" && recuadro) this.map.once("moveend", () => this._inclinar())

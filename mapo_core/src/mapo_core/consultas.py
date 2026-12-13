@@ -312,6 +312,37 @@ async def puntos_de_agebs(
         return await cursor.fetchall()
 
 
+async def puntos_habitados(
+    pool: AsyncConnectionPool, cve_ent: str, cve_muns: list[str], cuantos: int
+) -> dict[str, list[tuple[float, float]]]:
+    """{cvegeo de la AGEB: [(lat, lon), ...]}, `cuantos` puntos en manzanas con gente,
+    repartidos por población: las manzanas se recorren en orden de geohash (vecinas
+    juntas) y cada punto cae en la que contiene su parte de la gente (con 3: 1/6, 1/2 y
+    5/6). Una manzana muy poblada puede salir repetida, y así pesa lo que le toca. La
+    AGEB sin manzanas con gente no viene."""
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            """WITH habitadas AS (
+                 SELECT m.ageb, m.pobtot, p.punto,
+                        sum(m.pobtot) OVER (PARTITION BY m.ageb ORDER BY ST_GeoHash(p.punto, 8), m.cvegeo) AS hasta,
+                        sum(m.pobtot) OVER (PARTITION BY m.ageb) AS total
+                 FROM manzanas m
+                 CROSS JOIN LATERAL (SELECT ST_PointOnSurface(m.geom) AS punto) p
+                 WHERE m.cve_ent = %(cve_ent)s AND m.cve_mun = ANY(%(cve_muns)s) AND m.pobtot > 0)
+               SELECT h.ageb, ST_Y(h.punto), ST_X(h.punto)
+               FROM habitadas h
+               JOIN generate_series(1, %(cuantos)s::int) i
+                 ON (2 * i - 1) * h.total > 2 * %(cuantos)s::int * (h.hasta - h.pobtot)
+                AND (2 * i - 1) * h.total <= 2 * %(cuantos)s::int * h.hasta
+               ORDER BY h.ageb, i""",
+            {"cve_ent": cve_ent, "cve_muns": cve_muns, "cuantos": cuantos},
+        )
+        puntos: dict[str, list[tuple[float, float]]] = {}
+        for ageb, lat, lon in await cursor.fetchall():
+            puntos.setdefault(ageb, []).append((lat, lon))
+        return puntos
+
+
 async def valores_por_ageb(
     pool: AsyncConnectionPool, cve_ent: str, cve_muns: list[str], indicador: str
 ) -> dict[str, int | float | None]:

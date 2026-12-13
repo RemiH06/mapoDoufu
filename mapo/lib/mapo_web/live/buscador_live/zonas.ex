@@ -271,8 +271,9 @@ defmodule MapoWeb.BuscadorLive.Zonas do
         </p>
 
         <p class="leyenda">
-          Los criterios arrancan en la mediana. Los minutos son en auto, desde un punto dentro de la
-          AGEB, y cuentan a los de otros municipios. El censo dice dónde vive la gente, no dónde
+          Los criterios arrancan en la mediana. Los minutos son en auto, desde tres puntos de la
+          AGEB donde vive gente (cuenta el de en medio; sin manzanas con gente, uno solo), y
+          toman en cuenta a los de otros municipios. El censo dice dónde vive la gente, no dónde
           trabaja o pasa.
         </p>
 
