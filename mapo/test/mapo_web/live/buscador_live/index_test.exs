@@ -122,7 +122,6 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
             "minutos" => 7.2
           }
         ],
-        "cvegeos" => ["1412000010001"],
         "avisos" => []
       },
       cambios

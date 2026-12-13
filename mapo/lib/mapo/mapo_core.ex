@@ -334,7 +334,7 @@ defmodule Mapo.MapoCore do
     do: post("/buscador/resolver", %{cve_ent: cve_ent, plantilla: plantilla})
 
   @doc """
-  Zonas candidatas de un `donde_poner`: `%{"filas", "cvegeos", "criterios",
+  Zonas candidatas de un `donde_poner`: `%{"filas", "criterios",
   "descartes", "avisos", ...}`. La primera vez calcula los minutos con OSRM y
   puede tardar más que el `receive_timeout` por defecto (15 s de Req).
   """

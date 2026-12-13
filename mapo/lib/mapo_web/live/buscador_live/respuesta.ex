@@ -27,6 +27,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
   attr :zonas_error, :string, default: nil
   attr :criterios, :map, required: true
   attr :zona_vista, :map, default: nil
+  attr :tabla, :any, required: true
   attr :patron, :map, default: nil
   attr :patron_error, :string, default: nil
   attr :citando, :boolean, default: false
@@ -177,17 +178,18 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
       />
       <.zonas
         :if={@resultado["intencion"] == "donde_poner"}
-        catalogo={@catalogo}
-        zonas={@zonas}
-        error={@zonas_error}
-        criterios={@criterios}
-        cifras={@resultado["cifras"]}
-        zona_vista={@zona_vista}
+        {zonas_de(assigns)}
       />
       <.pie {pie_de(assigns)} />
     </section>
     """
   end
+
+  defp zonas_de(a),
+    do:
+      a
+      |> Map.take(~w(catalogo zonas criterios zona_vista tabla)a)
+      |> Map.merge(%{error: a.zonas_error, cifras: a.resultado["cifras"]})
 
   defp pie_de(a),
     do: %{

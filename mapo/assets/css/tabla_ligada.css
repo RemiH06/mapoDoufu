@@ -1,0 +1,80 @@
+/* Tabla ligada al plano (docs/producto/tablas.md): casillas de verdad, el
+   renglón elegido y el apartado "Oculto". */
+@layer components {
+  .tabla-ligada label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    cursor: pointer;
+  }
+  .tabla-ligada input[type="checkbox"] {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  /* La raya de la orilla dice lo mismo que el color. */
+  .tabla-ligada .elegida td {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .tabla-ligada .elegida td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+    padding-left: 8px;
+  }
+  .tabla-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    min-height: 28px;
+  }
+  .tabla-acciones .enlace:disabled {
+    color: var(--text2);
+    text-decoration: none;
+    cursor: default;
+  }
+  #zonas-cuenta:focus {
+    outline: none;
+  }
+  .ocultas {
+    display: grid;
+    gap: 6px;
+    border-top: 1px dashed var(--line);
+    padding-top: 6px;
+  }
+  .ocultas-titulo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    min-height: 28px;
+    font-family: var(--cond);
+    font-size: 15px;
+    color: var(--text2);
+    cursor: pointer;
+  }
+  .ocultas ul {
+    max-height: 180px;
+    overflow-y: auto;
+    padding-left: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .ocultas li {
+    padding: 3px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ocultas li .enlace {
+    margin-left: 6px;
+  }
+  @media (pointer: coarse) {
+    .tabla-ligada label,
+    .tabla-acciones .enlace,
+    .ocultas-titulo,
+    .ocultas .enlace {
+      min-height: 40px;
+    }
+  }
+}

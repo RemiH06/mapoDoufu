@@ -6,6 +6,7 @@
 - [rubros.md](producto/rubros.md): enfoques temáticos con su fuente y los casos de ejemplo por rubro.
 - [requisitos.md](producto/requisitos.md): requerimientos funcionales y no funcionales, con su estado.
 - [buscador.md](producto/buscador.md): intenciones y parámetros del modo buscador, zonas candidatas y la tabla de rubros de DENUE.
+- [tablas.md](producto/tablas.md): tablas ligadas al plano, elegir renglones en cualquiera de los dos y ocultar sin borrar.
 - [buscador-modelo.md](producto/buscador-modelo.md): propuesta de un modelo chico que traduzca preguntas a la plantilla del buscador, medida con 102 preguntas y descartada (sesión 51).
 - [actualizacion.md](producto/actualizacion.md): la revisión de cada mañana (5:00): qué fuentes se recargan solas, cómo se detecta un cambio (huella), los chequeos antes de reemplazar, el correo de avisos y el orden con el respaldo.
 - [pipeline-datos.md](producto/pipeline-datos.md): dónde se rompe la obtención y lectura de cada fuente, cómo detectarlo sin una persona y qué hacer; base para automatizar.

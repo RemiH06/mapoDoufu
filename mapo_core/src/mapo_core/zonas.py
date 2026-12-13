@@ -56,8 +56,6 @@ LLAMADAS_A_LA_VEZ = 4
 # 100 MB, contra 5 s de la zona metropolitana. Antes era 2,000, fijado en dev a 25 s.
 MAX_AGEBS = 5000
 
-MAX_FILAS = 20
-
 # (puntos de las AGEB, minutos por AGEB y desde dónde). Solo lo calculado por calle; la llave
 # lleva la versión de DENUE del estado (`consultas.version_denue`), así que una
 # recarga lo deja sin usar. Con esto, mover un criterio es una consulta al censo
@@ -276,7 +274,8 @@ async def calcular(
             "por_indicador": sum(not cumple_indicador(f) for f in con_dato),
             "por_minutos": sum(not cumple_minutos(f) for f in con_dato),
         },
-        "filas": candidatas[:MAX_FILAS],
-        "cvegeos": [f["cvegeo"] for f in candidatas],
+        # Todas: ocultar un renglón sube al siguiente y un clic en el plano trae el suyo
+        # sin volver a preguntar. Cuántas se listan lo decide la pantalla.
+        "filas": candidatas,
         "avisos": avisos,
     }

@@ -8,6 +8,7 @@ defmodule MapoWeb.BuscadorLive.Zonas do
 
   use MapoWeb, :html
 
+  import MapoWeb.BuscadorLive.TablaZonas
   import MapoWeb.Cifras
 
   attr :patron, :map, default: nil
@@ -123,6 +124,7 @@ defmodule MapoWeb.BuscadorLive.Zonas do
   attr :criterios, :map, required: true
   attr :cifras, :map, required: true
   attr :zona_vista, :map, default: nil
+  attr :tabla, :any, required: true
 
   # Criterios a la vista, nunca un puntaje (RNF5): cada AGEB cumple los dos o
   # no, y se dice cuántas dejó fuera cada uno.
@@ -207,55 +209,12 @@ defmodule MapoWeb.BuscadorLive.Zonas do
       </p>
 
       <%= if @zonas do %>
-        <p>
-          <b class="num">{cifra(@zonas["total_candidatas"])}</b>
-          de {cifra(@zonas["total"])} AGEB cumplen {if @con_minutos,
-            do: "los dos criterios",
-            else: "el criterio"}.
-        </p>
-
-        <table :if={@zonas["filas"] != []} class="cifras">
-          <thead>
-            <tr>
-              <th>Zona</th>
-
-              <th class="num">{@zonas["etiqueta"]}</th>
-
-              <th :if={@con_minutos} class="num">Min.</th>
-
-              <th><span class="sr-only">Ver en el plano</span></th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr
-              :for={f <- @zonas["filas"]}
-              class={[@zona_vista && @zona_vista["cvegeo"] == f["cvegeo"] && "vista"]}
-            >
-              <td>{f["municipio"]} · {f["ageb"]}</td>
-
-              <td class="num">{cifra(f["valor"])}</td>
-
-              <td :if={@con_minutos} class="num">{cifra(f["minutos"], 1)}</td>
-
-              <td>
-                <button
-                  type="button"
-                  class="enlace"
-                  phx-click="ver_zona"
-                  phx-value-cvegeo={f["cvegeo"]}
-                  aria-label={"Ver #{f["municipio"]} #{f["ageb"]} en el plano"}
-                >
-                  Ver
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p :if={@zonas["total_candidatas"] > length(@zonas["filas"])} class="leyenda">
-          Se listan {length(@zonas["filas"])}; en el plano van todas, con borde.
-        </p>
+        <.tabla_zonas
+          zonas={@zonas}
+          tabla={@tabla}
+          zona_vista={@zona_vista}
+          con_minutos={@con_minutos}
+        />
 
         <p :if={@zona_vista} class="zona-vista">
           {cifra(@zona_vista["total"])} {unidad(@cifras)} a {@zona_vista["minutos"]} minutos en auto de {@zona_vista[

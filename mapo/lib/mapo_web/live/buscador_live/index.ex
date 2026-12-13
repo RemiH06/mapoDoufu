@@ -6,7 +6,7 @@ defmodule MapoWeb.BuscadorLive.Index do
   import MapoWeb.BuscadorLive.Respuesta
 
   alias Mapo.{Limite, MapoCore}
-  alias MapoWeb.BuscadorLive.{Capas, Url}
+  alias MapoWeb.BuscadorLive.{Candidatas, Capas, Url}
   alias MapoWeb.Cita
   alias MapoWeb.Escala
   alias MapoWeb.ZonaSelector
@@ -40,17 +40,7 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   # Lo que recibe `Respuesta.respuesta/1`, con el mismo nombre.
   @de_respuesta ~w(resultado escala catalogo zonas zonas_error criterios zona_vista patron
-                   patron_error citando citas cita_enlace)a
-
-  # Sin mínimo ni minutos, mapo_core arranca en la mediana de cada uno. Por
-  # omisión, lejos de la competencia; el patrón del rubro dice si se agrupa.
-  @criterios %{
-    "indicador" => "pobtot",
-    "minimo" => nil,
-    "minutos" => nil,
-    "orden" => "indicador",
-    "sentido" => "lejos"
-  }
+                   patron_error citando citas cita_enlace tabla)a
 
   @ejemplos [
     "¿Dónde pongo una florería en Zapopan?",
@@ -356,7 +346,8 @@ defmodule MapoWeb.BuscadorLive.Index do
         else: socket
 
     {:ok,
-     assign(socket,
+     socket
+     |> assign(
        page_title: "Buscador",
        cve_ent: cve_ent,
        zona: zona,
@@ -372,17 +363,14 @@ defmodule MapoWeb.BuscadorLive.Index do
        escala: nil,
        resolviendo: false,
        resuelta: nil,
-       zonas: nil,
-       zonas_error: nil,
-       criterios: @criterios,
-       zona_vista: nil,
        patron: nil,
        patron_error: nil,
        ruta_escrita: nil,
        citando: false,
        citas: [],
        cita_enlace: nil
-     )}
+     )
+     |> Candidatas.montar()}
   end
 
   @impl true
@@ -414,7 +402,8 @@ defmodule MapoWeb.BuscadorLive.Index do
 
         # Con la plantilla en el enlace, los municipios son los de la zona.
         extra = if extra != %{} and muns, do: Map.put(extra, "municipios", muns), else: extra
-        {:noreply, interpretar(socket, texto, extra)}
+        ajustes = Candidatas.leer(params, socket.assigns.catalogo)
+        {:noreply, socket |> assign(ajustes_enlace: ajustes) |> interpretar(texto, extra)}
     end
   end
 
@@ -508,22 +497,6 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   def handle_event("resolver", _params, socket), do: {:noreply, resolver(socket)}
 
-  def handle_event("criterios", %{"criterios" => params}, socket) do
-    actual = socket.assigns.criterios
-    indicador = params["indicador"] || actual["indicador"]
-
-    criterios = %{
-      "indicador" => indicador,
-      # El mínimo de otro indicador no significa nada: regresa a su mediana.
-      "minimo" => if(indicador == actual["indicador"], do: numero(params["minimo"])),
-      "minutos" => numero(params["minutos"]),
-      "orden" => params["orden"] || actual["orden"],
-      "sentido" => if(params["sentido"] == "cerca", do: "cerca", else: "lejos")
-    }
-
-    {:noreply, socket |> assign(criterios: criterios) |> quitar_zona_vista() |> pedir_zonas()}
-  end
-
   def handle_event("citar", _params, %{assigns: %{citando: true}} = socket),
     do: {:noreply, assign(socket, citando: false)}
 
@@ -540,31 +513,6 @@ defmodule MapoWeb.BuscadorLive.Index do
       {:noreply, push_event(socket, "centrar", %{lat: lat, lon: lon, zoom: 15})}
     else
       _ -> {:noreply, socket}
-    end
-  end
-
-  def handle_event("ver_zona", %{"cvegeo" => cvegeo}, socket) do
-    %{cve_ent: cve_ent, resuelta: plantilla, zonas: zonas} = socket.assigns
-
-    case zonas && Enum.find(zonas["filas"], &(&1["cvegeo"] == cvegeo)) do
-      nil ->
-        {:noreply, socket}
-
-      fila ->
-        minutos = max(ceil(zonas["criterios"]["minutos"] || 5), 1)
-
-        cerca =
-          Map.merge(plantilla, %{
-            "intencion" => "cuantos_cerca",
-            "minutos" => minutos,
-            "lat" => fila["lat"],
-            "lon" => fila["lon"]
-          })
-
-        {:noreply,
-         start_async(socket, :ver_zona, fn ->
-           {fila, minutos, MapoCore.buscador_resolver(cve_ent, cerca)}
-         end)}
     end
   end
 
@@ -612,27 +560,17 @@ defmodule MapoWeb.BuscadorLive.Index do
         )
       end)
 
-    %{texto: texto, zona: zona, resuelta: plantilla} = socket.assigns
-    ruta = Url.ruta(texto, zona, plantilla)
-
     {:noreply,
      socket
      |> assign(
-       ruta_escrita: ruta,
-       citando: false,
        resultado: resultado,
        escala: escala,
        resolviendo: false,
-       zonas: nil,
-       zonas_error: nil,
-       criterios: @criterios,
-       zona_vista: nil,
        patron: nil,
        patron_error: nil
      )
      |> push_event("piel", %{piel: piel(resultado["intencion"])})
-     |> push_patch(to: ruta, replace: true)
-     |> pedir_zonas()
+     |> Candidatas.empezar()
      |> pedir_patron()}
   end
 
@@ -652,20 +590,6 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   # Una respuesta que llega después de cambiar de pregunta ya no aplica.
-  def handle_async(:zonas, _respuesta, %{assigns: %{resultado: nil}} = socket),
-    do: {:noreply, socket}
-
-  def handle_async(:zonas, {:ok, {:ok, zonas}}, socket) do
-    {:noreply,
-     socket
-     |> assign(
-       zonas: zonas,
-       zonas_error: nil,
-       criterios: Map.merge(socket.assigns.criterios, zonas["criterios"])
-     )
-     |> push_event("capa_zonas", %{activa: true, cvegeos: zonas["cvegeos"]})}
-  end
-
   def handle_async(:patron, _respuesta, %{assigns: %{resultado: nil}} = socket),
     do: {:noreply, socket}
 
@@ -679,44 +603,22 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   # Un 422 de mapo_core o el tope de consultas (Limite.pesada): su mensaje, tal cual.
-  def handle_async(que, {:ok, {:error, {:status, 422, %{"detail" => %{"mensaje" => m}}}}}, socket)
-      when que in [:zonas, :patron],
-      do: {:noreply, assign(socket, [{:"#{que}_error", m}])}
-
-  def handle_async(:zonas, _fallo, socket) do
-    {:noreply, assign(socket, zonas_error: "No se pudieron calcular las zonas candidatas.")}
-  end
+  def handle_async(
+        :patron,
+        {:ok, {:error, {:status, 422, %{"detail" => %{"mensaje" => m}}}}},
+        socket
+      ),
+      do: {:noreply, assign(socket, patron_error: m)}
 
   def handle_async(:patron, _fallo, socket) do
     {:noreply, assign(socket, patron_error: "No se pudo calcular el patrón del rubro.")}
-  end
-
-  def handle_async(:ver_zona, {:ok, {fila, minutos, {:ok, resultado}}}, socket) do
-    capas = resultado["capas"]
-
-    {:noreply,
-     socket
-     |> assign(
-       zona_vista: %{
-         "cvegeo" => fila["cvegeo"],
-         "ageb" => fila["ageb"],
-         "minutos" => minutos,
-         "total" => resultado["cifras"]["total_negocios"],
-         "metodo" => resultado["cifras"]["metodo"]
-       }
-     )
-     |> push_event("capa_puntos", Capas.datos("puntos", capas["puntos"]))
-     |> push_event("capa_isocrona", Capas.datos("isocrona", capas["isocrona"], nil, fila))}
-  end
-
-  def handle_async(:ver_zona, _fallo, socket) do
-    {:noreply, put_flash(socket, :error, "No se pudo calcular la isócrona de esa zona.")}
   end
 
   defp resolver(socket) do
     %{cve_ent: cve_ent, plantilla: plantilla} = socket.assigns
 
     socket
+    |> Candidatas.conservar()
     |> assign(resolviendo: true, resuelta: plantilla)
     |> start_async(:resolver, fn -> MapoCore.buscador_resolver(cve_ent, plantilla) end)
   end
@@ -729,16 +631,6 @@ defmodule MapoWeb.BuscadorLive.Index do
       else: socket
   end
 
-  defp pedir_zonas(%{assigns: %{resultado: %{"intencion" => "donde_poner"}}} = socket) do
-    %{cve_ent: cve_ent, resuelta: plantilla, criterios: criterios, current_scope: s} =
-      socket.assigns
-
-    zonas = fn -> MapoCore.buscador_zonas(cve_ent, plantilla, criterios) end
-    start_async(socket, :zonas, fn -> Limite.pesada(s, :buscador_zonas, zonas, 300) end)
-  end
-
-  defp pedir_zonas(socket), do: socket
-
   defp pedir_patron(%{assigns: %{resultado: %{"intencion" => i}}} = socket)
        when i in ~w(donde_poner cuantos) do
     %{cve_ent: cve_ent, resuelta: plantilla, current_scope: s} = socket.assigns
@@ -747,16 +639,6 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   defp pedir_patron(socket), do: socket
-
-  # La zona vista puede dejar de ser candidata: su isócrona no se queda sola.
-  defp quitar_zona_vista(%{assigns: %{zona_vista: nil}} = socket), do: socket
-
-  defp quitar_zona_vista(socket) do
-    socket
-    |> assign(zona_vista: nil)
-    |> push_event("capa_isocrona", %{activa: false})
-    |> push_event("capa_puntos", %{activa: false})
-  end
 
   # `extra`: lo de la plantilla que trae el enlace (`Url.leer/2`), encima de lo
   # que se entendió. Sin texto, solo eso.
@@ -804,15 +686,9 @@ defmodule MapoWeb.BuscadorLive.Index do
   defp limpiar_resultado(socket) do
     socket = Enum.reduce(@capas, socket, &push_event(&2, "capa_#{&1}", %{activa: false}))
 
-    assign(socket,
-      resultado: nil,
-      escala: nil,
-      zonas: nil,
-      zonas_error: nil,
-      zona_vista: nil,
-      patron: nil,
-      patron_error: nil
-    )
+    socket
+    |> assign(resultado: nil, escala: nil, patron: nil, patron_error: nil)
+    |> Candidatas.limpiar()
   end
 
   # El plano sale con la respuesta, o antes si la pregunta pide un punto.
@@ -834,16 +710,6 @@ defmodule MapoWeb.BuscadorLive.Index do
   defp tipo("rubro"), do: "rubro"
   defp tipo("sector"), do: "sector"
   defp tipo("municipio"), do: "municipio"
-
-  # Vacío o inválido es nil: mapo_core regresa a la mediana.
-  defp numero(nil), do: nil
-
-  defp numero(texto) do
-    case Float.parse(texto) do
-      {n, ""} when n >= 0 -> if trunc(n) == n, do: trunc(n), else: n
-      _ -> nil
-    end
-  end
 
   # Qué estado y qué municipios da una zona, o por qué no sirve aquí.
   defp contexto(%{"tipo" => "estado", "clave" => "ent:" <> ent}), do: {:ok, ent, []}

@@ -8,6 +8,7 @@ import {pintarServicio} from "./servicios_capa"
 import {prepararHoja} from "./hoja"
 import {margenMesa, margenPapeles} from "./margen_plano"
 import {conEdificios} from "./edificios_3d"
+import {conZonas, pintarZonas} from "./zonas_plano"
 
 // La url viene del archivo de alguien: solo se vuelve liga si es http(s).
 const valorFicha = (columna, valor) =>
@@ -49,7 +50,7 @@ const valorPrecio = ({fuente, valor, rango_bajo, rango_alto, anio_tabla, cobertu
 // /buscador usa este mismo hook: le manda las mismas capas, mas "puntos"
 // (un punto por negocio) y "pedir_ubicacion" para el punto de partida.
 
-const ENFOQUE = {propios: "consumo", puntos: "comercio", zonas: "comercio", focos: "comercio", coropleta: "demografia", grados: "demografia", calle: "movilidad", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
+const ENFOQUE = {propios: "consumo", puntos: "comercio", focos: "comercio", zonas: "comercio", coropleta: "demografia", grados: "demografia", calle: "movilidad", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
 // Opacidad de la pelicula por clase: mas valor, mas tinta (sin escala del servidor).
 const TINTA_QUINTIL = [0.12, 0.26, 0.42, 0.6, 0.8]
 // Con una paleta, cada clase lleva su color y todas la misma opacidad.
@@ -157,10 +158,7 @@ export const MapaTecnico = {
       this.propias = this.propias.filter(c => c.id !== id)
       this._recibirPropias()
     }))
-    this.handleEvent("capa_zonas", cuando(datos => {
-      this.datos.zonas = datos.activa ? datos : null
-      this._dibujar("zonas")
-    }))
+    conZonas(this, cuando)
     // Los focos llegan después de la respuesta, como las zonas: no reencuadran.
     this.handleEvent("capa_focos", cuando(datos => {
       this.datos.focos = datos.activa ? datos : null
@@ -568,15 +566,8 @@ export const MapaTecnico = {
     this.clic.en(`${p}toque`, abrir)
   },
 
-  // Las zonas candidatas son AGEB que ya estan en la coropleta: viaja solo la
-  // lista de claves, y mover un criterio no reencuadra el plano.
-  _zonas({cvegeos}, _color, p) {
-    const elegidas = new Set(cvegeos)
-    const features = (this.datos.coropleta?.geojson.features || []).filter(f => elegidas.has(f.properties.cvegeo))
-    fuente(this.map, `${p}f`, {type: "FeatureCollection", features: features.map(f => ({type: "Feature", geometry: f.geometry, properties: {}}))})
-    // Linea de texto con halo de papel: se lee sobre cualquier tinta y tema.
-    this.map.addLayer({id: `${p}halo`, type: "line", source: `${p}f`, paint: {"line-color": tinta("--bg"), "line-width": 4, "line-opacity": 0.95}})
-    this.map.addLayer({id: `${p}linea`, type: "line", source: `${p}f`, paint: {"line-color": tinta("--text"), "line-width": 1.8}})
+  _zonas(datos, _color, p) {
+    pintarZonas(this, datos, p)
   },
 
   // Focos de un rubro que se agrupa (patrones.py): contorno punteado, sin

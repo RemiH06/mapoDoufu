@@ -7,16 +7,16 @@ archivo 631 assets/css/logistica.css
 archivo 998 assets/css/mapa.css
 archivo 889 assets/css/mesa.css
 archivo 897 assets/css/perfil.css
-archivo 825 assets/js/mapa_tecnico.js
+archivo 816 assets/js/mapa_tecnico.js
 archivo 506 assets/js/marcas.js
 archivo 525 lib/mapo_web/cotejo.ex
 archivo 528 lib/mapo_web/escala.ex
-archivo 938 lib/mapo_web/live/buscador_live/index.ex
+archivo 804 lib/mapo_web/live/buscador_live/index.ex
 archivo 760 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 693 lib/mapo_web/live/logistica_live/index.ex
 archivo 772 lib/mapo_web/live/mapa_live/index.ex
-archivo 975 test/mapo_web/live/buscador_live/index_test.exs
+archivo 974 test/mapo_web/live/buscador_live/index_test.exs
 archivo 507 test/mapo_web/live/config_live_test.exs
 archivo 700 test/mapo_web/live/perfil_live/index_test.exs
 plantilla 188 lib/mapo_web/descarga.ex
@@ -25,5 +25,4 @@ plantilla 167 lib/mapo_web/live/datos_live/distancia.ex
 plantilla 193 lib/mapo_web/live/datos_live/index.ex
 plantilla 202 lib/mapo_web/live/mapa_live/index.ex
 # Movidas tal cual de su index.ex en la 30a.
-plantilla 156 lib/mapo_web/live/buscador_live/respuesta.ex
 plantilla 216 lib/mapo_web/live/logistica_live/hoja.ex

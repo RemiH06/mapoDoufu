@@ -92,7 +92,8 @@ documento está en `MapoWeb.PerfilLive.Citas`.
 
 ### `/buscador`
 
-La URL lleva la pregunta, la zona y la plantilla resuelta (`buscador.md`). La
+La URL lleva la pregunta, la zona, la plantilla resuelta y, en las zonas candidatas,
+los criterios que se movieron y lo oculto (`buscador.md`). La
 respuesta tiene "Cómo citar" al pie, con las fuentes de su intención (DENUE, el
 censo y OSM según el caso, la ENOE en "dónde contratar") y el IMSS si salió el
 empleo formal del rubro. El enlace es el de lo resuelto, con la plantilla.

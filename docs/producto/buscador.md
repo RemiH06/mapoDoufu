@@ -252,6 +252,13 @@ cumple los dos o no, y se dice cuántas dejó fuera cada uno.
   redondeados hacia arriba). Es un punto de partida, no una recomendación, y
   la pantalla lo dice.
 
+La tabla está ligada al plano: se eligen renglones en cualquiera de los dos y se
+ocultan los que no interesan (`tablas.md`). `POST /buscador/zonas` regresa todas las
+candidatas, en orden; la pantalla lista 20 y las que se toquen en el plano. Los
+criterios que se movieron y lo oculto van en el enlace: `indicador`, `minimo`,
+`lejos` o `cerca` (minutos), `orden=minutos` y `ocultas` (hasta 30 claves). Lo que
+no se movió no va, y al abrir arranca en la mediana del día.
+
 Al ver una zona se dibuja su isócrona con los minutos del criterio y los
 negocios que caen dentro (la consulta de `cuantos_cerca`).
 

@@ -122,7 +122,7 @@ async def test_aplica_los_dos_criterios_y_dice_que_descarto_cada_uno(conn, pool_
     assert datos["filas"][0]["minutos"] == 9.0
     assert (datos["total"], datos["total_candidatas"]) == (3, 1)
     assert datos["descartes"] == {"sin_dato": 0, "por_indicador": 1, "por_minutos": 1}
-    assert datos["cvegeos"] == ["141200002"]
+    assert datos["filas"][0]["cvegeo"] == "141200002"
     assert "puntaje" not in datos
 
 

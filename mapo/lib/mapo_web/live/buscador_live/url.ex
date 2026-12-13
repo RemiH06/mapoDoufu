@@ -15,6 +15,8 @@ defmodule MapoWeb.BuscadorLive.Url do
   | `publicos=1` | Solo servicios públicos |
   | `punto` | `lat,lon` del punto de partida, dentro de México |
 
+  Los criterios y lo oculto de las zonas candidatas los pone `Candidatas.a_url/1`.
+
   Los municipios van en `zona` (`mun:14039,14120`).
   """
 
@@ -25,7 +27,7 @@ defmodule MapoWeb.BuscadorLive.Url do
   La ruta de lo que se resolvió. La zona va solo si no es un estado entero; la
   plantilla, siempre que tenga intención.
   """
-  def ruta(texto, zona, plantilla) do
+  def ruta(texto, zona, plantilla, ajustes \\ []) do
     base = if String.trim(texto || "") != "", do: [q: texto], else: []
 
     zona =
@@ -34,7 +36,7 @@ defmodule MapoWeb.BuscadorLive.Url do
         _ -> []
       end
 
-    "/buscador?" <> ZonaSelector.query(base ++ zona ++ plantilla(plantilla))
+    "/buscador?" <> ZonaSelector.query(base ++ zona ++ plantilla(plantilla) ++ ajustes)
   end
 
   # El enlace de una pregunta: la zona va solo si no es un estado entero (con
