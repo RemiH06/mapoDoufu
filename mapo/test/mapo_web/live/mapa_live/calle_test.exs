@@ -402,7 +402,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
     render_click(lv, "edificios_3d", %{})
     html = render_click(lv, "viento_3d", %{})
     assert_push_event(lv, "viento_3d", %{activo: true})
-    assert html =~ "Las partículas van 60 veces más rápido"
+    assert html =~ "Todas las partículas llevan el rumbo de la zona"
     assert_patch(lv) =~ "viento=1"
 
     lv |> element("#citar-calle") |> render_click()

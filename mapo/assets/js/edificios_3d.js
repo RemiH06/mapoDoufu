@@ -195,7 +195,8 @@ export function conEdificios(hook, cuando) {
       ponerLuz()
     })
   }
-  // Se recalcula al quedar quieto el plano, y solo si llegaron mosaicos o se cruzó el zoom 15:
+  // Se recalcula al quedar quieto el plano, y solo si llegaron mosaicos, se cruzó el zoom 15 o el
+  // centro se alejó de donde se calculó:
   // nunca mientras se arrastra. No con `idle`: con el viento animado el plano no se queda quieto
   // nunca, así que se espera un rato tras el último movimiento o mosaico.
   let espera = null
@@ -211,7 +212,7 @@ export function conEdificios(hook, cuando) {
       cerca = ahora
       sucio = true
     }
-    if (!sucio) return
+    if (!sucio && !luz?.lejos()) return
     sucio = false
     calcular(true)
   }

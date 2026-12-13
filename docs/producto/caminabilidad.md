@@ -739,10 +739,14 @@ al prender el 3D):
   desde la 55 la sombra va completa, porque el efecto casi no se notaba y una media de 10 años
   no dice si ese día habrá sol. En Guadalajara, en junio va de 48 % al mediodía a 72 % a las
   19 h; en diciembre, de 38 a 46 % todo el día.
-- **Viento:** el botón "Viento" dentro del 3D prende partículas que cruzan 1 km alrededor del
-  centro con el rumbo de esa hora, 60 veces más rápido, y al tener un edificio enfrente giran
-  hacia el lado libre y luego regresan a su rumbo: dibujo, no física; el viento de cada calle
-  no se conoce. Es el promedio de las dos componentes: si el rumbo cambia de un día a otro se
+- **Viento:** el botón "Viento" dentro del 3D prende partículas que cubren todo lo que se ve del
+  plano y lo siguen al moverlo, con el rumbo de esa hora (uno para toda la zona), 60 veces más
+  rápido. Desde el zoom 15 van entre las casas: al tener un edificio enfrente giran hacia el
+  lado libre y luego regresan a su rumbo (hasta 1.5 km del centro; más allá pasan derecho). De
+  lejos van por encima de las azoteas y más rápido, para que se muevan lo mismo en la pantalla.
+  Dibujo, no física; el viento de cada calle no se conoce. Hasta la sesión 59 eran un cuadro
+  de 1 km que se quedaba donde se prendió: la sombra y el viento solo se rehacían al llegar
+  mosaicos nuevos; ahora, también si el centro se aleja 375 m. Es el promedio de las dos componentes: si el rumbo cambia de un día a otro se
   cancelan y sale bajo (en Guadalajara, de 0.2 a 1 m/s, contra 1.85 de mediana del Global Wind
   Atlas), y la leyenda lo explica; donde el rumbo es constante (la brisa del mar en Tijuana,
   del oeste a 3 m/s por la tarde) sale fiel. Con movimiento reducido, las partículas se quedan

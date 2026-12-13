@@ -135,9 +135,9 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     <p :if={@viento} class="cinta-texto">
       <strong :if={!(@ahora && @ahora["ms"])}>Sin viento de ERA5 a esa hora.</strong>
       El viento promedia sus dos componentes: si cambia de rumbo de un día a otro se cancelan, y
-      sale más bajo que el viento de cada día. Las partículas van {@acelerado} veces más rápido
-      y rodean los edificios sin física: el viento de cada calle no se conoce. La cifra que cuenta
-      es el viento por AGEB del Global Wind Atlas.
+      sale más bajo que el viento de cada día. Todas las partículas llevan el rumbo de la zona; van
+      {@acelerado} veces más rápido (de lejos, más) y de cerca rodean los edificios sin física. El
+      viento de cada calle no se conoce: la cifra que cuenta es la de cada AGEB, del Global Wind Atlas.
     </p>
     """
   end

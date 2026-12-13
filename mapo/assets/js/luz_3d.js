@@ -10,9 +10,8 @@ export const cargarThree = () =>
   THREE ? Promise.resolve() : import("../vendor/three/three.module.min.js").then(m => { THREE = m })
 
 const RADIO = 1500 // m alrededor del centro con sombra (el mapa de sombras lo cubre)
-const RADIO_VIENTO = 1000 // m con partículas
 const CELDA = 4 // m de la rejilla de obstáculos del viento
-const ACELERADO = 60 // el viento se dibuja 60 veces más rápido: a 1 m/s casi no se movería
+const ACELERADO = 60 // de cerca, el viento va 60 veces más rápido: a 1 m/s casi no se movería
 const ALTO_VIENTO = 6 // m sobre el suelo
 const celular = () => matchMedia("(pointer: coarse)").matches
 const reducido = () => matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -75,6 +74,7 @@ export function crearLuz(map) {
   // (arboles_relieve.py): tapan el sol pero no al viento, que pasa bajo ellas.
   const ponerEdificios = (huellas, centro, arboles = []) => {
     const [x, y] = mercator(centro.lng, centro.lat)
+    if (origen) viento.mover((x - origen.x) / origen.s, (origen.y - y) / origen.s)
     origen = {x, y, s: 1 / (40075016.686 * Math.cos(centro.lat * Math.PI / 180)), lng: centro.lng, lat: centro.lat}
     const local = ([lng, lat]) => {
       const [mx, my] = mercator(lng, lat)
@@ -141,6 +141,21 @@ export function crearLuz(map) {
     map.triggerRepaint()
   }
 
+  const centroLocal = () => {
+    const {lng, lat} = map.getCenter()
+    const [x, y] = mercator(lng, lat)
+    return [(x - origen.x) / origen.s, (origen.y - y) / origen.s]
+  }
+  // Metros del centro a la orilla de lo que se ve; inclinado, el plano llega más lejos.
+  const alcanceVisto = () => {
+    const {clientWidth: w, clientHeight: h} = map.getContainer()
+    const metros = 40075016.686 * Math.cos(map.getCenter().lat * Math.PI / 180) / (512 * 2 ** map.getZoom())
+    return Math.hypot(w, h) / 2 * metros * (1 + map.getPitch() / 75)
+  }
+  // La sombra y la rejilla del viento salen de las huellas alrededor del origen: si el centro se
+  // fue de ahí, hay que rehacerlas aunque no llegue ningún mosaico nuevo.
+  const lejos = () => !origen || Math.hypot(...centroLocal()) > RADIO / 4
+
   let antes = 0
   const capa = {
     id: "e3d:luz", type: "custom", renderingMode: "3d",
@@ -168,6 +183,7 @@ export function crearLuz(map) {
       const ahora = performance.now()
       const dt = Math.min(Math.max((ahora - antes) / 1000, 0), 0.1)
       antes = ahora
+      viento.ver(...centroLocal(), alcanceVisto())
       const anima = viento.avanzar(reducido() ? 0 : dt)
       renderer.resetState()
       if (sucia) {
@@ -187,14 +203,17 @@ export function crearLuz(map) {
     viento.poner(v)
     map.triggerRepaint()
   }
-  return {capa, tema, edificios: ponerEdificios, sol: ponerSol, viento: ponerViento}
+  return {capa, tema, edificios: ponerEdificios, sol: ponerSol, viento: ponerViento, lejos}
 }
 
-// Partículas que van con el rumbo de ERA5 y, al tener un edificio enfrente, giran hacia el lado
-// libre y luego regresan a su rumbo. Dibujo, no física: el viento de cada calle no se conoce.
+// Partículas que cubren lo que se ve del plano y lo siguen al moverlo, todas con el rumbo de la
+// zona (ERA5 da uno por zona y hora). De lejos van más rápido, para que se muevan lo mismo en la
+// pantalla. Cerca, al tener un edificio enfrente giran hacia el lado más libre y luego regresan a
+// su rumbo. Dibujo, no física: el viento de cada calle no se conoce. Van en los metros locales de
+// la sombra; `cx, cy` es el centro del plano ahí y `alcance`, hasta dónde se reparten.
 function crearViento(escena) {
-  const n = celular() ? 1200 : 3000
-  const lado = Math.ceil(2 * RADIO_VIENTO / CELDA)
+  const n = celular() ? 1500 : 4000
+  const lado = Math.ceil(2 * RADIO / CELDA)
   let ocupado = new Uint8Array(lado * lado)
   const px = new Float32Array(n)
   const py = new Float32Array(n)
@@ -203,48 +222,57 @@ function crearViento(escena) {
   const edad = new Float32Array(n)
   const vida = new Float32Array(n)
   const posiciones = new Float32Array(n * 6)
+  const colores = new Float32Array(n * 8).fill(1)
   const g = new THREE.BufferGeometry()
   g.setAttribute("position", new THREE.BufferAttribute(posiciones, 3))
-  const material = new THREE.LineBasicMaterial({transparent: true, opacity: 0.75})
+  g.setAttribute("color", new THREE.BufferAttribute(colores, 4))
+  const material = new THREE.LineBasicMaterial({transparent: true, opacity: 0.95, vertexColors: true, depthWrite: false})
   const lineas = new THREE.LineSegments(g, material)
   lineas.frustumCulled = false
   lineas.visible = false
   escena.add(lineas)
   let base = null // {bx, by, rapidez}
+  let cx = 0, cy = 0, alcance = 1000
+  let entreCasas = false
 
-  const celdaDe = (x, y) => {
-    const i = Math.floor((x + RADIO_VIENTO) / CELDA)
-    const j = Math.floor((y + RADIO_VIENTO) / CELDA)
-    return i < 0 || j < 0 || i >= lado || j >= lado ? -1 : j * lado + i
-  }
+  // Fuera de la rejilla no hay huellas leídas: nada que esquivar.
   const libre = (x, y) => {
-    const c = celdaDe(x, y)
-    return c >= 0 && !ocupado[c]
+    const i = Math.floor((x + RADIO) / CELDA)
+    const j = Math.floor((y + RADIO) / CELDA)
+    return i < 0 || j < 0 || i >= lado || j >= lado || !ocupado[j * lado + i]
   }
+  // Más juntas hacia el centro, que es lo que se mira.
   const nacer = k => {
     for (let intento = 0; intento < 8; intento++) {
-      const x = (Math.random() * 2 - 1) * RADIO_VIENTO
-      const y = (Math.random() * 2 - 1) * RADIO_VIENTO
-      if (libre(x, y)) {
-        px[k] = x; py[k] = y
-        break
-      }
+      const r = alcance * Math.random() ** 0.7
+      const a = Math.random() * 2 * Math.PI
+      px[k] = cx + r * Math.cos(a)
+      py[k] = cy + r * Math.sin(a)
+      if (libre(px[k], py[k])) break
     }
     dx[k] = base.bx; dy[k] = base.by
     edad[k] = 0
     vida[k] = 3 + Math.random() * 5
   }
+  const sembrar = () => {
+    for (let k = 0; k < n; k++) {
+      nacer(k)
+      edad[k] = Math.random() * vida[k]
+    }
+  }
   const girar = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]
   const ANGULOS = [25, -25, 50, -50, 75, -75, 100, -100].map(g => g * Math.PI / 180)
 
-  // Rellena la rejilla con cada huella (por renglones, regla par-impar).
+  // Rellena la rejilla con cada huella (por renglones, regla par-impar). Las que queden dentro
+  // de un edificio vuelven a nacer en el siguiente paso.
   const obstaculos = anillos => {
     ocupado = new Uint8Array(lado * lado)
+    entreCasas = anillos.length > 0
     for (const p of anillos) {
       let y0 = Infinity, y1 = -Infinity
       for (const [, y] of p) { y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
-      for (let j = Math.max(0, Math.floor((y0 + RADIO_VIENTO) / CELDA)); j <= Math.min(lado - 1, Math.floor((y1 + RADIO_VIENTO) / CELDA)); j++) {
-        const yc = (j + 0.5) * CELDA - RADIO_VIENTO
+      for (let j = Math.max(0, Math.floor((y0 + RADIO) / CELDA)); j <= Math.min(lado - 1, Math.floor((y1 + RADIO) / CELDA)); j++) {
+        const yc = (j + 0.5) * CELDA - RADIO
         const cortes = []
         for (let i = 0; i < p.length; i++) {
           const [xa, ya] = p[i]
@@ -253,39 +281,55 @@ function crearViento(escena) {
         }
         cortes.sort((a, b) => a - b)
         for (let c = 0; c + 1 < cortes.length; c += 2) {
-          const i0 = Math.max(0, Math.round((cortes[c] + RADIO_VIENTO) / CELDA))
-          const i1 = Math.min(lado - 1, Math.round((cortes[c + 1] + RADIO_VIENTO) / CELDA) - 1)
+          const i0 = Math.max(0, Math.round((cortes[c] + RADIO) / CELDA))
+          const i1 = Math.min(lado - 1, Math.round((cortes[c + 1] + RADIO) / CELDA) - 1)
           for (let i = i0; i <= i1; i++) ocupado[j * lado + i] = 1
         }
       }
     }
-    if (base) for (let k = 0; k < n; k++) nacer(k)
+  }
+
+  // Otro origen de los metros locales: las partículas se quedan donde estaban en el plano.
+  const mover = (x, y) => {
+    for (let k = 0; k < n; k++) { px[k] -= x; py[k] -= y }
+    cx -= x
+    cy -= y
+  }
+
+  // Cada cuadro: dónde está el centro y cuánto se ve. Con otro zoom se reparten de nuevo.
+  const ver = (x, y, radio) => {
+    cx = x
+    cy = y
+    const otro = radio > alcance * 1.25 || radio < alcance / 1.25
+    if (otro || !base) alcance = radio
+    if (otro && base) sembrar()
   }
 
   // `v`: {de, ms} de ERA5 (de dónde viene, en grados desde el norte) o nulo.
   const poner = v => {
+    lineas.visible = !!v
     if (!v) {
       base = null
-      lineas.visible = false
       return
     }
     const hacia = (v.de + 180) * Math.PI / 180
     base = {bx: Math.sin(hacia), by: Math.cos(hacia), rapidez: v.ms * ACELERADO}
-    for (let k = 0; k < n; k++) {
-      nacer(k)
-      edad[k] = Math.random() * vida[k]
-    }
-    lineas.visible = true
+    sembrar()
     avanzar(0)
   }
 
   const avanzar = dt => {
     if (!base) return false
-    const paso = base.rapidez * dt
-    const mira = Math.max(CELDA * 2, base.rapidez * 0.15)
+    const escala = Math.max(1, alcance / 1000)
+    const rapidez = base.rapidez * escala
+    const paso = rapidez * dt
+    const mira = Math.max(CELDA * 2, rapidez * 0.15)
+    const cola = Math.max(rapidez * 0.12, alcance * 0.016)
+    // Sin huellas que esquivar (de lejos), por encima de las azoteas, que las taparían.
+    const alto = entreCasas ? ALTO_VIENTO : 25 * escala
     for (let k = 0; k < n; k++) {
       edad[k] += dt
-      if (edad[k] > vida[k]) nacer(k)
+      if (edad[k] > vida[k] || Math.hypot(px[k] - cx, py[k] - cy) > alcance) nacer(k)
       let ux = dx[k], uy = dy[k]
       if (!libre(px[k] + ux * mira, py[k] + uy * mira)) {
         // El lado más cercano a su rumbo primero.
@@ -302,13 +346,20 @@ function crearViento(escena) {
       px[k] += dx[k] * paso
       py[k] += dy[k] * paso
       if (!libre(px[k], py[k])) nacer(k)
-      const cola = Math.max(base.rapidez * 0.12, 6)
-      posiciones.set([px[k], py[k], ALTO_VIENTO, px[k] - dx[k] * cola, py[k] - dy[k] * cola, ALTO_VIENTO], k * 6)
+      posiciones.set([px[k], py[k], alto, px[k] - dx[k] * cola, py[k] - dy[k] * cola, alto], k * 6)
+      // Se desvanecen hacia la orilla, para que no se vea un corte, y al nacer y al morir.
+      const orilla = Math.min(1, 4 * Math.max(0, 1 - Math.hypot(px[k] - cx, py[k] - cy) / alcance))
+      // Quietas (movimiento reducido) no envejecen: sin esto, las recién nacidas no se verían.
+      const brote = dt > 0 ? Math.min(1, edad[k] / 0.4, Math.max(0, vida[k] - edad[k]) / 0.4) : 1
+      const alfa = orilla * brote
+      colores[k * 8 + 3] = alfa
+      colores[k * 8 + 7] = alfa * 0.15
     }
     g.attributes.position.needsUpdate = true
+    g.attributes.color.needsUpdate = true
     return dt > 0 || !reducido()
   }
 
   const tema = oscuro => material.color.set(oscuro ? 0xdde8ff : 0x1f4e9c)
-  return {obstaculos, poner, avanzar, tema}
+  return {obstaculos, mover, ver, poner, avanzar, tema}
 }
