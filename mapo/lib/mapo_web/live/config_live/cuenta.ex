@@ -106,6 +106,9 @@ defmodule MapoWeb.ConfigLive.Cuenta do
         <li class="lista-fila">
           <span>Capas que subiste</span><span class="lista-fin num">{cifra(@resumen.capas)}</span>
         </li>
+        <li class="lista-fila">
+          <span>Mapas guardados</span><span class="lista-fin num">{cifra(@resumen.mapas)}</span>
+        </li>
       </ul>
     </div>
 
@@ -134,7 +137,7 @@ defmodule MapoWeb.ConfigLive.Cuenta do
       <p>
         Un archivo JSON con lo que Mapo guarda de tu cuenta: correo, preferencias, equipos y
         rol, tus marcas (con su geometría) y notas, las capas que subiste (sin sus renglones),
-        tus sesiones abiertas, el registro de actividad y tus reportes de datos. No lleva la
+        tus mapas guardados, tus sesiones abiertas, el registro de actividad y tus reportes de datos. No lleva la
         contraseña ni el segundo factor.
       </p>
       <div class="doc-botones">
@@ -166,7 +169,7 @@ defmodule MapoWeb.ConfigLive.Cuenta do
       <% else %>
         <p>
           Se borra {Baja.dias()} días después de pedirlo; mientras tanto puedes cancelarlo. Al
-          borrarse se van tu cuenta, tus marcas, tus notas, tu registro y tu lugar en cada
+          borrarse se van tu cuenta, tus marcas, tus notas, tus mapas guardados, tu registro y tu lugar en cada
           equipo. Las capas que subiste se quedan con su equipo. Antes de pedirlo puedes
           descargar tus datos.
         </p>

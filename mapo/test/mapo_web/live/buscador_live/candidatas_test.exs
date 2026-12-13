@@ -196,13 +196,52 @@ defmodule MapoWeb.BuscadorLive.CandidatasTest do
     view = abrir(conn)
     evento(view, "tabla_todas")
     evento(view, "tabla_ocultar")
-    refute render(view) =~ "el enlace de esta página no lleva"
+    refute render(view) =~ "el enlace no lleva"
     for n <- 21..25, do: elegir(view, n)
     evento(view, "tabla_ocultar")
     assert render(view) =~ "Oculto (25)"
-    refute render(view) =~ "el enlace de esta página no lleva"
+    refute render(view) =~ "el enlace no lleva"
     assert MapoWeb.BuscadorLive.Candidatas.en_enlace?(1..30)
     refute MapoWeb.BuscadorLive.Candidatas.en_enlace?(1..31)
+  end
+
+  test "guardar en mapa lleva criterios y todo lo oculto, y al abrirlo regresa", %{
+    conn: conn,
+    scope: scope
+  } do
+    ocultas = Enum.map_join(1..40, ",", &clave/1)
+
+    {:ok, mapa} =
+      Mapo.Mapas.crear(scope, %{
+        "nombre" => "Florerías",
+        "vista" => "buscador",
+        "params" => %{
+          "zona" => "mun:14120",
+          "que" => "donde_poner",
+          "rubro" => "floreria",
+          "minimo" => "4000",
+          "ocultas" => ocultas
+        }
+      })
+
+    ruta = MapoWeb.GuardarMapa.ruta(mapa)
+    assert ruta =~ "ocultas=mapa"
+
+    view = abrir(conn, ruta)
+    assert_received {:zonas, %{"minimo" => 4000}}
+    assert render(view) =~ "Oculto (40)"
+    assert has_element?(view, "#guardar-abierto", "guardado el")
+
+    view |> element(~s(.ocultas [phx-click="tabla_desplegar"])) |> render_click()
+    view |> element(~s(#zonas-ocultas [phx-value-clave="#{clave(1)}"])) |> render_click()
+    assert has_element?(view, "#guardar-abierto", "con cambios sin guardar")
+    assert render(view) =~ "guárdalo en un mapa"
+
+    view |> element("#guardar-abierto button") |> render_click()
+    guardado = Mapo.Mapas.obtener(scope, mapa.id)
+    refute guardado.params["ocultas"] =~ clave(1)
+    assert guardado.params["minimo"] == "4000"
+    assert has_element?(view, "#guardar-abierto", "guardado el")
   end
 
   defp ultima_ruta(view, ruta \\ nil) do

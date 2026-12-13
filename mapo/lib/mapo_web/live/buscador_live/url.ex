@@ -27,7 +27,11 @@ defmodule MapoWeb.BuscadorLive.Url do
   La ruta de lo que se resolvió. La zona va solo si no es un estado entero; la
   plantilla, siempre que tenga intención.
   """
-  def ruta(texto, zona, plantilla, ajustes \\ []) do
+  def ruta(texto, zona, plantilla, ajustes \\ []),
+    do: "/buscador?" <> ZonaSelector.query(params(texto, zona, plantilla, ajustes))
+
+  @doc "Los parámetros de `ruta/4`, en su orden."
+  def params(texto, zona, plantilla, ajustes \\ []) do
     base = if String.trim(texto || "") != "", do: [q: texto], else: []
 
     zona =
@@ -36,7 +40,7 @@ defmodule MapoWeb.BuscadorLive.Url do
         _ -> []
       end
 
-    "/buscador?" <> ZonaSelector.query(base ++ zona ++ plantilla(plantilla) ++ ajustes)
+    base ++ zona ++ plantilla(plantilla) ++ ajustes
   end
 
   # El enlace de una pregunta: la zona va solo si no es un estado entero (con

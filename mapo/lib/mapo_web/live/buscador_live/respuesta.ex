@@ -44,6 +44,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
     >
       <div class="respuesta-cabeza">
         <h2 id="respuesta-titulo">{@resultado["cifras"]["que"]}</h2>
+        <MapoWeb.GuardarMapa.boton_guardar id="guardar-respuesta" />
         <%!-- Solo en celular: el papel abre bajo para dejar ver el plano. --%>
         <button
           type="button"

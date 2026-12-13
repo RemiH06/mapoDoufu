@@ -100,6 +100,40 @@ defmodule MapoWeb.MapaLive.Despacho do
     """
   end
 
+  attr :lugar, :string, required: true
+  attr :acetatos, :string, required: true
+  attr :fuentes, :string, required: true
+  attr :sesion, :any, default: nil
+  attr :cuenta?, :boolean, required: true
+
+  @doc "El rótulo de la lámina: dónde, qué hay puesto y qué se puede hacer con ello."
+  def rotulo(assigns) do
+    ~H"""
+    <dl class="rotulo pegado">
+      <div class="rotulo-titulo">{@lugar}</div>
+
+      <dt>Lámina</dt>
+
+      <dd>{@acetatos}</dd>
+
+      <dt :if={@sesion}>Marcas</dt>
+
+      <dd :if={@sesion}>{@sesion.nombre}</dd>
+
+      <dt>Fuentes</dt>
+
+      <dd>{@fuentes}</dd>
+
+      <dt class="sr-only">Guardar y exportar</dt>
+
+      <dd class="rotulo-accion">
+        <MapoWeb.GuardarMapa.boton_guardar :if={@cuenta?} />
+        <.descargar cuenta?={@cuenta?} />
+      </dd>
+    </dl>
+    """
+  end
+
   attr :id, :string, required: true
   attr :orden, :list, required: true
 

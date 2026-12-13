@@ -46,6 +46,7 @@ que se está viendo y un texto de cita listo para copiar. Hecho en la sesión 24
 | `ver` | Cinta abierta | Los acetatos de la pantalla, menos "Tus datos" |
 | `meta`, `meta_val`, `meta_giro`, `meta_punto`, `meta_fuera` | Meta guiada: plantilla, valor de cada criterio (`id:valor`, vacío es lo de la zona), giro, punto y criterios apagados (`metas.md`) | `MapoWeb.Metas.de_url/1`; uno fuera de rango ignora la meta entera |
 | `sesion`, `capa` | Del equipo (ya existían) | El scope; no van en la cita |
+| `mapa` | El mapa guardado que está abierto (`mapas-guardados.md`) | Que la cuenta lo pueda ver; no va en la cita |
 
 El año del SNIIV se escribe aunque se haya pedido "último completo": el enlace
 dice 2025 y sigue diciendo 2025 cuando salga 2026. La URL se reescribe con cada

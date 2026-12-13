@@ -170,7 +170,8 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
       </div>
 
       <p :if={!Candidatas.en_enlace?(@tabla.ocultas)} class="leyenda">
-        Son más de {Candidatas.max_en_enlace()}: el enlace de esta página no lleva lo oculto.
+        Son más de {Candidatas.max_en_enlace()}: el enlace no lleva lo oculto. Para conservarlo,
+        guárdalo en un mapa.
       </p>
     </div>
     """

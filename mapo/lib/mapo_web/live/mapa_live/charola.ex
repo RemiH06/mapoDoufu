@@ -71,6 +71,16 @@ defmodule MapoWeb.MapaLive.Charola do
       </button>
 
       <button
+        :if={@cuenta?}
+        type="button"
+        class="pestana pestana-lamina"
+        popovertarget="guardar-mapa"
+      >
+        <span class="pelicula" aria-hidden="true"></span> <b>Guardar en mapa</b>
+        <em>para otro día</em>
+      </button>
+
+      <button
         :for={id <- en_charola(@orden, @activas, @elegida)}
         id={"pestana-#{id}"}
         type="button"

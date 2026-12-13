@@ -1,6 +1,7 @@
 defmodule MapoWeb.BuscadorLive.Index do
   use MapoWeb, :live_view
 
+  import MapoWeb.BuscadorLive.Caja
   import MapoWeb.BuscadorLive.Plantilla
   import MapoWeb.BuscadorLive.Pregunta
   import MapoWeb.BuscadorLive.Respuesta
@@ -97,45 +98,7 @@ defmodule MapoWeb.BuscadorLive.Index do
           phx-submit="entender"
           class="pregunta-texto"
         >
-          <div id="caja-pregunta" class="caja-pregunta" phx-hook=".Sugerencias">
-            <input
-              id="pregunta-texto"
-              type="text"
-              name="pregunta[texto]"
-              value={@texto}
-              maxlength="300"
-              placeholder="¿Dónde pongo una florería en Zapopan?"
-              aria-label="Pregunta"
-              class="campo"
-              autocomplete="off"
-              phx-debounce="120"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-controls="sugerencias"
-              aria-expanded={to_string(@sugerencias != [])}
-            />
-            <ul
-              :if={@sugerencias != []}
-              id="sugerencias"
-              role="listbox"
-              aria-label="Sugerencias"
-              class="sugerencias"
-              phx-remove={
-                JS.hide(transition: {"sugerencias-salida", "", "sugerencias-fuera"}, time: 180)
-              }
-            >
-              <li
-                :for={{s, i} <- Enum.with_index(@sugerencias)}
-                id={"sugerencia-#{i}"}
-                role="option"
-                aria-selected="false"
-                data-texto={s["texto"]}
-              >
-                <span class="previo">{previo(s)}</span><b>{s["completa"]}</b>
-                <span :if={pista?(s)} class="pista">{s["nombre"]}</span> <em>{s["tipo"]}</em>
-              </li>
-            </ul>
-          </div>
+          <.caja texto={@texto} sugerencias={@sugerencias} />
           <button class="boton primario" phx-disable-with="Leyendo...">Preguntar</button>
         </.form>
 
@@ -235,69 +198,27 @@ defmodule MapoWeb.BuscadorLive.Index do
         />
       </section>
 
-      <script :type={Phoenix.LiveView.ColocatedHook} name=".Sugerencias">
-        // Flechas para recorrer las sugerencias, Enter o Tab para tomar la
-        // marcada (sin marcada, Enter pregunta). Tomarla completa el texto
-        // en el navegador: LiveView no toca el valor de una caja con foco.
-        export default {
-          mounted() {
-            this.caja = this.el.querySelector("input")
-            this.activa = -1
-            this.caja.addEventListener("keydown", e => {
-              const ops = this.opciones()
-              if (!ops.length) return
-              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                e.preventDefault()
-                const n = ops.length
-                this.activa = e.key === "ArrowDown"
-                  ? (this.activa + 1 >= n ? -1 : this.activa + 1)
-                  : (this.activa - 1 < -1 ? n - 1 : this.activa - 1)
-                this.marcar()
-              } else if ((e.key === "Enter" || e.key === "Tab") && this.activa >= 0) {
-                e.preventDefault()
-                this.tomar(ops[this.activa])
-              } else if (e.key === "Escape") {
-                this.el.querySelector(".sugerencias")?.setAttribute("hidden", "")
-                this.caja.setAttribute("aria-expanded", "false")
-              }
-            })
-            // mousedown y no click: así la caja no pierde el foco.
-            this.el.addEventListener("mousedown", e => {
-              const op = e.target.closest("[role=option]")
-              if (op) { e.preventDefault(); this.tomar(op) }
-            })
-          },
-          updated() {
-            this.activa = -1
-            this.marcar()
-          },
-          opciones() {
-            const lista = this.el.querySelector(".sugerencias:not([hidden])")
-            return lista ? [...lista.querySelectorAll("[role=option]")] : []
-          },
-          marcar() {
-            this.opciones().forEach((op, i) => op.setAttribute("aria-selected", String(i === this.activa)))
-            const op = this.opciones()[this.activa]
-            if (op) this.caja.setAttribute("aria-activedescendant", op.id)
-            else this.caja.removeAttribute("aria-activedescendant")
-          },
-          tomar(op) {
-            const texto = op.dataset.texto
-            this.caja.value = texto.endsWith(" ") ? texto : texto + " "
-            this.caja.setSelectionRange(this.caja.value.length, this.caja.value.length)
-            this.caja.dispatchEvent(new Event("input", {bubbles: true}))
-          }
-        }
-      </script>
-
       <p :if={@resolviendo} class="consultando aviso-plano pegado">
         Resolviendo con las fuentes, tarda unos segundos.
       </p>
 
       <.respuesta :if={@resultado} {de_respuesta(assigns)} />
+      <MapoWeb.GuardarMapa.guardar
+        vista="buscador"
+        params={Candidatas.para_guardar(assigns)}
+        scope={@current_scope}
+        mapa={@mapa_abierto}
+        sugerido={sugerido(assigns)}
+      />
     </Layouts.app>
     """
   end
+
+  # "Florería en Zapopan": el nombre con que se ofrece guardar.
+  defp sugerido(%{resultado: %{"cifras" => %{"que" => que}}, zona: %{"nombre" => lugar}}),
+    do: "#{que} en #{lugar}"
+
+  defp sugerido(_assigns), do: ""
 
   defp de_respuesta(assigns), do: Map.take(assigns, @de_respuesta)
 
@@ -370,6 +291,7 @@ defmodule MapoWeb.BuscadorLive.Index do
        citas: [],
        cita_enlace: nil
      )
+     |> MapoWeb.GuardarMapa.montar(&Candidatas.escribir_ruta/1)
      |> Candidatas.montar()}
   end
 
@@ -402,7 +324,7 @@ defmodule MapoWeb.BuscadorLive.Index do
 
         # Con la plantilla en el enlace, los municipios son los de la zona.
         extra = if extra != %{} and muns, do: Map.put(extra, "municipios", muns), else: extra
-        ajustes = Candidatas.leer(params, socket.assigns.catalogo)
+        ajustes = Candidatas.leer(params, socket.assigns.catalogo, socket.assigns.mapa_abierto)
         {:noreply, socket |> assign(ajustes_enlace: ajustes) |> interpretar(texto, extra)}
     end
   end
@@ -502,7 +424,7 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   def handle_event("citar", _params, %{assigns: %{resultado: r, ruta_escrita: ruta}} = socket)
       when is_map(r) and is_binary(ruta) do
-    enlace = Cita.enlace(ruta)
+    enlace = ruta |> MapoWeb.GuardarMapa.ruta_publica() |> Cita.enlace()
     {:noreply, assign(socket, citando: true, citas: Url.citas(r, enlace), cita_enlace: enlace)}
   end
 
@@ -694,18 +616,6 @@ defmodule MapoWeb.BuscadorLive.Index do
   # El plano sale con la respuesta, o antes si la pregunta pide un punto.
   defp sin_plano?(%{resultado: resultado, plantilla: plantilla}),
     do: is_nil(resultado) and plantilla["intencion"] != "cuantos_cerca"
-
-  # El nombre oficial solo si dice algo más que lo completado ("flores" es
-  # Florería; "florería" ya lo dice).
-  defp pista?(%{"nombre" => nil}), do: false
-  defp pista?(%{"nombre" => n, "completa" => c}), do: String.downcase(n) != String.downcase(c)
-
-  # Lo que ya estaba escrito antes del pedazo completado; de una pregunta
-  # larga, solo el final, que es lo que da contexto.
-  defp previo(%{"texto" => texto, "completa" => completa}) do
-    previo = String.slice(texto, 0, String.length(texto) - String.length(completa))
-    if String.length(previo) > 26, do: "…" <> String.slice(previo, -24..-1//1), else: previo
-  end
 
   defp tipo("rubro"), do: "rubro"
   defp tipo("sector"), do: "sector"

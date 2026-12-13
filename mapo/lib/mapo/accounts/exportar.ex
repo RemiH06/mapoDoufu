@@ -12,6 +12,7 @@ defmodule Mapo.Accounts.Exportar do
 
   alias Mapo.Accounts.{Evento, Scope, User, UserToken}
   alias Mapo.Capas.Capa
+  alias Mapo.Mapas.Mapa
   alias Mapo.Notas.NotaPerfil
   alias Mapo.Repo
   alias Mapo.Reportes.Reporte
@@ -43,7 +44,8 @@ defmodule Mapo.Accounts.Exportar do
         ),
       marcas: cuantas.(Anotacion),
       notas: cuantas.(NotaPerfil),
-      capas: cuantas.(Capa)
+      capas: cuantas.(Capa),
+      mapas: cuantas.(Mapa)
     }
   end
 
@@ -131,6 +133,24 @@ defmodule Mapo.Accounts.Exportar do
               "renglones" => c.num_filas,
               "bytes" => c.tamano_bytes,
               "subida" => c.inserted_at
+            }
+        ),
+      "mapas_guardados" =>
+        Repo.all(
+          from m in Mapa,
+            left_join: t in Team,
+            on: t.id == m.team_id,
+            where: m.user_id == ^id,
+            order_by: [m.inserted_at, m.id],
+            select: %{
+              "nombre" => m.nombre,
+              "vista" => m.vista,
+              "parametros" => m.params,
+              "fuentes_cargadas" => m.versiones,
+              "salio_de" => m.origenes,
+              "equipo" => t.name,
+              "creado" => m.inserted_at,
+              "guardado" => m.updated_at
             }
         ),
       "sesiones_abiertas" =>

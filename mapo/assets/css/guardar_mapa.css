@@ -1,0 +1,94 @@
+/* "Guardar en mapa" y la lista de mapas guardados (docs/producto/mapas-guardados.md). */
+@layer components {
+  .guardar-mapa {
+    width: min(440px, calc(100vw - 24px));
+    max-height: 86dvh;
+    margin: auto;
+    padding: 16px 20px 18px;
+    overflow-y: auto;
+    color: var(--text);
+    background: var(--bg);
+    border: 1.5px solid var(--text);
+  }
+  .guardar-mapa:popover-open {
+    display: grid;
+    gap: 12px;
+  }
+  .guardar-mapa::backdrop {
+    background: color-mix(in srgb, #000 22%, transparent);
+  }
+  .guardar-mapa h2 {
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  .guardar-mapa form,
+  .guardar-abierto {
+    display: grid;
+    gap: 10px;
+  }
+  .guardar-abierto {
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .guardar-mapa .boton {
+    justify-self: start;
+  }
+  .guardar-mapa .leyenda {
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .guardar-mapa .leyenda a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .guardar-mapa .aviso {
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .respuesta-cabeza h2 {
+    flex: 1;
+  }
+  #guardar-respuesta {
+    flex: none;
+    min-height: 32px;
+    color: var(--accent);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .rotulo-accion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .mapa-opciones summary {
+    min-height: 32px;
+    font-family: var(--cond);
+    font-size: 15px;
+    color: var(--text2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .mapa-opciones[open] {
+    flex-basis: 100%;
+  }
+  .mapa-editar {
+    display: grid;
+    gap: 10px;
+    padding: 8px 0 10px;
+  }
+}
+/* Con siete secciones, el membrete de un celular acostado ocupaba tres filas. */
+@layer components {
+  @media (min-width: 761px) and (max-width: 900px) {
+    .secciones a {
+      padding: 5px 9px;
+      font-size: 15px;
+    }
+  }
+}

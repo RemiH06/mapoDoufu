@@ -218,29 +218,24 @@ defmodule MapoWeb.MapaLive.Index do
         <Despacho.orden :if={activa?(assigns, id)} id={id} orden={@orden} />
       </section>
 
-      <dl class="rotulo pegado">
-        <div class="rotulo-titulo">{lugar(assigns)}</div>
-
-        <dt>Lámina</dt>
-
-        <dd>{acetatos(assigns)}</dd>
-
-        <dt :if={@sesion}>Marcas</dt>
-
-        <dd :if={@sesion}>{@sesion.nombre}</dd>
-
-        <dt>Fuentes</dt>
-
-        <dd>{fuentes(assigns)}</dd>
-
-        <dt class="sr-only">Exportar</dt>
-
-        <dd class="rotulo-accion">
-          <Despacho.descargar cuenta?={@cuenta?} />
-        </dd>
-      </dl>
+      <Despacho.rotulo
+        lugar={lugar(assigns)}
+        acetatos={acetatos(assigns)}
+        fuentes={fuentes(assigns)}
+        sesion={@sesion}
+        cuenta?={@cuenta?}
+      />
 
       <MapoWeb.Descarga.dialogo :if={@cuenta?} plano="mapa-tecnico" explotada />
+      <MapoWeb.GuardarMapa.guardar
+        :if={@cuenta?}
+        vista="mapa"
+        params={@url_params}
+        scope={@current_scope}
+        mapa={@mapa_abierto}
+        sugerido={if @zona, do: lugar(assigns), else: ""}
+        nota={if @abiertas != [], do: "Tus datos no se guardan en el mapa: son del equipo."}
+      />
       <MapoWeb.MenuRubros.menu
         :if={@rubros_catalogo}
         id="menu-rubros-mapa"
@@ -376,7 +371,8 @@ defmodule MapoWeb.MapaLive.Index do
        citando: nil,
        citas: [],
        cita_enlace: nil
-     )}
+     )
+     |> MapoWeb.GuardarMapa.montar(&sincronizar_url/1)}
   end
 
   @impl true

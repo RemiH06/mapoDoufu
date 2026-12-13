@@ -25,7 +25,7 @@ hay y lo dibuja tenue y punteado en el plano, sin regresarlo. "Mostrar" lo regre
 - **Se conserva al mover un criterio.** Una zona oculta que deja de cumplir sigue en
   "Oculto", con esa nota. Con otra pregunta se empieza de cero.
 - **Va en el enlace** hasta 30 zonas (13 caracteres cada una). Con más, la pantalla
-  dice que el enlace no lo lleva.
+  dice que el enlace no lo lleva y que se guarde en un mapa (`mapas-guardados.md`).
 
 ## Cómo está hecho
 
