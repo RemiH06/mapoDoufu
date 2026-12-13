@@ -6,7 +6,7 @@ separado y con su método, nunca un puntaje que los junte.
 
 - Por manzana: el entorno urbano de INEGI (`entorno_urbano.py`), y la temperatura de superficie,
   el dosel (`scripts/caminabilidad/ambiente_manzanas.py`) y la sombra de los edificios
-  (`sombra.py`) donde hay rásteres: 22 metrópolis.
+  (`sombra.py`) donde hay rásteres: 23 metrópolis.
 - Por AGEB: cruces de calles por km² y calles sin salida (OSM,
   `scripts/caminabilidad/nodos_red.py`), perímetro mediano de sus manzanas y la mezcla de sus
   negocios de DENUE, y el viento (`viento.py`). Una manzana sola tiene dos a cuatro cruces: por eso van por AGEB.
@@ -30,7 +30,7 @@ from mapo_core.db import get_pool
 NODOS = "caminabilidad/nodos_red.csv.gz"
 AMBIENTE = "caminabilidad/ambiente_manzanas.csv"
 MINIMO_NODOS = 3_000_000  # el país, el 2026-12-06: 5.3 millones
-MINIMO_AMBIENTE = 600_000  # 22 metrópolis desde la sesión 57, unas 749 mil
+MINIMO_AMBIENTE = 600_000  # 23 metrópolis, unas 755 mil
 # Dos nodos a esta distancia o menos son el mismo cruce: una avenida de dos cuerpos o una
 # glorieta dan varios. Lo mismo que consolidate_intersections de OSMnx.
 JUNTAR_M = 12
@@ -228,7 +228,7 @@ async def centro_3d(pool: AsyncConnectionPool, zona: dict, lat: float, lon: floa
             WHERE {donde} AND c.pobtot > 0
               AND a.geom && ST_MakeEnvelope(%(oeste)s, %(sur)s, %(este)s, %(norte)s, 4326)
               AND EXISTS (SELECT 1 FROM manzanas m JOIN fuente_sombra_manzana s ON s.cvegeo = m.cvegeo
-                          WHERE m.ageb = a.cvegeo))
+                          WHERE m.ageb = a.cvegeo AND s.edificio_pct IS NOT NULL))
         SELECT (array_agg(ST_X(p) ORDER BY pobtot DESC))[1], (array_agg(ST_Y(p) ORDER BY pobtot DESC))[1]
         FROM vivas WHERE NOT (SELECT coalesce(bool_or(cerca), false) FROM vivas)
         GROUP BY floor(ST_X(p) / %(cuadro)s), floor(ST_Y(p) / %(cuadro)s)
@@ -262,7 +262,7 @@ async def resumen(conn, zona: dict) -> dict | None:
                percentile_cont(0.1) WITHIN GROUP (ORDER BY am.lst_c) AS lst_p10,
                percentile_cont(0.9) WITHIN GROUP (ORDER BY am.lst_c) AS lst_p90,
                percentile_cont(0.5) WITHIN GROUP (ORDER BY am.dosel_franja_pct) AS dosel,
-               count(s.cvegeo) AS con_sombra,
+               count(s.sombra_dic_09) AS con_sombra,
                percentile_cont(0.5) WITHIN GROUP (ORDER BY s.altura_media_m) AS altura, {sombras}, {tramos}
         FROM manzanas m
         LEFT JOIN fuente_entorno_manzana e ON e.cvegeo = m.cvegeo

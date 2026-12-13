@@ -1,7 +1,7 @@
 // Edificios en 3D, del acetato "Calle a pie" (docs/producto/caminabilidad.md,
 // "Edificios en 3D"): las huellas de Overture con la altura de Google Open
 // Buildings 2.5D (2023, a 4 m), en mosaicos propios (edificios.pmtiles, solo de
-// las 22 metrópolis). Sin altura medida, van planos y en gris: no se inventa.
+// las 23 metrópolis). Sin altura medida, van planos y en gris: no se inventa.
 // Los árboles: las copas de CHMv2 (Meta y WRI, 2026) vueltas manchas con su altura en pasos de
 // 3 m (arboles.pmtiles, scripts/caminabilidad/arboles_relieve.py --paso arboles), en verde.
 // Con ellos, la luz del sol de la temporada y la hora elegidas (hora_3d.js mueve la hora sin

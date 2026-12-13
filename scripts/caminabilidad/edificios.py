@@ -55,7 +55,7 @@ ZONA_HORARIA = {"26": "America/Hermosillo", "31": "America/Merida", "02": "Ameri
                 "25": "America/Mazatlan", "23": "America/Cancun",
                 "08.2.03": "America/Ciudad_Juarez"}
 CIUDADES = ["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags",
-            "lag", "mxl", "sal", "chi", "cul", "cue", "mor", "vil", "can"]
+            "lag", "mxl", "sal", "chi", "cul", "cue", "mor", "vil", "can", "cam"]
 
 
 def _ciudad(ciudades: Path, nombre: str) -> dict:

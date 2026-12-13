@@ -51,6 +51,7 @@ for c in "$@"; do
     paso "$c" "$e/relieve.tif" edif arboles_relieve relieve "$c" &&
     paso "$c" "$e/copa.tif" edif arboles_relieve copa "$c" &&
     paso "$c" "$e/sombra_total_manzanas.csv" edif arboles_relieve sombra "$c" &&
+    paso "$c" "$e/mascara.csv" edif arboles_relieve mascara "$c" &&
     paso "$c" "$e/arboles.geojsonl" edif arboles_relieve arboles "$c" &&
     paso "$c" "$NOCHE/$c/alumbrado.geojsonl" py calles --paso lineas --marco "$crudos/marco/2020" \
       --entorno "$crudos/entorno" --ciudades "$CIUDADES" --salida "$NOCHE" "$c" || mal=1

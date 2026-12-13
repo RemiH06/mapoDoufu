@@ -108,7 +108,7 @@ def main() -> None:
     ap.add_argument("--ciudades", type=Path, required=True)
     ap.add_argument("--salida", type=Path, required=True)
     ap.add_argument("ciudad", nargs="*", default=["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags",
-                                                            "lag", "mxl", "sal", "chi", "cul", "cue", "mor", "vil", "can"])
+                                                            "lag", "mxl", "sal", "chi", "cul", "cue", "mor", "vil", "can", "cam"])
     a = ap.parse_args()
     partes = []
     for nombre in a.ciudad:

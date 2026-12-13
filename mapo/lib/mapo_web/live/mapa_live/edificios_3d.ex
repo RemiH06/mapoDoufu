@@ -77,7 +77,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       </li>
     </ul>
     <p :if={@edificios} class="cinta-texto">
-      Desde el zoom 14, en las 22 metrópolis. Huellas de Overture con la altura de Google
+      Desde el zoom 14, en las 23 metrópolis. Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
     <.hora_3d
@@ -109,7 +109,8 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       </li>
       <li>
         <span class="muestra-grado" style="--c: #4f8a3c; --c-osc: #4f8a3c" aria-hidden="true"></span>
-        Copa de árboles de CHMv2, en columnas de su altura (pasos de 3 m)
+        Copa de árboles de CHMv2, en columnas de su altura (pasos de 3 m). Donde esa fuente no
+        vio, no salen árboles aunque los haya: en Campeche, tres de cada cuatro manzanas
       </li>
     </ul>
     <p :if={@edificios and !@noche} class="cinta-texto">

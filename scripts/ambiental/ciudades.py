@@ -27,6 +27,7 @@ import argparse
 import csv
 import json
 import math
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -63,6 +64,8 @@ CIUDADES = {
     "mor": ("16.1.02", "Morelia", 32614, "ampliacion"),
     "vil": ("27.1.01", "Villahermosa", 32615, "ampliacion"),
     "can": ("23.1.01", "Cancún", 32616, "ampliacion"),
+    # 2026-12-13, pedida por Remi.
+    "cam": ("04.2.01", "Campeche", 32615, "ampliacion"),
 }
 
 # Variables del censo 2020 por AGEB (nombres de INEGI) que viajan a la tabla.
@@ -409,9 +412,10 @@ def main() -> None:
     ap.add_argument("--ciudad", choices=list(CIUDADES))
     ap.add_argument("--anio", type=int, default=2025)
     ap.add_argument("--meses", default="2025-03,2025-04,2025-05")
-    ap.add_argument("--contenedor", default="mapo-prod-db-1")
-    ap.add_argument("--usuario", default="mapo")
-    ap.add_argument("--bd", default="mapo_prod")
+    # Con MAPO_CONTENEDOR, MAPO_USUARIO y MAPO_BD, la base de pruebas sirve igual (solo se lee).
+    ap.add_argument("--contenedor", default=os.environ.get("MAPO_CONTENEDOR", "mapo-prod-db-1"))
+    ap.add_argument("--usuario", default=os.environ.get("MAPO_USUARIO", "mapo"))
+    ap.add_argument("--bd", default=os.environ.get("MAPO_BD", "mapo_prod"))
     ap.add_argument("--imc", type=Path, default=Path.home() / "srv/mapo-crudos/ambiental/marginacion/imc_2020_colonias_shp.zip")
     ap.add_argument("--imu", type=Path, default=Path.home() / "srv/mapo-crudos/ambiental/marginacion/imu_2020_ageb.zip")
     a = ap.parse_args()

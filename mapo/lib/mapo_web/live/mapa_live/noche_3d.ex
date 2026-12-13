@@ -35,7 +35,7 @@ defmodule MapoWeb.MapaLive.Noche3d do
       </li>
     </ul>
     <p class="cinta-texto">
-      Desde el zoom 14, en las 22 metrópolis. Cada frente de manzana del Marco Geoestadístico
+      Desde el zoom 14, en las 23 metrópolis. Cada frente de manzana del Marco Geoestadístico
       2020 se enciende si el censo de 2020 (Entorno Urbano) vio alumbrado público en su calle,
       de este lado o del de enfrente; no dice cuántos postes hay ni si funcionan. Temperatura y
       viento de las {@hora} h.

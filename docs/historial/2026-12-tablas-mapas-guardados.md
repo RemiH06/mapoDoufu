@@ -21,6 +21,9 @@
 - **El viento del 3D cubre toda la vista** (`4093ca9`, `docs/producto/caminabilidad.md`): era un
   cuadro de 1 km que se quedaba donde se prendió.
 
+- **Campeche con calor, dosel, altura, sombra y 3D** (`docs/producto/caminabilidad.md`,
+  "Campeche"): 23 metrópolis y 754,965 manzanas.
+
 ## Por qué así
 
 - **Se guardan parámetros, no resultados.** Es lo mismo que ya validaba el enlace; un mapa
@@ -57,6 +60,14 @@
 
 - El viento no seguía al plano: la sombra y la rejilla de obstáculos solo se rehacían al llegar
   mosaicos nuevos, y al moverse sobre los ya cargados no llega ninguno.
+
+- **Al abrir `/mapa` con una cinta, la zona no se recentraba** y la consola decía `Invalid LngLat
+  (NaN, NaN)`. El encuadre de la zona no dice `maxZoom`, y `maxZoom: undefined` en `fitBounds` no es
+  lo mismo que no ponerlo: MapLibre lo vuelve NaN. Venía de la sesión 58.
+- **Cero donde no había dato.** La copa de Campeche salía en 25 % de las manzanas, contra 84 % en
+  Mérida. La fuente (CHMv2) trae una máscara de lo que no vio y se leía como "sin árboles"; y
+  8,889 manzanas alejadas no tenían mosaico de edificios y salían con 0 edificios. Corregido en
+  las 23 con `arboles_relieve.py --paso mascara`: solo cambian celdas que se quedan vacías.
 
 ## Validación
 

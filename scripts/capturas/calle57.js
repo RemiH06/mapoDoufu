@@ -3,13 +3,20 @@
 // de /perfil; con "3d", los edificios en 3D de Cancún y Culiacán, prendidos con su botón.
 // Junta los errores de la página, los avisos, las leyendas y las fichas.
 //
-//   node calle57.js <corrida> [3d]
+//   node calle57.js <corrida> [3d|cam|cam3d]   (cam: Campeche, de la sesión 59)
 const fs = require("fs");
 const path = require("path");
 const { BASE, conectado, quieto, iniciarSinIds, porCadaVista, carpeta } = require("./comun");
 
-const TRES_D = process.argv[3] === "3d";
-const MAPA = TRES_D ? [
+const CUAL = process.argv[3];
+const TRES_D = CUAL === "3d" || CUAL === "cam3d";
+const MAPA = CUAL === "cam3d" ? [
+  ["3d-cam", "/mapa?zona=mun:04002&ver=calle"],
+] : CUAL === "cam" ? [
+  ["copa-cam", "/mapa?zona=mun:04002&calle=copa&ver=calle"],
+  ["sombra-total-cam", "/mapa?zona=mun:04002&calle=sombra_total_dic_09&ver=calle"],
+  ["altura-cam", "/mapa?zona=mun:04002&calle=altura&ver=calle"],
+] : TRES_D ? [
   ["3d-can", "/mapa?zona=mun:23005&ver=calle"],
   ["3d-cul", "/mapa?zona=mun:25006&ver=calle"],
 ] : [
@@ -18,7 +25,7 @@ const MAPA = TRES_D ? [
   ["dosel-cul", "/mapa?zona=mun:25006&calle=dosel&ver=calle"],
   ["altura-chi", "/mapa?zona=mun:08019&calle=altura&ver=calle"],
 ];
-const PERFIL = TRES_D ? [] : [
+const PERFIL = TRES_D ? [] : CUAL === "cam" ? [["perfil-cam", "/perfil?zona=mun:04002"]] : [
   ["perfil-lag", "/perfil?zona=mun:05035"],
   ["perfil-vil", "/perfil?zona=mun:27004"],
 ];
@@ -30,7 +37,7 @@ const PERFIL = TRES_D ? [] : [
   await porCadaVista(browser, estado, async (ctx, tn, modo) => {
     for (const [nombre, ruta] of MAPA) {
       const p = await ctx.newPage();
-      p.on("pageerror", (e) => textos.push(`## error ${nombre} ${tn} ${modo}: ${e}`));
+      p.on("pageerror", (e) => textos.push(`## error ${nombre} ${tn} ${modo}: ${e.stack || e}`));
       await p.goto(BASE + ruta, { timeout: 180000 });
       await conectado(p);
       // El botón inclina y acerca; desde el enlace solo se prende la capa.
@@ -57,7 +64,7 @@ const PERFIL = TRES_D ? [] : [
     }
     for (const [nombre, ruta] of PERFIL) {
       const p = await ctx.newPage();
-      p.on("pageerror", (e) => textos.push(`## error ${nombre} ${tn} ${modo}: ${e}`));
+      p.on("pageerror", (e) => textos.push(`## error ${nombre} ${tn} ${modo}: ${e.stack || e}`));
       await p.goto(BASE + ruta, { timeout: 180000 });
       await conectado(p);
       const doc = p.locator("#doc-calle");

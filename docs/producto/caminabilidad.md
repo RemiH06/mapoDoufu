@@ -284,7 +284,7 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_m
   ventanas para que el Valle de México quepa en memoria; en la ZMG da lo mismo que el estudio
   (diferencia máxima 0.005). 429,739 manzanas en unos 40 minutos; la carga, tres segundos.
   Fuera de esas metrópolis no hay renglón y la pantalla dice dónde sí hay. La sesión 38 sumó
-  seis más (sección "Seis metrópolis más") y la 57 nueve: 749,493 manzanas en 22.
+  seis más (sección "Seis metrópolis más") la 57 nueve y la 59 Campeche: 754,965 manzanas en 23.
 
 | Metrópoli | Manzanas | Sin píxel de temperatura | Temperatura mediana | Dosel de franja mediano |
 |---|---|---|---|---|
@@ -310,6 +310,7 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente ambiente_m
 | Morelia | 20,050 | 1,675 | 42.3 °C | 0.0 % |
 | Villahermosa | 8,183 | 843 | 40.3 °C | 3.3 % |
 | Cancún | 14,861 | 3,909 | 38.8 °C | 6.6 % |
+| Campeche | 5,472 | 583 | 40.9 °C | 3.0 % |
 
 Casi siempre, la manzana sin píxel es más chica que uno de Landsat (30 m). En Cancún (2,524) y
 Culiacán (1,896) además caen en huecos del compuesto: ahí no hubo lectura útil de marzo a mayo
@@ -482,6 +483,31 @@ Tijuana, Culiacán con la hora del Pacífico (`America/Mazatlan`) y Cancún con 
 (medianas por manzana). El viento del Global Wind Atlas tiene un hueco sobre Torreón: 218 AGEB
 de La Laguna no traen dato.
 
+### Campeche (sesión 59)
+
+El 2026-12-13, con el mismo `metropolis.sh`: 40 minutos de cálculo y 26 de teselas. 5,472
+manzanas y 147,481 edificios, 58.9 % con altura; área con edificio 31.2 %, altura media 3.7 m,
+sombra de diciembre a las 9 h 8.8 %; 18,598 líneas de frente, 67.2 % con alumbrado. Con las 23,
+`edificios.pmtiles` pesa 973 MB, `arboles.pmtiles` 440 y `alumbrado.pmtiles` 119. No tiene
+transporte público: no hay un GTFS abierto de la ciudad.
+
+### Lo que la fuente no vio (sesión 59)
+
+Dos huecos salían como cero en vez de "sin dato", y Campeche los hizo notar:
+
+- **Copa de árboles:** cada mosaico de CHMv2 trae una máscara de lo que no da por bueno, y al
+  leerlo esos píxeles quedaban en 0, "sin árboles". En Campeche tapa casi toda la ciudad. Debajo
+  de la máscara hay valores que se ven razonables, pero la fuente los descarta y no se usan.
+- **Localidades alejadas:** una manzana de la metrópoli puede quedar fuera del ráster de su ciudad.
+  Ahí no había ni copa ni, en 8,889 manzanas, mosaico de edificios.
+
+`arboles_relieve.py --paso mascara` deja en blanco la copa, la sombra de árboles y la de todo junto
+donde la fuente tapa más de 10 % de la manzana y su banqueta, y los edificios donde no hay
+mosaico. En las 23, 5 % de las manzanas se quedan sin dato de copa (cuántas por ciudad, en
+"Sombra con árboles y relieve"). Las tablas de las sesiones 37, 38 y 57 son de antes de esto: la
+sombra de edificios sube hasta 2 puntos, y 4 en Saltillo, que es la que más localidades
+alejadas tiene.
+
 ### API, acetato y documento
 
 `GET /caminabilidad` acepta además `altura` (m), `sombra_jun_09` a `sombra_dic_15` (% de la
@@ -503,7 +529,7 @@ inclina el plano a 55° y lo acerca al zoom 15. Si el plano está a menos de zoo
 su centro no vive nadie (en los municipios grandes suele ser campo), va a donde vive más gente de
 lo que se ve: `GET /caminabilidad/centro` junta las AGEB con edificios medidos en cuadros de unos
 2 km y da la más poblada del cuadro con más gente. Con gente en el centro, no se mueve de ahí.
-Desde un enlace solo se prende la capa (el encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las 22 metrópolis. En el enlace, `edificios=1`. Cita a
+Desde un enlace solo se prende la capa (el encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las 23 metrópolis. En el enlace, `edificios=1`. Cita a
 Overture (ODbL) y a Google. Desde la sesión 46 llevan la luz del sol, su sombra y el viento
 ("Sombra y viento en 3D").
 
@@ -568,38 +594,42 @@ Los enlaces viejos con `calle=sombra_dic_09` siguen siendo de edificios solos; l
 llevan `calle=sombra_total_dic_09`. Tabla `fuente_sombra_total_manzana`
 (`esquema/13_sombra_total.sql`), fuente `sombra_total` en `/datos`.
 
-Las 22, con la versión 2 de la copa (749,493 manzanas). Banqueta bajo copa en
-promedio y con alguna copa; sombra a las 9 h de diciembre, mediana de las manzanas; relieve,
-% de las manzanas con algo de banqueta a la sombra de un cerro a esa hora:
+Las 23, con la versión 2 de la copa (754,965 manzanas) y ya sin los huecos ("Lo que la fuente no
+vio"). Banqueta bajo copa en promedio y con alguna copa; sombra a las 9 h de diciembre, mediana de
+las manzanas; relieve, % de las manzanas con algo de banqueta a la sombra de un cerro a esa hora.
+"Sin dato" es sin dato de copa o sin banqueta propia:
 
-| Metrópoli | Manzanas | Bajo copa (media) | Con copa | Edificios | Árboles | Todo junto | Relieve |
-|---|---|---|---|---|---|---|---|
-| Cancún | 14,861 | 21.6 % | 77.0 % | 6.8 | 36.4 | 47.5 | 0.0 % |
-| Culiacán | 20,974 | 15.8 % | 80.5 % | 5.5 | 24.4 | 33.3 | 0.0 % |
-| Mérida | 24,527 | 14.2 % | 84.3 % | 4.9 | 19.7 | 28.4 | 0.0 % |
-| Cuernavaca | 22,586 | 12.3 % | 70.4 % | 16.7 | 17.9 | 39.0 | 1.1 % |
-| Monterrey | 74,839 | 12.2 % | 79.8 % | 27.1 | 21.2 | 48.7 | 1.1 % |
-| Villahermosa | 8,183 | 10.8 % | 69.9 % | 7.6 | 14.3 | 26.9 | 0.0 % |
-| Valle de México | 188,572 | 10.1 % | 62.9 % | 23.2 | 9.9 | 37.9 | 1.2 % |
-| Guadalajara | 61,499 | 9.1 % | 71.6 % | 24.7 | 14.6 | 40.5 | 0.3 % |
-| La Laguna | 29,347 | 8.0 % | 72.8 % | 20.0 | 15.4 | 37.8 | 1.2 % |
-| León | 25,515 | 6.9 % | 63.7 % | 18.8 | 8.8 | 33.3 | 0.2 % |
-| Hermosillo | 20,445 | 6.7 % | 72.9 % | 14.5 | 14.1 | 32.1 | 0.5 % |
-| Mexicali | 19,207 | 6.1 % | 77.5 % | 5.3 | 12.2 | 20.5 | 0.0 % |
-| Puebla | 34,342 | 5.2 % | 56.3 % | 15.0 | 4.2 | 24.2 | 0.0 % |
-| Juárez | 24,860 | 5.0 % | 68.2 % | 9.1 | 6.6 | 18.6 | 0.1 % |
-| Aguascalientes | 16,935 | 4.9 % | 53.0 % | 21.9 | 5.2 | 34.0 | 0.2 % |
-| Morelia | 20,050 | 4.9 % | 52.7 % | 16.7 | 4.5 | 26.9 | 1.0 % |
-| Toluca | 22,102 | 4.8 % | 57.6 % | 14.7 | 4.1 | 23.5 | 1.1 % |
-| San Luis Potosí | 16,874 | 4.5 % | 49.3 % | 25.0 | 4.3 | 35.0 | 0.5 % |
-| Querétaro | 25,965 | 4.2 % | 50.7 % | 20.4 | 3.8 | 29.7 | 0.4 % |
-| Tijuana | 31,300 | 3.7 % | 51.9 % | 9.2 | 4.7 | 18.2 | 1.1 % |
-| Saltillo | 20,674 | 2.8 % | 39.7 % | 16.7 | 1.2 | 25.0 | 0.8 % |
-| Chihuahua | 25,836 | 2.6 % | 48.3 % | 25.3 | 4.9 | 33.7 | 1.9 % |
+| Metrópoli | Manzanas | Sin dato | Bajo copa (media) | Con copa | Edificios | Árboles | Todo junto | Relieve |
+|---|---|---|---|---|---|---|---|---|
+| Cancún | 14,861 | 1,758 | 22.1 % | 86.5 % | 6.8 | 37.5 | 48.3 | 0.0 % |
+| Culiacán | 20,974 | 1,781 | 17.2 % | 87.9 % | 6.1 | 26.6 | 35.7 | 0.0 % |
+| Campeche | 5,472 | 4,152 | 16.1 % | 91.4 % | 8.8 | 26.0 | 30.1 | 0.1 % |
+| Mérida | 24,527 | 836 | 14.6 % | 86.6 % | 4.9 | 20.3 | 29.0 | 0.0 % |
+| Monterrey | 74,839 | 2,391 | 12.5 % | 82.4 % | 27.4 | 22.0 | 49.5 | 1.1 % |
+| Cuernavaca | 22,586 | 1,199 | 12.5 % | 73.6 % | 16.7 | 18.2 | 39.2 | 1.1 % |
+| Villahermosa | 8,183 | 599 | 11.0 % | 75.2 % | 7.7 | 14.9 | 27.2 | 0.0 % |
+| Valle de México | 188,572 | 19,014 | 10.2 % | 69.5 % | 23.2 | 10.1 | 38.2 | 1.3 % |
+| Guadalajara | 61,499 | 792 | 9.1 % | 72.5 % | 25.0 | 14.7 | 40.5 | 0.3 % |
+| La Laguna | 29,347 | 2,026 | 8.5 % | 78.1 % | 20.6 | 16.9 | 40.0 | 1.2 % |
+| Hermosillo | 20,445 | 1,433 | 7.2 % | 78.3 % | 14.9 | 15.5 | 33.8 | 0.5 % |
+| León | 25,515 | 1,677 | 7.1 % | 68.2 % | 19.0 | 9.2 | 34.0 | 0.2 % |
+| Mexicali | 19,207 | 188 | 6.1 % | 78.2 % | 5.3 | 12.4 | 20.7 | 0.0 % |
+| Puebla | 34,342 | 142 | 5.2 % | 56.5 % | 15.0 | 4.2 | 24.2 | 0.0 % |
+| Aguascalientes | 16,935 | 1,249 | 5.1 % | 57.2 % | 22.4 | 5.6 | 34.8 | 0.2 % |
+| Morelia | 20,050 | 866 | 5.1 % | 55.0 % | 16.7 | 5.1 | 28.0 | 1.0 % |
+| Juárez | 24,860 | 231 | 5.1 % | 68.8 % | 9.2 | 6.7 | 18.8 | 0.1 % |
+| Toluca | 22,102 | 579 | 4.8 % | 59.0 % | 14.7 | 4.2 | 23.6 | 1.1 % |
+| San Luis Potosí | 16,874 | 1,379 | 4.8 % | 53.6 % | 26.5 | 5.1 | 36.7 | 0.5 % |
+| Querétaro | 25,965 | 641 | 4.3 % | 51.9 % | 20.5 | 3.9 | 30.0 | 0.4 % |
+| Tijuana | 31,300 | 2,398 | 3.8 % | 56.2 % | 9.2 | 4.8 | 18.2 | 1.2 % |
+| Saltillo | 20,674 | 3,301 | 3.3 % | 47.2 % | 20.8 | 2.8 | 30.5 | 0.8 % |
+| Chihuahua | 25,836 | 1,607 | 2.7 % | 51.5 % | 27.0 | 5.9 | 36.0 | 1.9 % |
+
+Campeche solo cuenta una de cada cuatro de sus manzanas, donde vive el 7 % de su gente y casi todas
+fuera del centro: su promedio no es el de la ciudad.
 
 Con la versión 2 de la copa (sesión 44) ya no hay medianas de 0 en árboles: en todas, la mitad
-o más de las manzanas tiene alguna copa sobre su banqueta, salvo San Luis Potosí (49 %), Chihuahua
-(48 %) y Saltillo (40 %). Con la versión 1, siete de las trece de entonces daban 0 y Tijuana tenía 1.7 % de banqueta bajo copa contra 3.7 %
+o más de las manzanas tiene alguna copa sobre su banqueta, salvo Saltillo (47 %). Con la versión 1, siete de las trece de entonces daban 0 y Tijuana tenía 1.7 % de banqueta bajo copa contra 3.7 %
 de ahora. El relieve pesa en pocas manzanas (las de
 ladera de Monterrey, Tijuana, Toluca y el Valle de México), pero ahí puede tapar la banqueta
 entera a primera hora. Todo junto en la ZMG tardó 15 minutos; el Valle de México, 31.
@@ -797,7 +827,7 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
   de cada metrópoli (los de su `ciudad.json`; la de CDMX cruza tres estados), con `l` = 1 si su
   calle tiene alumbrado de cualquier lado, 0 si no y sin `l` si el censo no lo especificó.
   Cada estado tarda segundos.
-- **Mosaicos:** `alumbrado.pmtiles` (capa `alumbrado`, zoom 14 a 16), 118 MB de las 22, con
+- **Mosaicos:** `alumbrado.pmtiles` (capa `alumbrado`, zoom 14 a 16), 119 MB de las 23, con
   el mismo tippecanoe de los edificios.
 - **En el navegador:** un velo de `#05070f` al 80 % sobre el plano y los acetatos, las calles
   alumbradas en ámbar (`#ffd27a`) con un halo, las que no en gris azulado y las sin dato
@@ -831,6 +861,7 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
 | Aguascalientes | 51,987 | 80.8 % |
 | Cancún | 49,411 | 63.5 % |
 | Villahermosa | 33,373 | 62.1 % |
+| Campeche | 18,598 | 67.2 % |
 
 (Por número de líneas, no por metros: en metros, la ZMG da 78.7 %.)
 
@@ -850,15 +881,16 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
    ```
 
    Corre de los rásteres a las manchas de copa, junta los CSV de todas en `juntos/` y rehace
-   `edificios.pmtiles`, `arboles.pmtiles` y `alumbrado.pmtiles`. Se puede relanzar.
+   `edificios.pmtiles`, `arboles.pmtiles` y `alumbrado.pmtiles`. Se puede relanzar. Al terminar,
+   mirar en el log cuántas manzanas quedaron sin dato de copa y de edificios.
 4. A mano: los CSV a `caminabilidad/` de los crudos y
    `cli ambiental --fuente ambiente_manzana,sombra,sombra_total`; los `.pmtiles`, a la carpeta
    del plano. Al final, los textos que dicen cuántas metrópolis hay.
 
 ## Lo que falta
 
-1. Calor, dosel, altura y sombra en más metrópolis (hay 22): cómo, en "Agregar una metrópoli".
+1. Calor, dosel, altura y sombra en más metrópolis (hay 23): cómo, en "Agregar una metrópoli".
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
-3. Edificios en 3D fuera de las 22 metrópolis: los mosaicos y las teselas son por ciudad;
+3. Edificios en 3D fuera de las 23 metrópolis: los mosaicos y las teselas son por ciudad;
    el país entero serían unos 60 millones de edificios.

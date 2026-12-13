@@ -22,6 +22,10 @@ Pixilate, con `systemd-run --user --scope -p MemoryMax=3G` como aquel.
   de diciembre a las 9, 12 y 15 h de: árboles (su sombra en suelo plano, y la banqueta bajo
   una copa), relieve (cerros hasta 10 km) y todo junto (suelo, edificios y copa, más los
   cerros lejanos); con el % de la banqueta bajo copa. `SALIDA/CIUDAD/sombra_total_manzanas.csv`.
+- `mascara`: sin dato en las manzanas que CHMv2 no vio (más de TAPADA_MAX % tapado en la fuente, o
+  fuera del ráster) y en las que no tienen mosaico de edificios: ahí salían en 0. Corrige ese CSV y
+  el `sombra_manzanas.csv` de `edificios.py`.
+  `SALIDA/CIUDAD/mascara.csv`.
 - `arboles`: la copa de `copa.tif` vuelta manchas con su altura para los árboles en 3D de /mapa:
   solo a CERCA m o menos de una manzana (la caja de la ZMG trae La Primavera entera, que no da
   sombra a ninguna banqueta), sin los píxeles con edificio de Google (la copa de CHMv2 a veces
@@ -57,6 +61,7 @@ LEJOS = 10_000  # m de margen para los cerros
 RES_REL = 30.0
 PASO_ARBOL = 3  # m entre alturas de las manchas: menos manchas, la misma sombra a 1.5 m
 CRIBA = 4  # píxeles de 4 m: un pedazo de copa más chico toma la altura de su vecino
+TAPADA_MAX = 10  # % de la manzana que CHMv2 puede no haber visto sin que se quede sin dato
 CERCA = 60  # m alrededor de las manzanas: la calle y el otro lado de la calle
 
 
@@ -258,6 +263,73 @@ def paso_sombra(c: dict, carpeta: Path) -> None:
     print(t.drop(columns=["px_banqueta"]).describe(percentiles=[.1, .5, .9]).round(1).T.to_string())
 
 
+# ------------------------------------------------------------------ sin dato
+
+def _sin_dato(ruta: Path, cuales: dict[str, set]) -> None:
+    """Vacía, en las manzanas de cada conjunto, las columnas que empiezan con su clave."""
+    t = pd.read_csv(ruta, dtype={"cvegeo": str, "metropoli": str})
+    for prefijo, claves in cuales.items():
+        t.loc[t.cvegeo.isin(claves), [k for k in t.columns if k.startswith(prefijo)]] = np.nan
+    parcial = ruta.with_suffix(".parcial")
+    t.to_csv(parcial, index=False)
+    parcial.rename(ruta)
+
+
+def paso_mascara(c: dict, carpeta: Path) -> None:
+    """Deja sin dato la copa y la sombra de árboles donde CHMv2 no vio: sus mosaicos traen una máscara
+    (en Campeche tapa el 70 % de las manzanas) que `paso_copa` lee como 0, o sea "sin árboles". También
+    donde no hay mosaico y fuera del ráster. Lo mismo con los edificios: una localidad alejada de la
+    ciudad puede quedar sin mosaico de Google, y salía sin edificios. Corrige los dos CSV de sombra;
+    se puede repetir."""
+    import rasterio
+    from affine import Affine
+    from rasterio import features
+    from rasterio.enums import Resampling
+    from shapely.geometry import box
+
+    mz = gpd.read_file(carpeta / "manzanas.gpkg")
+    puntos = mz.to_crs(c["epsg"]).geometry.representative_point()
+    tr, ancho, alto = _rejilla(c, 500, ed.RES)
+    (x0, y1), (x1, y0) = tr * (0, 0), tr * (ancho, alto)
+    fuera = ~(puntos.x.between(x0, x1) & puntos.y.between(y0, y1)).to_numpy()
+    # La franja de banqueta; en EPSG:3857 los metros crecen con la latitud.
+    g = mz.to_crs(3857).geometry.buffer(ed.FRANJA * ed.RES / math.cos(math.radians(c["caja"][1])))
+    n = len(mz)
+    visto, tapado = np.zeros(n + 1), np.zeros(n + 1)
+    for k in _quadkeys(c["caja"]):
+        try:
+            f = rasterio.open("/vsicurl/" + META.format(k))
+        except rasterio.errors.RasterioIOError:
+            continue  # sin mosaico no hay dato: esas manzanas se quedan sin píxeles vistos
+        with f:
+            # A 9.5 m alcanza: los huecos son manchas de cientos de metros.
+            forma = (f.height // 8, f.width // 8)
+            hueco = f.read_masks(1, out_shape=forma, resampling=Resampling.nearest) == 0
+            t = f.transform * Affine.scale(8, 8)
+            cuales = np.sort(g.sindex.query(box(*f.bounds)))
+            if len(cuales) == 0:
+                continue
+            ids = features.rasterize(((g.iloc[i], i + 1) for i in cuales), out_shape=forma, transform=t, fill=0,
+                                     dtype="int32", all_touched=True).ravel()
+            visto += np.bincount(ids, minlength=n + 1)
+            tapado += np.bincount(ids, weights=hueco.ravel(), minlength=n + 1)
+    pct = np.where(visto[1:] > 0, 100 * tapado[1:] / np.maximum(visto[1:], 1), 100.0)
+    pct[fuera] = 100
+    sin_edificios = np.ones(n, dtype=bool)
+    for m in ed._locales(carpeta):
+        with m:
+            b = m.bounds
+        sin_edificios &= ~(puntos.x.between(b.left, b.right) & puntos.y.between(b.bottom, b.top)).to_numpy()
+    tabla = pd.DataFrame({"cvegeo": mz.cvegeo, "tapada_pct": pct.round(1), "sin_edificios": sin_edificios.astype(int)})
+    copa, edif = set(mz.cvegeo[pct > TAPADA_MAX]), set(mz.cvegeo[sin_edificios])
+    _sin_dato(carpeta / "sombra_manzanas.csv", {"edificio_pct": edif, "altura_": edif, "sombra_": edif})
+    _sin_dato(carpeta / "sombra_total_manzanas.csv",
+              {"copa_pct": copa, "sombra_arboles_": copa, "sombra_edificios_": edif, "sombra_total_": copa | edif})
+    tabla.to_csv(carpeta / "mascara.csv", index=False)
+    print(f"{c['ciudad']}: de {n:,} manzanas, {len(copa):,} sin dato de copa ({100 * len(copa) / n:.1f} %) y "
+          f"{len(edif):,} sin dato de edificios")
+
+
 # ------------------------------------------------------------------ árboles en 3D
 
 def paso_arboles(c: dict, carpeta: Path) -> None:
@@ -328,7 +400,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ciudades", type=Path, required=True)
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("--paso", required=True, choices=["copa", "relieve", "sombra", "arboles", "teselas"])
+    ap.add_argument("--paso", required=True, choices=["copa", "relieve", "sombra", "mascara", "arboles", "teselas"])
     ap.add_argument("ciudad", nargs="*", default=ed.CIUDADES)
     a = ap.parse_args()
     if a.paso == "teselas":
