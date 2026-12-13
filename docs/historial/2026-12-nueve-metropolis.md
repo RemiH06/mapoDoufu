@@ -5,6 +5,9 @@ La Laguna, Mexicali, Saltillo, Chihuahua, Culiacán, Cuernavaca, Morelia, Villah
 22 metrópolis y 749,493 manzanas. Cifras en `../producto/caminabilidad.md` ("Nueve metrópolis
 más"); cómo sumar otra, en "Agregar una metrópoli".
 
+Desplegada (`9217922`) y cargada en producción el mismo día: 749,493 manzanas en las tres tablas,
+los tres mosaicos, las paradas de los siete estados y el inventario de `/datos`.
+
 ## Lo que se hizo
 
 - **`scripts/caminabilidad/metropolis.sh`:** toda la cadena en un script que se puede relanzar, de
@@ -46,10 +49,13 @@ En la base son unos 110 MB más, de 24 GB.
   la sesión 37 y la de "todo junto" no difieren en ninguna de las nuevas.
 - El sol de `sol.js` contra pvlib en Cancún, Culiacán y Mexicali: centésimas de grado.
 - Paradas recalculadas en pruebas: en Jalisco, de 58 lugares imposibles a 4, por 3 segundos o
-  menos (redondeo del ruteo).
+  menos (redondeo del ruteo). En producción, los siete estados pasan de 332 a 22 (18 en la CDMX),
+  por 7 segundos como mucho.
 - En navegador, con los datos cargados en pruebas: sombra en Cancún, temperatura en Mexicali,
   dosel en Culiacán, altura en Chihuahua, la libreta de Torreón y Villahermosa, y el 3D de Cancún.
   Las nueve tienen edificios, copas y alumbrado en el mosaico de su centro.
+- En producción, sin errores: sombra en Culiacán, temperatura en Morelia, 3D en Cancún y
+  Cuernavaca, y Guadalajara como antes.
 
 ## Lo que no hay
 

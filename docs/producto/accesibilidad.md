@@ -64,8 +64,8 @@ modo en `accesibilidad_cargas`). Consultar es leer la base.
   cercanas en línea recta pueden quedar todas del otro lado de una barranca o una autopista.
   En 332 de 16,302 lugares (siete estados) la parada frecuente salía a menos minutos que
   "cualquier parada", hasta 135 minutos menos. Por eso "cualquier parada" se mide a las 10
-  más cercanas y a las 10 frecuentes más cercanas. En Jalisco quedan 4 de 58 lugares, por 3
-  segundos o menos: redondeo del ruteo. El mismo límite de 10 puede dejar algún
+  más cercanas y a las 10 frecuentes más cercanas. Quedan 22, por 7 segundos
+  o menos: redondeo del ruteo. El mismo límite de 10 puede dejar algún
   otro servicio con minutos de más, pero con destinos menos juntos es raro.
 - **El tramo al camino:** OSRM mide desde el punto del camino más cercano a la
   coordenada. Ese tramo, de ida y de llegada, se suma a 5 km/h (`acercamiento_kmh` en
