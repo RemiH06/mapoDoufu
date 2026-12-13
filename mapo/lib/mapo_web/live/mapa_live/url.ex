@@ -22,7 +22,7 @@ defmodule MapoWeb.MapaLive.Url do
 
   @capas Mesa.capas()
 
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor tabla peligro fijas servicio modo umbral stabla grado calle edificios sol viento noche alcance ver meta meta_val meta_giro meta_punto meta_fuera candidatas c_publicos c_indicador c_minimo c_lejos c_cerca c_orden c_ocultas sesion mapa)a
+  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor tabla peligro fijas servicio modo umbral stabla grado calle edificios sol viento noche alcance ver meta meta_val meta_giro meta_punto meta_fuera cruce candidatas c_publicos c_indicador c_minimo c_lejos c_cerca c_orden c_ocultas sesion mapa)a
 
   def params_url(a) do
     vivienda = a.vivienda_activa? && a.vivienda_meta

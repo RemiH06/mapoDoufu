@@ -33,7 +33,7 @@ defmodule MapoWeb.MapaLive.Meta do
 
     socket =
       cond do
-        is_nil(Metas.plantilla(clave)) ->
+        not Metas.elegible?(clave) ->
           assign(socket, meta_plantilla: nil, meta_valores: %{})
 
         clave != a.meta_plantilla ->
@@ -183,6 +183,8 @@ defmodule MapoWeb.MapaLive.Meta do
   defp unidad_meta(%{"tipo" => "censo"}), do: "%"
   defp unidad_meta(%{"tipo" => "densidad"}), do: "personas por km²"
   defp unidad_meta(%{"tipo" => "riesgo"}), do: "puntos cerca"
+  defp unidad_meta(%{"tipo" => "gente"}), do: "del censo"
+  defp unidad_meta(%{"tipo" => "giro"}), do: "min en auto"
   defp unidad_meta(%{"tipo" => "competencia"}), do: "negocios"
   defp unidad_meta(_c), do: ""
 

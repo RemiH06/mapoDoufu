@@ -184,7 +184,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 57: calor, dosel, sombra y 3D en nueve metrópolis más, y paradas que salían lejos, diciembre 2026](historial/2026-12-nueve-metropolis.md)
 - [Sesión 57, después: el botón de 3D acerca a donde vive gente, diciembre 2026](historial/2026-12-centro-3d.md)
 - [Sesión 58: tres puntos habitados por AGEB en las zonas candidatas, diciembre 2026](historial/2026-12-puntos-ageb.md)
-- [Sesión 59, primera parte: tablas ligadas al plano y mapas guardados, diciembre 2026](historial/2026-12-tablas-mapas-guardados.md)
+- [Sesión 59: tablas ligadas al plano, mapas guardados y combinados, diciembre 2026](historial/2026-12-tablas-mapas-guardados.md)
 
 ## Gaiarda
 

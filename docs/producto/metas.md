@@ -36,6 +36,8 @@ del ITER. Hasta 5,000 km² por zona. La ZMG son 2,455 lugares y tarda unos 3 s.
 | `alcance` | Minutos en auto por calle (OSRM, sin tráfico) desde el punto que se elige, o kilómetros en línea recta | OSRM no responde (el criterio entero queda sin dato y lo dice) |
 | `riesgo` | Si hay algún peligro a N m (sitio de agua en rojo, descarga con permiso, RETC, foco de calor del último año), los mismos puntos que cuenta `/riesgos` | Nunca |
 | `competencia` | Negocios de DENUE del giro a 1 km, también los del otro lado del límite de la zona | Nunca; si al otro lado hay un estado sin DENUE, se avisa |
+| `gente` | Cuánta gente (u hogares, o viviendas con auto) hay en el AGEB o la localidad: el criterio del censo de las zonas candidatas. Solo en un cruce | INEGI reserva el valor |
+| `giro` | Minutos en auto al negocio más cercano del giro, los mismos de las zonas candidatas (`buscador.md`). Solo en un cruce | Es una localidad sin AGEB, no tiene ruta o no hay ninguno en el estado |
 
 El alcance en auto no le pregunta a OSRM por lo que en línea recta ya queda más
 lejos de lo que se recorre a 110 km/h en esos minutos: queda "no" (o "sí" si el
@@ -65,6 +67,11 @@ En `mapo/lib/mapo_web/metas.ex`. Cada criterio tiene un solo valor editable.
 | Brechas de servicios | Nada | > 30 min a pie a un centro de salud; > 20 a una primaria pública; > 30 a un supermercado; % sin afiliación ≥ el de la zona | Servicios: centro de salud a pie |
 | Gente cerca de un peligro | Nada | A 1,000 m o menos de un peligro de puntos; > 20 min en auto a un hospital público; % de 60 o más y % con discapacidad ≥ los de la zona; > 15 min a pie a una primaria pública | Riesgos; Servicios: hospital en auto |
 | Transporte frecuente contra densidad | Nada | Densidad ≥ la de la zona; > 10 min a pie a una parada frecuente; % sin auto ≥ el de la zona | Transporte público; Servicios: parada frecuente |
+
+**El cruce de dos mapas** (`mapas-guardados.md`) usa el mismo acetato con los criterios de los
+dos, hasta 12. No está en la lista de metas ni se editan sus valores: se cambian en su mapa y se
+vuelve a cruzar. En `gente` y `giro`, vacío es la mediana de los AGEB de la zona, como en el
+buscador.
 
 ## Límites que dice cada plantilla
 

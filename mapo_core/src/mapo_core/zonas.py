@@ -169,6 +169,37 @@ def _mediana(valores: list[float]) -> float | None:
     return float(np.median(valores)) if valores else None
 
 
+async def minutos_de_agebs(
+    pool: AsyncConnectionPool,
+    osrm: OSRMClient,
+    cve_ent: str,
+    cve_muns: list[str],
+    clases: list[str],
+) -> tuple[list[tuple], dict[str, tuple[float | None, float, float]], str]:
+    """Las AGEB, {cvegeo: (minutos, lat, lon)} al negocio más cercano y el método
+    (`sin_negocios` si no hay ninguno en el estado). Lo calculado por calle se guarda."""
+    version = await consultas.version_denue(pool, cve_ent)
+    llave = (version, cve_ent, tuple(sorted(cve_muns)), tuple(sorted(clases)))
+    if llave in _guardados:
+        _guardados.move_to_end(llave)
+        return *_guardados[llave], "carretera_real"
+    agebs = await consultas.puntos_de_agebs(pool, cve_ent, cve_muns)
+    if len(agebs) > MAX_AGEBS:
+        raise DemasiadasZonas(
+            f"Son {len(agebs):,} AGEB: las zonas candidatas llegan a {MAX_AGEBS:,}. Elige menos municipios."
+        )
+    negocios = await consultas.ubicaciones_de_clases(pool, cve_ent, clases) if clases else []
+    if not negocios or not agebs:
+        return agebs, {}, "sin_negocios"
+    habitados = await consultas.puntos_habitados(pool, cve_ent, cve_muns, PUNTOS_POR_AGEB)
+    por_ageb, metodo = await minutos_a_negocios(osrm, agebs, habitados, negocios)
+    if metodo == "carretera_real":
+        _guardados[llave] = (agebs, por_ageb)
+        if len(_guardados) > _MINUTOS_GUARDADOS:
+            _guardados.popitem(last=False)
+    return agebs, por_ageb, metodo
+
+
 async def calcular(
     pool: AsyncConnectionPool,
     osrm: OSRMClient,
@@ -183,34 +214,12 @@ async def calcular(
     unidad: str,
     sentido: str = "lejos",
 ) -> dict:
-    version = await consultas.version_denue(pool, cve_ent)
-    llave = (version, cve_ent, tuple(sorted(cve_muns)), tuple(sorted(clases)))
     avisos: list[str] = []
-
-    if llave in _guardados:
-        _guardados.move_to_end(llave)
-        agebs, por_ageb = _guardados[llave]
-        metodo = "carretera_real"
-    else:
-        agebs = await consultas.puntos_de_agebs(pool, cve_ent, cve_muns)
-        if len(agebs) > MAX_AGEBS:
-            raise DemasiadasZonas(
-                f"Son {len(agebs):,} AGEB: las zonas candidatas llegan a {MAX_AGEBS:,}. Elige menos municipios."
-            )
-        negocios = await consultas.ubicaciones_de_clases(pool, cve_ent, clases) if clases else []
-        if not negocios:
-            avisos.append(
-                f"No hay {unidad} del rubro con ubicación en el estado: la distancia no descarta ninguna zona."
-            )
-        por_ageb, metodo = {}, "sin_negocios"
-        if negocios and agebs:
-            habitados = await consultas.puntos_habitados(pool, cve_ent, cve_muns, PUNTOS_POR_AGEB)
-            por_ageb, metodo = await minutos_a_negocios(osrm, agebs, habitados, negocios)
-        if metodo == "carretera_real":
-            _guardados[llave] = (agebs, por_ageb)
-            if len(_guardados) > _MINUTOS_GUARDADOS:
-                _guardados.popitem(last=False)
-
+    agebs, por_ageb, metodo = await minutos_de_agebs(pool, osrm, cve_ent, cve_muns, clases)
+    if metodo == "sin_negocios" and agebs:
+        avisos.append(
+            f"No hay {unidad} del rubro con ubicación en el estado: la distancia no descarta ninguna zona."
+        )
     if metodo == "linea_recta_aproximada":
         avisos.append(
             f"OSRM no respondió: los minutos son línea recta a {VELOCIDAD_FALLBACK_KMH:.0f} km/h, no tiempo real por calle."

@@ -196,6 +196,7 @@ defmodule MapoWeb.MapaLive.Index do
           resalte={@meta_resalte}
           conteo={@meta_conteo}
           lista?={@rubros_catalogo != nil}
+          de_quien={MapoWeb.MapaLive.CintaMeta.de_quien(@meta, @mapa_abierto)}
         />
         <Despacho.citar
           :if={id in @citables and activa?(assigns, id)}
@@ -575,8 +576,6 @@ defmodule MapoWeb.MapaLive.Index do
       |> cargar_catalogo_vivienda()
       |> Rubros.cargar()
       |> modo_marcas()
-
-  ## Poner cada acetato. Sirven igual al botón de la cinta y a la URL.
 
   ## Enlace permanente (docs/producto/citar.md).
   #

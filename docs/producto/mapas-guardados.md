@@ -39,6 +39,34 @@ Un mapa guardado se abre en la vista donde se hizo. Para seguir en `/mapa` una r
 buscador, "Seguir en el mapa" la abre ahí con los mismos criterios (`buscador.md`), y se guarda
 como otro mapa.
 
+## Combinar dos mapas
+
+"Combinar dos mapas" (`/mapas/combinar`) hace siempre uno nuevo, que dice de cuáles salió. Los
+originales no cambian, y el nuevo tampoco si ellos cambian. Un mapa del buscador entra como los
+acetatos que pondría "Seguir en el mapa"; una respuesta que no los tiene no se puede combinar.
+
+- **Agregar:** los acetatos de los dos. Cada acetato existe una sola vez y hay una sola zona, así
+  que donde chocan se pregunta cuál queda; sin decidirlo no se crea. Los alcances se pueden
+  juntar mientras quepan (5), y las zonas si las dos son de municipios enteros (hasta 100). Una
+  colonia o un dibujo no se juntan: crecerían a su municipio.
+- **Cruzar:** los lugares que cumplen los criterios de los dos. Sale en el acetato "Meta"
+  (`metas.md`): cada criterio por separado, con sí, no y sin dato, prendible, y diciendo de qué
+  mapa viene. Sin puntaje. El mapa nuevo lleva solo el cruce.
+
+Qué cruza y qué no:
+
+| Acetato | Criterios |
+|---|---|
+| Zonas candidatas | Dos: la gente en el AGEB y los minutos al negocio más cercano del giro. Lo oculto no pasa, y se avisa |
+| Meta | Los prendidos |
+| Alcance en auto | Uno por alcance: a esos minutos o menos |
+| Servicios | Minutos al servicio. Cerca o lejos lo elige quien cruza |
+| Riesgos | Un criterio: a esa distancia de cualquiera de los peligros que se cuentan por punto (agua, descargas, RETC, focos de calor). Cerca o lejos lo elige quien cruza |
+| Los demás | Ninguno: solo se pintan, no dicen sí o no. La pantalla los nombra |
+
+Lo que piden los dos va una vez. Caben 12 criterios. Dos giros a la vez se resuelven con el
+cruce; en "Agregar" hay que escoger uno, porque `/mapa` tiene una sola copia de cada acetato.
+
 ## Cómo está hecho
 
 - `Mapo.Mapas` y la tabla `mapas` (`params` y `versiones` en JSON; `origenes`, de qué mapas
@@ -46,4 +74,6 @@ como otro mapa.
 - `MapoWeb.GuardarMapa`: el papel (un `popover`) y `montar/2`, que engancha a la vista el
   mapa de `?mapa=ID`. Los parámetros los arma el servidor, no el navegador, y al abrir pasan
   por la misma validación que cualquier enlace.
-- Revisión en navegador: `scripts/capturas/guardar59.js` y `zonas59.js`.
+- `MapoWeb.Mapas.Combinar` (choques y zonas), `MapoWeb.Mapas.Cruce` (de un mapa a sus criterios
+  y su texto en el enlace) y `MapasLive.Combinar` (la pantalla).
+- Revisión en navegador: `scripts/capturas/guardar59.js`, `zonas59.js` y `combinar59.js`.

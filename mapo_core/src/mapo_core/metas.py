@@ -25,41 +25,21 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from scipy.spatial import cKDTree
 
-from mapo_core import accesibilidad, buscador, consultas, riesgos
+from mapo_core import accesibilidad, buscador, consultas, riesgos, rubros, zonas
 from mapo_core import zona as zona_comun
+from mapo_core.metas_validar import MAX_CRITERIOS, PROPORCIONES, ConsultaInvalida, validar  # noqa: F401 (los piden otros)
 from mapo_core.osrm_client import OSRMClient
 
-MAX_CRITERIOS = 6
-TIPOS = ("censo", "densidad", "servicio", "alcance", "riesgo", "competencia")
-OPS = (">=", "<=", ">", "<")
 # Destinos por llamada a OSRM desde el punto de la meta, y llamadas a la vez.
 LOTE_OSRM = 300
 A_LA_VEZ = 4
 # Más rápido que esto no va nadie en auto: lo que en línea recta queda más lejos que
 # los minutos a esta velocidad no se le pregunta a OSRM.
 KMH_TOPE = 110
-RADIOS_M = (250, 500, 1_000, 2_000, 5_000)
-
-# Proporciones del censo (por AGEB) y del ITER (por localidad): las variables se
-# llaman igual en los dos. `complemento` es "no tiene": 100 menos la proporción.
-PROPORCIONES = {
-    "p_18a24": ("P_18A24", "POBTOT", False, "de la gente tiene de 18 a 24 años"),
-    "p_60ymas": ("P_60YMAS", "POBTOT", False, "de la gente tiene 60 años o más"),
-    "pcon_disc": ("PCON_DISC", "POBTOT", False, "de la gente tiene alguna discapacidad"),
-    "psinder": ("PSINDER", "POBTOT", False, "de la gente no está afiliada a ningún servicio de salud"),
-    "pdesocup": ("PDESOCUP", "PEA", False, "de la población económicamente activa está desocupada"),
-    "pocupada": ("POCUPADA", "P_12YMAS", False, "de la gente de 12 años o más trabaja"),
-    "sin_auto": ("VPH_AUTOM", "TVIVPARHAB", True, "de las viviendas habitadas no tiene automóvil"),
-    "sin_agua": ("VPH_AGUAFV", "TVIVPARHAB", False, "de las viviendas habitadas no tiene agua entubada"),
-}
 
 # De qué fuente sale cada criterio, para que `mapo` arme la cita.
 _CITA_SERVICIO = {"centro_salud": "clues", "umf_imss": "clues", "hospital_publico": "clues",
                   "transporte_masivo": "osm"}
-
-
-class ConsultaInvalida(ValueError):
-    pass
 
 
 @dataclass
@@ -73,77 +53,6 @@ class Resultado:
     umbral: float | None = None
     aviso: str | None = None
     grupo: tuple[str, str] | None = None
-
-
-# ---------------------------------------------------------------- validación
-
-def _numero(c: dict, clave: str, minimo: float, maximo: float) -> float:
-    v = c.get(clave)
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not minimo <= v <= maximo:
-        raise ConsultaInvalida(f"{clave} va de {minimo:g} a {maximo:g}")
-    return float(v)
-
-
-def validar(criterios: list[dict]) -> list[dict]:
-    """Los criterios como los entiende `evaluar`, o ConsultaInvalida."""
-    if not 1 <= len(criterios) <= MAX_CRITERIOS:
-        raise ConsultaInvalida(f"de 1 a {MAX_CRITERIOS} criterios")
-    salida, ids = [], set()
-    for c in criterios:
-        cid, tipo, op = c.get("id"), c.get("tipo"), c.get("op", ">=")
-        if not isinstance(cid, str) or not re.fullmatch(r"[a-z_]{1,20}", cid) or cid in ids:
-            raise ConsultaInvalida("cada criterio lleva un id distinto de letras minúsculas")
-        ids.add(cid)
-        if tipo not in TIPOS:
-            raise ConsultaInvalida(f"tipo es uno de {', '.join(TIPOS)}")
-        if op not in OPS:
-            raise ConsultaInvalida(f"op es uno de {' '.join(OPS)}")
-        v = {"id": cid, "tipo": tipo, "op": op}
-        if tipo == "censo":
-            if c.get("proporcion") not in PROPORCIONES:
-                raise ConsultaInvalida(f"proporcion es una de {', '.join(PROPORCIONES)}")
-            v["proporcion"] = c["proporcion"]
-            v["valor"] = None if c.get("valor") is None else _numero(c, "valor", 0, 100)
-        elif tipo == "densidad":
-            v["valor"] = None if c.get("valor") is None else _numero(c, "valor", 0, 200_000)
-        elif tipo == "servicio":
-            if c.get("servicio") not in accesibilidad.SERVICIOS:
-                raise ConsultaInvalida("servicio desconocido")
-            s = accesibilidad.SERVICIOS[c["servicio"]]
-            modo = c.get("modo", "pie")
-            if modo not in s.modos:
-                raise ConsultaInvalida(f"{s.titulo} se calcula {', '.join(accesibilidad.MODOS[m] for m in s.modos)}")
-            v |= {"servicio": c["servicio"], "modo": modo, "valor": _numero(c, "valor", 1, accesibilidad.MAX_MINUTOS)}
-        elif tipo == "alcance":
-            modo = c.get("modo", "auto")
-            if modo not in ("auto", "recta"):
-                raise ConsultaInvalida("el alcance es en auto o en línea recta")
-            v |= {"modo": modo, "lat": _numero(c, "lat", 14, 33.5), "lon": _numero(c, "lon", -119, -85),
-                  "valor": _numero(c, "valor", 1, 120) if modo == "auto" else _numero(c, "valor", 0.1, 100),
-                  "punto": _nombre_punto(c.get("punto"))}
-        elif tipo == "riesgo":
-            peligros = c.get("peligros")
-            if not isinstance(peligros, list) or not peligros or not set(peligros) <= set(riesgos.PELIGROS_CERCA):
-                raise ConsultaInvalida(f"peligros es una lista de {', '.join(riesgos.PELIGROS_CERCA)}")
-            if c.get("cerca_m") not in riesgos.CERCAS_M:
-                raise ConsultaInvalida(f"cerca_m es uno de {riesgos.CERCAS_M}")
-            v |= {"peligros": list(dict.fromkeys(peligros)), "cerca_m": c["cerca_m"]}
-        else:
-            giro = c.get("giro")
-            if not isinstance(giro, str) or not 1 <= len(giro.strip()) <= 60:
-                raise ConsultaInvalida("el giro es un texto de hasta 60 caracteres")
-            if c.get("radio_m") not in RADIOS_M:
-                raise ConsultaInvalida(f"radio_m es uno de {RADIOS_M}")
-            v |= {"giro": giro.strip(), "radio_m": c["radio_m"], "valor": _numero(c, "valor", 0, 10_000)}
-        salida.append(v)
-    return salida
-
-
-def _nombre_punto(nombre) -> str:
-    # Lo pone la plantilla ("del restaurante"); se recorta y se limpia por si acaso.
-    if not isinstance(nombre, str) or not nombre.strip():
-        return "del punto"
-    return re.sub(r"[^\w\s.,áéíóúüñÁÉÍÓÚÜÑ-]", "", nombre.strip())[:40]
 
 
 # ---------------------------------------------------------------- cifras y textos
@@ -230,6 +139,26 @@ def criterio_densidad(lugares: list[dict], c: dict) -> Resultado:
         " (la de los AGEB de la zona juntos)" if de_zona else "")
     metodo = ("Población total del censo 2020 entre el área del AGEB. Una localidad sin AGEB no tiene área en el "
               "censo: queda sin dato.")
+    return Resultado(valores, [cumple(v, c["op"], umbral) for v in valores], texto, metodo, {"fuente": "censo"},
+                     umbral=umbral)
+
+
+def mediana_de_agebs(lugares: list[dict], valores: list[float | None]) -> float:
+    """Dónde arranca un criterio de las zonas candidatas que se dejó vacío: la mediana de
+    los AGEB, como en `zonas.calcular`."""
+    con = [v for u, v in zip(lugares, valores) if v is not None and u["tipo"] == "ageb"]
+    return float(np.median(con)) if con else 0
+
+
+def criterio_gente(lugares: list[dict], c: dict) -> Resultado:
+    """El del censo de las zonas candidatas: cuánta gente, no qué parte."""
+    valores = [_dato(u["d"], c["indicador"].upper()) for u in lugares]
+    de_zona = c["valor"] is None
+    umbral = round(mediana_de_agebs(lugares, valores)) if de_zona else c["valor"]
+    texto = f"{zonas.INDICADORES[c['indicador']]}: {_rel(c['op'], _n(umbral))}" + (
+        " (la mediana de los AGEB)" if de_zona else "")
+    metodo = (f"{c['indicador'].upper()} del censo 2020 por AGEB o del ITER por localidad. Lo reservado por INEGI "
+              "('*') es sin dato, nunca cero.")
     return Resultado(valores, [cumple(v, c["op"], umbral) for v in valores], texto, metodo, {"fuente": "censo"},
                      umbral=umbral)
 
@@ -401,6 +330,39 @@ async def criterio_competencia(pool: AsyncConnectionPool, lugares: list[dict], c
                      {"fuente": "denue"}, umbral=c["valor"], aviso=aviso)
 
 
+async def criterio_giro(pool: AsyncConnectionPool, osrm: OSRMClient, lugares: list[dict], c: dict) -> Resultado:
+    """El de la distancia de las zonas candidatas: minutos en auto al negocio más cercano
+    del giro, con los mismos puntos y lo mismo guardado (`zonas.minutos_de_agebs`)."""
+    clases = rubros.clases_de(rubro=c["rubro"], sector=c["sector"], solo_publicos=c["solo_publicos"])
+    nombre = rubros.rubros()[c["rubro"]].nombre if c["rubro"] else rubros.sectores()[c["sector"]]["nombre"]
+    nombre += ", solo sector público" if c["solo_publicos"] else ""
+    por_estado: dict[str, set[str]] = {}
+    for u in lugares:
+        por_estado.setdefault(u["cve_ent"], set()).add(u["cve_mun"])
+    minutos: dict[str, float | None] = {}
+    avisos = []
+    for ent, muns in sorted(por_estado.items()):
+        try:
+            _, por_ageb, como = await zonas.minutos_de_agebs(pool, osrm, ent, sorted(muns), clases)
+        except zonas.DemasiadasZonas as exc:
+            raise ConsultaInvalida(str(exc)) from None
+        minutos |= {k: m for k, (m, *_) in por_ageb.items()}
+        if como == "sin_negocios":
+            avisos.append("no hay ninguno con ubicación en el estado: no se puede medir")
+        elif como == "linea_recta_aproximada":
+            avisos.append("OSRM no respondió: los minutos son en línea recta, no por calle")
+    valores = [minutos.get(u["clave"]) if u["tipo"] == "ageb" else None for u in lugares]
+    de_zona = c["valor"] is None
+    umbral = math.ceil(mediana_de_agebs(lugares, valores)) if de_zona else c["valor"]
+    texto = f"«{nombre}» más cercano a {_rel(c['op'], _n(umbral))} minutos en auto" + (
+        " (la mediana de los AGEB)" if de_zona else "")
+    metodo = ("Como en las zonas candidatas: minutos por calle con OSRM (sin tráfico) desde tres puntos del AGEB donde "
+              "vive gente, y cuenta el de en medio. Negocios de DENUE del mismo estado. Las localidades sin AGEB quedan "
+              "sin dato.")
+    return Resultado(valores, [cumple(v, c["op"], umbral) for v in valores], texto, metodo, {"fuente": "denue"},
+                     umbral=umbral, aviso="; ".join(dict.fromkeys(avisos)) or None)
+
+
 # ---------------------------------------------------------------- todo junto
 
 def _cuenta(lugares: list[dict], idx: list[int], grupo: str | None = None) -> dict:
@@ -446,6 +408,10 @@ async def evaluar(pool: AsyncConnectionPool, osrm: OSRMClient, z: dict, criterio
                 resultados.append(await criterio_riesgo(conn, lugares, c, z))
             elif c["tipo"] == "alcance":
                 resultados.append(await criterio_alcance(osrm, lugares, c))
+            elif c["tipo"] == "gente":
+                resultados.append(criterio_gente(lugares, c))
+            elif c["tipo"] == "giro":
+                resultados.append(await criterio_giro(pool, osrm, lugares, c))
             else:
                 resultados.append(await criterio_competencia(pool, lugares, c, z))
 

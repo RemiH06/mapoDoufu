@@ -32,6 +32,10 @@ def _lugar(clave, d, lat=20.0, lon=-103.0, km2=None, tipo="ageb"):
     {"id": "a", "tipo": "riesgo", "peligros": ["retc"], "cerca_m": 999},
     {"id": "a", "tipo": "competencia", "giro": "", "radio_m": 1000, "valor": 2},
     {"id": "a", "tipo": "competencia", "giro": "café", "radio_m": 300, "valor": 2},
+    {"id": "a", "tipo": "gente", "indicador": "ingreso"},
+    {"id": "a", "tipo": "giro", "rubro": "nada"},
+    {"id": "a", "tipo": "giro"},
+    {"id": "a", "tipo": "giro", "rubro": "floreria", "sector": "salud"},
 ])
 def test_validar_rechaza_lo_que_no_esta_en_catalogo(criterio):
     with pytest.raises(metas.ConsultaInvalida):
@@ -45,7 +49,7 @@ def test_validar_ids_repetidos_y_tope():
     with pytest.raises(metas.ConsultaInvalida):
         metas.validar([])
     with pytest.raises(metas.ConsultaInvalida):
-        metas.validar([{"id": c, "tipo": "densidad"} for c in "abcdefg"])
+        metas.validar([{"id": c, "tipo": "densidad"} for c in "abcdefghijklm"])
     assert metas.validar([{"id": "a", "tipo": "alcance", "lat": 20.6, "lon": -103.4, "valor": 30,
                            "punto": "del <b>restaurante</b>"}])[0]["punto"] == "del brestauranteb"
 
@@ -98,6 +102,29 @@ class OSRMFijo:
     async def duraciones_matriz(self, origenes, destinos, **_):
         self.pedidos += len(destinos)
         return None if self.minutos is None else [[self.minutos for _ in destinos]]
+
+
+def test_gente_vacio_es_la_mediana_de_los_agebs():
+    lugares = [_lugar("1", {"POBTOT": "100"}), _lugar("2", {"POBTOT": "300"}), _lugar("3", {"POBTOT": "*"}),
+               _lugar("4", {"POBTOT": "5000"}, tipo="localidad")]
+    r = metas.criterio_gente(lugares, {"indicador": "pobtot", "op": ">=", "valor": None})
+    assert r.umbral == 200 and "la mediana" in r.texto
+    assert r.cumple == [False, True, None, True]
+
+
+@pytest.mark.asyncio
+async def test_giro_usa_los_minutos_de_las_zonas_candidatas(monkeypatch):
+    async def minutos(pool, osrm, ent, muns, clases):
+        assert (ent, muns) == ("14", ["120"]) and clases
+        return [], {"1": (3.2, 20, -103), "2": (9.0, 20, -103), "3": (None, 20, -103)}, "carretera_real"
+
+    monkeypatch.setattr(metas.zonas, "minutos_de_agebs", minutos)
+    lugares = [_lugar("1", {}), _lugar("2", {}), _lugar("3", {}), _lugar("4", {}, tipo="localidad")]
+    [c] = metas.validar([{"id": "a", "tipo": "giro", "rubro": "floreria", "op": ">=", "valor": 5}])
+    r = await metas.criterio_giro(None, None, lugares, c)
+    assert r.cumple == [False, True, None, None] and "5 o más minutos en auto" in r.texto
+    cerca = await metas.criterio_giro(None, None, lugares, c | {"op": "<=", "valor": None})
+    assert cerca.umbral == 7 and cerca.cumple[:2] == [True, False]
 
 
 @pytest.mark.asyncio

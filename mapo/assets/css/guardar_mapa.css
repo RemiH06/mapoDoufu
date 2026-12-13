@@ -100,3 +100,58 @@
     }
   }
 }
+/* Combinar dos mapas (MapasLive.Combinar) y, en la cinta de la meta, de cuál viene
+   cada criterio de un cruce. */
+@layer components {
+  .combinar fieldset {
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+  }
+  .combinar-pares {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .combinar-opcion {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    min-height: 36px;
+    padding: 6px 0;
+    cursor: pointer;
+  }
+  .combinar-opcion input {
+    flex: none;
+    accent-color: var(--accent);
+  }
+  .doc .combinar-criterios {
+    display: grid;
+    margin: 10px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .combinar-criterios li {
+    display: grid;
+    gap: 2px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+  .combinar-criterios select {
+    justify-self: start;
+    width: auto;
+  }
+  .combinar-nombre {
+    display: block;
+    margin: 14px 0;
+  }
+  .meta-origen {
+    grid-column: 1;
+    padding-left: 24px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .meta-quitar {
+    margin-top: 10px;
+  }
+}

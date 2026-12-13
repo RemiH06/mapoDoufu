@@ -109,7 +109,7 @@ defmodule MapoWeb.MapaLive.MetaTest do
       "agebs" => 3,
       "criterios" =>
         for c <- criterios do
-          {texto, fuente} = textos[c["id"]]
+          {texto, fuente} = Map.get(textos, c["id"], {"Un criterio del cruce", "censo"})
 
           cita =
             if fuente == "gtfs",
@@ -262,6 +262,25 @@ defmodule MapoWeb.MapaLive.MetaTest do
     assert_receive {:meta, %{"criterios" => [_, _, _]}}
     assert_push_event(lv, "capa_meta", %{activos: ~w(densos frecuente)})
     assert has_element?(lv, ".meta-prender[phx-value-id=sin_auto][aria-pressed=false]")
+  end
+
+  test "un cruce se abre del enlace, dice de quién es cada criterio y no se edita", %{conn: conn} do
+    stub_meta(self())
+    cruce = "1~gente~pobtot~min~4000;2~servicio~centro_salud~pie~max~15"
+    {:ok, lv, _html} = live(conn, "/mapa?zona=mun:14039&meta=cruce&cruce=#{cruce}&ver=meta")
+
+    assert_receive {:meta, %{"criterios" => [gente, servicio]}}
+    assert %{"id" => "c_a", "tipo" => "gente", "indicador" => "pobtot", "valor" => 4000} = gente
+    assert %{"id" => "c_b", "servicio" => "centro_salud", "op" => "<="} = servicio
+    assert has_element?(lv, ".meta-origen", "De el primer mapa")
+    refute has_element?(lv, "#meta_form")
+
+    # No es una meta de la lista: por el formulario no se puede pedir.
+    render_hook(lv, "meta_calcular", %{"meta" => %{"plantilla" => "cruce"}})
+    refute_receive {:meta, _}
+
+    lv |> element(".meta-quitar") |> render_click()
+    assert has_element?(lv, "#meta_form")
   end
 
   test "el giro se elige del menú de rubros, en el área por negocio y en la meta", %{conn: conn} do

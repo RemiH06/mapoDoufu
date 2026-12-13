@@ -1,7 +1,6 @@
-# Sesión 59, primera parte: tablas ligadas al plano y mapas guardados (diciembre 2026)
+# Sesión 59: tablas ligadas al plano, mapas guardados y combinados (diciembre 2026)
 
-2026-12-13. Entregas 59a y 59b de cuatro; combinar mapas (59c) y logística (59d) siguen en
-`steps.md`.
+2026-12-13.
 
 ## Qué se hizo
 
@@ -15,6 +14,10 @@
 - **59b, acetato "Zonas candidatas" en `/mapa`** (`docs/producto/buscador.md`). Lo que se
   preguntó en el buscador sigue en `/mapa` con "Seguir en el mapa", junto a los demás acetatos.
   Lo oculto no se descarga, salvo que se pida.
+- **59c, combinar dos mapas** (`docs/producto/mapas-guardados.md`). Agregar (los acetatos de los
+  dos, preguntando donde chocan) y cruzar (los criterios de los dos, por lugar).
+- **El viento del 3D cubre toda la vista** (`4093ca9`, `docs/producto/caminabilidad.md`): era un
+  cuadro de 1 km que se quedaba donde se prendió.
 
 ## Por qué así
 
@@ -29,6 +32,14 @@
   en `/mapa` se puede quitar.
 - **Sin isócrona por renglón en `/mapa`:** ahí existe "Alcance en auto".
 
+- **El cruce es una meta.** `metas.py` ya evaluaba criterios por separado sobre los mismos
+  lugares; solo le faltaban los dos de las zonas candidatas, que reutilizan sus minutos
+  guardados (`zonas.minutos_de_agebs`). El plano, la cinta y la cita son los de las metas.
+- **No se hicieron varias copias de un acetato.** Dos giros a la vez pedían cambiar el plano, la
+  mesa y el enlace; con el cruce se contestan sin eso.
+- **Cerca o lejos se pregunta** en servicios y riesgos: el acetato pinta los dos lados, y escoger
+  uno en silencio cambiaría la respuesta.
+
 ## Bugs que salieron
 
 - Un mapa sin parámetros se guardaba: `validate_change` no corre cuando el valor es el de
@@ -36,7 +47,13 @@
 - Con siete secciones, el membrete se partía en tres renglones en un teléfono acostado.
 - En el celular, dos enlaces en la cabeza de la respuesta empujaban "Ver todo" fuera del papel.
 
+- El viento no seguía al plano: la sombra y la rejilla de obstáculos solo se rehacían al llegar
+  mosaicos nuevos, y al moverse sobre los ya cargados no llega ninguno.
+
 ## Validación
+
+- Cruce de Zapopan con los criterios de las florerías: las mismas 78 AGEB que da el buscador, una
+  por una. En navegador, `scripts/capturas/combinar59.js` y `viento59.js`, en escritorio y celular.
 
 - `mix precommit`: 706 pruebas y 15 doctests; `pytest` de `mapo_core`: 2732.
 - En navegador, escritorio y celular, sin errores en la consola: `scripts/capturas/tabla59.js`,

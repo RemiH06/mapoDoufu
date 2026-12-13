@@ -13,44 +13,74 @@ defmodule MapoWeb.BuscadorLive.AlMapa do
 
   alias Mapo.MapoCore
   alias MapoWeb.BuscadorLive.Candidatas
+  alias MapoWeb.BuscadorLive.Url
   alias MapoWeb.MapaLive.Rubros
   alias MapoWeb.ZonaSelector
 
   def ruta(%{resultado: %{"intencion" => intencion}} = a) do
-    case capas(intencion, a) do
+    zona = a.zona && a.zona["clave"]
+
+    criterios = if intencion == "donde_poner", do: Candidatas.criterios_url(a), else: []
+
+    case capas(intencion, a.resuelta, zona, criterios, a.catalogo) do
       [] -> nil
-      capas -> "/mapa?" <> ZonaSelector.query([zona: a.zona && a.zona["clave"]] ++ capas)
+      capas -> "/mapa?" <> ZonaSelector.query([zona: zona] ++ capas)
     end
   end
 
   def ruta(_assigns), do: nil
 
-  defp capas("donde_poner", a) do
-    criterios = for {k, v} <- Candidatas.criterios_url(a), v != "mapa", do: {"c_#{k}", v}
+  @criterios ~w(indicador minimo lejos cerca orden ocultas)
 
-    [censo: "pobtot", candidatas: que(a.resuelta)] ++
-      if(a.resuelta["solo_publicos"], do: [c_publicos: "1"], else: []) ++
+  @doc """
+  Lo mismo desde los parámetros de un mapa guardado en el buscador, para
+  combinarlo: los de `/mapa`, o `nil` si esa pregunta no tiene acetatos.
+  """
+  def params(guardados, catalogo) do
+    criterios = for k <- @criterios, v = guardados[k], do: {k, v}
+    p = Url.leer(guardados, catalogo)
+
+    case capas(p["intencion"], p, guardados["zona"], criterios, catalogo) do
+      [] ->
+        nil
+
+      capas ->
+        for {k, v} <- [{"zona", guardados["zona"]} | capas],
+            v,
+            into: %{},
+            do: {to_string(k), to_string(v)}
+    end
+  end
+
+  defp capas("donde_poner", p, _zona, criterios, _catalogo) do
+    criterios = for {k, v} <- criterios, v != "mapa", do: {"c_#{k}", v}
+
+    [censo: "pobtot", candidatas: que(p)] ++
+      if(p["solo_publicos"], do: [c_publicos: "1"], else: []) ++
       criterios ++ [ver: "zonas"]
   end
 
-  defp capas("cuantos", a), do: [negocios: giro(a), ver: "voronoi"]
+  defp capas("cuantos", p, _zona, _criterios, catalogo),
+    do: [negocios: giro(p, catalogo), ver: "voronoi"]
 
-  defp capas("cuantos_cerca", %{resuelta: p} = a) do
-    negocios = if a.zona, do: [negocios: giro(a)], else: []
-    negocios ++ [alcance: "#{p["lat"]},#{p["lon"]},#{p["minutos"]}", ver: "isocrona"]
+  defp capas("cuantos_cerca", %{"lat" => lat, "lon" => lon} = p, zona, _criterios, catalogo) do
+    negocios = if zona, do: [negocios: giro(p, catalogo)], else: []
+    negocios ++ [alcance: "#{lat},#{lon},#{p["minutos"]}", ver: "isocrona"]
   end
 
-  defp capas("donde_contratar", %{resuelta: %{"edad" => edad}}) do
+  defp capas("donde_contratar", %{"edad" => edad}, _zona, _criterios, _catalogo) do
     if List.keymember?(MapoCore.indicadores_censo(), edad, 0),
       do: [censo: edad, ver: "coropleta"],
       else: []
   end
 
-  defp capas(_intencion, _a), do: []
+  defp capas(_intencion, _p, _zona, _criterios, _catalogo), do: []
 
   defp que(%{"rubro" => r}) when is_binary(r), do: "rubro:" <> r
-  defp que(%{"sector" => s}), do: "sector:#{s}"
+  defp que(%{"sector" => s}) when is_binary(s), do: "sector:#{s}"
+  # Un giro que ya no está en el catálogo.
+  defp que(_p), do: nil
 
   # El área por negocio se pide por nombre: mapo_core lo reconoce.
-  defp giro(a), do: Rubros.nombre(a.catalogo, que(a.resuelta))
+  defp giro(p, catalogo), do: Rubros.nombre(catalogo, que(p))
 end

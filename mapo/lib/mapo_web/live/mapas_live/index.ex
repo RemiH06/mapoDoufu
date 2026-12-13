@@ -30,6 +30,10 @@ defmodule MapoWeb.MapasLive.Index do
             o en el <.link navigate={~p"/mapa"}>Mapa</.link>, usa "Guardar en mapa".
           </p>
 
+          <p :if={length(@mios) + length(@ajenos) > 1} class="doc-botones">
+            <.link navigate={~p"/mapas/combinar"} class="boton chico-doc">Combinar dos mapas</.link>
+          </p>
+
           <ul :if={@mios != []} class="lista-doc" id="mapas-mios">
             <li :for={m <- @mios} class="lista-fila" id={"mapa-#{m.id}"}>
               <div>

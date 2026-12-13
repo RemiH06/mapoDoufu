@@ -11,6 +11,8 @@ defmodule MapoWeb.Metas do
   es "lo de la zona entera" (lo calcula mapo_core y lo dice en el texto).
   """
 
+  alias MapoWeb.Mapas.Cruce
+
   @cercas [250, 500, 1000, 2000, 5000]
 
   @plantillas [
@@ -252,9 +254,27 @@ defmodule MapoWeb.Metas do
     }
   ]
 
-  @por_clave Map.new(@plantillas, &{&1.clave, &1})
+  # Los criterios de un cruce no son de una plantilla: vienen de dos mapas
+  # guardados (MapoWeb.Mapas.Cruce). No se elige en la lista.
+  @cruce %{
+    clave: "cruce",
+    titulo: "Cruce de dos mapas",
+    pregunta: "Qué lugares cumplen lo de un mapa y lo del otro.",
+    punto: nil,
+    giro: nil,
+    nota:
+      "Solo entran los criterios que se contestan con sí o no en cada lugar; lo que solo se pinta no cruza. Para cambiar un valor, cámbialo en su mapa y vuelve a cruzar.",
+    criterios: [],
+    apoyo: []
+  }
+
+  @por_clave Map.new([@cruce | @plantillas], &{&1.clave, &1})
 
   def plantillas, do: @plantillas
+
+  @doc "Si se puede elegir en la lista de metas."
+  def elegible?(clave), do: is_map_key(@por_clave, clave) and clave != "cruce"
+
   def plantilla(clave), do: @por_clave[clave]
 
   @doc "Los valores de omisión de una plantilla, como los lleva el formulario."
@@ -337,6 +357,8 @@ defmodule MapoWeb.Metas do
   defp punto_valido(_p, _punto), do: :ok
 
   @doc "Los criterios para mapo_core; los que piden un punto que no se puso no van."
+  def criterios(%{plantilla: "cruce", cruce: cruce}), do: Cruce.para_core(cruce)
+
   def criterios(%{plantilla: clave, valores: vs, giro: giro, punto: punto}) do
     p = plantilla(clave)
 
@@ -401,6 +423,9 @@ defmodule MapoWeb.Metas do
   @doc "Los parámetros de la URL de una meta puesta, con los criterios apagados."
   def a_url(nil, _fuera), do: []
 
+  def a_url(%{plantilla: "cruce", cruce: cruce}, fuera),
+    do: [meta: "cruce", cruce: Cruce.a_texto(cruce), meta_fuera: fuera_url(fuera)]
+
   def a_url(estado, fuera) do
     p = plantilla(estado.plantilla)
 
@@ -410,9 +435,11 @@ defmodule MapoWeb.Metas do
         Enum.map_join(p.criterios, ",", &"#{&1.id}:#{texto_valor(estado.valores[&1.id])}"),
       meta_giro: estado.giro,
       meta_punto: punto_url(estado.punto),
-      meta_fuera: fuera != [] && Enum.join(fuera, ",")
+      meta_fuera: fuera_url(fuera)
     ]
   end
+
+  defp fuera_url(fuera), do: fuera != [] && Enum.join(fuera, ",")
 
   defp punto_url(nil), do: nil
   defp punto_url({lat, lon}), do: "#{Float.round(lat / 1, 5)},#{Float.round(lon / 1, 5)}"
@@ -421,20 +448,28 @@ defmodule MapoWeb.Metas do
   La meta de una URL: `{:ok, estado, fuera}` o `:error`. Lo que no pasa por
   `normalizar` (fuera de rango, punto fuera de México) se ignora entero.
   """
+  def de_url(%{"meta" => "cruce"} = params) do
+    with {:ok, cruce} <- Cruce.de_texto(params["cruce"]) do
+      estado = %{plantilla: "cruce", valores: %{}, giro: nil, punto: nil, cruce: cruce}
+      {:ok, estado, fuera_de_url(params, Enum.map(Cruce.para_core(cruce), & &1.id))}
+    end
+  end
+
   def de_url(%{"meta" => clave} = params) when is_binary(clave) do
     with %{} = p <- plantilla(clave),
          {:ok, punto} <- punto_de_url(params["meta_punto"]),
          {:ok, estado} <-
            normalizar(p, valores_de_url(p, params["meta_val"]), params["meta_giro"], punto) do
-      ids = Enum.map(p.criterios, & &1.id)
-      fuera = (params["meta_fuera"] || "") |> String.split(",") |> Enum.filter(&(&1 in ids))
-      {:ok, estado, fuera}
+      {:ok, estado, fuera_de_url(params, Enum.map(p.criterios, & &1.id))}
     else
       _ -> :error
     end
   end
 
   def de_url(_params), do: :error
+
+  defp fuera_de_url(params, ids),
+    do: (params["meta_fuera"] || "") |> String.split(",") |> Enum.filter(&(&1 in ids))
 
   defp valores_de_url(p, texto) do
     leidos =

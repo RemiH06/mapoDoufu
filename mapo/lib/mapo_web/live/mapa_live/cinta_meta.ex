@@ -23,6 +23,7 @@ defmodule MapoWeb.MapaLive.CintaMeta do
   attr :resalte, :string, default: nil
   attr :conteo, :map, default: nil
   attr :lista?, :boolean, default: false
+  attr :de_quien, :map, default: %{}, doc: "en un cruce, de qué mapa viene cada criterio"
 
   def cinta(assigns) do
     ~H"""
@@ -66,6 +67,7 @@ defmodule MapoWeb.MapaLive.CintaMeta do
             <span class="meta-caja" aria-hidden="true"></span>
             <span data-lamina-nota={c["id"] not in @fuera}>{c["texto"]}</span>
           </button>
+          <span :if={@de_quien[c["id"]]} class="meta-origen">De {@de_quien[c["id"]]}</span>
           <span class="meta-cifras num">
             sí {lugares(c["si"])}{grupo(c)} · no {cifra(c["no"]["lugares"])} · sin dato {cifra(
               c["sin_dato"]["lugares"]
@@ -92,7 +94,15 @@ defmodule MapoWeb.MapaLive.CintaMeta do
       <%!-- Para el mapo completo (lamina.js): solo lo que limita a la plantilla. --%>
       <p :if={@plantilla} hidden class="cinta-metodo">{@plantilla.nota}</p>
 
-      <details class="meta-armar">
+      <.button
+        :if={@de_quien != %{}}
+        type="button"
+        phx-click="quitar_meta"
+        class="boton meta-quitar"
+      >
+        Quitar el cruce
+      </.button>
+      <details :if={@de_quien == %{}} class="meta-armar">
         <summary>Cambiar la meta o sus valores</summary>
         <.formulario {assigns} />
       </details>
@@ -202,6 +212,12 @@ defmodule MapoWeb.MapaLive.CintaMeta do
     do: ", #{cifra(g)} #{e}"
 
   defp grupo(_c), do: ""
+
+  @doc "De qué mapa viene cada criterio de un cruce; en las demás metas, `%{}`."
+  def de_quien(%{plantilla: "cruce", cruce: cruce}, mapa),
+    do: MapoWeb.Mapas.Cruce.de_quien(cruce, mapa && mapa.origenes)
+
+  def de_quien(_meta, _mapa), do: %{}
 
   defp suma(resultado, fuera, conteo) do
     prendidos = length(resultado["criterios"]) - length(fuera)
