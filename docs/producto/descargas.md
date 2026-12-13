@@ -18,6 +18,8 @@ es la lámina (`mapa-completo.md`).
   no para medir bordes finos (para eso, el marco geoestadístico de INEGI).
 - Las fuentes de cada acetato con su versión (`Cita.armar/2`, campo `corta`),
   siempre dentro del archivo, más la atribución de OpenStreetMap.
+- **Lo oculto de una tabla no** (`tablas.md`), salvo con "Incluir lo oculto". La lista de
+  fuentes de esa tabla dice cuántos renglones eran.
 - **"Tus datos" no:** el plano solo tiene su ubicación y el equipo ya tiene el
   archivo completo en su página.
 

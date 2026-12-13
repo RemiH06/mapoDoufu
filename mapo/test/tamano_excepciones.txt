@@ -15,7 +15,7 @@ archivo 714 lib/mapo_web/live/buscador_live/index.ex
 archivo 760 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 693 lib/mapo_web/live/logistica_live/index.ex
-archivo 764 lib/mapo_web/live/mapa_live/index.ex
+archivo 692 lib/mapo_web/live/mapa_live/index.ex
 archivo 974 test/mapo_web/live/buscador_live/index_test.exs
 archivo 507 test/mapo_web/live/config_live_test.exs
 archivo 700 test/mapo_web/live/perfil_live/index_test.exs
@@ -23,6 +23,6 @@ plantilla 188 lib/mapo_web/descarga.ex
 plantilla 242 lib/mapo_web/live/buscador_live/index.ex
 plantilla 167 lib/mapo_web/live/datos_live/distancia.ex
 plantilla 193 lib/mapo_web/live/datos_live/index.ex
-plantilla 202 lib/mapo_web/live/mapa_live/index.ex
+plantilla 187 lib/mapo_web/live/mapa_live/index.ex
 # Movidas tal cual de su index.ex en la 30a.
 plantilla 216 lib/mapo_web/live/logistica_live/hoja.ex

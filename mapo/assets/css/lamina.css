@@ -331,6 +331,13 @@
     font-size: 13px;
     color: var(--text2);
   }
+  .completo-oculto:not([hidden]) {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
   .completo-formatos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

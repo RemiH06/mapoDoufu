@@ -23,13 +23,14 @@ defmodule MapoWeb.InventarioLive.Usos do
     calle: {"Mapa: calle a pie", :mapa, "calle"},
     vivienda: {"Mapa: vivienda", :mapa, "vivienda"},
     negocios: {"Mapa: área por negocio", :mapa, "voronoi"},
+    zonas: {"Mapa: zonas candidatas", :mapa, "zonas"},
     transporte: {"Mapa: transporte público", :mapa, "transporte"},
     servicios: {"Mapa: servicios", :mapa, "servicios"},
     municipios: {"Mapa: municipios", :mapa, "coloreado"}
   }
 
   @usos %{
-    "censo_ageb" => [:perfil, :censo, :accesibilidad, :buscador],
+    "censo_ageb" => [:perfil, :censo, :zonas, :accesibilidad, :buscador],
     "censo_municipio" => [:perfil, :municipios, :buscador],
     "manzanas" => [:calle],
     "localidades" => [:perfil, :riesgos, :accesibilidad],
@@ -38,7 +39,7 @@ defmodule MapoWeb.InventarioLive.Usos do
     "metropolis" => [],
     "colonias" => [:perfil],
     "codigos_postales" => [],
-    "denue" => [:perfil, :negocios, :servicios, :calle, :buscador],
+    "denue" => [:perfil, :negocios, :zonas, :servicios, :calle, :buscador],
     "ce2024" => [:perfil],
     "imss" => [:perfil],
     "enoe" => [:buscador],

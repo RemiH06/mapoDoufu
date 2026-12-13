@@ -22,6 +22,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias MapoWeb.MapaLive.Transporte
   alias MapoWeb.MapaLive.Voronoi
   alias MapoWeb.MapaLive.Vivienda
+  alias MapoWeb.MapaLive.Zonas
 
   @por_modulo [
     {Calle, ~w(mostrar_calle cambiar_calle quitar_calle)},
@@ -40,7 +41,8 @@ defmodule MapoWeb.MapaLive.Despacho do
     {Transporte, ~w(mostrar_transporte color_rutas quitar_transporte)},
     {Voronoi, ~w(mostrar_voronoi quitar_voronoi)},
     {Vivienda,
-     ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)}
+     ~w(cambiar_vivienda mostrar_vivienda quitar_vivienda ficha_vivienda cerrar_ficha_vivienda escala_vivienda)},
+    {Zonas, ~w(quitar_zonas)}
   ]
 
   # Sin cuenta, lo que no pide nada a mapo_core no cuenta contra el tope por IP.
@@ -131,6 +133,36 @@ defmodule MapoWeb.MapaLive.Despacho do
         <.descargar cuenta?={@cuenta?} />
       </dd>
     </dl>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :citando, :string, default: nil
+  attr :citas, :list, default: []
+  attr :enlace, :string, default: nil
+
+  @doc "\"Cómo citar\" al pie de la cinta de un acetato público."
+  def citar(assigns) do
+    ~H"""
+    <div class="cinta-citar">
+      <button
+        type="button"
+        id={"citar-#{@id}"}
+        class="enlace"
+        phx-click="citar"
+        phx-value-capa={@id}
+        aria-expanded={to_string(@citando == @id)}
+      >
+        {if @citando == @id, do: "Cerrar la cita", else: "Cómo citar"}
+      </button>
+
+      <MapoWeb.Cita.como_citar
+        :if={@citando == @id}
+        id={"cita-#{@id}"}
+        citas={@citas}
+        enlace={@enlace}
+      />
+    </div>
     """
   end
 

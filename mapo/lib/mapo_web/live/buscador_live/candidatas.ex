@@ -1,9 +1,17 @@
 defmodule MapoWeb.BuscadorLive.Candidatas do
   @moduledoc """
-  Las zonas candidatas de /buscador (docs/producto/buscador.md): pedirlas a
-  mapo_core, mover sus criterios, ver la isócrona de una, y la tabla ligada al
-  plano (`MapoWeb.TablaLigada`). Se engancha a la vista con `montar/1`; el
-  dibujo está en `BuscadorLive.TablaZonas` y `assets/js/zonas_plano.js`.
+  Las zonas candidatas (docs/producto/buscador.md): pedirlas a mapo_core, mover
+  sus criterios, ver la isócrona de una, y la tabla ligada al plano
+  (`MapoWeb.TablaLigada`). Se engancha a la vista con `montar/2`; el dibujo está
+  en `BuscadorLive.TablaZonas` y `assets/js/zonas_plano.js`.
+
+  Las usan `/buscador` y el acetato "Zonas candidatas" de `/mapa`
+  (`MapaLive.Zonas`). Lo que cambia entre las dos va en `@zonas_vista`:
+
+  - `consulta`: de los assigns, `{cve_ent, plantilla}` o nil si no hay nada que pedir;
+  - `escribir`: deja el enlace al día con lo que cambió;
+  - `completar`: lo que la vista agrega a la respuesta antes de dibujarla;
+  - `prefijo`: el de sus parámetros en el enlace.
 
   Los criterios que movió la persona y lo oculto van en el enlace:
 
@@ -40,13 +48,28 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
   def max_en_enlace, do: @max_en_enlace
   def max_listadas, do: @max_listadas
 
-  def montar(socket) do
+  def montar(socket, vista \\ %{}) do
+    del_buscador = %{
+      consulta: &consulta_del_buscador/1,
+      escribir: &escribir_ruta/1,
+      completar: fn zonas, _clave -> {:ok, zonas} end,
+      prefijo: ""
+    }
+
     socket
     |> limpiar()
-    |> assign(ajustes_enlace: %{})
+    |> assign(ajustes_enlace: %{}, zonas_vista: Map.merge(del_buscador, vista))
     |> attach_hook(:candidatas, :handle_event, &evento/3)
     |> attach_hook(:candidatas_async, :handle_async, &async/3)
   end
+
+  defp consulta_del_buscador(%{resultado: %{"intencion" => "donde_poner"}} = a),
+    do: {a.cve_ent, a.resuelta}
+
+  defp consulta_del_buscador(_assigns), do: nil
+
+  defp consulta(socket), do: socket.assigns.zonas_vista.consulta.(socket.assigns)
+  defp escribir(socket), do: socket.assigns.zonas_vista.escribir.(socket)
 
   def limpiar(socket) do
     assign(socket,
@@ -63,18 +86,20 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
   @doc "Con la respuesta recién resuelta: lo que traía el enlace (o nada) y a calcular."
   def empezar(socket) do
     ajustes = socket.assigns.ajustes_enlace
+    socket |> assign(ajustes_enlace: %{}) |> poner_ajustes(ajustes) |> escribir_ruta() |> pedir()
+  end
+
+  @doc "Arranca de cero con los criterios y lo oculto de `leer/3`."
+  def poner_ajustes(socket, ajustes) do
     criterios = Map.merge(@criterios, ajustes[:criterios] || %{})
 
     socket
     |> limpiar()
     |> assign(
-      ajustes_enlace: %{},
       criterios: criterios,
       criterios_pedidos: criterios,
       tabla: TablaLigada.nueva(ajustes[:ocultas] || [])
     )
-    |> escribir_ruta()
-    |> pedir()
   end
 
   @doc "Volver a resolver lo mismo no pierde los criterios ni lo oculto."
@@ -89,7 +114,14 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
 
   # --- El enlace ---
 
-  def a_url(%{resultado: %{"intencion" => "donde_poner"}} = a) do
+  def a_url(%{resultado: %{"intencion" => "donde_poner"}} = a),
+    do: criterios_url(a) ++ if(a.mapa_abierto, do: [mapa: a.mapa_abierto.id], else: [])
+
+  def a_url(%{mapa_abierto: %{id: id}}), do: [mapa: id]
+  def a_url(_), do: []
+
+  @doc "Los criterios y lo oculto como parámetros, sin el prefijo de la vista."
+  def criterios_url(a) do
     c = a.criterios_pedidos
     ocultas = ocultas_en_enlace(a)
 
@@ -106,26 +138,31 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
     |> Kernel.++(minutos)
     |> Kernel.++(
       orden: if(c["orden"] == "minutos", do: "minutos"),
-      ocultas: ocultas,
-      mapa: a.mapa_abierto && a.mapa_abierto.id
+      ocultas: ocultas
     )
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
   end
 
-  def a_url(%{mapa_abierto: %{id: id}}), do: [mapa: id]
-  def a_url(_), do: []
-
   # Las que no caben van como `mapa` si el mapa abierto trae justo esas.
   defp ocultas_en_enlace(%{tabla: %{ocultas: ocultas}} = a) do
     cond do
-      Enum.empty?(ocultas) -> nil
-      en_enlace?(ocultas) -> juntas(ocultas)
-      a.mapa_abierto && a.mapa_abierto.params["ocultas"] == juntas(ocultas) -> "mapa"
-      true -> nil
+      Enum.empty?(ocultas) ->
+        nil
+
+      en_enlace?(ocultas) ->
+        juntas(ocultas)
+
+      a.mapa_abierto &&
+          a.mapa_abierto.params[a.zonas_vista.prefijo <> "ocultas"] == juntas(ocultas) ->
+        "mapa"
+
+      true ->
+        nil
     end
   end
 
-  defp juntas(ocultas), do: ocultas |> Enum.sort() |> Enum.join(",")
+  @doc "Todo lo oculto, quepa o no en el enlace: así va en un mapa guardado."
+  def juntas(ocultas), do: ocultas |> Enum.sort() |> Enum.join(",")
 
   @doc "Todo lo que guarda un mapa: lo del enlace, con la zona siempre y lo oculto completo."
   def para_guardar(%{resultado: nil}), do: []
@@ -213,18 +250,21 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
      socket
      |> assign(criterios: criterios, criterios_pedidos: criterios)
      |> quitar_vista()
-     |> escribir_ruta()
+     |> escribir()
      |> pedir()}
   end
 
   defp evento("ver_zona", %{"cvegeo" => cvegeo}, socket) do
-    %{cve_ent: cve_ent, resuelta: plantilla, zonas: zonas} = socket.assigns
+    zonas = socket.assigns.zonas
 
-    case fila(socket, cvegeo) do
-      nil ->
+    case {fila(socket, cvegeo), consulta(socket)} do
+      {nil, _} ->
         {:halt, socket}
 
-      fila ->
+      {_, nil} ->
+        {:halt, socket}
+
+      {fila, {cve_ent, plantilla}} ->
         minutos = max(ceil(zonas["criterios"]["minutos"] || 5), 1)
 
         cerca =
@@ -284,12 +324,12 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
         do: quitar_vista(socket),
         else: socket
 
-    {:halt, socket |> estado() |> escribir_ruta()}
+    {:halt, socket |> estado() |> escribir()}
   end
 
   defp evento("tabla_mostrar", params, socket) do
     cual = params["clave"] || :todas
-    {:halt, socket |> cambiar(&TablaLigada.mostrar(&1, cual)) |> estado() |> escribir_ruta()}
+    {:halt, socket |> cambiar(&TablaLigada.mostrar(&1, cual)) |> estado() |> escribir()}
   end
 
   defp evento("tabla_desplegar", _params, socket),
@@ -324,11 +364,13 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
   # --- Respuestas ---
 
   # Una respuesta que llega después de cambiar de pregunta ya no aplica.
-  defp async(que, _respuesta, %{assigns: %{resultado: nil}} = socket)
-       when que in [:zonas, :ver_zona],
-       do: {:halt, socket}
+  defp async(que, respuesta, socket) when que in [:zonas, :ver_zona],
+    do: {:halt, if(consulta(socket), do: recibir(que, respuesta, socket), else: socket)}
 
-  defp async(:zonas, {:ok, {:ok, zonas}}, socket) do
+  defp async(_que, _respuesta, socket), do: {:cont, socket}
+
+  defp recibir(:zonas, {:ok, {:ok, zonas}}, socket) do
+    {geojson, zonas} = Map.pop(zonas, "geojson")
     claves = Enum.map(zonas["filas"], & &1["cvegeo"])
 
     socket =
@@ -341,52 +383,63 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
       |> cambiar(&TablaLigada.depurar(&1, claves))
 
     capa = Map.merge(de_tabla(socket), %{activa: true, cvegeos: claves})
-    {:halt, push_event(socket, "capa_zonas", capa)}
+
+    # Sin geojson, el plano las busca en la coropleta que ya tiene (/buscador).
+    capa =
+      if geojson,
+        do: Map.merge(capa, %{geojson: geojson, etiqueta: zonas["etiqueta"]}),
+        else: capa
+
+    push_event(socket, "capa_zonas", capa)
   end
 
   # Un 422 de mapo_core o el tope de consultas (Limite.pesada): su mensaje, tal cual.
-  defp async(
+  defp recibir(
          :zonas,
          {:ok, {:error, {:status, 422, %{"detail" => %{"mensaje" => m}}}}},
          socket
        ),
-       do: {:halt, assign(socket, zonas_error: m)}
+       do: assign(socket, zonas_error: m)
 
-  defp async(:zonas, _fallo, socket),
-    do: {:halt, assign(socket, zonas_error: "No se pudieron calcular las zonas candidatas.")}
+  defp recibir(:zonas, _fallo, socket),
+    do: assign(socket, zonas_error: "No se pudieron calcular las zonas candidatas.")
 
-  defp async(:ver_zona, {:ok, {fila, minutos, {:ok, resultado}}}, socket) do
+  defp recibir(:ver_zona, {:ok, {fila, minutos, {:ok, resultado}}}, socket) do
     capas = resultado["capas"]
 
-    {:halt,
-     socket
-     |> assign(
-       zona_vista: %{
-         "cvegeo" => fila["cvegeo"],
-         "ageb" => fila["ageb"],
-         "minutos" => minutos,
-         "total" => resultado["cifras"]["total_negocios"],
-         "metodo" => resultado["cifras"]["metodo"]
-       }
-     )
-     |> push_event("capa_puntos", Capas.datos("puntos", capas["puntos"]))
-     |> push_event("capa_isocrona", Capas.datos("isocrona", capas["isocrona"], nil, fila))}
+    socket
+    |> assign(
+      zona_vista: %{
+        "cvegeo" => fila["cvegeo"],
+        "ageb" => fila["ageb"],
+        "minutos" => minutos,
+        "total" => resultado["cifras"]["total_negocios"],
+        "metodo" => resultado["cifras"]["metodo"]
+      }
+    )
+    |> push_event("capa_puntos", Capas.datos("puntos", capas["puntos"]))
+    |> push_event("capa_isocrona", Capas.datos("isocrona", capas["isocrona"], nil, fila))
   end
 
-  defp async(:ver_zona, _fallo, socket),
-    do: {:halt, put_flash(socket, :error, "No se pudo calcular la isócrona de esa zona.")}
+  defp recibir(:ver_zona, _fallo, socket),
+    do: put_flash(socket, :error, "No se pudo calcular la isócrona de esa zona.")
 
-  defp async(_que, _respuesta, socket), do: {:cont, socket}
+  def pedir(socket) do
+    case consulta(socket) do
+      nil ->
+        socket
 
-  defp pedir(%{assigns: %{resultado: %{"intencion" => "donde_poner"}}} = socket) do
-    %{cve_ent: cve_ent, resuelta: plantilla, criterios: criterios, current_scope: s} =
-      socket.assigns
+      {cve_ent, plantilla} ->
+        %{criterios_pedidos: criterios, current_scope: s, zona: zona} = socket.assigns
+        completar = socket.assigns.zonas_vista.completar
+        zonas = fn -> MapoCore.buscador_zonas(cve_ent, plantilla, criterios) end
 
-    zonas = fn -> MapoCore.buscador_zonas(cve_ent, plantilla, criterios) end
-    start_async(socket, :zonas, fn -> Limite.pesada(s, :buscador_zonas, zonas, 300) end)
+        start_async(socket, :zonas, fn ->
+          with {:ok, zonas} <- Limite.pesada(s, :buscador_zonas, zonas, 300),
+               do: completar.(zonas, zona["clave"])
+        end)
+    end
   end
-
-  defp pedir(socket), do: socket
 
   # La zona vista puede dejar de ser candidata: su isócrona no se queda sola.
   defp quitar_vista(%{assigns: %{zona_vista: nil}} = socket), do: socket

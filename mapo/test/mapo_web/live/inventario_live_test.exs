@@ -214,8 +214,7 @@ defmodule MapoWeb.InventarioLiveTest do
 
     assert has_element?(
              view,
-             ~s|a#abrir-censo_ageb[href="/mapa?ver=coropleta&zona=mun%3A14039"]|,
-             "Abrir en el mapa"
+             ~s|#abrir-censo_ageb a[href*="/mapa?ver=coropleta&zona=mun%3A14039"]|
            )
 
     # CLUES la dibujan /mapa y /accesibilidad, servicio por servicio.

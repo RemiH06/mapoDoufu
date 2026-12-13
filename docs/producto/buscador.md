@@ -265,6 +265,18 @@ negocios que caen dentro (la consulta de `cuantos_cerca`).
 Va en su propia ruta, `POST /buscador/zonas`, porque la primera vez tarda
 segundos y no debe retrasar la respuesta.
 
+### En `/mapa`
+
+"Seguir en el mapa", en la cabeza de la respuesta, abre `/mapa` con los acetatos que dicen lo
+mismo: dónde poner, "Zonas candidatas" sobre la población; cuántos hay, "Área por negocio";
+cuántos cerca, "Alcance en auto"; dónde contratar, el censo del grupo de edad.
+
+El acetato "Zonas candidatas" también se pone desde ahí: se elige el giro en el mismo menú y se
+calculan las mismas AGEB, con los mismos criterios y la misma tabla (`tablas.md`). Pide cuenta y
+una zona por municipio dentro de un estado, igual que aquí. No lleva la isócrona por renglón,
+porque `/mapa` ya tiene "Alcance en auto". Si cambia la zona, se vuelve a calcular con los mismos
+criterios.
+
 ### Cómo se miden los minutos
 
 Con la matriz de OSRM que usa `/logistica`, desde tres puntos de cada AGEB donde

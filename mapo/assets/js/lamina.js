@@ -119,6 +119,7 @@ export const Lamina = {
       })
     }
     this.el.querySelector("[data-bajar-datos]").addEventListener("click", () => this.descargarDatos())
+    this.el.querySelector("[name=incluir_oculto]").addEventListener("change", () => this.listarDatos())
     // Si la ventana cambia, la hoja cambia de tamaño y el plano vivo la sigue.
     this.observador = new ResizeObserver(() => { if (this.vivo) this.acomodarVivo() })
     this.observador.observe(this.capaViva.parentElement)
@@ -340,10 +341,13 @@ export const Lamina = {
     const propias = this.contenedor()?.laminaMapo?.tablas
     this.tablas = propias
       ? propias().filter(t => t.fc?.features?.length).map(t => ({...t, fuentes: this.servidor?.fuentes_por_capa?.[t.id] || [], objetos: t.fc.features.length}))
-      : tablasPuestas(this.servidor)
+      : tablasPuestas(this.servidor, this.el.querySelector("[name=incluir_oculto]").checked)
     const lista = this.el.querySelector("[data-lista-datos]")
     lista.replaceChildren()
     const publicas = this.tablas.filter(t => !t.propia)
+    const ocultas = this.tablas.reduce((n, t) => n + (t.ocultas || 0), 0)
+    this.el.querySelector("[data-incluir-oculto]").hidden = !ocultas
+    this.el.querySelector("[data-ocultas]").textContent = ocultas.toLocaleString("es-MX")
     for (const [i, t] of this.tablas.entries()) {
       const li = document.createElement("li")
       if (t.propia) {

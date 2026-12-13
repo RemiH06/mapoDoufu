@@ -107,7 +107,9 @@ defmodule MapoWeb.BuscadorLive.CandidatasTest do
   end
 
   defp elegir(view, n), do: view |> element("#elegir-#{clave(n)}") |> render_click()
-  defp evento(view, nombre), do: view |> element(~s(.zonas [phx-click*="#{nombre}"])) |> render_click()
+
+  defp evento(view, nombre),
+    do: view |> element(~s(.zonas [phx-click*="#{nombre}"])) |> render_click()
 
   test "elegir un renglón lo manda al plano, que va a su zona", %{conn: conn} do
     view = abrir(conn)
@@ -177,6 +179,17 @@ defmodule MapoWeb.BuscadorLive.CandidatasTest do
     assert ruta =~ "minimo=4000"
     assert ruta =~ "cerca=5"
     assert ruta =~ "ocultas=#{clave(3)}"
+
+    # "Seguir en el mapa" lleva lo mismo al acetato de /mapa.
+    assert [href] =
+             view
+             |> render()
+             |> LazyHTML.from_fragment()
+             |> LazyHTML.query("#al-mapa")
+             |> LazyHTML.attribute("href")
+
+    assert href =~ "/mapa?zona=mun:14120&censo=pobtot&candidatas=rubro:floreria"
+    assert href =~ "c_minimo=4000&c_cerca=5&c_ocultas=#{clave(3)}&ver=zonas"
     vaciar()
 
     otra = abrir(conn, ruta)

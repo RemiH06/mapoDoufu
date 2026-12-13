@@ -566,8 +566,8 @@ export const MapaTecnico = {
     this.clic.en(`${p}toque`, abrir)
   },
 
-  _zonas(datos, _color, p) {
-    pintarZonas(this, datos, p)
+  _zonas(datos, color, p) {
+    pintarZonas(this, datos, color, p)
   },
 
   // Focos de un rubro que se agrupa (patrones.py): contorno punteado, sin

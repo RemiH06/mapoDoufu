@@ -26,6 +26,7 @@ defmodule MapoWeb.MapaLive.Cobertura do
     "calle" => :calle,
     "vivienda" => :vivienda,
     "voronoi" => :negocios,
+    "zonas" => :zonas,
     "transporte" => :transporte,
     "servicios" => :servicios,
     "coloreado" => :municipios,

@@ -7,7 +7,7 @@ defmodule MapoWeb.BuscadorLive.Index do
   import MapoWeb.BuscadorLive.Respuesta
 
   alias Mapo.{Limite, MapoCore}
-  alias MapoWeb.BuscadorLive.{Candidatas, Capas, Url}
+  alias MapoWeb.BuscadorLive.{AlMapa, Candidatas, Capas, Url}
   alias MapoWeb.Cita
   alias MapoWeb.Escala
   alias MapoWeb.ZonaSelector
@@ -220,7 +220,7 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   defp sugerido(_assigns), do: ""
 
-  defp de_respuesta(assigns), do: Map.take(assigns, @de_respuesta)
+  defp de_respuesta(a), do: Map.put(Map.take(a, @de_respuesta), :al_mapa, AlMapa.ruta(a))
 
   @impl true
   def mount(_params, _session, socket) do

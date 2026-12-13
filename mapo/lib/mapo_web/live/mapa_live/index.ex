@@ -28,7 +28,6 @@ defmodule MapoWeb.MapaLive.Index do
   alias Mapo.Sesiones
   alias Mapo.Sesiones.Anotacion
   alias Mapo.Teams
-  alias MapoWeb.Cita
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.LecturaCenso
@@ -36,8 +35,10 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.MapaLive.Cobertura
   alias MapoWeb.MapaLive.Despacho
   alias MapoWeb.MapaLive.Mesa
+  alias MapoWeb.MapaLive.Rubros
   alias MapoWeb.MapaLive.TablaRiesgos
   alias MapoWeb.MapaLive.TablaServicios
+  alias MapoWeb.MapaLive.Zonas
   alias MapoWeb.Marcas
   alias MapoWeb.Metas
   alias MapoWeb.Presentes
@@ -49,7 +50,7 @@ defmodule MapoWeb.MapaLive.Index do
 
   # Los acetatos que se citan: los de fuentes públicas. "Tus datos" es del
   # equipo y nunca va en un enlace permanente (docs/producto/citar.md).
-  @citables ~w(meta coropleta grados calle vivienda voronoi coloreado isocrona transporte riesgos servicios)
+  @citables ~w(meta coropleta grados calle vivienda voronoi zonas coloreado isocrona transporte riesgos servicios)
 
   @impl true
   def render(assigns) do
@@ -127,7 +128,8 @@ defmodule MapoWeb.MapaLive.Index do
           form={@voronoi_form}
           activa?={@voronoi_activa?}
           resumen={@voronoi_resumen}
-        /> <.cinta_coloreado :if={id == "coloreado"} activa?={@coloreado_activa?} />
+        /> <Zonas.cinta :if={id == "zonas"} {Zonas.de_cinta(assigns)} />
+        <.cinta_coloreado :if={id == "coloreado"} activa?={@coloreado_activa?} />
         <.cinta_vivienda
           :if={id == "vivienda"}
           form={@vivienda_form}
@@ -195,25 +197,13 @@ defmodule MapoWeb.MapaLive.Index do
           conteo={@meta_conteo}
           lista?={@rubros_catalogo != nil}
         />
-        <div :if={id in @citables and activa?(assigns, id)} class="cinta-citar">
-          <button
-            type="button"
-            id={"citar-#{id}"}
-            class="enlace"
-            phx-click="citar"
-            phx-value-capa={id}
-            aria-expanded={to_string(@citando == id)}
-          >
-            {if @citando == id, do: "Cerrar la cita", else: "Cómo citar"}
-          </button>
-
-          <Cita.como_citar
-            :if={@citando == id}
-            id={"cita-#{id}"}
-            citas={@citas}
-            enlace={@cita_enlace}
-          />
-        </div>
+        <Despacho.citar
+          :if={id in @citables and activa?(assigns, id)}
+          id={id}
+          citando={@citando}
+          citas={@citas}
+          enlace={@cita_enlace}
+        />
 
         <Despacho.orden :if={activa?(assigns, id)} id={id} orden={@orden} />
       </section>
@@ -230,7 +220,7 @@ defmodule MapoWeb.MapaLive.Index do
       <MapoWeb.GuardarMapa.guardar
         :if={@cuenta?}
         vista="mapa"
-        params={@url_params}
+        params={Zonas.para_guardar(assigns)}
         scope={@current_scope}
         mapa={@mapa_abierto}
         sugerido={if @zona, do: lugar(assigns), else: ""}
@@ -350,6 +340,7 @@ defmodule MapoWeb.MapaLive.Index do
          "isocrona",
          "riesgos",
          "transporte",
+         "zonas",
          "voronoi",
          "servicios",
          "vivienda",
@@ -372,6 +363,7 @@ defmodule MapoWeb.MapaLive.Index do
        citas: [],
        cita_enlace: nil
      )
+     |> Zonas.inicial()
      |> MapoWeb.GuardarMapa.montar(&sincronizar_url/1)}
   end
 
@@ -425,46 +417,18 @@ defmodule MapoWeb.MapaLive.Index do
       {:noreply, assign(socket, citando: nil)}
     else
       a = socket.assigns
-      enlace = Cita.enlace(ruta_mapa(params_url(%{a | elegida: capa})))
+      enlace = enlace(%{a | elegida: capa})
 
       {:noreply,
        assign(socket, citando: capa, citas: citas(a, capa, enlace), cita_enlace: enlace)}
     end
   end
 
-  # Lo que el mapa completo (assets/js/lamina.js) no puede leer del plano ni de
-  # las cintas: el lugar, cada fuente puesta con su versión, el enlace
-  # permanente y el equipo de la sesión de marcas (docs/producto/mapa-completo.md).
-  def handle_event("lamina", _params, socket) do
-    a = socket.assigns
-    enlace = Cita.enlace(ruta_mapa(params_url(a)))
-
-    por_capa =
-      for id <- activas(a), id in @citables, into: %{} do
-        {id, a |> citas(id, enlace) |> Enum.reject(&is_nil/1) |> Enum.map(& &1.corta)}
-      end
-      |> TablaRiesgos.con_fuentes(a.riesgos_tabla)
-
-    publicas = a |> activas() |> Enum.flat_map(&Map.get(por_capa, &1, []))
-
-    propias =
-      for ab <- a.abiertas, do: "Datos del equipo: #{ab.capa.nombre} (#{ab.capa.archivo})."
-
-    {:reply,
-     %{
-       lugar: lugar(a),
-       fecha: Cita.fecha_larga(Cita.hoy()),
-       enlace: enlace,
-       equipo: a.sesion && a.sesion.team.name,
-       sesion: a.sesion && a.sesion.nombre,
-       fuentes: Enum.uniq(publicas ++ propias),
-       # La descarga de datos lleva las de cada acetato con su tabla.
-       fuentes_por_capa: por_capa
-     }, socket}
-  end
+  def handle_event("lamina", _params, socket),
+    do: {:reply, lamina(socket.assigns, @citables), socket}
 
   def handle_event("compartir_vista", _params, socket),
-    do: {:noreply, Marcas.compartir(socket, ruta_mapa(params_url(socket.assigns)))}
+    do: {:noreply, Marcas.compartir(socket, ruta_vista(socket.assigns))}
 
   def handle_event(evento, params, socket) when Marcas.evento_de_marca(evento) do
     {:noreply, Marcas.evento(evento, params, socket)}
@@ -492,21 +456,8 @@ defmodule MapoWeb.MapaLive.Index do
   def handle_event(evento, params, socket) when is_map_key(@despacho, evento),
     do: Despacho.evento(evento, params, socket)
 
-  # Un rubro o sector del menú llena el giro de la cinta abierta: el del área
-  # por negocio o el de la meta. mapo_core reconoce el nombre (rubros.py).
-  def handle_event("elegir_giro", %{"que" => que}, socket) do
-    case nombre_rubro(socket.assigns.rubros_catalogo, que) do
-      nil ->
-        {:noreply, socket}
-
-      nombre when socket.assigns.elegida == "meta" ->
-        {:noreply, assign(socket, meta_giro: nombre)}
-
-      nombre ->
-        {:noreply,
-         assign(socket, voronoi_form: to_form(%{"clase_actividad" => nombre}, as: "voronoi_capa"))}
-    end
-  end
+  def handle_event("elegir_giro", %{"que" => que}, socket),
+    do: {:noreply, Rubros.elegir(socket, que)}
 
   def handle_event("click_mapa", %{"lat" => lat, "lon" => lon}, socket)
       when is_number(lat) and is_number(lon) do
@@ -612,31 +563,6 @@ defmodule MapoWeb.MapaLive.Index do
     end
   end
 
-  # El catálogo de rubros del buscador, una sola vez, al abrir una cinta con giro.
-  defp cargar_rubros(%{assigns: %{rubros_catalogo: nil, elegida: e}} = socket)
-       when e in ~w(voronoi meta) do
-    case MapoCore.buscador_catalogo() do
-      {:ok, %{"sectores" => _} = catalogo} -> assign(socket, rubros_catalogo: catalogo)
-      _ -> socket
-    end
-  end
-
-  defp cargar_rubros(socket), do: socket
-
-  defp nombre_rubro(nil, _que), do: nil
-
-  defp nombre_rubro(catalogo, "sector:" <> clave) do
-    Enum.find_value(catalogo["sectores"], &(&1["sector"] == clave && &1["nombre"]))
-  end
-
-  defp nombre_rubro(catalogo, "rubro:" <> clave) do
-    catalogo["sectores"]
-    |> Enum.flat_map(& &1["rubros"])
-    |> Enum.find_value(&(&1["rubro"] == clave && &1["nombre"]))
-  end
-
-  defp nombre_rubro(_catalogo, _que), do: nil
-
   defp presentes(socket, sesion),
     do: Presentes.lista(Sesiones.topico_sesion(sesion.id), socket.assigns.current_scope.user.id)
 
@@ -647,7 +573,7 @@ defmodule MapoWeb.MapaLive.Index do
       socket
       |> assign(elegida: elegida)
       |> cargar_catalogo_vivienda()
-      |> cargar_rubros()
+      |> Rubros.cargar()
       |> modo_marcas()
 
   ## Poner cada acetato. Sirven igual al botón de la cinta y a la URL.
@@ -677,6 +603,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> edificios_de_url(params)
     |> isocrona_de_url(params["alcance"])
     |> meta_de_url(params)
+    |> Zonas.de_url(params)
     |> ver_de_url(params["ver"])
   end
 
@@ -752,6 +679,7 @@ defmodule MapoWeb.MapaLive.Index do
     |> then(&if(a.calle_indicador, do: poner_calle(&1, a.calle_indicador), else: &1))
     |> then(&if(a.calle_3d, do: poner_clima(&1), else: &1))
     |> then(&if(a.vivienda_activa?, do: poner_vivienda(&1, a.vivienda_form.params), else: &1))
+    |> Zonas.reaplicar()
     |> TablaRiesgos.consultar()
   end
 

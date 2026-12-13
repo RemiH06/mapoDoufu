@@ -44,6 +44,8 @@ defmodule MapoWeb.MapaLive.Mesa do
       fuente: "SHF · SNIIV · INEGI",
       enfoque: "urbanismo"
     },
+    # Las de /buscador, para seguir aquí con los demás acetatos (MapaLive.Zonas).
+    "zonas" => %{nombre: "Zonas candidatas", fuente: "INEGI · OSM", enfoque: "comercio"},
     "voronoi" => %{nombre: "Área por negocio", fuente: "INEGI · DENUE", enfoque: "comercio"},
     "isocrona" => %{nombre: "Alcance en auto", fuente: "OSRM", enfoque: "movilidad"},
     "transporte" => %{nombre: "Transporte público", fuente: "GTFS · OSM", enfoque: "movilidad"},
@@ -80,6 +82,7 @@ defmodule MapoWeb.MapaLive.Mesa do
   def activa?(assigns, "propios"), do: assigns.abiertas != []
   def activa?(assigns, "coropleta"), do: assigns.coropleta_activa?
   def activa?(assigns, "voronoi"), do: assigns.voronoi_activa?
+  def activa?(assigns, "zonas"), do: assigns.candidatas != nil
   def activa?(assigns, "coloreado"), do: assigns.coloreado_activa?
   def activa?(assigns, "vivienda"), do: assigns.vivienda_activa?
   def activa?(assigns, "isocrona"), do: assigns.isocronas != [] or assigns.isocrona_poniendo?

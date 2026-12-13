@@ -38,6 +38,16 @@
   #zonas-cuenta:focus {
     outline: none;
   }
+  /* La cinta de /mapa trae la misma tabla que la respuesta de /buscador. */
+  .cinta-zonas,
+  .cinta-zonas .zonas {
+    display: grid;
+    gap: 10px;
+  }
+  .zonas-giro b {
+    font-family: var(--cond);
+    font-size: 18px;
+  }
   .ocultas {
     display: grid;
     gap: 6px;

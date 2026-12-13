@@ -212,7 +212,7 @@ defmodule MapoWeb.Descarga do
             <h3>{@titulo_datos}</h3>
             <p class="completo-ayuda">{@ayuda_datos}</p>
             <ul class="completo-lista" data-lista-datos></ul>
-            <p class="completo-ayuda" data-sin-datos hidden>{@vacio}</p>
+            <.oculto vacio={@vacio} />
           </section>
 
           <fieldset class="completo-grupo">
@@ -237,6 +237,17 @@ defmodule MapoWeb.Descarga do
         </div>
       </dialog>
     </div>
+    """
+  end
+
+  # Lo oculto de una tabla ligada no se baja si no se pide (docs/producto/tablas.md).
+  defp oculto(assigns) do
+    ~H"""
+    <label class="completo-oculto" data-incluir-oculto hidden>
+      <input type="checkbox" name="incluir_oculto" autocomplete="off" />
+      <span>Incluir lo oculto (<span data-ocultas></span>)</span>
+    </label>
+    <p class="completo-ayuda" data-sin-datos hidden>{@vacio}</p>
     """
   end
 

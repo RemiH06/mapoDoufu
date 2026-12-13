@@ -17,11 +17,12 @@ defmodule MapoWeb.MapaLive.Url do
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.TablaRiesgos
   alias MapoWeb.MapaLive.TablaServicios
+  alias MapoWeb.MapaLive.Zonas
   alias MapoWeb.Metas
 
   @capas Mesa.capas()
 
-  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor tabla peligro fijas servicio modo umbral stabla grado calle edificios sol viento noche alcance ver meta meta_val meta_giro meta_punto meta_fuera sesion mapa)a
+  @claves_url ~w(zona censo como b censo2 como2 modo2 esc viv anio seg vesc ficha negocios municipios transporte riesgos cerca alrededor tabla peligro fijas servicio modo umbral stabla grado calle edificios sol viento noche alcance ver meta meta_val meta_giro meta_punto meta_fuera candidatas c_publicos c_indicador c_minimo c_lejos c_cerca c_orden c_ocultas sesion mapa)a
 
   def params_url(a) do
     vivienda = a.vivienda_activa? && a.vivienda_meta
@@ -72,6 +73,7 @@ defmodule MapoWeb.MapaLive.Url do
       ver: if(a.elegida in Map.keys(@capas) and a.elegida != "propios", do: a.elegida)
     ]
     |> Kernel.++(if a.meta_resultado, do: Metas.a_url(a.meta, a.meta_fuera), else: [])
+    |> Kernel.++(Zonas.a_url(a))
     |> Enum.reject(fn {_k, v} -> v in [nil, false] end)
     |> Enum.map(fn {k, v} -> {k, to_string(v)} end)
   end

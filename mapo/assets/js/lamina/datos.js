@@ -18,9 +18,28 @@ function coleccionesDe(v, ruta = [], salida = []) {
   return salida
 }
 
+// Lo oculto de una tabla ligada (docs/producto/tablas.md) no se baja, salvo que se
+// pida, y el archivo dice cuántos renglones eran: va en las fuentes de su tabla.
+function conOcultas(fc, claves, incluir) {
+  const fuera = new Set(claves)
+  const visibles = fc.features.filter(f => !fuera.has(f.properties.cvegeo))
+  const n = fc.features.length - visibles.length
+  if (!n) return {fc, ocultas: 0}
+  const una = n === 1
+  return {
+    fc: incluir
+      ? {...fc, features: fc.features.map(f => ({...f, properties: {...f.properties, oculta: fuera.has(f.properties.cvegeo)}}))}
+      : {...fc, features: visibles},
+    ocultas: n,
+    nota: incluir
+      ? `Incluye ${n} ${una ? "renglón oculto" : "renglones ocultos"} (columna "oculta").`
+      : `Sin ${n} ${una ? "renglón oculto" : "renglones ocultos"} por quien lo descargó.`,
+  }
+}
+
 const RUTA_VACIA = new Set(["geojson", "datos", "plano", "capas", "features"])
 
-export function tablasPuestas(servidor) {
+export function tablasPuestas(servidor, incluirOculto = false) {
   const acetatos = document.getElementById("mapa-tecnico")?.acetatosMapo?.()
   if (!acetatos) return []
   const tablas = []
@@ -37,15 +56,17 @@ export function tablasPuestas(servidor) {
     // Con su tabla abierta (Riesgos, Servicios), también lo que bajaba su vista.
     const deTabla = tablasDeTabla(id)
     const fuentes = servidor?.fuentes_por_capa?.[id] || []
-    for (const {ruta, fc} of coleccionesDe(acetatos[id])) {
+    for (const {ruta, fc: todo} of coleccionesDe(acetatos[id])) {
       if (deTabla.some(t => ruta.includes(t.reemplaza))) continue
+      const {fc, ocultas, nota} = conOcultas(todo, acetatos[id].ocultas || [], incluirOculto)
       const parte = ruta.filter(r => !RUTA_VACIA.has(r))
       tablas.push({
         id,
         nombre: [id, ...parte].join("_"),
         titulo: parte.length ? `${titulo}: ${parte.join(", ")}` : titulo,
-        fuentes,
+        fuentes: nota ? [...fuentes, nota] : fuentes,
         objetos: fc.features.length,
+        ocultas,
         fc,
       })
     }

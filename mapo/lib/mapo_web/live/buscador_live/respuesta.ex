@@ -33,6 +33,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
   attr :citando, :boolean, default: false
   attr :citas, :list, default: []
   attr :cita_enlace, :string, default: nil
+  attr :al_mapa, :string, default: nil
 
   def respuesta(assigns) do
     ~H"""
@@ -44,7 +45,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
     >
       <div class="respuesta-cabeza">
         <h2 id="respuesta-titulo">{@resultado["cifras"]["que"]}</h2>
-        <MapoWeb.GuardarMapa.boton_guardar id="guardar-respuesta" />
+        <.acciones al_mapa={@al_mapa} />
         <%!-- Solo en celular: el papel abre bajo para dejar ver el plano. --%>
         <button
           type="button"
@@ -183,6 +184,19 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
       />
       <.pie {pie_de(assigns)} />
     </section>
+    """
+  end
+
+  attr :al_mapa, :string, default: nil
+
+  defp acciones(assigns) do
+    ~H"""
+    <div class="respuesta-acciones">
+      <MapoWeb.GuardarMapa.boton_guardar id="guardar-respuesta" />
+      <.link :if={@al_mapa} id="al-mapa" class="enlace" navigate={@al_mapa}>
+        Seguir en el mapa
+      </.link>
+    </div>
     """
   end
 

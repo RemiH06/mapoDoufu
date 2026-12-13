@@ -15,6 +15,7 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
   attr :tabla, :any, required: true
   attr :zona_vista, :map, default: nil
   attr :con_minutos, :boolean, required: true
+  attr :en_mapa?, :boolean, default: false
 
   def tabla_zonas(assigns) do
     partes = Candidatas.partir(assigns)
@@ -32,7 +33,7 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
 
     ~H"""
     <%!-- Con tabindex: al ocultar, el botón se apaga y el foco regresa aquí. --%>
-    <p id="zonas-cuenta" tabindex="-1" role="status">
+    <p id="zonas-cuenta" tabindex="-1" role="status" data-lamina-nota={@en_mapa?}>
       <b class="num">{cifra(@zonas["total_candidatas"])}</b>
       de {cifra(@zonas["total"])} AGEB cumplen {if @con_minutos,
         do: "los dos criterios",
@@ -78,7 +79,7 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
 
           <th :if={@con_minutos} class="num">Min.</th>
 
-          <th><span class="sr-only">Ver en el plano</span></th>
+          <th :if={!@en_mapa?}><span class="sr-only">Ver en el plano</span></th>
         </tr>
       </thead>
 
@@ -107,7 +108,7 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
 
           <td :if={@con_minutos} class="num">{cifra(f["minutos"], 1)}</td>
 
-          <td>
+          <td :if={!@en_mapa?}>
             <button
               type="button"
               class="enlace"

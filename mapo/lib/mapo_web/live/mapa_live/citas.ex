@@ -9,15 +9,21 @@ defmodule MapoWeb.MapaLive.Citas do
   import MapoWeb.Cifras, only: [cifra: 2]
   import MapoWeb.MapaLive.Mesa, only: [activas: 1]
   import MapoWeb.MapaLive.Servicios, only: [servicio_puesto: 1]
-  import MapoWeb.MapaLive.Url, only: [minutos_texto: 1, vacio_para_nil: 1]
+
+  import MapoWeb.MapaLive.Url,
+    only: [minutos_texto: 1, params_url: 1, ruta_mapa: 1, vacio_para_nil: 1]
+
   import MapoWeb.MapaLive.Vivienda, only: [fuente_vivienda: 1]
 
   alias Mapo.MapoCore
   alias MapoWeb.Accesibilidad
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
+  alias MapoWeb.GuardarMapa
   alias MapoWeb.LecturaCenso
   alias MapoWeb.MapaLive.Mesa
+  alias MapoWeb.MapaLive.Rubros
+  alias MapoWeb.MapaLive.TablaRiesgos
   alias MapoWeb.Metas
 
   @capas Mesa.capas()
@@ -104,6 +110,21 @@ defmodule MapoWeb.MapaLive.Citas do
         version: edicion_denue(fecha_carga("denue", a)),
         enlace: enlace
       )
+    ]
+  end
+
+  def citas(a, "zonas", enlace) do
+    giro = Rubros.nombre(a.rubros_catalogo, a.candidatas.que)
+    que = "zonas candidatas (AGEB) para \"#{giro}\", #{lugar(a)}"
+
+    [
+      Cita.armar("denue",
+        que: que,
+        version: edicion_denue(fecha_carga("denue", a)),
+        enlace: enlace
+      ),
+      Cita.armar("censo", que: que, datos: "2020", version: carga("censo", a), enlace: enlace),
+      Cita.armar("osm", que: "#{que}: minutos en auto", enlace: enlace)
     ]
   end
 
@@ -256,6 +277,42 @@ defmodule MapoWeb.MapaLive.Citas do
   defp edicion_denue(nil), do: nil
   defp edicion_denue(fecha), do: "edición vigente en INEGI al cargarla en Mapo el #{fecha}"
 
+  @doc "El enlace permanente de la vista, sin lo que solo lee quien tiene el mapa guardado."
+  def enlace(a), do: a |> ruta_vista() |> Cita.enlace()
+
+  def ruta_vista(a), do: a |> params_url() |> ruta_mapa() |> GuardarMapa.ruta_publica()
+
+  @doc """
+  Lo que el mapa completo (assets/js/lamina.js) no puede leer del plano ni de las
+  cintas: el lugar, cada fuente puesta con su versión, el enlace permanente y el
+  equipo de la sesión de marcas (docs/producto/mapa-completo.md).
+  """
+  def lamina(a, citables) do
+    enlace = enlace(a)
+
+    por_capa =
+      for id <- activas(a), id in citables, into: %{} do
+        {id, a |> citas(id, enlace) |> Enum.reject(&is_nil/1) |> Enum.map(& &1.corta)}
+      end
+      |> TablaRiesgos.con_fuentes(a.riesgos_tabla)
+
+    publicas = a |> activas() |> Enum.flat_map(&Map.get(por_capa, &1, []))
+
+    propias =
+      for ab <- a.abiertas, do: "Datos del equipo: #{ab.capa.nombre} (#{ab.capa.archivo})."
+
+    %{
+      lugar: lugar(a),
+      fecha: Cita.fecha_larga(Cita.hoy()),
+      enlace: enlace,
+      equipo: a.sesion && a.sesion.team.name,
+      sesion: a.sesion && a.sesion.nombre,
+      fuentes: Enum.uniq(publicas ++ propias),
+      # La descarga de datos lleva las de cada acetato con su tabla.
+      fuentes_por_capa: por_capa
+    }
+  end
+
   def fuentes(assigns) do
     assigns
     |> activas()
@@ -282,6 +339,8 @@ defmodule MapoWeb.MapaLive.Citas do
 
   defp fuente_puesta(%{grados_fuente: f}, "grados") when is_binary(f),
     do: f |> MapoWeb.MapaLive.Grados.cita() |> elem(0) |> Cita.autor()
+
+  defp fuente_puesta(_assigns, "zonas"), do: "INEGI, OSM"
 
   defp fuente_puesta(%{calle_indicador: nil, calle_3d: true} = a, "calle"),
     do: "Overture Maps, Google Research" <> if(a[:calle_noche], do: ", INEGI", else: "")

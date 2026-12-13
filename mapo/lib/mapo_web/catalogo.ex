@@ -46,6 +46,7 @@ defmodule MapoWeb.Catalogo do
     {"calle", "Calle a pie", "calle", "movilidad", :calle},
     {"vivienda", "Vivienda", "vivienda", "urbanismo", :vivienda},
     {"voronoi", "Área por negocio", "economia", "comercio", :negocios},
+    {"zonas", "Zonas candidatas", "alcance", "comercio", :zonas},
     {"transporte", "Transporte público", "movilidad", "movilidad", :transporte},
     {"riesgos", "Riesgos", "riesgos", "laboral", :riesgos_mapa},
     {"servicios", "Servicios", "servicios", "movilidad", :servicios},

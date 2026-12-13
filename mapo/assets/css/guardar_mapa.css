@@ -51,6 +51,14 @@
   .respuesta-cabeza h2 {
     flex: 1;
   }
+  .respuesta-acciones {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 12px;
+  }
+  #al-mapa,
   #guardar-respuesta {
     flex: none;
     min-height: 32px;

@@ -126,6 +126,10 @@ defmodule MapoWeb.BuscadorLive.Zonas do
   attr :zona_vista, :map, default: nil
   attr :tabla, :any, required: true
 
+  attr :en_mapa?, :boolean,
+    default: false,
+    doc: "en la cinta de /mapa: sin título (lo pone la cinta) ni isócrona por renglón"
+
   # Criterios a la vista, nunca un puntaje (RNF5): cada AGEB cumple los dos o
   # no, y se dice cuántas dejó fuera cada uno.
   def zonas(assigns) do
@@ -137,8 +141,8 @@ defmodule MapoWeb.BuscadorLive.Zonas do
       )
 
     ~H"""
-    <section class="zonas" aria-labelledby="zonas-titulo">
-      <h3 id="zonas-titulo">Zonas candidatas</h3>
+    <section class="zonas" aria-label="Zonas candidatas">
+      <h3 :if={!@en_mapa?} id="zonas-titulo">Zonas candidatas</h3>
 
       <.form for={%{}} as={:criterios} id="criterios_form" phx-change="criterios" class="criterios">
         <fieldset disabled={is_nil(@zonas)}>
@@ -214,6 +218,7 @@ defmodule MapoWeb.BuscadorLive.Zonas do
           tabla={@tabla}
           zona_vista={@zona_vista}
           con_minutos={@con_minutos}
+          en_mapa?={@en_mapa?}
         />
 
         <p :if={@zona_vista} class="zona-vista">

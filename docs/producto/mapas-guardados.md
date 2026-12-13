@@ -9,7 +9,7 @@ abrirlo otro día o seguirlo. La lista está en `/mapas` ("Guardados" en el memb
 acetatos con sus opciones, pregunta, criterios. Al abrir se calcula con los datos del día.
 
 - **Lo oculto va completo**, aunque no quepa en el enlace (`tablas.md`). Ahí el enlace dice
-  `ocultas=mapa` y la vista lo lee del mapa guardado.
+  `ocultas=mapa` (`c_ocultas` en `/mapa`) y la vista lo lee del mapa guardado.
 - **La fecha de carga de las fuentes** se anota al guardar. Al abrir se compara y, si alguna
   se recargó, se dice cuál y de qué fecha a qué fecha. Solo las que tienen fecha de carga en
   Mapo (`Mapo.Mapas.Versiones`): de riesgos, servicios y transporte no se dice nada.
@@ -33,6 +33,12 @@ que no existe. Sin cuenta no se guarda.
 
 Van en "Descargar mis datos" y se borran con la cuenta (`configuracion.md`).
 
+## Del buscador al mapa
+
+Un mapa guardado se abre en la vista donde se hizo. Para seguir en `/mapa` una respuesta del
+buscador, "Seguir en el mapa" la abre ahí con los mismos criterios (`buscador.md`), y se guarda
+como otro mapa.
+
 ## Cómo está hecho
 
 - `Mapo.Mapas` y la tabla `mapas` (`params` y `versiones` en JSON; `origenes`, de qué mapas
@@ -40,4 +46,4 @@ Van en "Descargar mis datos" y se borran con la cuenta (`configuracion.md`).
 - `MapoWeb.GuardarMapa`: el papel (un `popover`) y `montar/2`, que engancha a la vista el
   mapa de `?mapa=ID`. Los parámetros los arma el servidor, no el navegador, y al abrir pasan
   por la misma validación que cualquier enlace.
-- Revisión en navegador: `scripts/capturas/guardar59.js`.
+- Revisión en navegador: `scripts/capturas/guardar59.js` y `zonas59.js`.

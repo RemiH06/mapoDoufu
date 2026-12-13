@@ -57,25 +57,21 @@ defmodule MapoWeb.GuardarMapa do
 
   @doc """
   El enlace que abre un mapa guardado. Lo oculto que no cabe en el enlace va como
-  `ocultas=mapa`: la vista lo lee del mapa.
+  `ocultas=mapa` (`c_ocultas` en /mapa): la vista lo lee del mapa.
   """
   def ruta(%Mapa{} = m) do
     params =
-      case m.params do
-        %{"ocultas" => texto} = p ->
-          if Candidatas.en_enlace?(String.split(texto, ",")),
-            do: p,
-            else: %{p | "ocultas" => "mapa"}
-
-        p ->
-          p
-      end
+      Map.new(m.params, fn {k, texto} ->
+        if k in ~w(ocultas c_ocultas) and not Candidatas.en_enlace?(String.split(texto, ",")),
+          do: {k, "mapa"},
+          else: {k, texto}
+      end)
 
     "/#{m.vista}?" <> ZonaSelector.query(Enum.sort(params) ++ [mapa: m.id])
   end
 
   @doc "El enlace sin lo que solo abre quien tiene el mapa, para citar."
-  def ruta_publica(ruta), do: String.replace(ruta, ~r/&(mapa=\d+|ocultas=mapa)/, "")
+  def ruta_publica(ruta), do: String.replace(ruta, ~r/&(mapa=\d+|(c_)?ocultas=mapa)/, "")
 
   attr :class, :string, default: "enlace"
   attr :rest, :global
@@ -127,7 +123,9 @@ defmodule MapoWeb.GuardarMapa do
       |> assign(
         params: params,
         mio?: mapa != nil and Mapas.mio?(assigns.scope, mapa),
-        igual?: mapa != nil and mapa.vista == assigns.vista and sin_cinta(mapa.params) == sin_cinta(params)
+        igual?:
+          mapa != nil and mapa.vista == assigns.vista and
+            sin_cinta(mapa.params) == sin_cinta(params)
       )
       |> assign_new(:equipos_cuenta, fn -> Teams.list_teams(assigns.scope) end)
 

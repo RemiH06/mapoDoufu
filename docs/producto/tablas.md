@@ -1,7 +1,8 @@
 # Tablas ligadas al plano
 
 Una tabla de zonas y su plano dicen lo mismo: lo que se elige en uno se ve en el
-otro. Hoy la usan las zonas candidatas de `/buscador` (`buscador.md`).
+otro. Hoy la usan las zonas candidatas, en `/buscador` y en el acetato de `/mapa`
+(`buscador.md`).
 
 ## Elegir
 
@@ -27,14 +28,17 @@ hay y lo dibuja tenue y punteado en el plano, sin regresarlo. "Mostrar" lo regre
 - **Va en el enlace** hasta 30 zonas (13 caracteres cada una). Con más, la pantalla
   dice que el enlace no lo lleva y que se guarde en un mapa (`mapas-guardados.md`).
 
+- **No se descarga.** Los archivos van sin lo oculto y dicen cuántos renglones faltan.
+  Con "Incluir lo oculto" en "Descargar", van todos, con una columna `oculta`.
+
 ## Cómo está hecho
 
 - `MapoWeb.TablaLigada`: el estado (elegidas, ocultas, traídas del plano) y cómo se
   parten las filas. No sabe de zonas ni de LiveView, para usarlo en otras tablas.
 - `BuscadorLive.Candidatas`: los eventos (`tabla_elegir`, `tabla_ocultar`...), que se
-  enganchan con `attach_hook`.
+  enganchan con `attach_hook`. Cada vista le pasa a `montar/2` lo que cambia en ella.
 - `zonas_plano.js`: la capa. `capa_zonas` lleva las candidatas una vez y
   `zonas_estado` solo las claves elegidas y ocultas en cada cambio.
 - Casillas de verdad, con teclado y lector de pantalla. Al ocultar, el foco va al
   conteo, que se anuncia.
-- Revisión en navegador: `scripts/capturas/tabla59.js`.
+- Revisión en navegador: `scripts/capturas/tabla59.js` y `zonas59.js`.

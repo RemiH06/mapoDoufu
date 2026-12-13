@@ -83,7 +83,7 @@ defmodule MapoWeb.MapaLive.IndexTest do
       {:ok, lv, _html} = live(conn, ~p"/mapa")
 
       orden =
-        ~w(coropleta propios meta isocrona riesgos transporte voronoi servicios vivienda calle grados coloreado)
+        ~w(coropleta propios meta isocrona riesgos transporte zonas voronoi servicios vivienda calle grados coloreado)
 
       render_hook(lv, "ordenar", %{"orden" => orden})
       assert_push_event(lv, "orden_capas", %{orden: ^orden})
@@ -98,7 +98,7 @@ defmodule MapoWeb.MapaLive.IndexTest do
 
       assert_push_event(lv, "orden_capas", %{
         orden:
-          ~w(coloreado propios meta isocrona riesgos transporte voronoi servicios vivienda calle grados coropleta)
+          ~w(coloreado propios meta isocrona riesgos transporte zonas voronoi servicios vivienda calle grados coropleta)
       })
     end
 
@@ -130,6 +130,7 @@ defmodule MapoWeb.MapaLive.IndexTest do
           "isocrona",
           "riesgos",
           "transporte",
+          "zonas",
           "voronoi",
           "servicios",
           "vivienda",

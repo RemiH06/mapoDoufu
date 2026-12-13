@@ -24,8 +24,8 @@ se vuelve a revisar, porque el plazo se vence con la página abierta.
 - **Cifras y fechas:** separadores y forma de las fechas (abajo).
 - **Avisos:** los correos opcionales (abajo).
 - **Cuota y uso:** lo que lleva gastado cada equipo en datos propios contra su cuota
-  (500 MB por equipo, 50 MB por archivo, `Mapo.Capas`), cuántas marcas, notas y capas
-  son suyas, y que las consultas pesadas tienen un tope por hora.
+  (500 MB por equipo, 50 MB por archivo, `Mapo.Capas`), cuántas marcas, notas, capas
+  y mapas guardados son suyos, y que las consultas pesadas tienen un tope por hora.
 - **Datos y cuenta:** descargar los datos, los reportes que mandó y borrar la cuenta (abajo).
 - **Ayuda y fuentes:** preguntas frecuentes, la fecha de carga de cada fuente citable
   (la misma de su cita, `/fuentes/carga` de `mapo_core`, las 13 a la vez y solo al
@@ -191,7 +191,7 @@ va antes, en el proceso que llama.
 
 - **Descargar** (`/configuracion/exportar`, `Mapo.Accounts.Exportar`): un JSON con la
   cuenta y sus preferencias, equipos y rol, sus marcas con geometría GeoJSON, sus notas
-  de perfil, las capas que subió (sin renglones), sus passkeys (nombre y fechas), sus
+  de perfil, las capas que subió (sin renglones), sus mapas guardados, sus passkeys (nombre y fechas), sus
   sesiones abiertas, el registro de
   actividad y sus reportes. Nunca la contraseña, el secreto del segundo factor ni los
   códigos, ni como hash.
@@ -199,8 +199,8 @@ va antes, en el proceso que llama.
   a 30 días. Mientras tanto la cuenta funciona y cada página lleva una tira abajo con la
   fecha y "Cancelar" (en "Datos y cuenta" no, ahí está el aviso completo). Antes de
   pedirlo se ve qué pasará con cada equipo. `Mapo.Limpieza` borra las vencidas cada hora:
-  la cuenta y lo que cuelga de ella (sesiones, registro, marcas, notas, membresías, por
-  cascada); las capas que subió se quedan con su equipo; un equipo donde era la única
+  la cuenta y lo que cuelga de ella (sesiones, registro, marcas, notas, mapas guardados,
+  membresías, por cascada); las capas que subió se quedan con su equipo; un equipo donde era la única
   persona se borra completo; uno donde era la única titular pasa a la persona admin más
   antigua o, si no hay, al miembro más antiguo (no se le pide nombrar a alguien antes:
   si quiere elegir, puede hacer titular a otra persona en `/teams/:id`).
