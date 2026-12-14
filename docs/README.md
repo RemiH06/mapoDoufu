@@ -5,7 +5,7 @@
 - [vision.md](producto/vision.md): qué es Mapo, su relación con Gaiarda, modos de uso y preguntas que debe poder responder.
 - [rubros.md](producto/rubros.md): enfoques temáticos con su fuente y los casos de ejemplo por rubro.
 - [requisitos.md](producto/requisitos.md): requerimientos funcionales y no funcionales, con su estado.
-- [buscador.md](producto/buscador.md): intenciones y parámetros del modo buscador, zonas candidatas y la tabla de rubros de DENUE.
+- [buscador.md](producto/buscador.md): intenciones y parámetros del modo buscador, ordenar y comparar lugares por un dato, zonas candidatas y la tabla de rubros de DENUE.
 - [tablas.md](producto/tablas.md): tablas ligadas al plano, elegir renglones en cualquiera de los dos y ocultar sin borrar.
 - [mapas-guardados.md](producto/mapas-guardados.md): guardar lo puesto en el buscador o el mapa, abrirlo, compartirlo con un equipo y copiarlo.
 - [buscador-modelo.md](producto/buscador-modelo.md): propuesta de un modelo chico que traduzca preguntas a la plantilla del buscador, medida con 102 preguntas y descartada (sesión 51).
@@ -31,7 +31,7 @@
 - [datos-propios.md](producto/datos-propios.md): archivos del equipo (tabla, vectorial, ráster) como acetato, su cruce con fuentes públicas, la distancia entre capas y el valor de un ráster: formatos, límites, ubicación, procedencia, permisos y qué se guarda.
 - [configuracion.md](producto/configuracion.md): `/configuracion` con barra lateral, modo sudo por apartado, seguridad (segundo factor, passkeys, sesiones, registro) y las preferencias de la cuenta (tema, menos movimiento, alto contraste, daltonismo, cifras y fechas): qué guarda cada una y dónde se aplica.
 - [mapa-completo.md](producto/mapa-completo.md): exportar `/mapa` como lámina en PNG, PDF o SVG (carta, A4, tabloide, 1080x1350), en planta o explotada (una hoja por acetato): qué lleva, de dónde sale la leyenda, la atribución de OSM, el modo infografía con logo que no se sube y las tipografías servidas por Mapo.
-- [metas.md](producto/metas.md): metas guiadas en `/mapa` (restaurante, sucursal, brechas de servicios, gente cerca de un peligro, transporte contra densidad): cada criterio por separado con sí, no o sin dato por lugar, la intersección que se arma prendiendo criterios y lo que dice cada plantilla de sus límites.
+- [metas.md](producto/metas.md): metas guiadas en `/mapa` (restaurante, sucursal, brechas de servicios, gente cerca de un peligro, transporte contra densidad, vivir sin auto, plantar árboles, guardería, calle de noche): cada criterio por separado con sí, no o sin dato por lugar, la intersección que se arma prendiendo criterios y lo que dice cada plantilla de sus límites.
 - [descargas.md](producto/descargas.md): los datos de los acetatos puestos en CSV, TSV, XLSX, GeoJSON, GeoPackage, Shapefile, GeoParquet o SQL, gratis por zona, con las fuentes dentro del archivo, y cómo se validó cada formato.
 - [caminabilidad.md](producto/caminabilidad.md): qué llega a manzana (entorno urbano 2020 por frente, calor, dosel, altura de Open Buildings 2.5D y sombra sobre la banqueta), qué solo a AGEB (cruces, mezcla de DENUE, viento) y qué no se midió; desde la sesión 36, el entorno, la traza, la mezcla, el calor y el dosel en Mapo (acetato "Calle a pie", documento de `/perfil`, cargas y validación).
 - [datos.md](producto/datos.md): `/datos`, qué fuentes hay en cada estado y municipio y qué parte de sus AGEB o manzanas cubren: plano pintado por una fuente elegida (nunca por un conteo de fuentes), ficha por tema que dice lo que falta, y cómo se recalcula tras cada carga.
@@ -185,6 +185,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 57, después: el botón de 3D acerca a donde vive gente, diciembre 2026](historial/2026-12-centro-3d.md)
 - [Sesión 58: tres puntos habitados por AGEB en las zonas candidatas, diciembre 2026](historial/2026-12-puntos-ageb.md)
 - [Sesión 59: tablas ligadas al plano, mapas guardados y combinados, diciembre 2026](historial/2026-12-tablas-mapas-guardados.md)
+- [Sesión 60: ordenar y comparar lugares en el buscador, y cuatro metas más, diciembre 2026](historial/2026-12-preguntas-metas.md)
 
 ## Gaiarda
 
