@@ -7,6 +7,8 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field
 
 from mapo_core import buscador, consultas
+from mapo_core import buscador_resolver as respuestas
+from mapo_core import buscador_sugerir as sugerencias
 from mapo_core.db import get_pool
 from mapo_core.osrm_client import OSRMClient
 from mapo_core.rutas.comun import get_osrm_client
@@ -30,8 +32,7 @@ class SolicitudInterpretar(BaseModel):
 async def buscador_interpretar(solicitud: SolicitudInterpretar, pool: AsyncConnectionPool = Depends(get_pool)) -> dict:
     """Pregunta en español común -> plantilla con lo reconocido, lo que falta
     y los avisos. Determinista, sin modelo de lenguaje (docs/producto/buscador.md)."""
-    municipios = await consultas.municipios_de(pool, solicitud.cve_ent)
-    return buscador.interpretar(solicitud.texto, solicitud.cve_ent, municipios)
+    return await buscador.entender(pool, solicitud.texto, solicitud.cve_ent)
 
 
 @router.post("/buscador/sugerir")
@@ -40,7 +41,7 @@ async def buscador_sugerir(solicitud: SolicitudInterpretar, pool: AsyncConnectio
     inicios de pregunta y rubros, sectores y municipios que empiezan con lo
     último que se escribió."""
     municipios = await consultas.municipios_de(pool, solicitud.cve_ent)
-    return buscador.sugerir(solicitud.texto, solicitud.cve_ent, municipios)
+    return sugerencias.sugerir(solicitud.texto, solicitud.cve_ent, municipios)
 
 
 class SolicitudResolver(BaseModel):
@@ -57,7 +58,7 @@ async def buscador_resolver(
     """Plantilla completa -> capas y cifras, con las mismas consultas del
     modo técnico. 422 con `faltan` si a la plantilla le falta un hueco."""
     try:
-        return await buscador.resolver(pool, osrm, solicitud.cve_ent, solicitud.plantilla)
+        return await respuestas.resolver(pool, osrm, solicitud.cve_ent, solicitud.plantilla)
     except buscador.PlantillaInvalida as exc:
         raise HTTPException(422, {"mensaje": str(exc), "faltan": exc.faltan}) from None
 
@@ -82,7 +83,7 @@ async def buscador_zonas(
     porque la primera vez tarda segundos: los minutos se calculan con OSRM y
     luego mover un criterio solo vuelve a filtrar."""
     try:
-        return await buscador.zonas(
+        return await respuestas.zonas(
             pool,
             osrm,
             solicitud.cve_ent,
@@ -102,6 +103,6 @@ async def buscador_patron(solicitud: SolicitudResolver, pool: AsyncConnectionPoo
     """Si el rubro se agrupa, en qué plazas, junto a qué y dónde. Aparte de
     `/buscador/resolver` porque tarda unos segundos (199 sorteos)."""
     try:
-        return await buscador.patron(pool, solicitud.cve_ent, solicitud.plantilla)
+        return await respuestas.patron(pool, solicitud.cve_ent, solicitud.plantilla)
     except buscador.PlantillaInvalida as exc:
         raise HTTPException(422, {"mensaje": str(exc), "faltan": exc.faltan}) from None

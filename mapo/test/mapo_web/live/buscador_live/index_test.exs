@@ -328,7 +328,7 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
   test "con ?q= de un perfil completo lleva directo a /perfil", %{conn: conn} do
     stub(
       interpretar: interpretacion(%{"intencion" => "perfil", "municipios" => ["120"]}),
-      resolver: %{"intencion" => "perfil", "perfil" => %{"cve_ent" => "14", "cve_mun" => "120"}}
+      resolver: %{"intencion" => "perfil", "perfil" => %{"zona" => "mun:14120"}}
     )
 
     {:ok, lv, _html} = live(conn, ~p"/buscador?#{[q: "¿Cómo es Zapopan?"]}")
@@ -637,7 +637,7 @@ defmodule MapoWeb.BuscadorLive.IndexTest do
   test "perfil lleva a /perfil del municipio", %{conn: conn} do
     stub(
       interpretar: interpretacion(%{"intencion" => "perfil", "municipios" => ["120"]}),
-      resolver: %{"intencion" => "perfil", "perfil" => %{"cve_ent" => "14", "cve_mun" => "120"}}
+      resolver: %{"intencion" => "perfil", "perfil" => %{"zona" => "mun:14120"}}
     )
 
     {:ok, lv, _html} = live(conn, ~p"/buscador")

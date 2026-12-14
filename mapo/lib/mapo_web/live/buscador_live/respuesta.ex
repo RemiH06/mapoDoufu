@@ -10,6 +10,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
   import MapoWeb.Cifras
   import MapoWeb.BuscadorLive.Zonas
 
+  alias MapoWeb.BuscadorLive.Listado
   alias MapoWeb.Leyenda
 
   # La capa de más arriba de cada respuesta pone la piel de la mesa.
@@ -17,7 +18,9 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
     "donde_poner" => "comercio",
     "cuantos" => "comercio",
     "cuantos_cerca" => "movilidad",
-    "donde_contratar" => "demografia"
+    "donde_contratar" => "demografia",
+    "listado" => "demografia",
+    "comparar" => "demografia"
   }
 
   attr :resultado, :map, required: true
@@ -61,7 +64,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
         </button>
       </div>
 
-      <%= case @resultado["intencion"] do %>
+      <%= case forma(@resultado) do %>
         <% "cuantos_cerca" -> %>
           <p class="grande num">{cifra(@resultado["cifras"]["total_negocios"])}</p>
 
@@ -70,32 +73,12 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
               @resultado["cifras"]["metodo"]
             )}.
           </p>
+        <% intencion when intencion in ~w(listado comparar) -> %>
+          <Listado.resultado intencion={intencion} cifras={@resultado["cifras"]} />
+        <% "en_colonia" -> %>
+          <Listado.en_colonia cifras={@resultado["cifras"]} unidad={unidad(@resultado["cifras"])} />
         <% "donde_contratar" -> %>
-          <table class="cifras">
-            <thead>
-              <tr>
-                <th>Municipio</th>
-
-                <th class="num">Personas</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              <tr :for={m <- @resultado["cifras"]["municipios"]}>
-                <td>{m["nombre"]}</td>
-
-                <td class="num">{dato(m["poblacion"])}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <p :if={@resultado["cifras"]["laboral"]}>
-            Desocupación del estado:
-            <b class="num">{cifra(@resultado["cifras"]["laboral"]["tasa_desocupacion"], 2)} %</b>
-            (ENOE {@resultado["cifras"]["laboral"]["anio"]}, {trimestre(
-              @resultado["cifras"]["laboral"]["trimestre"]
-            )}).
-          </p>
+          <.gente cifras={@resultado["cifras"]} />
         <% intencion -> %>
           <table class="cifras">
             <thead>
@@ -165,7 +148,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
       <Leyenda.clases
         :if={@escala}
         escala={@escala}
-        titulo={@resultado["capas"]["coropleta"]["etiqueta"] <> " por km²"}
+        titulo={titulo_escala(@resultado)}
         unidad="por quintiles"
       />
       <ul :if={@resultado["avisos"] != []} class="avisos">
@@ -173,7 +156,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
       </ul>
 
       <.patron
-        :if={@resultado["intencion"] in ~w(donde_poner cuantos)}
+        :if={con_patron?(@resultado)}
         patron={@patron}
         error={@patron_error}
         cifras={@resultado["cifras"]}
@@ -184,6 +167,37 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
       />
       <.pie {pie_de(assigns)} />
     </section>
+    """
+  end
+
+  attr :cifras, :map, required: true
+
+  # Dónde contratar: la gente de esa edad por municipio y la desocupación del estado.
+  defp gente(assigns) do
+    ~H"""
+    <table class="cifras">
+      <thead>
+        <tr>
+          <th>Municipio</th>
+
+          <th class="num">Personas</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr :for={m <- @cifras["municipios"]}>
+          <td>{m["nombre"]}</td>
+
+          <td class="num">{dato(m["poblacion"])}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p :if={@cifras["laboral"]}>
+      Desocupación del estado:
+      <b class="num">{cifra(@cifras["laboral"]["tasa_desocupacion"], 2)} %</b>
+      (ENOE {@cifras["laboral"]["anio"]}, {trimestre(@cifras["laboral"]["trimestre"])}).
+    </p>
     """
   end
 
@@ -208,13 +222,13 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
 
   defp pie_de(a),
     do: %{
-      intencion: a.resultado["intencion"],
+      fuentes: a.resultado["cifras"]["fuentes"] || a.resultado["intencion"],
       citando: a.citando,
       citas: a.citas,
       enlace: a.cita_enlace
     }
 
-  attr :intencion, :string, required: true
+  attr :fuentes, :any, required: true
   attr :citando, :boolean, required: true
   attr :citas, :list, required: true
   attr :enlace, :string, default: nil
@@ -223,7 +237,7 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
   # (`MapoWeb.BuscadorLive.Url`).
   defp pie(assigns) do
     ~H"""
-    <p class="fuente">{fuentes(@intencion)}</p>
+    <p class="fuente">{fuentes(@fuentes)}</p>
     <div class="cinta-citar">
       <button
         type="button"
@@ -332,6 +346,17 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
     do:
       "Las celdas son la zona más cerca de cada negocio que de otro: celda grande, poca competencia."
 
+  # Contar dentro de una colonia no lleva tabla de municipios.
+  defp forma(%{"intencion" => "cuantos", "cifras" => %{"colonia" => _}}), do: "en_colonia"
+  defp forma(%{"intencion" => intencion}), do: intencion
+
+  defp con_patron?(%{"intencion" => i, "cifras" => cifras}),
+    do: i in ~w(donde_poner cuantos) and not is_map_key(cifras, "colonia")
+
+  # La de un listado ya dice su unidad; las de AGEB se pintan por km² (`Capas.densidad/1`).
+  defp titulo_escala(%{"intencion" => i, "capas" => %{"coropleta" => c}}),
+    do: if(i in ~w(listado comparar), do: c["etiqueta"], else: c["etiqueta"] <> " por km²")
+
   def piel(intencion), do: Map.get(@piel, intencion, "urbanismo")
 
   defp trimestre("trim" <> n), do: "trimestre #{n}"
@@ -339,6 +364,9 @@ defmodule MapoWeb.BuscadorLive.Respuesta do
 
   defp dato(nil), do: "sin dato"
   defp dato(v), do: cifra(v)
+
+  defp fuentes(lista) when is_list(lista),
+    do: lista |> Enum.map(&Listado.quien/1) |> Enum.uniq() |> Enum.join(" · ")
 
   defp fuentes("donde_poner"), do: "INEGI · DENUE y Censo 2020 · OSRM"
   defp fuentes("cuantos"), do: "INEGI · DENUE"

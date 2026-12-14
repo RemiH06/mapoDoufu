@@ -1,0 +1,118 @@
+/* Ordenar, comparar, colonias y metas en /buscador (sesión 60). Los huecos y las
+   tablas base están en buscador.css. */
+@layer components {
+  /* Los nombres de los datos son largos: el menú se recorta, no el panel. */
+  .pregunta,
+  .pregunta .plantilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pregunta .condicion {
+    white-space: nowrap;
+  }
+  .pregunta .condicion .hueco.corto {
+    width: 8ch;
+  }
+  .pregunta .de-la-meta {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text2);
+  }
+  .pregunta .opciones-colonia {
+    display: grid;
+    gap: 2px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+  }
+  .pregunta .opciones-colonia li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pregunta .opciones-colonia span,
+  .pregunta .meta-ofrecida {
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .pregunta :is(.opciones-colonia, .meta-ofrecida) .enlace,
+  .respuesta :is(.listado, .comparacion, .condiciones) ~ .enlace,
+  .respuesta :is(.listado, .comparacion) :is(a, .enlace) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .pregunta .opciones-colonia .enlace {
+    min-height: 34px;
+    text-align: left;
+  }
+
+  .respuesta .condiciones {
+    padding-left: 18px;
+    list-style: disc;
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .respuesta :is(.listado, .comparacion) small {
+    display: block;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--text2);
+  }
+  .respuesta .listado th {
+    vertical-align: bottom;
+    line-height: 1.15;
+  }
+  .respuesta .listado:not(.todas) tbody tr:nth-child(n + 16) {
+    display: none;
+  }
+  .respuesta #ver-todas {
+    justify-self: start;
+    min-height: 32px;
+    font-size: 14px;
+  }
+  .respuesta #ver-todas .ver-menos,
+  .respuesta .listado.todas ~ #ver-todas .ver-mas {
+    display: none;
+  }
+  .respuesta .listado.todas ~ #ver-todas .ver-menos {
+    display: inline;
+  }
+
+  /* Hasta seis municipios en 400 px: la tabla corre de lado con el dato fijo. */
+  .respuesta .comparacion-caja {
+    overflow-x: auto;
+  }
+  .respuesta .comparacion :is(th, td) {
+    min-width: 84px;
+  }
+  .respuesta .comparacion tbody th[scope="row"] {
+    position: sticky;
+    left: 0;
+    min-width: 150px;
+    background: var(--bg);
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+  }
+  .respuesta .comparacion .tema th {
+    padding-top: 10px;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .respuesta .como-se-lee .leyenda b {
+    font-weight: 600;
+  }
+}

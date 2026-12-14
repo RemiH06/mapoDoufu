@@ -48,13 +48,19 @@
     font-size: 14px;
     color: var(--accent);
   }
+  /* Un título largo se queda el renglón y las acciones bajan. */
+  .respuesta .respuesta-cabeza {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
   .respuesta-cabeza h2 {
-    flex: 1;
+    flex: 1 1 auto;
   }
   .respuesta-acciones {
     display: flex;
     flex: 0 1 auto;
     flex-wrap: wrap;
+    align-items: baseline;
     justify-content: flex-end;
     gap: 0 12px;
   }

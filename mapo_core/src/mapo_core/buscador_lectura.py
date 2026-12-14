@@ -31,7 +31,8 @@ PALABRAS_INTENCION = [
     (
         "perfil",
         r"\bcomo es\b|\bcomo esta\b|\bperfil\b|\bhablame de\b|\bque onda con\b|\bdime (?:algo )?(?:de|sobre)\b"
-        r"|\bdatos (?:generales )?de\b|\bresumen de\b|\bcuantos habitantes\b",
+        r"|\bdatos (?:generales )?de\b|\bresumen de\b|\bcuantos habitantes\b"
+        r"|\bque tan \w+ (?:es|esta)\b",
     ),
     (
         "donde_contratar",
@@ -51,8 +52,24 @@ PALABRAS_INTENCION = [
 FUERA = [
     (r"\bcuesta\b|\bcuestan\b|\bcuanto vale\b|\bprecios?\b|\bcuanto cobran\b", "El buscador no da precios."),
     (
-        r"\babrieron\b|\bcerraron\b|\bcambio\b|\bcrecio\b|\bdesde (?:el )?(?:19|20)\d\d\b",
-        "El buscador cuenta lo que hay hoy en DENUE; no compara años.",
+        r"\babrieron\b|\bcerraron\b|\bquebraron\b|\b(?:han|hayan) (?:abierto|cerrado)\b",
+        "Mapo no dice cuántos negocios abren o cierran: INEGI actualiza las bajas del DENUE de golpe, con cada Censo "
+        "Económico, y entre dos cortes seguidos parecería que casi nadie cierra.",
+    ),
+    (
+        r"\bcambio\b|\bcrecio\b|\bdesde (?:el )?(?:19|20)\d\d\b|\bde (?:19|20)\d\d a (?:19|20)\d\d\b",
+        "El buscador cuenta lo que hay hoy; no compara años.",
+    ),
+    (
+        r"\bmejor(?:es)? (?:zonas?|lugar(?:es)?|colonias?|municipios?|ciudad(?:es)?) (?:para|donde) vivir\b"
+        r"|\bdonde (?:es mejor|conviene|puedo|debo) vivir\b(?! sin )|\bse vive mejor\b|\bvivir mejor\b"
+        r"|\b(?:mejor(?:es)?|peor(?:es)?) (?:colonias?|municipios?|ciudad(?:es)?)\b(?! (?:para|donde))",
+        "Mapo no dice cuál lugar es mejor: no junta los datos en una calificación. Puedes comparar municipios, ordenar "
+        "por un dato o abrir la meta «Vivir sin auto».",
+    ),
+    (
+        r"\b(?:que|cual(?:es)?|los)(?: es el| son los)? estados?\b",
+        "El buscador trabaja dentro de un estado: no los ordena entre sí.",
     ),
     (r"\bdonde (?:esta|queda)\b", "El buscador no ubica un lugar en particular: búscalo en el mapa."),
 ]
@@ -117,13 +134,16 @@ def parecidos(
     return salida
 
 
-def intencion(texto: str) -> tuple[str | None, str | None]:
-    """(intención por sus palabras, aviso). Lo que se parece a una intención
-    pero pide otra cosa (precios, años, un lugar) la deja vacía y lo dice."""
-    for expresion, aviso in FUERA:
-        if re.search(expresion, texto):
-            return None, aviso + " Llena la plantilla si sí era una de estas preguntas."
-    return next((i for i, expresion in PALABRAS_INTENCION if re.search(expresion, texto)), None), None
+def de_fuera(texto: str) -> str | None:
+    """Por qué no se contesta lo que se parece a una intención pero pide otra cosa
+    (precios, años, un lugar)."""
+    aviso = next((a for expresion, a in FUERA if re.search(expresion, texto)), None)
+    return aviso and aviso + " Llena la plantilla si sí era una de estas preguntas."
+
+
+def intencion(texto: str) -> str | None:
+    """La intención por sus palabras."""
+    return next((i for i, expresion in PALABRAS_INTENCION if re.search(expresion, texto)), None)
 
 
 def con_cifras(texto: str) -> str:

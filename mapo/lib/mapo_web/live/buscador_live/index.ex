@@ -2,12 +2,13 @@ defmodule MapoWeb.BuscadorLive.Index do
   use MapoWeb, :live_view
 
   import MapoWeb.BuscadorLive.Caja
+  import MapoWeb.BuscadorLive.Lugar
   import MapoWeb.BuscadorLive.Plantilla
   import MapoWeb.BuscadorLive.Pregunta
   import MapoWeb.BuscadorLive.Respuesta
 
   alias Mapo.{Limite, MapoCore}
-  alias MapoWeb.BuscadorLive.{AlMapa, Candidatas, Capas, Url}
+  alias MapoWeb.BuscadorLive.{AlMapa, Candidatas, Capas, Lugares, MetaGuiada, Url}
   alias MapoWeb.Cita
   alias MapoWeb.Escala
   alias MapoWeb.ZonaSelector
@@ -34,7 +35,13 @@ defmodule MapoWeb.BuscadorLive.Index do
     "edad" => nil,
     "solo_publicos" => false,
     "lat" => nil,
-    "lon" => nil
+    "lon" => nil,
+    "dato" => nil,
+    "nivel" => nil,
+    "orden" => "mas",
+    "filtros" => [],
+    "colonia" => nil,
+    "meta" => nil
   }
 
   @capas ~w(puntos coropleta voronoi isocrona zonas focos)
@@ -48,6 +55,10 @@ defmodule MapoWeb.BuscadorLive.Index do
     "¿Cuántos supermercados hay en Guadalajara y Tlaquepaque?",
     "¿Cuántas farmacias hay a 10 minutos de aquí?",
     "¿Dónde busco gente de 18 a 24 años en Zapopan?",
+    "¿En qué municipios hay más robos por habitante?",
+    "¿En qué colonias de la ZMG hay más descargas de agua?",
+    "Compara Zapopan con Guadalajara",
+    "¿Dónde plantar árboles en Zapopan?",
     "¿Cómo es Tlaquepaque?"
   ]
 
@@ -147,10 +158,7 @@ defmodule MapoWeb.BuscadorLive.Index do
             />
           </p>
 
-          <label
-            :if={@plantilla["intencion"] in ["donde_poner", "cuantos", "cuantos_cerca"]}
-            class="publicos"
-          >
+          <label :if={con_publicos?(@plantilla)} class="publicos">
             <input type="hidden" name="plantilla[solo_publicos]" value="false" />
             <input
               type="checkbox"
@@ -161,7 +169,12 @@ defmodule MapoWeb.BuscadorLive.Index do
           </label>
 
           <div class="plantilla-pie">
+            <MetaGuiada.abrir
+              :if={@plantilla["intencion"] == "meta"}
+              ruta={MetaGuiada.ruta(@plantilla, @zona, @catalogo)}
+            />
             <button
+              :if={@plantilla["intencion"] != "meta"}
               class="boton primario"
               disabled={huecos_vacios(@plantilla, @catalogo) != []}
               phx-disable-with="Resolviendo..."
@@ -170,7 +183,7 @@ defmodule MapoWeb.BuscadorLive.Index do
             </button>
 
             <span :if={@plantilla["intencion"] && huecos_vacios(@plantilla, @catalogo) != []}>
-              Falta: {Enum.map_join(huecos_vacios(@plantilla, @catalogo), ", ", &nombre_hueco/1)}.
+              Falta: {faltantes(@plantilla, @catalogo, @colonias)}.
             </span>
           </div>
         </.form>
@@ -185,6 +198,9 @@ defmodule MapoWeb.BuscadorLive.Index do
             {r["nombre"]} <em>{tipo(r["tipo"])}</em>
           </span>
         </p>
+
+        <Lugares.colonias colonias={@colonias} />
+        <MetaGuiada.ofrecida clave={@meta_ofrecida} />
 
         <div :if={is_nil(@plantilla["intencion"]) and @escrito == ""} class="ejemplos">
           <span>Por ejemplo:</span>
@@ -280,6 +296,8 @@ defmodule MapoWeb.BuscadorLive.Index do
        plantilla: @vacia,
        reconocidos: [],
        avisos: [],
+       colonias: [],
+       meta_ofrecida: nil,
        resultado: nil,
        escala: nil,
        resolviendo: false,
@@ -391,6 +409,41 @@ defmodule MapoWeb.BuscadorLive.Index do
      |> sincronizar_zona()}
   end
 
+  def handle_event("quitar_colonia", _params, socket),
+    do: {:noreply, cambiar_plantilla(socket, %{socket.assigns.plantilla | "colonia" => nil})}
+
+  # Una de las colonias que se llaman igual: con ella la pregunta ya está completa.
+  def handle_event("elegir_colonia", %{"colonia" => cve}, socket) do
+    if Enum.any?(socket.assigns.colonias, &(&1["colonia"] == cve)) do
+      plantilla = %{socket.assigns.plantilla | "colonia" => cve, "municipios" => []}
+
+      {:noreply,
+       socket
+       |> assign(colonias: [])
+       |> cambiar_plantilla(nombrar_colonia(plantilla))
+       |> sincronizar_zona()
+       |> resolver_si_completa()}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("quitar_condicion", %{"i" => i}, socket) do
+    plantilla = Map.update!(socket.assigns.plantilla, "filtros", &quitar_condicion(&1, i))
+    {:noreply, cambiar_plantilla(socket, plantilla)}
+  end
+
+  # La meta que se ofrece junto a otra pregunta: se lleva su lugar y su giro.
+  def handle_event("ver_meta", _params, %{assigns: %{meta_ofrecida: m}} = socket)
+      when is_binary(m) do
+    plantilla = %{socket.assigns.plantilla | "intencion" => "meta", "meta" => m}
+
+    {:noreply,
+     socket |> assign(meta_ofrecida: nil) |> cambiar_plantilla(plantilla) |> limpiar_resultado()}
+  end
+
+  def handle_event("ver_meta", _params, socket), do: {:noreply, socket}
+
   def handle_event("quitar_municipio", %{"cve" => cve}, socket) do
     plantilla = Map.update!(socket.assigns.plantilla, "municipios", &List.delete(&1, cve))
     {:noreply, socket |> cambiar_plantilla(plantilla) |> sincronizar_zona()}
@@ -399,7 +452,7 @@ defmodule MapoWeb.BuscadorLive.Index do
   def handle_event("click_mapa", %{"lat" => lat, "lon" => lon}, socket) do
     # Acerca el plano al punto: un clic a escala de país cae en cualquier
     # parte, y así se ve dónde quedó para corregirlo.
-    if socket.assigns.plantilla["intencion"] == "cuantos_cerca" do
+    if pide_punto?(socket.assigns.plantilla) do
       {:noreply,
        socket
        |> cambiar_plantilla(%{socket.assigns.plantilla | "lat" => lat, "lon" => lon})
@@ -430,9 +483,11 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   def handle_event("citar", _params, socket), do: {:noreply, socket}
 
-  def handle_event("ver_foco", %{"lat" => lat, "lon" => lon}, socket) do
+  def handle_event("ver_foco", %{"lat" => lat, "lon" => lon} = params, socket) do
+    zoom = %{"municipio" => 9.5, "colonia" => 14}[params["nivel"]] || 15
+
     with {lat, ""} <- Float.parse(lat), {lon, ""} <- Float.parse(lon) do
-      {:noreply, push_event(socket, "centrar", %{lat: lat, lon: lon, zoom: 15})}
+      {:noreply, push_event(socket, "centrar", %{lat: lat, lon: lon, zoom: zoom})}
     else
       _ -> {:noreply, socket}
     end
@@ -459,17 +514,11 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   # Se reemplaza la entrada del buscador: así "atrás" no vuelve a una
   # pregunta que se resuelve sola y regresa al perfil.
-  def handle_async(:resolver, {:ok, {:ok, %{"perfil" => perfil}}}, socket) do
-    {:noreply,
-     push_navigate(socket,
-       to: "/perfil?zona=mun:#{perfil["cve_ent"]}#{perfil["cve_mun"]}",
-       replace: true
-     )}
-  end
+  def handle_async(:resolver, {:ok, {:ok, %{"perfil" => %{"zona" => zona}}}}, socket),
+    do: {:noreply, push_navigate(socket, to: "/perfil?zona=#{zona}", replace: true)}
 
   def handle_async(:resolver, {:ok, {:ok, resultado}}, socket) do
-    capas =
-      resultado["capas"] && Map.update(resultado["capas"], "coropleta", nil, &Capas.densidad/1)
+    capas = Capas.por_km2(resultado["capas"], resultado["intencion"])
 
     escala = capas["coropleta"] && Escala.de_geojson(capas["coropleta"]["geojson"])
 
@@ -546,14 +595,20 @@ defmodule MapoWeb.BuscadorLive.Index do
   end
 
   # Enter resuelve: si la pregunta se entendió completa no hace falta clic.
-  # Desconectado no se resuelve (start_async no corre ahí).
+  # Desconectado no se resuelve (start_async no corre ahí). Una meta no se abre
+  # sola: se enseña lo que se entendió y quien pregunta la abre en /mapa.
+  defp resolver_si_completa(%{assigns: %{plantilla: %{"intencion" => "meta"}}} = socket),
+    do: socket
+
   defp resolver_si_completa(%{assigns: %{plantilla: plantilla, catalogo: catalogo}} = socket) do
     if catalogo && connected?(socket) && huecos_vacios(plantilla, catalogo) == [],
       do: resolver(socket),
       else: socket
   end
 
-  defp pedir_patron(%{assigns: %{resultado: %{"intencion" => i}}} = socket)
+  defp pedir_patron(
+         %{assigns: %{resultado: %{"intencion" => i}, resuelta: %{"colonia" => nil}}} = socket
+       )
        when i in ~w(donde_poner cuantos) do
     %{cve_ent: cve_ent, resuelta: plantilla, current_scope: s} = socket.assigns
     patron = fn -> MapoCore.buscador_patron(cve_ent, plantilla) end
@@ -565,16 +620,30 @@ defmodule MapoWeb.BuscadorLive.Index do
   # `extra`: lo de la plantilla que trae el enlace (`Url.leer/2`), encima de lo
   # que se entendió. Sin texto, solo eso.
   defp interpretar(socket, texto, extra) do
-    entendido =
-      if String.trim(texto) == "",
-        do: {:ok, %{"plantilla" => %{}, "reconocidos" => [], "avisos" => []}},
-        else:
-          socket.assigns.cve_ent &&
-            MapoCore.buscador_interpretar(texto, socket.assigns.cve_ent)
+    {socket, entendido} =
+      cond do
+        String.trim(texto) == "" ->
+          {socket, {:ok, %{"plantilla" => %{}, "reconocidos" => [], "avisos" => []}}}
+
+        is_nil(socket.assigns.cve_ent) ->
+          {socket, nil}
+
+        # Con la plantilla en el enlace, la zona también es la del enlace.
+        extra != %{} ->
+          {socket, MapoCore.buscador_interpretar(texto, socket.assigns.cve_ent)}
+
+        true ->
+          entender(socket, texto)
+      end
 
     case entendido do
       {:ok, %{"plantilla" => plantilla} = respuesta} ->
-        plantilla = con_municipios_de_zona(Map.merge(@vacia, plantilla), socket)
+        colonias = if extra == %{}, do: respuesta["colonias"] || [], else: []
+        plantilla = Map.merge(@vacia, plantilla)
+
+        # Con varias colonias por elegir, los municipios de la zona contestarían otra cosa.
+        plantilla =
+          if colonias == [], do: con_municipios_de_zona(plantilla, socket), else: plantilla
 
         socket
         |> assign(
@@ -582,9 +651,11 @@ defmodule MapoWeb.BuscadorLive.Index do
           escrito: texto,
           sugerencias: [],
           reconocidos: if(extra == %{}, do: respuesta["reconocidos"], else: []),
-          avisos: respuesta["avisos"]
+          avisos: respuesta["avisos"],
+          colonias: colonias,
+          meta_ofrecida: if(extra == %{}, do: respuesta["meta_ofrecida"])
         )
-        |> cambiar_plantilla(Map.merge(plantilla, extra))
+        |> cambiar_plantilla(plantilla |> Map.merge(extra) |> nombrar_colonia())
         |> sincronizar_zona()
         |> limpiar_resultado()
         |> resolver_si_completa()
@@ -596,11 +667,11 @@ defmodule MapoWeb.BuscadorLive.Index do
     end
   end
 
-  # Con la pregunta "cuántos cerca", el clic en el plano elige el punto.
+  # Con la pregunta "cuántos cerca" o una meta con punto, el clic en el plano lo elige.
   defp cambiar_plantilla(socket, plantilla) do
     socket
     |> assign(plantilla: plantilla)
-    |> push_event("modo_isocrona", %{activo: plantilla["intencion"] == "cuantos_cerca"})
+    |> push_event("modo_isocrona", %{activo: pide_punto?(plantilla)})
   end
 
   defp limpiar_resultado(%{assigns: %{resultado: nil}} = socket), do: socket
@@ -615,100 +686,8 @@ defmodule MapoWeb.BuscadorLive.Index do
 
   # El plano sale con la respuesta, o antes si la pregunta pide un punto.
   defp sin_plano?(%{resultado: resultado, plantilla: plantilla}),
-    do: is_nil(resultado) and plantilla["intencion"] != "cuantos_cerca"
+    do: is_nil(resultado) and not pide_punto?(plantilla)
 
-  defp tipo("rubro"), do: "rubro"
-  defp tipo("sector"), do: "sector"
-  defp tipo("municipio"), do: "municipio"
-
-  # Qué estado y qué municipios da una zona, o por qué no sirve aquí.
-  defp contexto(%{"tipo" => "estado", "clave" => "ent:" <> ent}), do: {:ok, ent, []}
-
-  defp contexto(%{"tipo" => t, "estados" => [ent], "municipios" => [_ | _] = ms})
-       when t in ~w(municipios metropoli),
-       do: {:ok, ent, Enum.map(ms, & &1["cve_mun"])}
-
-  defp contexto(%{"tipo" => t}) when t in ~w(municipios metropoli),
-    do:
-      {:error,
-       "Esa zona cruza estados y el buscador trabaja dentro de uno: elige los municipios de un solo estado."}
-
-  defp contexto(_zona),
-    do:
-      {:error,
-       "El buscador va por municipio: elige un estado, un municipio o una metrópoli. Una colonia o un dibujo se ven en el Mapa o en el Perfil."}
-
-  defp poner_contexto(socket, zona, ent) do
-    socket = assign(socket, zona: zona)
-
-    if ent == socket.assigns.cve_ent,
-      do: socket,
-      else: assign(socket, cve_ent: ent, municipios: municipios_de(ent))
-  end
-
-  defp estado_zona(nil), do: nil
-
-  defp estado_zona(cve_ent) do
-    case ZonaSelector.resolver("ent:" <> cve_ent) do
-      {:ok, zona} -> zona
-      {:error, _} -> nil
-    end
-  end
-
-  # Una pregunta sin municipios ("¿dónde pongo una florería?") toma los de la
-  # zona elegida; si los nombra, mandan los de la pregunta.
-  defp con_municipios_de_zona(%{"municipios" => []} = plantilla, socket) do
-    case socket.assigns.zona && contexto(socket.assigns.zona) do
-      {:ok, _ent, [_ | _] = muns} -> %{plantilla | "municipios" => muns}
-      _ -> plantilla
-    end
-  end
-
-  defp con_municipios_de_zona(plantilla, _socket), do: plantilla
-
-  # El hueco de municipios cambió a mano o con la pregunta: la zona lo sigue
-  # (sus municipios o, sin ninguno, el estado).
-  defp sincronizar_zona(%{assigns: %{plantilla: plantilla, cve_ent: ent, zona: zona}} = socket)
-       when is_binary(ent) do
-    muns = plantilla["municipios"]
-
-    actuales =
-      case zona && contexto(zona) do
-        {:ok, ^ent, ms} -> Enum.sort(ms)
-        _ -> nil
-      end
-
-    if actuales == Enum.sort(muns) do
-      socket
-    else
-      clave =
-        if muns == [], do: "ent:" <> ent, else: "mun:" <> Enum.map_join(muns, ",", &(ent <> &1))
-
-      case ZonaSelector.resolver(clave) do
-        {:ok, nueva} ->
-          socket
-          |> assign(zona: nueva)
-          |> push_event("zona_elegida", %{geojson: nueva["geojson"]})
-
-        {:error, _} ->
-          socket
-      end
-    end
-  end
-
-  defp sincronizar_zona(socket), do: socket
-
-  defp municipios_de(nil), do: []
-
-  defp municipios_de(cve_ent) do
-    case MapoCore.municipios(cve_ent) do
-      {:ok, %{"features" => features}} ->
-        features
-        |> Enum.map(fn %{"properties" => p} -> {p["nomgeo"], p["cve_mun"]} end)
-        |> Enum.sort()
-
-      {:error, _} ->
-        []
-    end
-  end
+  defp tipo("metropoli"), do: "metrópoli"
+  defp tipo(tipo), do: tipo
 end

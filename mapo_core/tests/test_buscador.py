@@ -5,7 +5,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from mapo_core import buscador
+from mapo_core import buscador, buscador_sugerir
 from mapo_core.db import get_pool
 from mapo_core.server import app, get_osrm_client
 
@@ -169,6 +169,11 @@ def test_del_gobierno_e_imss_son_publico():
 
 def test_zona_metropolitana_no_es_el_municipio():
     r = _entender("dónde pongo una farmacia en la zona metropolitana de Guadalajara")
+    # Los de la metrópoli que están en la lista del estado, no solo Guadalajara.
+    assert r["plantilla"]["municipios"] == ["039", "098", "120"]
+    assert r["zona"] == "zm:14.1.01"
+    # Una que no existe no se toma por el municipio.
+    r = _entender("dónde pongo una farmacia en la zona metropolitana de Lagos de Moreno")
     assert r["plantilla"]["municipios"] == []
     assert any("zona metropolitana" in a for a in r["avisos"])
 
@@ -349,7 +354,7 @@ async def test_donde_contratar_dice_que_la_enoe_es_estatal(conn, pool_de_una_con
 
 def test_perfil_regresa_a_donde_ir(pool_de_una_conexion):
     cuerpo = _resolver(pool_de_una_conexion, {"intencion": "perfil", "municipios": ["098"]}).json()
-    assert cuerpo["perfil"] == {"cve_ent": "14", "cve_mun": "098"}
+    assert cuerpo["perfil"] == {"zona": "mun:14098"}
 
 
 def test_plantilla_incompleta_o_invalida_da_422(pool_de_una_conexion):
@@ -371,7 +376,7 @@ async def test_municipio_que_no_esta_da_422(conn, pool_de_una_conexion):
 
 
 def _sugerir(texto):
-    return buscador.sugerir(texto, "14", MUNICIPIOS)["sugerencias"]
+    return buscador_sugerir.sugerir(texto, "14", MUNICIPIOS)["sugerencias"]
 
 
 def test_sugerir_completa_la_ultima_palabra_con_la_pregunta_entera():

@@ -14,7 +14,12 @@ lo dice.
 | `cuantos` | "¿Cuántos supermercados hay en Guadalajara y Tlaquepaque?" | rubro o sector, municipios | Conteo de DENUE por municipio y los puntos en el mapa |
 | `cuantos_cerca` | "¿Cuántas farmacias hay a 10 minutos de aquí?" | rubro o sector, punto, minutos | Isócrona desde el punto (`/isocronas/calcular`, con su `metodo`) y negocios del rubro dentro de ella. Es la única consulta nueva: isócrona y negocios ya existen por separado |
 | `donde_contratar` | "¿Dónde busco gente de 18 a 24 años en Zapopan?" | rango de edad, municipios | Coropleta del censo del rango (`/censo/choropleth`) y desocupación de la ENOE, que es estatal y así se dice |
-| `perfil` | "¿Cómo es Tlaquepaque?" | un municipio | La pantalla `/perfil?zona=mun:...` |
+| `listado` | "¿En qué municipios hay más robos por habitante?" | dato, nivel (municipio o colonia), orden, condiciones, municipios | Los lugares de la zona en el orden de ese dato (ver "Ordenar lugares por un dato") |
+| `comparar` | "Compara Zapopan con Guadalajara" | de 2 a 6 municipios | Todos los datos municipales, un renglón por dato (ver "Comparar municipios") |
+| `perfil` | "¿Cómo es Tlaquepaque?" | un municipio o una colonia | La pantalla `/perfil?zona=mun:...` o `col:...` |
+| `meta` | "¿Dónde plantar árboles en Zapopan?" | la meta y lo que pida | Se muestra lo entendido y un botón la abre llena en `/mapa` (ver "Preguntas que son de una meta") |
+
+`cuantos` también acepta una colonia en vez de municipios.
 
 "¿Dónde faltan servicios públicos?" es `donde_poner` con un rubro de
 gobierno, salud o educación y el filtro `solo_publicos`.
@@ -37,6 +42,76 @@ que cae en varios sectores lleva un renglón por cada uno. Lo que INEGI reserva 
 Ninguna intención regresa un puntaje único (RNF5). "Habitantes por
 negocio" es una razón con su fórmula, no una calificación: se muestra
 junto a las capas y quien pregunta decide.
+
+## Ordenar lugares por un dato
+
+La intención `listado` (sesión 60; `listado.py`, `listado_datos.py`). Contesta "en qué municipios
+hay más delincuencia per cápita" o "en qué colonias de la ZMG hay más descargas de agua" con la
+lista entera, de más a menos o al revés, y el plano pintado con ese dato.
+
+Se puede ordenar por 36 datos, cada uno con su unidad, su fuente y lo que no dice:
+
+| Tema | Datos | Nivel |
+|---|---|---|
+| Delitos | Homicidios, violencia familiar, robos, lesiones, todos juntos | Municipio: SESNSP no publica por colonia |
+| Rezago y marginación | Marginación alta, rezago alto, sin servicios de salud | Los dos |
+| Agua y emisiones | Descargas con permiso, sitios de agua en rojo, establecimientos del RETC | Los dos |
+| Lo que ha pasado | Focos de calor, derrumbes, hundimientos; declaratorias (solo municipio) | Los dos |
+| Clima | Lluvia, temperatura media, sequía | Municipio |
+| Población | Habitantes, densidad, 60 o más, menores de 15, escolaridad, internet, auto | Los dos |
+| Negocios y empleo | Negocios por mil habitantes, negocios de un giro; salario y puestos del IMSS (solo municipio) | Los dos |
+| Servicios a pie | Gente con centro de salud, hospital, primaria, supermercado o parada a 15 min | Los dos |
+| Hacienda municipal | Predial e ingresos por habitante | Municipio |
+
+Reglas:
+
+- **Un dato a la vez.** La lista va por uno; los demás entran como **condiciones** ("municipios con
+  más de 50 mil habitantes y menos robos"), hasta 4, cada una con cuántos lugares dejó fuera. Nada
+  se pondera (RNF5).
+- **Sin dato no es cero.** El lugar sin dato no sale en la lista y se dice cuántos son. Una colonia
+  con menos de 100 habitantes solo cuenta en los conteos.
+- **Lo que son casos se dice en casos.** Junto a la tasa va cuántos son al año, y si entre los
+  primeros 10 hay municipios de menos de 10,000 habitantes se avisa que ahí unos cuantos casos la
+  mueven mucho.
+- **Los conteos se ordenan por cuántos son y se pintan por km²** (`escalas.md`): una colonia grande
+  no debe verse peor solo por ser grande.
+- **Los puntos de una colonia** son los que caen en su contorno. Los de zona industrial, campo u
+  orilla no son de ninguna: se dibujan, no cuentan, y se dice cuántos. En la ZMG son 223 de 466
+  descargas.
+- **Si el dato solo existe por municipio** y se pregunta por colonias, se ordenan los municipios y
+  se dice.
+- **Topes:** la tabla trae 200 lugares y el plano pinta 1,500.
+- **"Más seguro", "más rico", "más contaminado" y "mejor para vivir" no son datos.** No se escoge
+  uno en silencio: se dice cuáles hay y se deja el hueco vacío.
+
+Tarda de 0.2 a 2.7 s en Jalisco y en la ZMG (2026-12-14, en pruebas).
+
+## Comparar municipios
+
+De 2 a 6, con una columna por municipio y un renglón por dato, agrupados por tema. No hay ganador
+ni colores de bueno y malo: la pantalla dice que cada renglón va por su lado. El plano los pinta
+por densidad solo para ubicarlos.
+
+## Otros lugares en la pregunta
+
+- **Otro estado:** "en qué municipios de Oaxaca llueve más" cambia la zona a Oaxaca. El buscador
+  trabaja dentro de un estado: "qué estado tiene más..." no se contesta.
+- **Una metrópoli:** "la ZMG" o "zona metropolitana de Guadalajara" son sus municipios, no el
+  municipio de Guadalajara.
+- **Una colonia:** se busca por su nombre completo entre los contornos de CONAPO. Si varias se
+  llaman igual no se elige: salen todas con su municipio y su gente, la más poblada primero. El
+  conteo cuenta lo que cae dentro del contorno: la acera de enfrente ya es de otra.
+
+## Preguntas que son de una meta
+
+Hay preguntas que contesta mejor una meta guiada (`metas.md`) que una lista. Se muestra la meta
+entendida, se pide lo que falte (la zona, el giro o el punto) y "Abrir en el mapa" la abre en
+`/mapa` con eso puesto. No se abre sola: cambiar de pantalla sin avisar confunde, y así se ve qué
+se entendió.
+
+Las que ya se contestaban aquí ("dónde pongo una guardería") se siguen contestando, y la meta se
+ofrece abajo con un enlace. Las claves viven en `buscador_listado.METAS`; una prueba revisa que
+sean las de `MapoWeb.Metas`.
 
 ## Parámetros
 
@@ -138,11 +213,15 @@ Reglas del analizador (`mapo_core/src/mapo_core/buscador.py`):
   cuesta la gasolina"), cambios en el tiempo ("cuántas abrieron", "cerraron",
   "cambió", "desde 2019") y ubicar un lugar ("dónde está el ayuntamiento"). Antes
   esas tres se resolvían solas con una respuesta a otra pregunta.
-- **"Zona metropolitana de Guadalajara" no es el municipio de Guadalajara:** se
-  quita y se pide elegir la metrópoli en la zona de arriba.
+- **Abrir y cerrar no se cuenta, y se dice por qué:** INEGI actualiza las bajas del DENUE de
+  golpe con cada Censo Económico; entre dos cortes seguidos parecería que casi nadie cierra.
+- **En una meta el giro no cuenta**, salvo en la de sucursal: "plantar" se parece a florería y no
+  debe leerse así.
 
 La lectura del texto (palabras de intención, cifras, minutos, edades, errores de
-dedo) vive en `buscador_lectura.py`; `buscador.interpretar` la junta. Las
+dedo) vive en `buscador_lectura.py`; lo de ordenar, comparar y metas, en
+`buscador_listado.py`; los lugares, en `buscador_lugares.py`, y `buscador.interpretar` lo
+junta. Contestar es de `buscador_resolver.py`. Las
 preguntas de `tests/buscador_modelo/preguntas.jsonl` (ver `buscador-modelo.md`)
 miden el analizador entero: `python tests/buscador_modelo/evaluar.py
 --solo-analizador`.
@@ -197,6 +276,10 @@ aunque la pregunta escrita diga otra cosa (sesión 32,
 | `edad` | Grupo de edad | Los del catálogo |
 | `publicos=1` | Solo el sector público | Solo `1` |
 | `punto` | `lat,lon` del punto de partida | Lat 14 a 33.5, lon −119 a −85 |
+| `nivel`, `dato`, `orden` | El listado: `municipio` o `colonia`, la clave del dato, `menos` si va al revés | Los del catálogo |
+| `filtros` | Sus condiciones: `poblacion:min:50000,robo_mil:max:5` | Datos del catálogo, hasta 4 |
+| `colonia` | La clave de la colonia | Su forma; si no existe, mapo_core lo dice |
+| `meta` | La meta guiada | Las de `MapoWeb.Metas` |
 
 Los municipios van en `zona` (`mun:14039,14120`). Lo de la URL manda sobre lo
 que entienda el analizador de `q`; un valor fuera de catálogo o de rango se

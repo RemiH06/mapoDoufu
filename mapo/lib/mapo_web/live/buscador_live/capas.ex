@@ -30,7 +30,7 @@ defmodule MapoWeb.BuscadorLive.Capas do
         %{
           poligono: capa["poligono"],
           metodo: capa["metodo"],
-          origen: %{lat: origen["lat"], lon: origen["lon"]},
+          origen: origen["lat"] && %{lat: origen["lat"], lon: origen["lon"]},
           tinta: "movilidad"
         }
       ],
@@ -40,6 +40,14 @@ defmodule MapoWeb.BuscadorLive.Capas do
 
   def datos("puntos", puntos, _escala, _origen), do: %{activa: true, puntos: puntos}
   def datos(id, _capa, _escala, _origen) when id in ~w(zonas focos), do: %{activa: false}
+
+  @doc """
+  Las capas con la coropleta como se pinta. La de `listado` y `comparar` ya viene de
+  mapo_core por km² si es un conteo, o tal cual si es una tasa.
+  """
+  def por_km2(nil, _intencion), do: nil
+  def por_km2(capas, intencion) when intencion in ~w(listado comparar), do: capas
+  def por_km2(capas, _intencion), do: Map.update(capas, "coropleta", nil, &densidad/1)
 
   @doc """
   La población por AGEB es un conteo: como coropleta, una AGEB grande se ve más

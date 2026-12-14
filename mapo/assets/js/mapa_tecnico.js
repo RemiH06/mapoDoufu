@@ -792,7 +792,7 @@ export const MapaTecnico = {
       map.addLayer({id: `${q}area`, type: "fill", source: `${q}f`, paint: {"fill-color": color, "fill-opacity": 0.12}})
       map.addLayer({id: `${q}borde`, type: "line", source: `${q}f`, paint: {"line-color": color, "line-width": 2, "line-dasharray": [3, 2]}})
       this.clic.en(`${q}area`, (_f, lugar) => ficha(map, this.ml, lugar,
-        `<strong>Alcance ${i + 1}</strong><br>${metodo === "osrm_real" ? "Por carretera real" : "Círculo aproximado: OSRM no respondió"}`))
+        `<strong>${origen ? `Alcance ${i + 1}` : "Colonia"}</strong><br>${!origen ? "Contorno de CONAPO" : metodo === "osrm_real" ? "Por carretera real" : "Círculo aproximado: OSRM no respondió"}`)); if (!origen) return
       fuente(map, `${q}origen-f`, {type: "Feature", properties: {n: String(i + 1)}, geometry: {type: "Point", coordinates: [origen.lon, origen.lat]}})
       map.addLayer({id: `${q}origen`, type: "circle", source: `${q}origen-f`,
         paint: {"circle-radius": 9, "circle-color": color, "circle-stroke-color": tinta("--bg"), "circle-stroke-width": 1.5}})

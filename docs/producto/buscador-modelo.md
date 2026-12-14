@@ -55,6 +55,13 @@ con producción y con los Bakers: sin paralelizar y con cuota propia.
 - Alta en Wicker: el cliente `mapo` (nivel bajo) se usó para la medición y se revocó el
   2026-12-09, al descartar el modelo. Volver a medir pide un alta nueva.
 
+## El conjunto, al día
+
+Al 2026-12-14 son 146 preguntas: la sesión 60 sumó las de ordenar, comparar, colonia y meta, y
+corrigió la respuesta esperada de las que antes se rechazaban y ahora se contestan. El analizador
+resuelve bien 129, deja 10 incompletas y 7 mal; completas y mal siguen siendo 5, las mismas de la
+medición. Lo de abajo es la medición original, con 102.
+
 ## Medición (sesión 51, 2026-12-09)
 
 **Conjunto de prueba.** El buscador no guarda las preguntas, así que se escribieron a mano:

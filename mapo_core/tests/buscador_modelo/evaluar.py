@@ -35,12 +35,18 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from mapo_core import buscador, consultas, rubros
+from mapo_core import buscador, consultas, rubros, zona
 from mapo_core.db import cerrar_pool, get_pool
 
 AQUI = Path(__file__).parent
-CAMPOS = ("intencion", "rubro", "sector", "municipios", "minutos", "edad", "solo_publicos")
+# Los que llena el modelo, y los que desde la sesión 60 solo llena el analizador.
+CAMPOS_MODELO = ("intencion", "rubro", "sector", "municipios", "minutos", "edad", "solo_publicos")
+CAMPOS = (*CAMPOS_MODELO, "dato", "nivel", "orden", "filtros", "colonia", "meta")
+INTENCIONES_MODELO = ("donde_poner", "cuantos", "cuantos_cerca", "donde_contratar", "perfil")
 TIEMPO_MAXIMO = 3.0  # segundos: arriba de esto el buscador seguiría sin el modelo
+
+
+METROS = {"zmg": [c[2:] for m in zona.leer_metropolis() if m["clave"] == "14.1.01" for c in m["cvegeos"]]}
 
 
 def cargar_preguntas() -> list[dict]:
@@ -53,7 +59,10 @@ def normal(p: dict | None) -> dict | None:
         return None
     base = buscador.Plantilla().model_dump()
     base.update({k: v for k, v in p.items() if k in CAMPOS})
-    base["municipios"] = sorted(set(base["municipios"]))
+    # "zmg": los municipios de la metrópoli. "?": una colonia, la que sea.
+    muns = METROS[base["municipios"]] if isinstance(base["municipios"], str) else base["municipios"]
+    base["municipios"] = sorted(set(muns))
+    base["colonia"] = "?" if base["colonia"] else None
     return {k: base[k] for k in CAMPOS}
 
 
@@ -89,7 +98,7 @@ def esquema(nombres_mun: list[str]) -> dict:
     return {
         "type": "object",
         "properties": {
-            "intencion": nulo(list(buscador.INTENCIONES)),
+            "intencion": nulo(list(INTENCIONES_MODELO)),
             "rubro": nulo(rubros_),
             "sector": nulo(sectores),
             "municipios": {"type": "array", "items": {"type": "string", "enum": nombres_mun}, "maxItems": 6},
@@ -97,7 +106,7 @@ def esquema(nombres_mun: list[str]) -> dict:
             "edad": nulo(list(buscador.NOMBRES_EDAD)),
             "solo_publicos": {"type": "boolean"},
         },
-        "required": list(CAMPOS),
+        "required": list(CAMPOS_MODELO),
         "additionalProperties": False,
     }
 
@@ -177,14 +186,14 @@ def preguntar_modelo(
 
 def del_modelo(crudo: dict, cve_por_nombre: dict[str, str]) -> dict:
     """Valida contra el catálogo como lo haría Mapo: lo que no está, se descarta."""
-    p = {k: crudo.get(k) for k in CAMPOS}
+    p = {k: crudo.get(k) for k in CAMPOS_MODELO}
     p["municipios"] = [cve_por_nombre[n] for n in crudo.get("municipios") or [] if n in cve_por_nombre]
     p["solo_publicos"] = bool(p["solo_publicos"])
     if p["rubro"] not in rubros.rubros():
         p["rubro"] = None
     if p["sector"] not in rubros.sectores():
         p["sector"] = None
-    if p["intencion"] not in buscador.INTENCIONES:
+    if p["intencion"] not in INTENCIONES_MODELO:
         p["intencion"] = None
     if p["edad"] not in buscador.NOMBRES_EDAD:
         p["edad"] = None
@@ -216,7 +225,7 @@ async def main() -> None:
     municipios = {e: await consultas.municipios_de(pool, e) for e in sorted({q["cve_ent"] for q in preguntas})}
     for q in preguntas:
         claves = {c for c, _ in municipios[q["cve_ent"]]}
-        if q["esperado"] and not set(q["esperado"].get("municipios", [])) <= claves:
+        if q["esperado"] and not set(normal(q["esperado"])["municipios"]) <= claves:
             raise SystemExit(f"{q['id']}: municipio esperado fuera del estado {q['cve_ent']}.")
     url, llave = os.environ.get("WICKER_URL"), os.environ.get("WICKER_KEY")
     usar_modelo = not opciones.solo_analizador
@@ -227,7 +236,7 @@ async def main() -> None:
     for q in preguntas:
         muns = municipios[q["cve_ent"]]
         esperada = normal(q["esperado"])
-        analizador = normal(buscador.interpretar(q["texto"], q["cve_ent"], muns)["plantilla"])
+        analizador = normal((await buscador.entender(pool, q["texto"], q["cve_ent"]))["plantilla"])
         fila = {
             "id": q["id"],
             "tipo": q["tipo"],

@@ -8,6 +8,8 @@ defmodule MapoWeb.BuscadorLive.Pregunta do
 
   import MapoWeb.Cifras
 
+  alias MapoWeb.BuscadorLive.{Lugares, MetaGuiada}
+
   attr :intencion, :string, required: true
   attr :plantilla, :map, required: true
   attr :catalogo, :map, required: true
@@ -16,14 +18,14 @@ defmodule MapoWeb.BuscadorLive.Pregunta do
   def frase(%{intencion: "donde_poner"} = assigns) do
     ~H"""
     ¿Dónde poner <.que plantilla={@plantilla} catalogo={@catalogo} /> en
-    <.lugares plantilla={@plantilla} municipios={@municipios} />?
+    <Lugares.municipios plantilla={@plantilla} municipios={@municipios} />?
     """
   end
 
   def frase(%{intencion: "cuantos"} = assigns) do
     ~H"""
     ¿Cuántos negocios de <.que plantilla={@plantilla} catalogo={@catalogo} /> hay en
-    <.lugares plantilla={@plantilla} municipios={@municipios} />?
+    <Lugares.municipios plantilla={@plantilla} municipios={@municipios} />?
     """
   end
 
@@ -64,7 +66,35 @@ defmodule MapoWeb.BuscadorLive.Pregunta do
         @plantilla["edad"]
       )}
     </select>
-    en <.lugares plantilla={@plantilla} municipios={@municipios} />?
+    en <Lugares.municipios plantilla={@plantilla} municipios={@municipios} />?
+    """
+  end
+
+  def frase(%{intencion: "listado"} = assigns) do
+    ~H"""
+    <Lugares.listado plantilla={@plantilla} catalogo={@catalogo} municipios={@municipios}>
+      <:giro><.que plantilla={@plantilla} catalogo={@catalogo} /></:giro>
+    </Lugares.listado>
+    """
+  end
+
+  def frase(%{intencion: "comparar"} = assigns) do
+    ~H"""
+    Comparar <Lugares.municipios plantilla={@plantilla} municipios={@municipios} />
+    """
+  end
+
+  def frase(%{intencion: "meta"} = assigns) do
+    ~H"""
+    <MetaGuiada.frase plantilla={@plantilla} municipios={@municipios}>
+      <:giro>, giro: <.que plantilla={@plantilla} catalogo={@catalogo} /></:giro>
+    </MetaGuiada.frase>
+    """
+  end
+
+  def frase(%{intencion: "perfil", plantilla: %{"colonia" => c}} = assigns) when is_binary(c) do
+    ~H"""
+    ¿Cómo es <Lugares.municipios plantilla={@plantilla} municipios={@municipios} />?
     """
   end
 
@@ -100,39 +130,6 @@ defmodule MapoWeb.BuscadorLive.Pregunta do
     """
   end
 
-  attr :plantilla, :map, required: true
-  attr :municipios, :list, required: true
-
-  defp lugares(assigns) do
-    ~H"""
-    <span :for={cve <- @plantilla["municipios"]} class="recorte">
-      <input type="hidden" name="plantilla[municipios][]" value={cve} /> {nombre_de(@municipios, cve)}
-      <button
-        type="button"
-        phx-click="quitar_municipio"
-        phx-value-cve={cve}
-        aria-label={"Quitar #{nombre_de(@municipios, cve)}"}
-      >
-        ×
-      </button>
-    </span>
-
-    <select
-      name="plantilla[agregar]"
-      aria-label="Agregar municipio"
-      class={["hueco", @plantilla["municipios"] == [] && "vacio"]}
-    >
-      <option value="" selected>
-        {if @plantilla["municipios"] == [], do: "qué municipios", else: "+ municipio"}
-      </option>
-      {Phoenix.HTML.Form.options_for_select(
-        Enum.reject(@municipios, fn {_, cve} -> cve in @plantilla["municipios"] end),
-        nil
-      )}
-    </select>
-    """
-  end
-
   defp nombre_que(%{"rubro" => r}, catalogo) when is_binary(r) do
     Enum.find_value(catalogo["sectores"], fn s ->
       Enum.find_value(s["rubros"], &(&1["rubro"] == r && &1["nombre"]))
@@ -144,7 +141,4 @@ defmodule MapoWeb.BuscadorLive.Pregunta do
   end
 
   defp nombre_que(_, _), do: nil
-
-  defp nombre_de(opciones, valor),
-    do: Enum.find_value(opciones, valor, fn {n, v} -> if v == valor, do: n end)
 end

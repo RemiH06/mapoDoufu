@@ -170,15 +170,23 @@
       min-width: 0;
     }
     .ubicacion .zona-elegida .zona-nombre {
-      flex: 1 1 auto;
-      min-width: 0;
+      flex: 1 0 auto;
+      max-width: 40%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .ubicacion .zona-elegida .botones {
-      flex: none;
+      flex: 0 1 auto;
       flex-wrap: nowrap;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    .ubicacion .zona-elegida .chico {
+      flex: none;
+    }
+    .ubicacion-buscador [id$="-sumar"] {
+      display: none;
     }
   }
 

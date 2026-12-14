@@ -39,6 +39,17 @@ defmodule Mapo.Mapas.Versiones do
   @doc false
   def tablas("buscador", %{"que" => "donde_contratar"}), do: ["censo"]
   def tablas("buscador", %{"que" => "donde_poner"}), do: ["censo", "denue"]
+
+  def tablas("buscador", %{"que" => q, "dato" => d})
+      when q == "listado" and d not in ~w(giro negocios_mil a_pie_supermercado) do
+    case d do
+      "marginacion" -> ["marginacion"]
+      "rezago" -> ["rezago"]
+      _ -> []
+    end
+  end
+
+  def tablas("buscador", %{"que" => "comparar"}), do: ["censo", "denue"]
   def tablas("buscador", _params), do: ["denue"]
 
   # Los precios y las calles de un plan no tienen fecha de carga en Mapo.

@@ -7,45 +7,56 @@ Dos pasos, los dos deterministas:
    entender. Sin modelo de lenguaje: normaliza, busca términos de la tabla de
    rubros, nombres de municipio, números con "minutos" o "años" y palabras de
    intención. No adivina: si dos rubros aparecen, no elige uno.
-2. `resolver`: una plantilla completa -> capas y cifras, con las mismas
-   consultas del modo técnico (`consultas.py`). Nunca un puntaje único: cada
-   cifra va con su fórmula y cada hueco de datos se dice.
+2. `buscador_resolver.resolver`: una plantilla completa -> capas y cifras, con
+   las mismas consultas del modo técnico. Nunca un puntaje único: cada cifra va
+   con su fórmula y cada hueco de datos se dice.
+
+`entender` es `interpretar` más las colonias, que hay que buscar en la base.
 """
 
 from __future__ import annotations
 
-import asyncio
 import re
 from functools import cache
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from mapo_core import buscador_contexto, consultas, patrones, rubros
 from mapo_core import buscador_lectura as lectura
+from mapo_core import buscador_listado as listado
+from mapo_core import buscador_lugares as lugares
+from mapo_core import consultas, listado_datos, rubros
 from mapo_core.buscador_lectura import GRUPOS_EDAD, NOMBRES_EDAD  # noqa: F401 (las piden otros)
+from mapo_core.listado import MAX_COMPARAR, MAX_FILTROS
 from mapo_core import zonas as zonas_candidatas
-from mapo_core.isocronas import calcular_isocrona
-from mapo_core.voronoi import calcular_voronoi
 
 INTENCIONES = {
     "donde_poner": "Dónde poner o dónde falta",
     "cuantos": "Contar negocios",
     "cuantos_cerca": "Contar negocios cerca de un punto",
     "donde_contratar": "Dónde buscar gente por edad",
-    "perfil": "Perfil de un municipio",
+    "listado": "Ordenar municipios o colonias por un dato",
+    "comparar": "Comparar municipios",
+    "perfil": "Cómo es un municipio o una colonia",
+    "meta": "Abrir una meta guiada en el mapa",
 }
-
-# Arriba de esto no se dibuja un punto por negocio: el navegador se traba y
-# a escala de ciudad son una mancha. La cifra sí se da.
-MAX_PUNTOS = 5000
 
 _REQUISITOS = {
     "donde_poner": ("rubro", "municipios"),
     "cuantos": ("rubro", "municipios"),
     "cuantos_cerca": ("rubro", "punto", "minutos"),
     "donde_contratar": ("edad", "municipios"),
+    "listado": ("nivel", "dato"),
+    "comparar": ("varios",),
     "perfil": ("municipio",),
+    "meta": ("meta",),
 }
+
+
+class Condicion(BaseModel):
+    dato: str
+    op: Literal[">=", "<="]
+    valor: float
 
 
 class Plantilla(BaseModel):
@@ -58,6 +69,14 @@ class Plantilla(BaseModel):
     solo_publicos: bool = False
     lat: float | None = None
     lon: float | None = None
+    # De "listado": qué dato, de qué lugares, en qué orden y con qué condiciones.
+    dato: str | None = None
+    nivel: Literal["municipio", "colonia"] | None = None
+    orden: Literal["mas", "menos"] = "mas"
+    filtros: list[Condicion] = Field(default_factory=list)
+    # cve_col: en "cuantos" y "perfil" va en lugar de los municipios.
+    colonia: str | None = None
+    meta: str | None = None
 
 
 class PlantillaInvalida(ValueError):
@@ -75,13 +94,18 @@ def faltantes(p: Plantilla) -> list[str]:
         return ["intencion"]
     tiene = {
         "rubro": p.rubro is not None or p.sector is not None,
-        "municipios": bool(p.municipios),
-        "municipio": len(p.municipios) == 1,
+        "municipios": bool(p.municipios) or (p.intencion == "cuantos" and p.colonia is not None),
+        "municipio": len(p.municipios) == 1 or p.colonia is not None,
+        "varios": 2 <= len(set(p.municipios)) <= MAX_COMPARAR,
+        "nivel": p.nivel is not None,
+        "dato": p.dato is not None,
+        "meta": p.meta is not None,
         "punto": p.lat is not None and p.lon is not None,
         "minutos": p.minutos is not None,
         "edad": p.edad is not None,
     }
-    return [r for r in _REQUISITOS[p.intencion] if not tiene[r]]
+    huecos = _REQUISITOS[p.intencion] + (("rubro",) if p.intencion == "listado" and p.dato == "giro" else ())
+    return [r for r in huecos if not tiene[r]]
 
 
 def catalogo() -> dict:
@@ -110,6 +134,9 @@ def catalogo() -> dict:
             if f["buscable"] == "si"
         ],
         "edades": [{"edad": k, "nombre": v} for k, v in NOMBRES_EDAD.items()],
+        "datos": listado_datos.catalogo(),
+        "max_filtros": MAX_FILTROS,
+        "max_comparar": MAX_COMPARAR,
         "indicadores_zonas": [{"indicador": k, "nombre": v} for k, v in zonas_candidatas.INDICADORES.items()],
     }
 
@@ -206,18 +233,48 @@ def _depurar(norm: str, encontrados: list, avisos: list[str]) -> tuple[list, boo
 
 def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> dict:
     """Texto libre -> plantilla con lo reconocido, lo que falta y los avisos.
-    `municipios` son los (cve_mun, nombre) del estado elegido."""
+    `municipios` son los (cve_mun, nombre) del estado elegido. `zona` es la que
+    pide la pregunta si no es la de esos municipios: otro estado (y ahí hay que
+    volver a preguntar con los suyos), todo este o una metrópoli."""
     norm = rubros.normalizar(texto)
     corregidos: list[tuple[int, int, str, str]] = []
-    encontrados = _buscar_terminos(norm, cve_ent, municipios, corregidos)
+    metro = lugares.metropoli(norm)
+    sin_metro = listado.tapar(norm, *metro[:2]) if metro else norm
+    encontrados = _buscar_terminos(sin_metro, cve_ent, municipios, corregidos)
     nombres_mun = dict(municipios)
     avisos: list[str] = []
-    encontrados, por_gobierno = _depurar(norm, encontrados, avisos)
+    encontrados, por_gobierno = _depurar(sin_metro, encontrados, avisos)
+
+    estado = None if metro or any(e[2] == "municipio" for e in encontrados) else lugares.estado(norm)
+    zona, de_metro = _zona_pedida(cve_ent, estado, metro, nombres_mun, avisos)
+    if zona and not zona.startswith((f"ent:{cve_ent}", f"zm:{cve_ent}")):
+        return _respuesta(Plantilla(), avisos, [], zona)
+
+    tapado = listado.tapar(sin_metro, *estado[:2]) if estado else sin_metro
+    for inicio, fin, tipo, _ in encontrados:
+        if tipo == "municipio":
+            tapado = listado.tapar(tapado, inicio, fin)
+    fuera = lectura.de_fuera(tapado)
+    pide, meta = _pide_lista_o_meta(tapado, encontrados, len(de_metro)) if not fuera else (None, None)
+    if pide:
+        # "Descargas de agua" es el dato, no una purificadora.
+        encontrados = [
+            e
+            for e in encontrados
+            if e[2] == "municipio"
+            or (pide.dato == "giro" and all(e[1] <= u[0] or e[0] >= u[1] for u in pide.usados))
+        ]
+        if pide.estado_entero:
+            avisos.append("Van todos los municipios del estado, para ver cuál queda dónde.")
+        if zona is None and (estado or pide.estado_entero):
+            zona = f"ent:{cve_ent}"
 
     def de_tipo(tipo: str) -> list[str]:
         return list(dict.fromkeys(clave for _, _, t, clave in encontrados if t == tipo))
 
-    p = Plantilla(municipios=de_tipo("municipio"))
+    p = Plantilla()
+    if not (pide and pide.estado_entero):
+        p.municipios = list(dict.fromkeys(de_metro + de_tipo("municipio")))
 
     rubros_vistos, sectores_vistos = de_tipo("rubro"), de_tipo("sector")
     if len(rubros_vistos) > 1:
@@ -236,7 +293,7 @@ def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> 
 
     # Lo ya reconocido como término no cuenta para el resto: "baños públicos"
     # es un rubro, no el filtro `solo_publicos`.
-    resto = norm
+    resto = sin_metro
     for inicio, fin, _, _ in encontrados:
         resto = resto[:inicio] + " " * (fin - inicio) + resto[fin:]
 
@@ -248,9 +305,17 @@ def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> 
         re.search(lectura.PUBLICOS, resto) or re.search(lectura.IMPLICA_PUBLICOS, norm)
     )
 
-    p.intencion, aviso_fuera = lectura.intencion(resto)
-    if aviso_fuera:
-        avisos.append(aviso_fuera)
+    if fuera:
+        avisos.append(fuera)
+    elif meta:
+        p.intencion, p.meta, p.solo_publicos = "meta", meta, False
+        if meta != "sucursal":  # La única que lleva giro.
+            p.rubro = p.sector = None
+            encontrados = [e for e in encontrados if e[2] not in ("rubro", "sector")]
+    elif pide:
+        _poner_listado(p, pide, avisos)
+    else:
+        p.intencion = lectura.intencion(resto)
     if p.intencion == "cuantos" and (p.minutos or re.search(lectura.CERCA, resto)):
         p.intencion = "cuantos_cerca"
     # Sin palabra de intención, minutos y edad solo caben en una.
@@ -272,359 +337,135 @@ def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> 
         )
         p.rubro = p.sector = None
 
-    avisos += _avisos_de_marca(norm, encontrados)
+    avisos += _avisos_de_marca(sin_metro, encontrados)
     avisos += [
         f"Leí «{norm[i:f]}» como {_nombre(t, c, nombres_mun)}."
         for i, f, t, c in corregidos
         if (i, f, t, c) in encontrados
     ]
 
-    if not encontrados and p.intencion is None:
+    if not encontrados and p.intencion is None and not fuera:
         avisos.append("No reconocí ninguna pregunta, rubro ni municipio. Llena la plantilla a mano.")
 
+    reconocidos = [
+        {"fragmento": norm[i:f], "tipo": t, "clave": c, "nombre": _nombre(t, c, nombres_mun)}
+        for i, f, t, c in encontrados
+    ]
+    if de_metro:
+        reconocidos.append(
+            {"fragmento": norm[metro[0] : metro[1]], "tipo": "metropoli", "clave": metro[2]["clave"],
+             "nombre": metro[2]["nombre"]}
+        )
+    ofrecida = listado.meta_ofrecida(norm, p.intencion, bool(p.rubro or p.sector))
+    return _respuesta(p, avisos, reconocidos, zona, ofrecida)
+
+
+def _respuesta(
+    p: Plantilla, avisos: list[str], reconocidos: list[dict], zona: str | None, meta_ofrecida: str | None = None
+) -> dict:
     return {
         "plantilla": p.model_dump(),
         "faltan": faltantes(p),
         "avisos": avisos,
-        "reconocidos": [
-            {"fragmento": norm[i:f], "tipo": t, "clave": c, "nombre": _nombre(t, c, nombres_mun)}
-            for i, f, t, c in encontrados
-        ],
+        "reconocidos": reconocidos,
+        "zona": zona,
+        "meta_ofrecida": meta_ofrecida,
+        "colonias": [],
     }
 
 
-# --- Sugerir -----------------------------------------------------------------
-
-MAX_SUGERENCIAS = 6
-
-# Un inicio por intención (y las dos formas de contar), para quien empieza a
-# escribir la pregunta.
-_INICIOS = [
-    "¿Dónde pongo una ",
-    "¿Dónde faltan ",
-    "¿Cuántos ",
-    "¿Cuántas ",
-    "¿Dónde busco gente de 18 a 24 años en ",
-    "¿Cómo es ",
-]
-
-
-@cache
-def _vocabulario() -> list[tuple[str, str, str, str]]:
-    """(normalizado, como se escribe, tipo, clave) de rubros y sectores, los
-    mismos términos de `rubros.terminos()` salvo las marcas: se reconocen,
-    pero sugerirlas sería prometer un filtro que DENUE no tiene."""
-    salida = []
-    for clave, r in rubros.rubros().items():
-        nombre = _nombre_escrito("rubro", clave, {})  # "Gas LP" -> "gas LP"
-        salida += [(rubros.normalizar(t), t, "rubro", clave) for t in (nombre, *r.sinonimos)]
-    for clave, fila in rubros.sectores().items():
-        if fila["buscable"] == "si":
-            salida += [(rubros.normalizar(t), t, "sector", clave) for t in filter(None, fila["sinonimos"].split("|"))]
-    return salida
-
-
-def _nombre_escrito(tipo: str, clave: str, municipios: dict[str, str]) -> str:
-    nombre = _nombre(tipo, clave, municipios)
-    return nombre if tipo == "municipio" else nombre[:1].lower() + nombre[1:]
-
-
-def sugerir(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> dict:
-    """Autocompletado de la pregunta: inicios de pregunta y términos (rubro,
-    sector, municipio o su apodo) que empiezan con lo último que se escribió.
-    Cada sugerencia es la pregunta entera con ese pedazo completado. Con el
-    texto vacío o terminado en espacio no hay nada que completar."""
-    if not texto.strip() or texto[-1].isspace():
-        return {"sugerencias": []}
-
-    norm = rubros.normalizar(texto)
-    sugerencias = [
-        {"texto": inicio, "completa": inicio.strip(), "nombre": None, "tipo": "pregunta"}
-        for inicio in _INICIOS
-        if len(norm) >= 2 and rubros.normalizar(inicio).startswith(norm) and rubros.normalizar(inicio) != norm
-    ]
-
-    nombres_mun = dict(municipios)
-    vocabulario = _vocabulario() + [(rubros.normalizar(n), n, "municipio", cve) for cve, n in municipios]
-    vocabulario += [
-        (a, nombres_mun[cve], "municipio", cve)
-        for a, cve in rubros.alias_municipios().get(cve_ent, [])
-        if cve in nombres_mun
-    ]
-
-    # El pedazo puede ser de varias palabras ("tienda de mas"): primero el más
-    # largo, que es el más preciso. El signo de apertura no es del término.
-    palabras = list(re.finditer(r"\S+", texto))
-    vistos = {(s["tipo"], s["completa"]) for s in sugerencias}
-    for k in range(min(4, len(palabras)), 0, -1):
-        inicio = palabras[-k].start()
-        inicio += re.match(r"[^\w]*", texto[inicio:]).end()
-        pedazo = rubros.normalizar(texto[inicio:])
-        # Con dos letras ("de", "en") sale medio catálogo.
-        if len(pedazo) < 3:
-            continue
-        # Primero los nombres ("florería", no "flores"), luego el más corto.
-        candidatos = sorted(
-            (c for c in vocabulario if c[0].startswith(pedazo) and c[0] != pedazo),
-            key=lambda c: (len(c[0]), c[0]),
-        )
-        candidatos.sort(key=lambda c: c[1] != _nombre_escrito(c[2], c[3], nombres_mun))
-        # Lo que ya está escrito entero no se vuelve a ofrecer en plural.
-        vistos |= {(t, clave) for n, _, t, clave in vocabulario if n == pedazo}
-        for _, escrito, tipo, clave in candidatos:
-            if (tipo, clave) in vistos:
-                continue
-            vistos.add((tipo, clave))
-            sugerencias.append(
-                {
-                    "texto": texto[:inicio] + escrito,
-                    "completa": escrito,
-                    "nombre": _nombre(tipo, clave, nombres_mun),
-                    "tipo": tipo,
-                }
-            )
-
-    return {"sugerencias": sugerencias[:MAX_SUGERENCIAS]}
-
-
-# --- Resolver ----------------------------------------------------------------
-
-
-def _validar(p: Plantilla) -> None:
-    if p.intencion not in INTENCIONES:
-        raise PlantillaInvalida("Falta la pregunta.", ["intencion"])
-    if falta := faltantes(p):
-        raise PlantillaInvalida("A la plantilla le faltan huecos: " + ", ".join(falta) + ".", falta)
-    if p.rubro is not None and p.rubro not in rubros.rubros():
-        raise PlantillaInvalida(f"Rubro desconocido: {p.rubro}.")
-    if p.sector is not None and rubros.sectores().get(p.sector, {}).get("buscable") != "si":
-        raise PlantillaInvalida(f"Sector desconocido o no buscable: {p.sector}.")
-    if p.edad is not None and p.edad not in NOMBRES_EDAD:
-        raise PlantillaInvalida(f"Grupo de edad desconocido: {p.edad}.")
-
-
-def _que(p: Plantilla) -> str:
-    """Nombre de lo que se busca, como lo lee quien pregunta."""
-    nombre = rubros.rubros()[p.rubro].nombre if p.rubro else rubros.sectores()[p.sector]["nombre"]
-    return f"{nombre} (solo sector público)" if p.solo_publicos else nombre
-
-
-def _unidad(p: Plantilla) -> tuple[str, str]:
-    """(plural, singular). Una comisaría o un hospital público no son negocios."""
-    sector = rubros.rubros()[p.rubro].sector if p.rubro else p.sector
-    if p.solo_publicos or sector == "gobierno_y_seguridad":
-        return "unidades", "unidad"
-    return "negocios", "negocio"
-
-
-def _puntos(lista) -> list[dict]:
-    return [{"lat": n.lat, "lon": n.lon, "nombre": n.nombre} for n in lista]
-
-
-async def resolver(pool, osrm, cve_ent: str, p: Plantilla) -> dict:
-    _validar(p)
-    if p.intencion == "perfil":
-        return {"intencion": "perfil", "perfil": {"cve_ent": cve_ent, "cve_mun": p.municipios[0]}}
-    if p.intencion == "donde_contratar":
-        return await _donde_contratar(pool, cve_ent, p)
-
-    clases = rubros.clases_de(rubro=p.rubro, sector=p.sector, solo_publicos=p.solo_publicos)
-    avisos = []
-    if not clases:
-        avisos.append(f"{_que(p)} no tiene ninguna clase de DENUE del sector público.")
-    if p.rubro and rubros.rubros()[p.rubro].nota:
-        avisos.append(rubros.rubros()[p.rubro].nota)
-
-    if p.intencion == "cuantos_cerca":
-        return await _cuantos_cerca(pool, osrm, p, clases, avisos)
-    return await _por_municipio(pool, cve_ent, p, clases, avisos)
-
-
-async def zonas(
-    pool,
-    osrm,
-    cve_ent: str,
-    p: Plantilla,
-    *,
-    indicador: str = "pobtot",
-    minimo: float | None = None,
-    minutos: float | None = None,
-    orden: str = "indicador",
-    sentido: str = "lejos",
-) -> dict:
-    """Zonas candidatas de un `donde_poner`: AGEB que cumplen criterios a la
-    vista, sin puntaje (docs/producto/buscador.md)."""
-    _validar(p)
-    if p.intencion != "donde_poner":
-        raise PlantillaInvalida("Las zonas candidatas son de la pregunta dónde poner.")
-    if indicador not in zonas_candidatas.INDICADORES:
-        raise PlantillaInvalida(f"Indicador desconocido: {indicador}.")
-
-    clases = rubros.clases_de(rubro=p.rubro, sector=p.sector, solo_publicos=p.solo_publicos)
-    try:
-        return await zonas_candidatas.calcular(
-            pool,
-            osrm,
-            cve_ent,
-            p.municipios,
-            clases,
-            indicador=indicador,
-            minimo=minimo,
-            minutos=minutos,
-            orden=orden,
-            unidad=_unidad(p)[0],
-            sentido=sentido,
-        )
-    except zonas_candidatas.DemasiadasZonas as exc:
-        raise PlantillaInvalida(str(exc)) from None
-
-
-async def patron(pool, cve_ent: str, p: Plantilla) -> dict:
-    """Si el rubro se agrupa, en qué plazas, junto a qué y dónde, en los
-    municipios de la pregunta (patrones.py). Para `donde_poner` y `cuantos`."""
-    _validar(p)
-    if p.intencion not in ("donde_poner", "cuantos"):
-        raise PlantillaInvalida("El patrón es de las preguntas dónde poner y cuántos hay.")
-    clases = rubros.clases_de(rubro=p.rubro, sector=p.sector, solo_publicos=p.solo_publicos)
-    try:
-        resultado = await patrones.calcular(pool, cve_ent, p.municipios, clases)
-    except patrones.DemasiadosNegocios as exc:
-        raise PlantillaInvalida(str(exc)) from None
-    return {**resultado, "que": _que(p), "unidad": _unidad(p)[0]}
-
-
-async def _por_municipio(pool, cve_ent: str, p: Plantilla, clases: list[str], avisos: list[str]) -> dict:
-    """`cuantos` y `donde_poner`: conteo por municipio y puntos; `donde_poner`
-    agrega la población, habitantes por negocio, el Voronoi de la competencia
-    y la coropleta de población."""
-    censo = await consultas.censo_municipios(pool, cve_ent, p.municipios, "pobtot")
-    if len(censo) != len(set(p.municipios)):
-        raise PlantillaInvalida("Algún municipio no está en la base.")
-
-    conteo = await consultas.conteo_por_municipio(pool, cve_ent, p.municipios, clases)
-    puntos = await consultas.negocios(pool, cve_ent, p.municipios, clases=clases) if clases else []
-
-    total = sum(conteo.values())
-    if len(puntos) < total:
-        avisos.append(f"{total - len(puntos)} {_unidad(p)[0]} sin ubicación en DENUE: cuentan, pero no se dibujan.")
-
-    filas = []
-    for cve in p.municipios:
-        nombre, poblacion = censo.get(cve, (cve, None))
-        filas.append({"cve_mun": cve, "nombre": nombre, "negocios": conteo[cve], "poblacion": poblacion})
-
-    capas: dict = {}
-    cifras: dict = {"que": _que(p), "unidad": _unidad(p)[0], "municipios": filas, "total_negocios": total}
-    cifras |= await buscador_contexto.del_rubro(pool, cve_ent, p.municipios, p.rubro, p.sector)
-
-    if p.intencion == "donde_poner":
-        _habitantes_por_negocio(cifras, filas, avisos)
-        cifras["formula"] = f"habitantes por {_unidad(p)[1]} = población total ÷ {_unidad(p)[0]} del rubro"
-        capas["coropleta"] = {
-            "geojson": {
-                "type": "FeatureCollection",
-                "features": await consultas.coropleta(pool, "pobtot", cve_ent, p.municipios),
-            },
-            "indicador": "pobtot",
-            "etiqueta": "Población total",
-        }
-        capas["voronoi"] = await _voronoi(pool, cve_ent, p.municipios, puntos, avisos)
-    elif len(puntos) > MAX_PUNTOS:
-        avisos.append(f"Son {len(puntos)} {_unidad(p)[0]}: demasiados para dibujar uno por uno. Se dan las cifras.")
-    else:
-        capas["puntos"] = _puntos(puntos)
-
-    return {"intencion": p.intencion, "capas": capas, "cifras": cifras, "avisos": avisos}
-
-
-def _habitantes_por_negocio(cifras: dict, filas: list[dict], avisos: list[str]) -> None:
-    """Razón con su fórmula a la vista, no una calificación (RNF5). Sin
-    negocios o sin población, `null`: no se inventa."""
-    for f in filas:
-        f["habitantes_por_negocio"] = (
-            round(f["poblacion"] / f["negocios"]) if f["negocios"] and f["poblacion"] is not None else None
-        )
-        if f["poblacion"] is None:
-            avisos.append(f"{f['nombre']} no tiene población del censo cargada.")
-    poblaciones = [f["poblacion"] for f in filas]
-    cifras["total_poblacion"] = None if None in poblaciones else sum(poblaciones)
-    cifras["habitantes_por_negocio"] = (
-        round(cifras["total_poblacion"] / cifras["total_negocios"])
-        if cifras["total_negocios"] and cifras["total_poblacion"] is not None
-        else None
+def _zona_pedida(cve_ent: str, estado, metro, nombres_mun: dict, avisos: list[str]) -> tuple[str | None, list[str]]:
+    """(zona que hay que poner, municipios de la metrópoli que son de este estado)."""
+    if not metro:
+        return (f"ent:{estado[2]}" if estado and estado[2] != cve_ent else None), []
+    datos = metro[2]
+    propios = [c[2:] for c in datos["cvegeos"] if c[:2] == cve_ent and c[2:] in nombres_mun]
+    if len({c[:2] for c in datos["cvegeos"]}) == 1:
+        return f"zm:{datos['clave']}", propios
+    avisos.append(
+        f"{datos['nombre']} cruza estados y el buscador trabaja dentro de uno: "
+        + ("van solo sus municipios de este." if propios else "elige arriba uno de los suyos.")
     )
+    return None, propios
 
 
-async def _voronoi(pool, cve_ent: str, cve_muns: list[str], puntos, avisos: list[str]) -> dict | None:
-    """Uno solo para todos los municipios, recortado a su unión: la
-    competencia no se detiene en la frontera municipal (una florería de
-    Zapopan le quita clientes a la de Guadalajara de enfrente)."""
-    if aviso := consultas.aviso_voronoi(len(puntos)):
-        avisos.append(aviso)
-        return None
-    limite = await consultas.limite_municipios(pool, cve_ent, cve_muns)
-    try:
-        resultado = await asyncio.to_thread(calcular_voronoi, puntos, limite=limite)
-    except ValueError as exc:
-        avisos.append(str(exc))
-        return None
-    return {"celdas": resultado.celdas, "metodo": resultado.metodo}
+def _pide_lista_o_meta(tapado: str, encontrados: list, de_metro: int) -> tuple[listado.Lectura | None, str | None]:
+    """Si ordena o compara lugares, qué pide; y si lo suyo es una meta guiada, cuál. Una
+    lista con su dato y su nivel gana: "municipios con más gente sin servicios de salud"."""
+    de_rubro = [e[:2] for e in encontrados if e[2] != "municipio"]
+    pide = listado.leer(tapado, de_rubro, de_metro + len(encontrados) - len(de_rubro))
+    if pide and pide.dato and re.search(f"{listado.PIDE_COLONIAS}|{listado.PIDE_MUNICIPIOS}", tapado):
+        return pide, None
+    meta = listado.meta(tapado)
+    return (None, meta) if meta else (pide, None)
 
 
-async def _cuantos_cerca(pool, osrm, p: Plantilla, clases: list[str], avisos: list[str]) -> dict:
-    isocrona = await calcular_isocrona(osrm, p.lat, p.lon, p.minutos)
-    if isocrona.metodo != "osrm_real":
-        avisos.append("OSRM no respondió: el área es un círculo aproximado, no el alcance real por carretera.")
-    dentro = await consultas.negocios_en_poligono(pool, isocrona.poligono, clases) if clases else []
-    avisos.append("Solo se cuenta lo que trae ubicación en DENUE.")
+def _poner_listado(p: Plantilla, pide: listado.Lectura, avisos: list[str]) -> None:
+    p.intencion, p.dato, p.nivel, p.orden = pide.intencion, pide.dato, pide.nivel, pide.orden
+    p.filtros = [Condicion(**f) for f in pide.filtros[:MAX_FILTROS]]
+    p.minutos = p.edad = None
+    avisos += pide.avisos
+    if p.intencion == "comparar" and len(set(p.municipios)) > MAX_COMPARAR:
+        avisos.append(f"Se comparan hasta {MAX_COMPARAR} municipios: quita los que sobran.")
 
-    capas: dict = {"isocrona": {"poligono": isocrona.poligono, "metodo": isocrona.metodo}}
-    if len(dentro) > MAX_PUNTOS:
-        avisos.append(f"Son {len(dentro)} {_unidad(p)[0]}: demasiados para dibujar uno por uno.")
+
+# --- Colonias ----------------------------------------------------------------
+
+
+async def entender(pool, texto: str, cve_ent: str) -> dict:
+    """`interpretar`, y si la pregunta nombra una colonia, cuál es. Con varias del mismo
+    nombre van todas en `colonias`, para que la elija quien pregunta."""
+    municipios = await consultas.municipios_de(pool, cve_ent)
+    r = interpretar(texto, cve_ent, municipios)
+    p = r["plantilla"]
+    if p["intencion"] not in ("cuantos", "perfil", "donde_poner", None) or r["zona"]:
+        return r
+    norm = tapado = rubros.normalizar(texto)
+    for inicio, fin, tipo, _ in _buscar_terminos(norm, cve_ent, municipios):
+        if tipo == "municipio":
+            tapado = listado.tapar(tapado, inicio, fin)
+    posibles, dicha = lugares.nombres_posibles(tapado)
+    if not posibles or (not dicha and (p["municipios"] or p["intencion"] is None)):
+        return r
+    filas = await lugares.buscar_colonias(pool, cve_ent, p["municipios"], [n for _, _, n in posibles])
+    if filas:
+        nombre = filas[0]["norm"]
+        inicio, fin = next((i, f) for i, f, n in posibles if n == nombre)
+        sin_colonia = interpretar(norm[:inicio] + " " + norm[fin:], cve_ent, municipios)
+        return _con_colonia(sin_colonia, [f for f in filas if f["norm"] == nombre])
+    if dicha:
+        r["avisos"].append(f"No encontré la colonia «{posibles[0][2]}» en el catálogo de CONAPO.")
+        # Sin la colonia, los municipios contestarían otra cosa.
+        if p["intencion"] != "donde_poner":
+            r["plantilla"]["intencion"], r["faltan"] = None, ["intencion"]
+    return r
+
+
+def _con_colonia(r: dict, filas: list[dict]) -> dict:
+    p = Plantilla(**r["plantilla"])
+    nombre = filas[0]["nombre"]
+    if p.intencion == "donde_poner":
+        muns = sorted({f["cve_mun"] for f in filas})
+        if len(muns) == 1:
+            p.municipios = muns
+            r["avisos"].append(
+                f"Dónde poner se contesta por municipio: va {filas[0]['nom_mun']} entero, no solo {nombre}."
+            )
+    elif len(filas) == 1:
+        p.colonia, p.municipios = filas[0]["cve_col"], []
+        r["reconocidos"].append(
+            {"fragmento": filas[0]["norm"], "tipo": "colonia", "clave": p.colonia,
+             "nombre": f"{nombre}, {filas[0]['nom_mun']}"}
+        )
     else:
-        capas["puntos"] = _puntos(dentro)
-
-    return {
-        "intencion": p.intencion,
-        "capas": capas,
-        "cifras": {
-            "que": _que(p),
-            "unidad": _unidad(p)[0],
-            "total_negocios": len(dentro),
-            "minutos": p.minutos,
-            "metodo": isocrona.metodo,
-        },
-        "avisos": avisos,
-    }
-
-
-async def _donde_contratar(pool, cve_ent: str, p: Plantilla) -> dict:
-    censo = await consultas.censo_municipios(pool, cve_ent, p.municipios, p.edad)
-    if len(censo) != len(set(p.municipios)):
-        raise PlantillaInvalida("Algún municipio no está en la base.")
-    filas = [
-        {"cve_mun": cve, "nombre": censo.get(cve, (cve, None))[0], "poblacion": censo.get(cve, (cve, None))[1]}
-        for cve in p.municipios
-    ]
-    avisos = [f"{f['nombre']} no tiene ese dato del censo cargado." for f in filas if f["poblacion"] is None]
-    laboral = await consultas.laboral_de(pool, cve_ent)
-    if laboral is None:
-        avisos.append("No hay ningún trimestre de la ENOE cargado para el estado.")
-    else:
-        avisos.append("La desocupación es de todo el estado: la ENOE no es representativa por municipio.")
-
-    return {
-        "intencion": p.intencion,
-        "capas": {
-            "coropleta": {
-                "geojson": {
-                    "type": "FeatureCollection",
-                    "features": await consultas.coropleta(pool, p.edad, cve_ent, p.municipios),
-                },
-                "indicador": p.edad,
-                "etiqueta": f"Población de {NOMBRES_EDAD[p.edad]}",
-            }
-        },
-        "cifras": {"que": f"Población de {NOMBRES_EDAD[p.edad]}", "municipios": filas, "laboral": laboral},
-        "avisos": avisos,
-    }
+        p.municipios = []
+        r["colonias"] = [
+            {"colonia": f["cve_col"], "nombre": f["nombre"], "municipio": f["nom_mun"], "poblacion": f["pobtot"]}
+            for f in filas[: lugares.MAX_OPCIONES]
+        ]
+        sobran = len(filas) > lugares.MAX_OPCIONES
+        r["avisos"].append(
+            f"Hay {len(filas)} colonias que se llaman {nombre}: elige cuál."
+            + (f" Salen las {lugares.MAX_OPCIONES} con más gente." if sobran else "")
+        )
+    return {**r, "plantilla": p.model_dump(), "faltan": faltantes(p)}

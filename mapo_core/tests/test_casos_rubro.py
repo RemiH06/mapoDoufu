@@ -6,7 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from mapo_core import buscador, rubros
+from mapo_core import buscador, buscador_resolver, rubros
 from mapo_core.db import get_pool
 from mapo_core.server import app
 
@@ -152,8 +152,8 @@ async def test_los_dos_modos_cuentan_lo_mismo(conn, pool_de_una_conexion, palabr
 
 def test_policia_no_se_llama_negocio():
     plantilla = buscador.Plantilla(intencion="cuantos", rubro="seguridad_publica", municipios=["120"])
-    assert buscador._unidad(plantilla)[0] == "unidades"
+    assert buscador_resolver._unidad(plantilla)[0] == "unidades"
     plantilla = buscador.Plantilla(intencion="cuantos", rubro="hospital", municipios=["120"], solo_publicos=True)
-    assert buscador._unidad(plantilla)[0] == "unidades"
+    assert buscador_resolver._unidad(plantilla)[0] == "unidades"
     plantilla = buscador.Plantilla(intencion="cuantos", rubro="hospital", municipios=["120"])
-    assert buscador._unidad(plantilla)[0] == "negocios"
+    assert buscador_resolver._unidad(plantilla)[0] == "negocios"

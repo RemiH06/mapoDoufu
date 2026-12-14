@@ -14,12 +14,17 @@ defmodule MapoWeb.BuscadorLive.Url do
   | `edad` | Un grupo de edad del catálogo |
   | `publicos=1` | Solo servicios públicos |
   | `punto` | `lat,lon` del punto de partida, dentro de México |
+  | `nivel`, `dato`, `orden` | De un listado: `municipio` o `colonia`, un dato del catálogo, `menos` |
+  | `filtros` | Sus condiciones: `poblacion:min:50000,robo_mil:max:5` |
+  | `colonia` | `cve_col`, en lugar de los municipios |
+  | `meta` | Una meta guiada |
 
   Los criterios y lo oculto de las zonas candidatas los pone `Candidatas.a_url/1`.
 
   Los municipios van en `zona` (`mun:14039,14120`).
   """
 
+  alias MapoWeb.BuscadorLive.Plantilla
   alias MapoWeb.Cita
   alias MapoWeb.ZonaSelector
 
@@ -37,6 +42,8 @@ defmodule MapoWeb.BuscadorLive.Url do
     zona =
       case zona do
         %{"tipo" => t, "clave" => clave} when t != "estado" -> [zona: clave]
+        # Un listado del estado entero lo dice: sin zona, al abrir tomaría la guardada.
+        %{"clave" => clave} -> if plantilla["intencion"] == "listado", do: [zona: clave], else: []
         _ -> []
       end
 
@@ -60,10 +67,29 @@ defmodule MapoWeb.BuscadorLive.Url do
       minutos: p["minutos"],
       edad: p["edad"],
       publicos: if(p["solo_publicos"], do: 1),
-      punto: p["lat"] && p["lon"] && "#{p["lat"]},#{p["lon"]}"
+      punto: p["lat"] && p["lon"] && "#{p["lat"]},#{p["lon"]}",
+      colonia: p["colonia"],
+      meta: p["meta"]
     ]
+    |> Kernel.++(listado(p))
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
   end
+
+  defp listado(%{"intencion" => "listado"} = p) do
+    filtros =
+      for %{"dato" => d, "op" => op, "valor" => v} <- p["filtros"] || [], is_number(v) do
+        "#{d}:#{if op == "<=", do: "max", else: "min"}:#{Plantilla.numero(v)}"
+      end
+
+    [
+      nivel: p["nivel"],
+      dato: p["dato"],
+      orden: if(p["orden"] == "menos", do: "menos"),
+      filtros: if(filtros != [], do: Enum.join(filtros, ","))
+    ]
+  end
+
+  defp listado(_), do: []
 
   @doc """
   Los campos de la plantilla que trae la URL, ya validados. `%{}` si el enlace
@@ -78,12 +104,45 @@ defmodule MapoWeb.BuscadorLive.Url do
       |> Map.merge(minutos(params["minutos"]))
       |> Map.merge(edad(params["edad"], catalogo))
       |> Map.merge(punto(params["punto"]))
+      |> Map.merge(lugares(params, catalogo["datos"] || []))
     else
       %{}
     end
   end
 
   def leer(_params, _catalogo), do: %{}
+
+  # Lo de la sesión 60. Un dato que no existe en ese nivel se ignora: queda su hueco.
+  defp lugares(%{"que" => "listado"} = params, datos) do
+    nivel = if params["nivel"] in ~w(municipio colonia), do: params["nivel"]
+    validos = for d <- datos, nivel in d["niveles"], do: d["dato"]
+
+    %{
+      "nivel" => nivel,
+      "dato" => if(params["dato"] in validos, do: params["dato"]),
+      "orden" => if(params["orden"] == "menos", do: "menos", else: "mas"),
+      "filtros" => filtros(params["filtros"], validos)
+    }
+  end
+
+  defp lugares(%{"que" => "meta", "meta" => m}, _datos),
+    do: if(MapoWeb.Metas.elegible?(m), do: %{"meta" => m}, else: %{})
+
+  defp lugares(%{"que" => q, "colonia" => c}, _datos)
+       when q in ~w(cuantos perfil) and is_binary(c),
+       do: if(c =~ ~r/^\w{5,20}$/, do: %{"colonia" => c}, else: %{})
+
+  defp lugares(_params, _datos), do: %{}
+
+  defp filtros(texto, validos) when is_binary(texto) do
+    for parte <- String.split(texto, ","),
+        [dato, op, valor] <- [String.split(parte, ":")],
+        dato in validos and dato != "giro" and op in ~w(min max),
+        n = Plantilla.numero(valor),
+        do: %{"dato" => dato, "op" => if(op == "max", do: "<=", else: ">="), "valor" => n}
+  end
+
+  defp filtros(_, _), do: []
 
   defp que(params, catalogo) do
     rubros = for s <- catalogo["sectores"], x <- s["rubros"], do: x["rubro"]
@@ -143,6 +202,15 @@ defmodule MapoWeb.BuscadorLive.Url do
   }
 
   @doc "Las citas de una respuesta, con el empleo del IMSS y los Censos Económicos si salieron."
+  def citas(%{"intencion" => i, "cifras" => %{"fuentes" => fuentes}}, enlace)
+      when i in ~w(listado comparar) do
+    for f <- fuentes,
+        ref <- MapoWeb.Eventos.fuentes(f["evento"]) || [f["fuente"]],
+        cita = Cita.armar(ref, que: f["que"], datos: f["datos"], enlace: enlace),
+        uniq: true,
+        do: cita
+  end
+
   def citas(resultado, enlace) do
     cifras = resultado["cifras"] || %{}
     empleo = cifras["empleo_formal"]

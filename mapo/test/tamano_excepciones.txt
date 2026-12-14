@@ -11,7 +11,7 @@ archivo 816 assets/js/mapa_tecnico.js
 archivo 506 assets/js/marcas.js
 archivo 525 lib/mapo_web/cotejo.ex
 archivo 528 lib/mapo_web/escala.ex
-archivo 714 lib/mapo_web/live/buscador_live/index.ex
+archivo 693 lib/mapo_web/live/buscador_live/index.ex
 archivo 760 lib/mapo_web/live/config_live/index.ex
 archivo 537 lib/mapo_web/live/datos_live/index.ex
 archivo 632 lib/mapo_web/live/logistica_live/index.ex

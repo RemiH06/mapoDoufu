@@ -74,22 +74,22 @@
 {"id": "edad_min-10", "tipo": "edad_min", "cve_ent": "14", "texto": "dónde busco adolescentes de 15 a 17 para trabajar en Tonalá", "esperado": {"intencion": "donde_contratar", "edad": "p_15a17", "municipios": ["101"]}}
 {"id": "edad_min-11", "tipo": "edad_min", "cve_ent": "14", "texto": "gente de 25 a 40 años en Zapopan para contratar", "esperado": {"intencion": "donde_contratar", "municipios": ["120"]}}
 {"id": "edad_min-12", "tipo": "edad_min", "cve_ent": "14", "texto": "cuántos hospitales hay a una hora y media", "esperado": {"intencion": "cuantos_cerca", "rubro": "hospital", "minutos": 90}}
-{"id": "fuera-01", "tipo": "fuera", "cve_ent": "14", "texto": "municipios de Jalisco con más de 50 mil habitantes y rezago alto", "esperado": null}
-{"id": "fuera-02", "tipo": "fuera", "cve_ent": "14", "texto": "colonias pobres de Guadalajara", "esperado": null}
+{"id": "fuera-01", "tipo": "fuera", "cve_ent": "14", "texto": "municipios de Jalisco con más de 50 mil habitantes y rezago alto", "esperado": {"intencion": "listado", "dato": "rezago", "nivel": "municipio", "filtros": [{"dato": "poblacion", "op": ">=", "valor": 50000.0}]}}
+{"id": "fuera-02", "tipo": "fuera", "cve_ent": "14", "texto": "colonias pobres de Guadalajara", "esperado": {"intencion": "listado", "dato": "marginacion", "nivel": "colonia", "municipios": ["039"]}}
 {"id": "fuera-03", "tipo": "fuera", "cve_ent": "14", "texto": "cómo cambió el empleo en Zapopan de 2019 a 2024", "esperado": null}
 {"id": "fuera-04", "tipo": "fuera", "cve_ent": "14", "texto": "cuánto cuesta la gasolina en Tlaquepaque", "esperado": null}
 {"id": "fuera-05", "tipo": "fuera", "cve_ent": "14", "texto": "qué ruta de camión me lleva a Tonalá", "esperado": null}
-{"id": "fuera-06", "tipo": "fuera", "cve_ent": "14", "texto": "dónde llueve más en Jalisco", "esperado": null}
-{"id": "fuera-07", "tipo": "fuera", "cve_ent": "14", "texto": "cuántas cafeterías hay en Chapalita", "esperado": null}
-{"id": "fuera-08", "tipo": "fuera", "cve_ent": "14", "texto": "qué tan caminable es la colonia Americana", "esperado": null}
-{"id": "fuera-09", "tipo": "fuera", "cve_ent": "14", "texto": "cuál es el municipio más seguro de Jalisco", "esperado": null}
-{"id": "fuera-10", "tipo": "fuera", "cve_ent": "14", "texto": "dónde hay más contaminación en Guadalajara", "esperado": null}
+{"id": "fuera-06", "tipo": "fuera", "cve_ent": "14", "texto": "dónde llueve más en Jalisco", "esperado": {"intencion": "listado", "dato": "lluvia", "nivel": "municipio"}}
+{"id": "fuera-07", "tipo": "fuera", "cve_ent": "14", "texto": "cuántas cafeterías hay en Chapalita", "esperado": {"intencion": "cuantos", "rubro": "cafeteria_y_neveria", "colonia": null}, "nota": "hay varias Chapalita: se ofrecen"}
+{"id": "fuera-08", "tipo": "fuera", "cve_ent": "14", "texto": "qué tan caminable es la colonia Americana", "esperado": {"intencion": "perfil", "colonia": "?"}}
+{"id": "fuera-09", "tipo": "fuera", "cve_ent": "14", "texto": "cuál es el municipio más seguro de Jalisco", "esperado": {"intencion": "listado", "dato": null, "nivel": "municipio"}}
+{"id": "fuera-10", "tipo": "fuera", "cve_ent": "14", "texto": "dónde hay más contaminación en Guadalajara", "esperado": {"intencion": "listado", "dato": null, "nivel": "municipio", "municipios": ["039"]}}
 {"id": "fuera-11", "tipo": "fuera", "cve_ent": "14", "texto": "cuánto vale un terreno en Zapopan", "esperado": null}
 {"id": "fuera-12", "tipo": "fuera", "cve_ent": "14", "texto": "cuál es la mejor zona para vivir en Zapopan", "esperado": null}
 {"id": "fuera-13", "tipo": "fuera", "cve_ent": "14", "texto": "cuántos accidentes de tránsito hubo en Guadalajara", "esperado": null}
 {"id": "fuera-14", "tipo": "fuera", "cve_ent": "14", "texto": "a qué hora se pone el sol en Vallarta", "esperado": null}
 {"id": "fuera-15", "tipo": "fuera", "cve_ent": "14", "texto": "qué empresas contratan en Zapopan", "esperado": null}
-{"id": "fuera-16", "tipo": "fuera", "cve_ent": "14", "texto": "compara Zapopan con Guadalajara", "esperado": null}
+{"id": "fuera-16", "tipo": "fuera", "cve_ent": "14", "texto": "compara Zapopan con Guadalajara", "esperado": {"intencion": "comparar", "municipios": ["120", "039"]}}
 {"id": "fuera-17", "tipo": "fuera", "cve_ent": "14", "texto": "cuántas farmacias abrieron este año en Zapopan", "esperado": null}
 {"id": "fuera-18", "tipo": "fuera", "cve_ent": "14", "texto": "hola", "esperado": null}
 {"id": "fuera-19", "tipo": "fuera", "cve_ent": "14", "texto": "dónde está el ayuntamiento de Zapopan", "esperado": null}
@@ -99,4 +99,48 @@
 {"id": "varios-03", "tipo": "varios", "cve_ent": "14", "texto": "cuántos hospitales del IMSS hay en Guadalajara", "esperado": {"intencion": "cuantos", "rubro": "hospital", "municipios": ["039"], "solo_publicos": true}}
 {"id": "varios-04", "tipo": "varios", "cve_ent": "14", "texto": "dónde faltan clínicas del gobierno en Tlaquepaque", "esperado": {"intencion": "donde_poner", "rubro": "consultorio_medico", "municipios": ["098"], "solo_publicos": true}}
 {"id": "varios-05", "tipo": "varios", "cve_ent": "14", "texto": "cuántas escuelas hay en Guadalajara, Zapopan, Tlaquepaque y Tonalá", "esperado": {"intencion": "cuantos", "sector": "educacion", "municipios": ["039", "120", "098", "101"]}}
-{"id": "varios-06", "tipo": "varios", "cve_ent": "14", "texto": "dónde pongo un negocio de comida en la zona metropolitana de Guadalajara", "esperado": {"intencion": "donde_poner", "sector": "alimentos_preparados"}}
+{"id": "varios-06", "tipo": "varios", "cve_ent": "14", "texto": "dónde pongo un negocio de comida en la zona metropolitana de Guadalajara", "esperado": {"intencion": "donde_poner", "sector": "alimentos_preparados", "municipios": "zmg"}}
+{"id": "listado-01", "tipo": "listado", "cve_ent": "14", "texto": "¿en qué municipios hay mayor delincuencia per cápita?", "esperado": {"intencion": "listado", "dato": "delitos_mil", "nivel": "municipio"}}
+{"id": "listado-02", "tipo": "listado", "cve_ent": "14", "texto": "en qué colonias de la ZMG hay más descargas de agua", "esperado": {"intencion": "listado", "dato": "descargas", "nivel": "colonia", "municipios": "zmg"}}
+{"id": "listado-03", "tipo": "listado", "cve_ent": "14", "texto": "dónde hace más calor en Jalisco", "esperado": {"intencion": "listado", "dato": "temperatura", "nivel": "municipio"}}
+{"id": "listado-04", "tipo": "listado", "cve_ent": "14", "texto": "cuáles son los municipios más fríos", "esperado": {"intencion": "listado", "dato": "temperatura", "nivel": "municipio", "orden": "menos"}}
+{"id": "listado-05", "tipo": "listado", "cve_ent": "14", "texto": "municipios con más robos por habitante", "esperado": {"intencion": "listado", "dato": "robo_mil", "nivel": "municipio"}}
+{"id": "listado-06", "tipo": "listado", "cve_ent": "14", "texto": "en qué municipio hay menos homicidios", "esperado": {"intencion": "listado", "dato": "homicidio_100mil", "nivel": "municipio", "orden": "menos"}}
+{"id": "listado-07", "tipo": "listado", "cve_ent": "14", "texto": "municipios con más de 100 mil habitantes y menos violencia familiar", "esperado": {"intencion": "listado", "dato": "familiar_mil", "nivel": "municipio", "orden": "menos", "filtros": [{"dato": "poblacion", "op": ">=", "valor": 100000.0}]}}
+{"id": "listado-08", "tipo": "listado", "cve_ent": "14", "texto": "qué municipios tienen más de 50,000 habitantes", "esperado": {"intencion": "listado", "dato": "poblacion", "nivel": "municipio", "filtros": [{"dato": "poblacion", "op": ">=", "valor": 50000.0}]}}
+{"id": "listado-09", "tipo": "listado", "cve_ent": "14", "texto": "cuántos municipios tienen menos de 5 mil habitantes", "esperado": {"intencion": "listado", "dato": "poblacion", "nivel": "municipio", "filtros": [{"dato": "poblacion", "op": "<=", "valor": 5000.0}]}}
+{"id": "listado-10", "tipo": "listado", "cve_ent": "14", "texto": "en qué colonias de Zapopan hay más farmacias", "esperado": {"intencion": "listado", "dato": "giro", "nivel": "colonia", "rubro": "farmacia", "municipios": ["120"]}}
+{"id": "listado-11", "tipo": "listado", "cve_ent": "14", "texto": "dónde hay más descargas de aguas negras en Tlajomulco", "esperado": {"intencion": "listado", "dato": "descargas", "nivel": "colonia", "municipios": ["097"]}}
+{"id": "listado-12", "tipo": "listado", "cve_ent": "14", "texto": "cuántas descargas de agua hay en Zapopan", "esperado": {"intencion": "listado", "dato": "descargas", "nivel": "municipio", "municipios": ["120"]}}
+{"id": "listado-13", "tipo": "listado", "cve_ent": "14", "texto": "colonias de Guadalajara con más adultos mayores", "esperado": {"intencion": "listado", "dato": "mayores60", "nivel": "colonia", "municipios": ["039"]}}
+{"id": "listado-14", "tipo": "listado", "cve_ent": "14", "texto": "qué colonia de Tonalá tiene más marginación", "esperado": {"intencion": "listado", "dato": "marginacion", "nivel": "colonia", "municipios": ["101"]}}
+{"id": "listado-15", "tipo": "listado", "cve_ent": "14", "texto": "en qué colonias de Zapopan hay más robos", "esperado": {"intencion": "listado", "dato": "robo_mil", "nivel": "municipio"}}
+{"id": "listado-16", "tipo": "listado", "cve_ent": "14", "texto": "municipios con más sequía", "esperado": {"intencion": "listado", "dato": "sequia", "nivel": "municipio"}}
+{"id": "listado-17", "tipo": "listado", "cve_ent": "14", "texto": "dónde hay más incendios en Jalisco", "esperado": {"intencion": "listado", "dato": "fuego", "nivel": "municipio"}}
+{"id": "listado-18", "tipo": "listado", "cve_ent": "14", "texto": "en qué municipios ha habido más deslaves", "esperado": {"intencion": "listado", "dato": "masa", "nivel": "municipio"}}
+{"id": "listado-19", "tipo": "listado", "cve_ent": "14", "texto": "municipios con más desastres", "esperado": {"intencion": "listado", "dato": "declaratorias", "nivel": "municipio"}}
+{"id": "listado-20", "tipo": "listado", "cve_ent": "14", "texto": "cuál municipio paga mejores salarios", "esperado": {"intencion": "listado", "dato": "salario", "nivel": "municipio"}}
+{"id": "listado-21", "tipo": "listado", "cve_ent": "14", "texto": "municipios con mejor escolaridad", "esperado": {"intencion": "listado", "dato": "escolaridad", "nivel": "municipio"}}
+{"id": "listado-22", "tipo": "listado", "cve_ent": "14", "texto": "las colonias más pobladas de Guadalajara", "esperado": {"intencion": "listado", "dato": "poblacion", "nivel": "colonia", "municipios": ["039"]}}
+{"id": "listado-23", "tipo": "listado", "cve_ent": "14", "texto": "colonias más densas de la zona metropolitana de Guadalajara", "esperado": {"intencion": "listado", "dato": "densidad", "nivel": "colonia", "municipios": "zmg"}}
+{"id": "listado-24", "tipo": "listado", "cve_ent": "14", "texto": "municipios donde llueve más de 1000 mm", "esperado": {"intencion": "listado", "dato": "lluvia", "nivel": "municipio", "filtros": [{"dato": "lluvia", "op": ">=", "valor": 1000.0}]}}
+{"id": "listado-25", "tipo": "listado", "cve_ent": "14", "texto": "cuántos homicidios hay en Zapopan", "esperado": {"intencion": "listado", "dato": "homicidio_100mil", "nivel": "municipio", "municipios": ["120"]}}
+{"id": "listado-26", "tipo": "listado", "cve_ent": "14", "texto": "las colonias más ricas de Zapopan", "esperado": {"intencion": "listado", "dato": null, "nivel": "colonia", "municipios": ["120"]}}
+{"id": "listado-27", "tipo": "listado", "cve_ent": "14", "texto": "municipios con más gente sin servicios de salud", "esperado": {"intencion": "listado", "dato": "sin_salud", "nivel": "municipio"}}
+{"id": "listado-28", "tipo": "listado", "cve_ent": "14", "texto": "qué municipio cobra más predial", "esperado": {"intencion": "listado", "dato": "predial_hab", "nivel": "municipio"}}
+{"id": "listado-29", "tipo": "listado", "cve_ent": "14", "texto": "en qué colonias de Guadalajara hay más negocios de comida", "esperado": {"intencion": "listado", "dato": "giro", "nivel": "colonia", "sector": "alimentos_preparados", "municipios": ["039"]}}
+{"id": "comparar-01", "tipo": "comparar", "cve_ent": "14", "texto": "compara Zapopan, Tonalá y Tlaquepaque", "esperado": {"intencion": "comparar", "municipios": ["120", "101", "098"]}}
+{"id": "comparar-02", "tipo": "comparar", "cve_ent": "14", "texto": "Zapopan vs Guadalajara", "esperado": {"intencion": "comparar", "municipios": ["120", "039"]}}
+{"id": "comparar-03", "tipo": "comparar", "cve_ent": "14", "texto": "diferencias entre Tonalá y El Salto", "esperado": {"intencion": "comparar", "municipios": ["101", "070"]}}
+{"id": "comparar-04", "tipo": "comparar", "cve_ent": "14", "texto": "cuál tiene más robos, Zapopan o Guadalajara", "esperado": {"intencion": "listado", "dato": "robo_mil", "nivel": "municipio", "municipios": ["120", "039"]}}
+{"id": "colonia-01", "tipo": "colonia", "cve_ent": "14", "texto": "cómo es la colonia Chapalita de Guadalajara", "esperado": {"intencion": "perfil", "colonia": "?"}}
+{"id": "colonia-02", "tipo": "colonia", "cve_ent": "14", "texto": "cuántas farmacias hay en la colonia Americana", "esperado": {"intencion": "cuantos", "rubro": "farmacia", "colonia": "?"}}
+{"id": "meta-01", "tipo": "meta", "cve_ent": "14", "texto": "dónde puedo vivir sin coche en Guadalajara", "esperado": {"intencion": "meta", "meta": "sin_auto", "municipios": ["039"]}}
+{"id": "meta-02", "tipo": "meta", "cve_ent": "14", "texto": "dónde plantar árboles en Zapopan", "esperado": {"intencion": "meta", "meta": "arboles", "municipios": ["120"]}}
+{"id": "meta-03", "tipo": "meta", "cve_ent": "14", "texto": "qué calles están oscuras en Tonalá", "esperado": {"intencion": "meta", "meta": "noche", "municipios": ["101"]}}
+{"id": "meta-04", "tipo": "meta", "cve_ent": "14", "texto": "dónde falta transporte público en Tlajomulco", "esperado": {"intencion": "meta", "meta": "transporte", "municipios": ["097"]}}
+{"id": "meta-05", "tipo": "meta", "cve_ent": "14", "texto": "quiero abrir otra sucursal de mi farmacia en Zapopan", "esperado": {"intencion": "meta", "meta": "sucursal", "rubro": "farmacia", "municipios": ["120"]}}
+{"id": "meta-06", "tipo": "meta", "cve_ent": "14", "texto": "quién vive cerca de un peligro en El Salto", "esperado": {"intencion": "meta", "meta": "proteccion_civil", "municipios": ["070"]}}
+{"id": "meta-07", "tipo": "meta", "cve_ent": "14", "texto": "dónde vive gente lejos de un hospital en Jalisco", "esperado": {"intencion": "meta", "meta": "brechas"}}
+{"id": "fuera-21", "tipo": "fuera", "cve_ent": "14", "texto": "qué estado tiene más homicidios", "esperado": null}
+{"id": "fuera-22", "tipo": "fuera", "cve_ent": "14", "texto": "cuál es la mejor colonia de Guadalajara", "esperado": null}
