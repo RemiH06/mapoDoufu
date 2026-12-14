@@ -184,7 +184,7 @@ defmodule MapoWeb.MapaLive.CintaMeta do
           name={"meta[valores][#{c.id}]"}
           value={@valores[c.id]}
           inputmode="decimal"
-          placeholder={if c.tipo in ~w(censo densidad), do: "la zona"}
+          placeholder={if Metas.de_zona?(c), do: "la zona"}
           class="cinta-control meta-valor"
           autocomplete="off"
         />

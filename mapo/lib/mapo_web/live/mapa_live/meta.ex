@@ -182,6 +182,8 @@ defmodule MapoWeb.MapaLive.Meta do
   defp unidad_meta(%{"tipo" => "servicio"}), do: "min"
   defp unidad_meta(%{"tipo" => "censo"}), do: "%"
   defp unidad_meta(%{"tipo" => "densidad"}), do: "personas por km²"
+  defp unidad_meta(%{"cita" => %{"indicador" => "temperatura"}}), do: "°C"
+  defp unidad_meta(%{"tipo" => "calle"}), do: "%"
   defp unidad_meta(%{"tipo" => "riesgo"}), do: "puntos cerca"
   defp unidad_meta(%{"tipo" => "gente"}), do: "del censo"
   defp unidad_meta(%{"tipo" => "giro"}), do: "min en auto"
@@ -216,6 +218,9 @@ defmodule MapoWeb.MapaLive.Meta do
 
       :voronoi, s ->
         poner_voronoi(s, estado.giro)
+
+      {:voronoi, giro}, s ->
+        poner_voronoi(s, giro)
 
       {:alcance, id}, s ->
         with {lat, lon} <- estado.punto,

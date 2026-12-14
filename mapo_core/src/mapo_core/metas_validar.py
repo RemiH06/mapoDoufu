@@ -10,13 +10,18 @@ from mapo_core import accesibilidad, riesgos, rubros, zonas
 
 # Las plantillas llevan hasta 5; un cruce de dos mapas junta los de los dos.
 MAX_CRITERIOS = 12
-TIPOS = ("censo", "densidad", "servicio", "alcance", "riesgo", "competencia", "gente", "giro")
+TIPOS = ("censo", "densidad", "servicio", "alcance", "riesgo", "competencia", "gente", "giro", "calle")
 OPS = (">=", "<=", ">", "<")
 RADIOS_M = (250, 500, 1_000, 2_000, 5_000)
 
+# Cómo es la calle del AGEB (metas_calle.py): clave de `caminabilidad.INDICADORES` y
+# rango de lo que se puede escribir.
+CALLE = {"alumbrado_calle": (0, 100), "banqueta_metros": (0, 100), "dosel": (0, 100), "temperatura": (0, 80)}
+
 # Proporciones del censo (por AGEB) y del ITER (por localidad): las variables se
-# llaman igual en los dos. `complemento` es "no tiene": 100 menos la proporción.
+# llaman igual en los dos. "A+B" se suma, y si una está reservada no hay dato. `complemento` es "no tiene": 100 menos la proporción.
 PROPORCIONES = {
+    "p_0a5": ("P_0A2+P_3A5", "POBTOT", False, "de la gente tiene de 0 a 5 años"),
     "p_18a24": ("P_18A24", "POBTOT", False, "de la gente tiene de 18 a 24 años"),
     "p_60ymas": ("P_60YMAS", "POBTOT", False, "de la gente tiene 60 años o más"),
     "pcon_disc": ("PCON_DISC", "POBTOT", False, "de la gente tiene alguna discapacidad"),
@@ -59,6 +64,11 @@ def validar(criterios: list[dict]) -> list[dict]:
                 raise ConsultaInvalida(f"proporcion es una de {', '.join(PROPORCIONES)}")
             v["proporcion"] = c["proporcion"]
             v["valor"] = None if c.get("valor") is None else _numero(c, "valor", 0, 100)
+        elif tipo == "calle":
+            if c.get("indicador") not in CALLE:
+                raise ConsultaInvalida(f"indicador es uno de {', '.join(CALLE)}")
+            v["indicador"] = c["indicador"]
+            v["valor"] = None if c.get("valor") is None else _numero(c, "valor", *CALLE[c["indicador"]])
         elif tipo == "densidad":
             v["valor"] = None if c.get("valor") is None else _numero(c, "valor", 0, 200_000)
         elif tipo == "servicio":

@@ -26,6 +26,7 @@ defmodule MapoWeb.Mapas.Cruce do
   @peligros ~w(agua_superficial agua_subterranea descargas retc fuego)
 
   @proporciones %{
+    "p_0a5" => "gente de 0 a 5 años",
     "p_18a24" => "gente de 18 a 24 años",
     "p_60ymas" => "gente de 60 años o más",
     "pcon_disc" => "gente con alguna discapacidad",
@@ -34,6 +35,14 @@ defmodule MapoWeb.Mapas.Cruce do
     "pocupada" => "gente de 12 años o más que trabaja",
     "sin_auto" => "viviendas sin automóvil",
     "sin_agua" => "viviendas sin agua entubada"
+  }
+
+  # El criterio "calle" (metas_calle.py): cómo se lee y su unidad.
+  @calle %{
+    "alumbrado_calle" => {"% de la calle con alumbrado", " %"},
+    "banqueta_metros" => {"% del frente con banqueta", " %"},
+    "dosel" => {"% de la calle bajo copa de árbol", " %"},
+    "temperatura" => {"Temperatura del suelo, de día", " °C"}
   }
 
   def max, do: @max
@@ -148,6 +157,7 @@ defmodule MapoWeb.Mapas.Cruce do
         "giro" -> [c.que, if(c.solo_publicos, do: 1), @ops[c.op], c.valor]
         "censo" -> [c.proporcion, @ops[c.op], c.valor]
         "densidad" -> [@ops[c.op], c.valor]
+        "calle" -> [c.indicador, @ops[c.op], c.valor]
         "servicio" -> [c.servicio, c.modo, @ops[c.op], c.valor]
         "riesgo" -> [Enum.join(c.peligros, ","), @ops[c.op], c.cerca_m]
         "alcance" -> [c.modo, c.lat, c.lon, @ops[c.op], c.valor]
@@ -192,6 +202,8 @@ defmodule MapoWeb.Mapas.Cruce do
 
   defp campos("censo", [p, op, v]), do: %{proporcion: p, op: @palabras[op], valor: numero(v)}
   defp campos("densidad", [op, v]), do: %{op: @palabras[op], valor: numero(v)}
+
+  defp campos("calle", [i, op, v]), do: %{indicador: i, op: @palabras[op], valor: numero(v)}
 
   defp campos("servicio", [s, m, op, v]),
     do: %{servicio: s, modo: m, op: @palabras[op], valor: numero(v)}
@@ -266,6 +278,11 @@ defmodule MapoWeb.Mapas.Cruce do
 
       "densidad" ->
         "Personas por km²: #{rel(c, "lo de la zona")}"
+
+      "calle" ->
+        {nombre, unidad} = Map.get(@calle, c.indicador, {c.indicador, ""})
+        valor = if c.valor, do: cantidad(c, unidad), else: rel(c, "lo de la zona")
+        "#{nombre}: #{valor}"
 
       "servicio" ->
         "#{titulo_servicio(c.servicio)}: #{rel(c, "")} #{Accesibilidad.frase_modo(c.modo)}"

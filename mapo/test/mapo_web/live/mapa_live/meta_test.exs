@@ -40,6 +40,40 @@ defmodule MapoWeb.MapaLive.MetaTest do
                Enum.find(Metas.criterios(con_punto), &(&1.id == "lejos"))
     end
 
+    test "cada plantilla trae valores que pasan y su clave no se repite" do
+      claves = Enum.map(Metas.plantillas(), & &1.clave)
+      assert claves == Enum.uniq(claves)
+
+      for p <- Metas.plantillas() do
+        assert {:ok, estado} =
+                 Metas.normalizar(p, Metas.valores_iniciales(p), "farmacia", {20.67, -103.35})
+
+        assert Enum.map(Metas.criterios(estado), & &1.id) == Enum.map(p.criterios, & &1.id)
+      end
+    end
+
+    test "el criterio de calle: vacío es lo de la zona, y cada uno con su rango" do
+      p = Metas.plantilla("arboles")
+      valores = %{Metas.valores_iniciales(p) | "calor" => "42.5"}
+      {:ok, estado} = Metas.normalizar(p, valores, nil, nil)
+
+      assert [
+               %{tipo: "calle", indicador: "dosel", op: "<=", valor: nil},
+               %{tipo: "calle", indicador: "temperatura", op: ">=", valor: 42.5} | _
+             ] = Metas.criterios(estado)
+
+      assert {:error, motivo} = Metas.normalizar(p, %{valores | "calor" => "90"}, nil, nil)
+      assert motivo =~ "de 0 a 80"
+    end
+
+    test "la guardería trae su giro puesto: no se pide" do
+      p = Metas.plantilla("guarderia")
+      {:ok, estado} = Metas.normalizar(p, Metas.valores_iniciales(p), nil, nil)
+
+      assert %{giro: "guardería", valor: 2} =
+               Enum.find(Metas.criterios(estado), &(&1.id == "competencia"))
+    end
+
     test "la URL ida y vuelta, con lo raro ignorado" do
       p = Metas.plantilla("restaurante")
 

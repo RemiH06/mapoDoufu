@@ -9,250 +9,15 @@ defmodule MapoWeb.Metas do
 
   Cada criterio tiene un solo valor editable. En los del censo y la densidad, vacío
   es "lo de la zona entera" (lo calcula mapo_core y lo dice en el texto).
+  Las plantillas están en `MapoWeb.Metas.Plantillas`.
   """
 
   alias MapoWeb.Mapas.Cruce
 
-  @cercas [250, 500, 1000, 2000, 5000]
+  @plantillas MapoWeb.Metas.Plantillas.todas()
 
-  @plantillas [
-    %{
-      clave: "restaurante",
-      titulo: "Contratar para un restaurante",
-      pregunta: "Dónde vive gente que podría trabajar ahí y cómo llegaría.",
-      punto: {:requerido, "el restaurante"},
-      giro: nil,
-      nota:
-        "El camión se mide como los minutos a pie de casa a una parada con paso frecuente, no como el viaje completo: Mapo todavía no calcula viajes en transporte público.",
-      criterios: [
-        %{
-          id: "cerca",
-          tipo: "alcance",
-          modo: "auto",
-          op: "<=",
-          valor: 30,
-          etiqueta: "Minutos en auto hasta el restaurante, o menos",
-          requiere_punto: true
-        },
-        %{
-          id: "parada",
-          tipo: "servicio",
-          servicio: "parada_frecuente",
-          modo: "pie",
-          op: "<=",
-          valor: 10,
-          etiqueta: "Minutos a pie de casa a una parada con paso frecuente, o menos"
-        },
-        %{
-          id: "jovenes",
-          tipo: "censo",
-          proporcion: "p_18a24",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de gente de 18 a 24 años, o más"
-        },
-        %{
-          id: "desocupados",
-          tipo: "censo",
-          proporcion: "pdesocup",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de la población activa desocupada, o más"
-        },
-        %{
-          id: "sin_auto",
-          tipo: "censo",
-          proporcion: "sin_auto",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de viviendas sin automóvil, o más"
-        }
-      ],
-      apoyo: [:transporte, {:alcance, "cerca"}]
-    },
-    %{
-      clave: "sucursal",
-      titulo: "Abrir una sucursal",
-      pregunta: "Dónde hay gente y poca competencia del mismo giro.",
-      punto: {:opcional, "tu sucursal actual"},
-      giro: "Giro",
-      nota:
-        "La competencia es la que registra DENUE: los negocios informales y los que abrieron después de su corte no salen.",
-      criterios: [
-        %{
-          id: "gente",
-          tipo: "densidad",
-          op: ">=",
-          valor: nil,
-          etiqueta: "Personas por km², o más"
-        },
-        %{
-          id: "competencia",
-          tipo: "competencia",
-          radio_m: 1000,
-          op: "<=",
-          valor: 5,
-          etiqueta: "Negocios del mismo giro a 1 km, o menos"
-        },
-        %{
-          id: "ocupada",
-          tipo: "censo",
-          proporcion: "pocupada",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de gente de 12 años o más que trabaja, o más"
-        },
-        %{
-          id: "lejos",
-          tipo: "alcance",
-          modo: "auto",
-          op: ">",
-          valor: 15,
-          etiqueta: "Minutos en auto desde tu sucursal actual, más de",
-          requiere_punto: true
-        }
-      ],
-      apoyo: [:voronoi, {:alcance, "lejos"}]
-    },
-    %{
-      clave: "brechas",
-      titulo: "Brechas de servicios",
-      pregunta: "Dónde vive gente lejos de lo básico.",
-      punto: nil,
-      giro: nil,
-      nota:
-        "Las escuelas salen de DENUE, que casi no registra las del campo: la primaria solo se calcula en los AGEB urbanos.",
-      criterios: [
-        %{
-          id: "salud",
-          tipo: "servicio",
-          servicio: "centro_salud",
-          modo: "pie",
-          op: ">",
-          valor: 30,
-          etiqueta: "Minutos a pie a un centro de salud, más de"
-        },
-        %{
-          id: "primaria",
-          tipo: "servicio",
-          servicio: "primaria_publica",
-          modo: "pie",
-          op: ">",
-          valor: 20,
-          etiqueta: "Minutos a pie a una primaria pública, más de"
-        },
-        %{
-          id: "super",
-          tipo: "servicio",
-          servicio: "supermercado",
-          modo: "pie",
-          op: ">",
-          valor: 30,
-          etiqueta: "Minutos a pie a un supermercado, más de"
-        },
-        %{
-          id: "sin_afiliacion",
-          tipo: "censo",
-          proporcion: "psinder",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de gente sin afiliación a servicios de salud, o más"
-        }
-      ],
-      apoyo: [{:servicio, "salud"}]
-    },
-    %{
-      clave: "proteccion_civil",
-      titulo: "Gente cerca de un peligro",
-      pregunta: "Para protección civil: quién vive cerca de un peligro y lejos de un hospital.",
-      punto: nil,
-      giro: nil,
-      nota:
-        "El padrón de refugios temporales no está en Mapo. Muchos se instalan en escuelas: la primaria pública más cercana es solo una aproximación.",
-      criterios: [
-        %{
-          id: "peligro",
-          tipo: "riesgo",
-          peligros: ~w(agua_superficial descargas retc fuego),
-          op: ">=",
-          valor: 1000,
-          etiqueta: "Metros alrededor de cada peligro",
-          opciones: @cercas
-        },
-        %{
-          id: "hospital",
-          tipo: "servicio",
-          servicio: "hospital_publico",
-          modo: "auto",
-          op: ">",
-          valor: 20,
-          etiqueta: "Minutos en auto a un hospital público, más de"
-        },
-        %{
-          id: "mayores",
-          tipo: "censo",
-          proporcion: "p_60ymas",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de gente de 60 años o más, o más"
-        },
-        %{
-          id: "discapacidad",
-          tipo: "censo",
-          proporcion: "pcon_disc",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de gente con alguna discapacidad, o más"
-        },
-        %{
-          id: "escuela",
-          tipo: "servicio",
-          servicio: "primaria_publica",
-          modo: "pie",
-          op: ">",
-          valor: 15,
-          etiqueta: "Minutos a pie a una primaria pública, más de"
-        }
-      ],
-      apoyo: [{:riesgos, "peligro"}, {:servicio, "hospital"}]
-    },
-    %{
-      clave: "transporte",
-      titulo: "Transporte frecuente contra densidad",
-      pregunta: "Dónde vive mucha gente sin un camión que pase seguido cerca.",
-      punto: nil,
-      giro: nil,
-      nota:
-        "Solo en los municipios con GTFS. Una parada con paso frecuente es donde alguna ruta pasa cada 15 minutos o menos de 7 a 9 de un día hábil.",
-      criterios: [
-        %{
-          id: "densos",
-          tipo: "densidad",
-          op: ">=",
-          valor: nil,
-          etiqueta: "Personas por km², o más"
-        },
-        %{
-          id: "frecuente",
-          tipo: "servicio",
-          servicio: "parada_frecuente",
-          modo: "pie",
-          op: ">",
-          valor: 10,
-          etiqueta: "Minutos a pie a una parada con paso frecuente, más de"
-        },
-        %{
-          id: "sin_auto",
-          tipo: "censo",
-          proporcion: "sin_auto",
-          op: ">=",
-          valor: nil,
-          etiqueta: "% de viviendas sin automóvil, o más"
-        }
-      ],
-      apoyo: [:transporte, {:servicio, "frecuente"}]
-    }
-  ]
+  # Donde vacío es "lo de la zona entera".
+  @de_zona ~w(censo densidad calle)
 
   # Los criterios de un cruce no son de una plantilla: vienen de dos mapas
   # guardados (MapoWeb.Mapas.Cruce). No se elige en la lista.
@@ -271,6 +36,9 @@ defmodule MapoWeb.Metas do
   @por_clave Map.new([@cruce | @plantillas], &{&1.clave, &1})
 
   def plantillas, do: @plantillas
+
+  @doc "Si un criterio se puede dejar vacío: \"lo de la zona\"."
+  def de_zona?(c), do: c.tipo in @de_zona
 
   @doc "Si se puede elegir en la lista de metas."
   def elegible?(clave), do: is_map_key(@por_clave, clave) and clave != "cruce"
@@ -310,7 +78,7 @@ defmodule MapoWeb.Metas do
     texto = String.trim(to_string(texto || ""))
 
     cond do
-      texto == "" and c.tipo in ~w(censo densidad) ->
+      texto == "" and c.tipo in @de_zona ->
         {:ok, nil}
 
       c[:opciones] ->
@@ -328,11 +96,16 @@ defmodule MapoWeb.Metas do
   end
 
   defp dentro?(%{tipo: "censo"}, n), do: n >= 0 and n <= 100
+  defp dentro?(%{tipo: "calle", indicador: "temperatura"}, n), do: n >= 0 and n <= 80
+  defp dentro?(%{tipo: "calle"}, n), do: n >= 0 and n <= 100
   defp dentro?(%{tipo: "densidad"}, n), do: n >= 0 and n <= 200_000
   defp dentro?(%{tipo: "competencia"}, n), do: n >= 0 and n <= 10_000 and n == trunc(n)
   defp dentro?(_c, n), do: n >= 1 and n <= 120
 
-  defp rango(%{tipo: "censo"}), do: "de 0 a 100, o vacío para lo de la zona"
+  defp rango(%{tipo: "calle", indicador: "temperatura"}),
+    do: "de 0 a 80, o vacío para lo de la zona"
+
+  defp rango(%{tipo: t}) when t in ~w(censo calle), do: "de 0 a 100, o vacío para lo de la zona"
   defp rango(%{tipo: "densidad"}), do: "de 0 a 200,000, o vacío para lo de la zona"
   defp rango(%{tipo: "competencia"}), do: "un entero de 0 a 10,000"
   defp rango(%{opciones: o}), do: "uno de #{Enum.join(o, ", ")}"
@@ -372,6 +145,9 @@ defmodule MapoWeb.Metas do
         "densidad" ->
           Map.put(base, :valor, vs[c.id])
 
+        "calle" ->
+          Map.merge(base, %{indicador: c.indicador, valor: vs[c.id]})
+
         "servicio" ->
           Map.merge(base, %{servicio: c.servicio, modo: c.modo, valor: vs[c.id]})
 
@@ -385,7 +161,7 @@ defmodule MapoWeb.Metas do
           Map.merge(base, %{peligros: c.peligros, cerca_m: vs[c.id]})
 
         "competencia" ->
-          Map.merge(base, %{giro: giro, radio_m: c.radio_m, valor: vs[c.id]})
+          Map.merge(base, %{giro: c[:giro] || giro, radio_m: c.radio_m, valor: vs[c.id]})
       end
     end
   end

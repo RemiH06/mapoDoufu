@@ -21,6 +21,7 @@ defmodule MapoWeb.MapaLive.Citas do
   alias MapoWeb.Cotejo
   alias MapoWeb.GuardarMapa
   alias MapoWeb.LecturaCenso
+  alias MapoWeb.MapaLive.Calle
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.Rubros
   alias MapoWeb.MapaLive.TablaRiesgos
@@ -239,6 +240,9 @@ defmodule MapoWeb.MapaLive.Citas do
   defp citas_criterio(%{"cita" => %{"fuente" => "riesgos", "peligros" => ps}}, que, enlace),
     do: for(pe <- ps, do: Cita.armar(Cotejo.fuente_peligro(pe), que: que, enlace: enlace))
 
+  defp citas_criterio(%{"cita" => %{"fuente" => "calle", "indicador" => i}}, que, enlace),
+    do: for(ref <- Calle.citas(i), do: Cita.armar(ref, que: que, enlace: enlace))
+
   defp citas_criterio(%{"cita" => %{"fuente" => "gtfs", "feeds" => feeds} = c}, que, enlace) do
     version = c["calculado"] && "calculado el #{c["calculado"]}"
 
@@ -374,6 +378,9 @@ defmodule MapoWeb.MapaLive.Citas do
   # Quién publica lo de cada criterio: la gente siempre es del censo.
   defp fuentes_meta(%{"cita" => %{"fuente" => "riesgos", "peligros" => ps}}),
     do: ["INEGI" | Enum.map(ps, &publica_peligro/1)]
+
+  defp fuentes_meta(%{"cita" => %{"fuente" => "calle", "indicador" => i}}),
+    do: Enum.uniq(["INEGI" | Enum.map(Calle.citas(i), & &1.autor)])
 
   defp fuentes_meta(%{"cita" => %{"fuente" => f}}),
     do: Enum.uniq(["INEGI", @publica_meta[f] || f])

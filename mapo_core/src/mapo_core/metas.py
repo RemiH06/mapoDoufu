@@ -25,7 +25,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from scipy.spatial import cKDTree
 
-from mapo_core import accesibilidad, buscador, consultas, riesgos, rubros, zonas
+from mapo_core import accesibilidad, buscador, consultas, metas_calle, riesgos, rubros, zonas
 from mapo_core import zona as zona_comun
 from mapo_core.metas_validar import MAX_CRITERIOS, PROPORCIONES, ConsultaInvalida, validar  # noqa: F401 (los piden otros)
 from mapo_core.osrm_client import OSRMClient
@@ -82,6 +82,12 @@ def _dato(d: dict | None, clave: str) -> float | None:
     return None
 
 
+def _suma(d: dict | None, variables: str) -> float | None:
+    """`"P_0A2+P_3A5"`: la suma, o None si falta cualquiera."""
+    partes = [_dato(d, v) for v in variables.split("+")]
+    return None if any(p is None for p in partes) else sum(partes)
+
+
 def personas(lugar: dict) -> int | None:
     v = _dato(lugar.get("d"), "POBTOT")
     return None if v is None else int(v)
@@ -93,7 +99,7 @@ def criterio_censo(lugares: list[dict], c: dict) -> Resultado:
     var, den, complemento, frase = PROPORCIONES[c["proporcion"]]
 
     def pct(d):
-        a, b = _dato(d, var), _dato(d, den)
+        a, b = _suma(d, var), _dato(d, den)
         if a is None or not b:
             return None
         p = 100 * a / b
@@ -102,7 +108,7 @@ def criterio_censo(lugares: list[dict], c: dict) -> Resultado:
     valores = [pct(u["d"]) for u in lugares]
     umbral, de_zona = c["valor"], c["valor"] is None
     if de_zona:
-        pares = [(_dato(u["d"], var), _dato(u["d"], den)) for u in lugares]
+        pares = [(_suma(u["d"], var), _dato(u["d"], den)) for u in lugares]
         pares = [(a, b) for a, b in pares if a is not None and b]
         suma_b = sum(b for _, b in pares)
         if not suma_b:
@@ -112,7 +118,7 @@ def criterio_censo(lugares: list[dict], c: dict) -> Resultado:
         umbral = 100 - umbral if complemento else umbral
     umbral = round(umbral, 1)
     texto = f"{_rel(c['op'], _n(umbral, 1) + ' %')} {frase}" + (" (lo de la zona entera)" if de_zona else "")
-    metodo = (f"{var} entre {den} del censo 2020 por AGEB o del ITER por localidad"
+    metodo = (f"{var.replace('+', ' más ')} entre {den} del censo 2020 por AGEB o del ITER por localidad"
               + (", y 100 menos eso" if complemento else "")
               + ". Lo reservado por INEGI ('*') es sin dato, nunca cero."
               + (" La zona entera es la suma de sus lugares con dato." if de_zona else ""))
@@ -408,6 +414,8 @@ async def evaluar(pool: AsyncConnectionPool, osrm: OSRMClient, z: dict, criterio
                 resultados.append(await criterio_riesgo(conn, lugares, c, z))
             elif c["tipo"] == "alcance":
                 resultados.append(await criterio_alcance(osrm, lugares, c))
+            elif c["tipo"] == "calle":
+                resultados.append(await metas_calle.criterio(conn, lugares, c))
             elif c["tipo"] == "gente":
                 resultados.append(criterio_gente(lugares, c))
             elif c["tipo"] == "giro":

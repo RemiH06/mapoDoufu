@@ -36,6 +36,8 @@ def _lugar(clave, d, lat=20.0, lon=-103.0, km2=None, tipo="ageb"):
     {"id": "a", "tipo": "giro", "rubro": "nada"},
     {"id": "a", "tipo": "giro"},
     {"id": "a", "tipo": "giro", "rubro": "floreria", "sector": "salud"},
+    {"id": "a", "tipo": "calle", "indicador": "seguridad"},
+    {"id": "a", "tipo": "calle", "indicador": "dosel", "valor": 101},
 ])
 def test_validar_rechaza_lo_que_no_esta_en_catalogo(criterio):
     with pytest.raises(metas.ConsultaInvalida):
@@ -183,3 +185,47 @@ async def test_evaluar_una_zona_de_punta_a_punta(conn, pool_de_una_conexion):
     assert por_id["cerca"]["no"]["lugares"] == 3 and por_id["cerca"]["aviso"] is None
     assert datos["total"] == {"lugares": 3, "personas": 2040, "reservados": 0}
     assert "Primaria pública: más de 15 min a pie" == por_id["escuela"]["texto"]
+
+
+def test_censo_suma_dos_grupos_y_uno_reservado_es_sin_dato():
+    lugares = [_lugar("1", {"P_0A2": "30", "P_3A5": "20", "POBTOT": "500"}),
+               _lugar("2", {"P_0A2": "*", "P_3A5": "20", "POBTOT": "500"})]
+    r = metas.criterio_censo(lugares, {"proporcion": "p_0a5", "op": ">=", "valor": None})
+    assert r.valores == [10.0, None] and r.cumple == [True, None] and r.umbral == 10.0
+
+
+async def _manzana(conn, cvegeo, calle=None, ambiente=None):
+    await conn.execute(
+        "INSERT INTO manzanas (cvegeo, cve_ent, cve_mun, ageb, pobtot, geom) VALUES (%s, '14', '039', %s, 10,"
+        " ST_Multi(ST_MakeEnvelope(-103.3, 20.6, -103.299, 20.601, 4326)))", (cvegeo, cvegeo[:13]))
+    if calle:
+        await conn.execute("INSERT INTO fuente_frentes_manzana (cvegeo, m_calle, m_alumbrado_calle,"
+                           " m_alumbrado_calle_dato) VALUES (%s, %s, %s, %s)", (cvegeo, *calle))
+    if ambiente:
+        await conn.execute("INSERT INTO fuente_ambiente_manzana (cvegeo, metropoli, lst_c, px_lst, dosel_franja_pct)"
+                           " VALUES (%s, 'gdl', %s, 4, %s)", (cvegeo, *ambiente))
+
+
+@pytest.mark.asyncio
+async def test_calle_suma_metros_y_pide_la_mitad_medida(conn):
+    a, b, c = "1403900010010", "1403900010025", "1403900010031"
+    await _manzana(conn, a + "001", (100, 100, 100), (40.0, 10.0))
+    await _manzana(conn, a + "002", (300, 0, 300), (42.0, 2.0))
+    await _manzana(conn, b + "001", (200, 160, 200), (46.0, 0.0))
+    # Solo se midió un cuarto de sus metros y no tiene calor: no se dice nada.
+    await _manzana(conn, c + "001", (400, 100, 100))
+    lugares = [_lugar(a, {}), _lugar(b, {}), _lugar(c, {}), _lugar("140390099", {}, tipo="localidad")]
+
+    async def evaluar(indicador, op, valor=None):
+        [x] = metas.validar([{"id": "a", "tipo": "calle", "indicador": indicador, "op": op, "valor": valor}])
+        return await metas.metas_calle.criterio(conn, lugares, x)
+
+    luz = await evaluar("alumbrado_calle", "<=")
+    # 100 de 400 m es 25 %, no el promedio de 100 y 0.
+    assert luz.valores == [25.0, 80.0, None, None]
+    assert luz.umbral == 51 and luz.cumple == [True, False, None, None]  # 360 de 700 m
+    calor = await evaluar("temperatura", ">=", 42)
+    assert calor.valores == [41.0, 46.0, None, None] and calor.cumple == [False, True, None, None]
+    assert calor.texto == "42.0 °C o más en el suelo, de día"
+    nada = await evaluar("banqueta_metros", "<=")
+    assert nada.cumple == [None] * 4 and nada.aviso
