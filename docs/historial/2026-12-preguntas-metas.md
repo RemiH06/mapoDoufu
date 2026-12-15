@@ -1,6 +1,6 @@
 # Sesión 60: ordenar y comparar lugares en el buscador, y diez metas más (diciembre 2026)
 
-2026-12-14 y 15. Sin migraciones ni datos nuevos: todo se contesta con lo que ya estaba cargado.
+2026-12-14 y 15. Desplegada (`5f2dd34`) el 2026-12-15. Sin migraciones ni datos nuevos: todo se contesta con lo que ya estaba cargado.
 
 ## Qué se hizo
 
@@ -71,3 +71,7 @@
 - `mix precommit`: 756 pruebas y 15 doctests; `pytest` de `mapo_core`: 2778.
 - En navegador, escritorio y celular, claro y oscuro, sin errores de la página:
   `scripts/capturas/buscador60.js` (doce preguntas) y la misma con `metas`.
+- En producción, sin cuenta (`scripts/capturas/prod60.js`): las diez metas en la ZMG, de 2 a 6 s.
+  Cambian un poco frente a pruebas donde las fuentes son más nuevas: vivir sin auto 363 lugares,
+  rentar 195 y camino a la escuela 294, porque ahí las primarias ya incluyen las localidades del
+  campo. `/buscador` pide cuenta y no se revisó ahí. Sin cuenta solo caben 10 metas por hora.
