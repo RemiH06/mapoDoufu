@@ -336,6 +336,12 @@ la manzana o la AGEB, el valor con su unidad y la gente. En el enlace, `calle=<i
 cita es la de la fuente del indicador: el entorno urbano del censo, Landsat (USGS), el dosel
 de Meta y WRI, OpenStreetMap o DENUE, con la fecha de la tabla.
 
+**A dónde se acerca el plano** (`assets/js/donde_vive.js`): en una zona de más de unos 25 km, si una
+sola mancha urbana junta a dos tercios de la gente y mide menos de la mitad que la zona, se encuadra
+esa mancha; si no, la zona entera, como con varias ciudades. Los indicadores por AGEB no traen gente y
+ahí cuentan las AGEB. Un estado elegido se ve completo. Lo que queda fuera de la vista sigue en el
+plano y en las cifras de la leyenda: basta alejarse.
+
 ### Documento "Calle a pie" de `/perfil`
 
 La libreta de levantamiento, con la piel de movilidad (`MapoWeb.PerfilDocumentos.Calle`), en

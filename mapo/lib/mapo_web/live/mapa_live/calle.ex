@@ -320,7 +320,9 @@ defmodule MapoWeb.MapaLive.Calle do
               unidad: unidad_plano(clave, tipo, unidad),
               geojson: geojson,
               escala: Escala.para_plano(escala || %{cortes: [], colores: nil, opacidades: nil}),
-              encuadrar: Keyword.get(opciones, :encuadrar, true)
+              encuadrar: Keyword.get(opciones, :encuadrar, true),
+              # A donde vive la mayoría (donde_vive.js); un estado elegido se ve completo.
+              acercar: not String.starts_with?(zona["clave"], "ent:")
             })
             |> actualizar_mesa()
 

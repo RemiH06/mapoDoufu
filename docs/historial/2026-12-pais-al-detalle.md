@@ -63,5 +63,19 @@ Revisado en pruebas con navegador, en escritorio, celular y celular acostado: te
 3D y la libreta de `/perfil` de las dos ciudades. Sin errores de página ni avisos; las leyendas salen en
 1 a 2.5 segundos. Pasan las 785 pruebas de `mapo` y las 2,791 de `mapo_core`.
 
-Queda a la vista que, al abrir en plano un municipio enorme (Ensenada), el color por manzana no se
-distingue hasta acercarse. El botón de 3D ya acerca a donde vive gente; el plano no.
+## Después: el plano también se acerca a donde vive gente
+
+Al abrir Ensenada en plano, el municipio es tan grande que el color por manzana no se distinguía. A
+petición de Remi, el plano va a la mancha urbana donde vive la mayoría, como ya hacía el botón de 3D.
+Se resuelve en el navegador con la gente que cada manzana ya trae, sin otra consulta.
+
+- **Por qué la mancha y no el punto con más gente:** el 3D se mira de cerca; el plano debe mostrar la
+  ciudad completa.
+- **Por qué pide dos tercios de la gente:** en una zona con varias ciudades, acercarse a una
+  escondería las otras.
+- **Por qué no en zonas de menos de 25 km:** ahí el color ya se distingue.
+
+Medido con los 146 municipios de la base de pruebas: Ensenada pasa de 466 a 25 km y conserva al 93 % de
+su gente; Chihuahua, de 172 a 27 (100 %). Guadalajara, Zapopan y Tampico no se
+mueven. Tarda 13 ms en el peor caso. Revisado en navegador en los tres tamaños, por enlace y con el
+botón.

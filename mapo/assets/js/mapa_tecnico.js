@@ -1,3 +1,4 @@
+import {dondeVive} from "./donde_vive"
 import {localeCifras} from "./preferencias"
 import {crearPlano, alListo, clics, css, oscuro, escapar, fuente, quitar, indexar, bordes, recuadroDePuntos, ficha, cifraFicha} from "./plano"
 import {Marcas} from "./marcas"
@@ -231,8 +232,7 @@ export const MapaTecnico = {
     this.datos[id] = datos.activa ? datos : null
     if (id === "transporte" && datos.color) this.colorRutas = datos.color
     this._dibujar(id)
-    // La cinta pudo abrirse en este mismo cambio y encoger el plano: el
-    // encuadre se calcula con el tamaño de ahora, no con el de antes.
+    // La cinta pudo abrirse en este mismo cambio y encoger el plano: cuenta el tamaño de ahora.
     this.map.resize()
     const recuadro = this.datos[id] && datos.encuadrar !== false && this._recuadro(id, this.datos[id])
     if (recuadro) {
@@ -266,7 +266,7 @@ export const MapaTecnico = {
         c.raster ? {type: "MultiPoint", coordinates: [[c.raster.oeste, c.raster.sur], [c.raster.este, c.raster.norte]]}
           : c.puntos ? {type: "MultiPoint", coordinates: c.puntos.map(p => [p.lon, p.lat])}
             : c.geojson))
-      default: return d.geojson ? bordes(d.geojson) : null
+      default: return d.geojson ? (d.acercar ? dondeVive : bordes)(d.geojson) : null
     }
   },
 

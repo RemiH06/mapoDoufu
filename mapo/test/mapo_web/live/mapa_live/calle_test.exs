@@ -370,7 +370,7 @@ defmodule MapoWeb.MapaLive.CalleTest do
     lv = montar_con_municipio(conn, &mapo_core/1)
     sombra = %{"indicador" => "sombra_dic_09", "de" => "total"}
     render_submit(lv, "mostrar_calle", %{"calle_capa" => sombra})
-    assert_push_event(lv, "capa_calle", %{encuadrar: true})
+    assert_push_event(lv, "capa_calle", %{encuadrar: true, acercar: true})
     render_click(lv, "edificios_3d", %{})
     assert_push_event(lv, "edificios_3d", %{activa: true, hora: "dic_09"})
     lv |> form("#calle_sol_form", %{"mes" => "jun", "minuto" => "720"}) |> render_change()
