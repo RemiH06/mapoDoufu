@@ -74,6 +74,22 @@ defmodule MapoWeb.MapaLive.MetaTest do
                Enum.find(Metas.criterios(estado), &(&1.id == "competencia"))
     end
 
+    test "la lista va por grupos y no deja ninguna fuera" do
+      opciones = Metas.opciones()
+      assert Enum.map(opciones, &elem(&1, 0)) |> Enum.uniq() |> length() == length(opciones)
+
+      assert Enum.flat_map(opciones, fn {_grupo, metas} -> Enum.map(metas, &elem(&1, 1)) end) ==
+               Enum.map(Metas.plantillas(), & &1.clave)
+    end
+
+    test "rentar pide lo contrario de protección civil: lejos del peligro" do
+      for {clave, op} <- [{"rentar", "<"}, {"proteccion_civil", ">="}] do
+        p = Metas.plantilla(clave)
+        {:ok, estado} = Metas.normalizar(p, Metas.valores_iniciales(p), nil, nil)
+        assert %{op: ^op} = Enum.find(Metas.criterios(estado), &(&1.tipo == "riesgo"))
+      end
+    end
+
     test "la URL ida y vuelta, con lo raro ignorado" do
       p = Metas.plantilla("restaurante")
 

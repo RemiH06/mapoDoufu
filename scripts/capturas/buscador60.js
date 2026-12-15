@@ -1,8 +1,8 @@
 // Sesión 60: las preguntas nuevas de /buscador (ordenar, comparar, colonia, otro estado,
-// metas) y las cuatro metas nuevas de /mapa. Junta en textos.md lo que contesta cada una,
+// metas) y las diez metas nuevas de /mapa. Junta en textos.md lo que contesta cada una,
 // su enlace y los errores de la página.
 //
-//   node buscador60.js <corrida> [preguntas|metas|texto <pregunta>]
+//   node buscador60.js <corrida> [preguntas|metas [clave...]|texto <pregunta>]
 const fs = require("fs");
 const path = require("path");
 const { BASE, conectado, quieto, iniciarSinIds, porCadaVista, carpeta } = require("./comun");
@@ -21,7 +21,7 @@ const PREGUNTAS = {
   guarderia: "¿dónde pongo una guardería en Tonalá?",
   cerraron: "¿cuántas farmacias cerraron en Zapopan?",
 };
-const METAS = ["sin_auto", "arboles", "guarderia", "noche"];
+const METAS = ["sin_auto", "arboles", "guarderia", "noche", "consultorio", "rentar", "mayores", "biblioteca", "agua", "escuela"];
 
 (async () => {
   const dir = carpeta(process.argv[2] || "buscador60");
@@ -35,12 +35,13 @@ const METAS = ["sin_auto", "arboles", "guarderia", "noche"];
     const foto = (nombre) => p.screenshot({ path: path.join(dir, `${nombre}-${tn}-${modo}.png`) });
 
     if (cual === "metas") {
-      for (const meta of METAS) {
+      for (const meta of process.argv.length > 4 ? process.argv.slice(4) : METAS) {
         await p.goto(`${BASE}/mapa?zona=zm:14.1.01&meta=${meta}&ver=meta`);
         await conectado(p);
         await p.locator(".meta-suma").waitFor({ timeout: 120000 }).catch(() => textos.push(`## sin suma: ${meta}`));
         await quieto(p, 6000);
         await foto(`meta-${meta}`);
+        textos.push(`## ${meta}: criterios\n` + await p.locator(".meta-criterios").innerText().catch(() => ""));
         textos.push(`## ${meta} ${tn} ${modo}\n` + await p.locator(".meta-suma").innerText().catch(() => ""));
       }
       await p.close();

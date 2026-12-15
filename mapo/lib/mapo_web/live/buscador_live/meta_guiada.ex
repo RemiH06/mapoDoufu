@@ -31,7 +31,7 @@ defmodule MapoWeb.BuscadorLive.MetaGuiada do
     >
       <option value="">qué meta</option>
       {Phoenix.HTML.Form.options_for_select(
-        Enum.map(Metas.plantillas(), &{&1.titulo, &1.clave}),
+        Metas.opciones(),
         @plantilla["meta"]
       )}
     </select>

@@ -142,7 +142,8 @@ defmodule MapoWeb.MapaLive.CalleTest do
 
   test "lo de AGEB va en cuantiles con su rango y cita OSM", %{conn: conn} do
     lv = montar_con_municipio(conn, &mapo_core/1)
-    html = render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "cruces"}})
+    render_submit(lv, "mostrar_calle", %{"calle_capa" => %{"indicador" => "cruces"}})
+    html = lv |> element("#cinta-calle") |> render()
     assert html =~ "AGEB"
     refute html =~ "personas"
     assert_push_event(lv, "capa_calle", %{activa: true, titulo: "Cruces de calles por km²"})

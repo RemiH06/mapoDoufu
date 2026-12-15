@@ -401,6 +401,6 @@ defmodule MapoWeb.BuscadorLive.ListadoTest do
   # Las mismas claves que reconoce mapo_core (tests/test_buscador_listado.py).
   test "las metas son las que reconoce el analizador" do
     assert MapoWeb.Metas.plantillas() |> Enum.map(& &1.clave) |> Enum.sort() ==
-             ~w(arboles brechas guarderia noche proteccion_civil restaurante sin_auto sucursal transporte)
+             ~w(agua arboles biblioteca brechas consultorio escuela guarderia mayores noche proteccion_civil rentar restaurante sin_auto sucursal transporte)
   end
 end

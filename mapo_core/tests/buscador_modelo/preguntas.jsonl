@@ -144,3 +144,9 @@
 {"id": "meta-07", "tipo": "meta", "cve_ent": "14", "texto": "dónde vive gente lejos de un hospital en Jalisco", "esperado": {"intencion": "meta", "meta": "brechas"}}
 {"id": "fuera-21", "tipo": "fuera", "cve_ent": "14", "texto": "qué estado tiene más homicidios", "esperado": null}
 {"id": "fuera-22", "tipo": "fuera", "cve_ent": "14", "texto": "cuál es la mejor colonia de Guadalajara", "esperado": null}
+{"id": "meta-08", "tipo": "meta", "cve_ent": "14", "texto": "qué reviso antes de rentar casa en Zapopan", "esperado": {"intencion": "meta", "meta": "rentar", "municipios": ["120"]}}
+{"id": "meta-09", "tipo": "meta", "cve_ent": "14", "texto": "quién vive sin agua en El Salto", "esperado": {"intencion": "meta", "meta": "agua", "municipios": ["070"]}}
+{"id": "meta-10", "tipo": "meta", "cve_ent": "14", "texto": "dónde faltan banquetas camino a la escuela en Tonalá", "esperado": {"intencion": "meta", "meta": "escuela", "municipios": ["101"]}}
+{"id": "meta-11", "tipo": "meta", "cve_ent": "14", "texto": "dónde cuidar a adultos mayores en Guadalajara", "esperado": {"intencion": "meta", "meta": "mayores", "municipios": ["039"]}}
+{"id": "meta-12", "tipo": "meta", "cve_ent": "14", "texto": "dónde hace falta un centro comunitario en Tlaquepaque", "esperado": {"intencion": "meta", "meta": "biblioteca", "municipios": ["098"]}}
+{"id": "meta-13", "tipo": "meta", "cve_ent": "14", "texto": "dónde pongo un consultorio en Zapopan", "esperado": {"intencion": "donde_poner", "rubro": "consultorio_medico", "municipios": ["120"]}}

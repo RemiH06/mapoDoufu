@@ -119,13 +119,10 @@ defmodule MapoWeb.MapaLive.CintaMeta do
         <span class="etiqueta">Meta</span>
         <select name="meta[plantilla]" class="cinta-control">
           <option value="" selected={is_nil(@plantilla)}>Elige una</option>
-          <option
-            :for={p <- Metas.plantillas()}
-            value={p.clave}
-            selected={@plantilla && @plantilla.clave == p.clave}
-          >
-            {p.titulo}
-          </option>
+          {Phoenix.HTML.Form.options_for_select(
+            Metas.opciones(),
+            @plantilla && @plantilla.clave
+          )}
         </select>
       </label>
 

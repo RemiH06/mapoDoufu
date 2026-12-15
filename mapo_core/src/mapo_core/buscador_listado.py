@@ -242,6 +242,27 @@ _METAS = (
         r"|\bvivir a pie\b|\btodo (?:queda )?a pie\b",
     ),
     (
+        "rentar",
+        r"\b(?:rentar|comprar|rento|compro|busco|mudar\w*)\b.{0,25}\b(?:casas?|depas?|departamentos?|terrenos?"
+        r"|viviendas?|cuartos?)\b|\b(?:donde|antes de) (?:me conviene |conviene |puedo )?(?:rentar|rento)\b",
+    ),
+    (
+        "mayores",
+        r"\bcuid\w+\b.{0,25}\b(?:adultos mayores|personas mayores|gente mayor|viejitos|ancianos|abuel\w+)\b"
+        r"|\bcentros? de dia\b",
+    ),
+    (
+        "escuela",
+        r"\b(?:camino|caminar|caminan|caminando|ir|van|rutas?|banquetas?|calles?)\b.{0,30}\b(?:a pie )?"
+        r"(?:a la|a las|de la|de las|hacia la|cerca de (?:la|las|una)?) ?(?:escuelas?|primarias?)\b",
+    ),
+    (
+        "agua",
+        r"\b(?:sin|falta|faltan) (?:el |servicio de )?(?:agua|drenaje)\b(?! purificada)"
+        r"|\bno (?:hay|tienen?|llega|les llega) (?:el )?(?:agua|drenaje)\b|\bescasez de agua\b",
+    ),
+    ("biblioteca", r"\bcentros? (?:comunitarios?|culturales? comunitarios?)\b"),
+    (
         "arboles",
         r"\b(?:plantar|planto|plantamos|sembrar|siembro|poner|faltan?)\b.{0,25}\barbol(?:es)?\b"
         r"|\breforest\w+\b|\bfalta (?:mas )?sombra\b",
@@ -259,9 +280,13 @@ _METAS = (
     ),
 )
 # Preguntas que ya se contestan y además tienen una meta con más criterios: se ofrece, no se cambia.
+# (meta, intención, palabras o rubros; None es cualquier giro).
 _OFRECER = (
     ("restaurante", "donde_contratar", r"\brestaurant\w*\b|\bmeser[oa]s?\b|\bcociner[oa]s?\b|\bfondas?\b|\bcocinas?\b"),
     ("guarderia", "donde_poner", r"\bguarderias?\b|\bestancias? infantil(?:es)?\b"),
+    ("consultorio", "donde_poner", {"consultorio_medico"}),
+    ("mayores", "donde_poner", {"asilo_y_cuidado"}),
+    ("biblioteca", "donde_poner", {"biblioteca"}),
     ("sucursal", "donde_poner", None),
 )
 METAS = tuple(dict.fromkeys([c for c, _ in _METAS] + [c for c, _, _ in _OFRECER]))
@@ -271,8 +296,9 @@ def meta(texto: str) -> str | None:
     return next((clave for clave, patron in _METAS if re.search(patron, texto)), None)
 
 
-def meta_ofrecida(texto: str, intencion: str | None, con_rubro: bool) -> str | None:
-    for clave, de, patron in _OFRECER:
-        if intencion == de and (re.search(patron, texto) if patron else con_rubro):
+def meta_ofrecida(texto: str, intencion: str | None, giro: str | None) -> str | None:
+    for clave, de, que in _OFRECER:
+        si = bool(giro) if que is None else giro in que if isinstance(que, set) else re.search(que, texto)
+        if intencion == de and si:
             return clave
     return None

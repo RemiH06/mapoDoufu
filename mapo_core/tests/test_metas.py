@@ -178,6 +178,7 @@ async def test_evaluar_una_zona_de_punta_a_punta(conn, pool_de_una_conexion):
     assert k["141200099"]["escuela"] is True
     assert por_id["escuela"]["si"] == {"lugares": 2, "personas": 1040, "reservados": 0, "grupo": 8}
     assert por_id["escuela"]["grupo_etiqueta"] == "personas de 6 a 11 años"
+    assert por_id["escuela"]["cita"]["fuente"] == "sep"
     assert por_id["escuela"]["sin_dato"]["personas"] == 0
     # El AGEB de 0.01° mide unos 1.2 km²: 800 personas por km²; la ranchería no tiene área.
     assert k["141200001"]["densos"] is True and k["141200099"]["densos"] is None
@@ -229,3 +230,12 @@ async def test_calle_suma_metros_y_pide_la_mitad_medida(conn):
     assert calor.texto == "42.0 °C o más en el suelo, de día"
     nada = await evaluar("banqueta_metros", "<=")
     assert nada.cumple == [None] * 4 and nada.aviso
+
+
+def test_sin_internet_es_el_complemento_y_sin_drenaje_se_cuenta():
+    lugares = [_lugar("1", {"VPH_INTER": "60", "VPH_NODREN": "5", "TVIVPARHAB": "80"}),
+               _lugar("2", {"VPH_INTER": "*", "VPH_NODREN": "*", "TVIVPARHAB": "80"})]
+    internet = metas.criterio_censo(lugares, {"proporcion": "sin_internet", "op": ">=", "valor": 20})
+    assert internet.valores == [25.0, None] and internet.cumple == [True, None]
+    drenaje = metas.criterio_censo(lugares, {"proporcion": "sin_drenaje", "op": ">=", "valor": None})
+    assert drenaje.valores == [6.25, None]

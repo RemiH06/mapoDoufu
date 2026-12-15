@@ -57,9 +57,9 @@ con producción y con los Bakers: sin paralelizar y con cuota propia.
 
 ## El conjunto, al día
 
-Al 2026-12-14 son 146 preguntas: la sesión 60 sumó las de ordenar, comparar, colonia y meta, y
+Al 2026-12-15 son 152 preguntas: la sesión 60 sumó las de ordenar, comparar, colonia y meta, y
 corrigió la respuesta esperada de las que antes se rechazaban y ahora se contestan. El analizador
-resuelve bien 129, deja 10 incompletas y 7 mal; completas y mal siguen siendo 5, las mismas de la
+resuelve bien 135, deja 10 incompletas y 7 mal; completas y mal siguen siendo 5, las mismas de la
 medición. Lo de abajo es la medición original, con 102.
 
 ## Medición (sesión 51, 2026-12-09)

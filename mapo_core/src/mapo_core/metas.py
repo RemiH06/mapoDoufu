@@ -39,7 +39,8 @@ KMH_TOPE = 110
 
 # De qué fuente sale cada criterio, para que `mapo` arme la cita.
 _CITA_SERVICIO = {"centro_salud": "clues", "umf_imss": "clues", "hospital_publico": "clues",
-                  "transporte_masivo": "osm"}
+                  "transporte_masivo": "osm", "preescolar_publico": "sep", "primaria_publica": "sep",
+                  "secundaria_publica": "sep", "media_superior_publica": "sep"}
 
 
 @dataclass
@@ -327,7 +328,8 @@ async def criterio_competencia(pool: AsyncConnectionPool, lugares: list[dict], c
     puntos = [{"lat": n.lat, "lon": n.lon} for n in negocios]
     valores = [float(n) for n in contar_cerca(lugares, puntos, c["radio_m"])]
     nombre = filtro or c["giro"]
-    texto = f"{_rel(c['op'], _n(c['valor']))} negocios de «{nombre}» a {_n(c['radio_m'])} m"
+    cuantos = "Ningún establecimiento" if c["op"] == "<=" and not c["valor"] else f"{_rel(c['op'], _n(c['valor']))} negocios"
+    texto = f"{cuantos} de «{nombre}» a {_n(c['radio_m'])} m"
     metodo = (f"Negocios de DENUE cuyo giro es «{nombre}», contados en un círculo de {_n(c['radio_m'])} m alrededor "
               f"del punto de dentro del AGEB (o de la localidad), también los del otro lado del límite de la zona. "
               f"{_n(len(puntos))} en la zona y alrededor.")

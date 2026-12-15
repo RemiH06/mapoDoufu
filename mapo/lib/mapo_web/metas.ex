@@ -37,6 +37,12 @@ defmodule MapoWeb.Metas do
 
   def plantillas, do: @plantillas
 
+  @doc "Las opciones de un `select`, agrupadas: `[{grupo, [{titulo, clave}]}]`."
+  def opciones do
+    for {grupo, metas} <- MapoWeb.Metas.Plantillas.grupos(),
+        do: {grupo, Enum.map(metas, &{&1.titulo, &1.clave})}
+  end
+
   @doc "Si un criterio se puede dejar vacío: \"lo de la zona\"."
   def de_zona?(c), do: c.tipo in @de_zona
 

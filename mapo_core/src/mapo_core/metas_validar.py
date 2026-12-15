@@ -22,6 +22,8 @@ CALLE = {"alumbrado_calle": (0, 100), "banqueta_metros": (0, 100), "dosel": (0, 
 # llaman igual en los dos. "A+B" se suma, y si una está reservada no hay dato. `complemento` es "no tiene": 100 menos la proporción.
 PROPORCIONES = {
     "p_0a5": ("P_0A2+P_3A5", "POBTOT", False, "de la gente tiene de 0 a 5 años"),
+    "p_6a11": ("P_6A11", "POBTOT", False, "de la gente tiene de 6 a 11 años"),
+    "p_12a17": ("P_12A14+P_15A17", "POBTOT", False, "de la gente tiene de 12 a 17 años"),
     "p_18a24": ("P_18A24", "POBTOT", False, "de la gente tiene de 18 a 24 años"),
     "p_60ymas": ("P_60YMAS", "POBTOT", False, "de la gente tiene 60 años o más"),
     "pcon_disc": ("PCON_DISC", "POBTOT", False, "de la gente tiene alguna discapacidad"),
@@ -30,6 +32,8 @@ PROPORCIONES = {
     "pocupada": ("POCUPADA", "P_12YMAS", False, "de la gente de 12 años o más trabaja"),
     "sin_auto": ("VPH_AUTOM", "TVIVPARHAB", True, "de las viviendas habitadas no tiene automóvil"),
     "sin_agua": ("VPH_AGUAFV", "TVIVPARHAB", False, "de las viviendas habitadas no tiene agua entubada"),
+    "sin_internet": ("VPH_INTER", "TVIVPARHAB", True, "de las viviendas habitadas no tiene internet"),
+    "sin_drenaje": ("VPH_NODREN", "TVIVPARHAB", False, "de las viviendas habitadas no tiene drenaje"),
 }
 
 

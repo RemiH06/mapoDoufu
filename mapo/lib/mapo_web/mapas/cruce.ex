@@ -27,6 +27,8 @@ defmodule MapoWeb.Mapas.Cruce do
 
   @proporciones %{
     "p_0a5" => "gente de 0 a 5 años",
+    "p_6a11" => "gente de 6 a 11 años",
+    "p_12a17" => "gente de 12 a 17 años",
     "p_18a24" => "gente de 18 a 24 años",
     "p_60ymas" => "gente de 60 años o más",
     "pcon_disc" => "gente con alguna discapacidad",
@@ -34,7 +36,9 @@ defmodule MapoWeb.Mapas.Cruce do
     "pdesocup" => "población activa desocupada",
     "pocupada" => "gente de 12 años o más que trabaja",
     "sin_auto" => "viviendas sin automóvil",
-    "sin_agua" => "viviendas sin agua entubada"
+    "sin_internet" => "viviendas sin internet",
+    "sin_agua" => "viviendas sin agua entubada",
+    "sin_drenaje" => "viviendas sin drenaje"
   }
 
   # El criterio "calle" (metas_calle.py): cómo se lee y su unidad.
@@ -295,6 +299,9 @@ defmodule MapoWeb.Mapas.Cruce do
       "alcance" ->
         unidad = if c.modo == "auto", do: "min en auto", else: "km en línea recta"
         "#{cantidad(c)} #{unidad} de #{Cifras.cifra(c.lat, 4)}, #{Cifras.cifra(c.lon, 4)}"
+
+      "competencia" when c.valor == 0 and c.op == "<=" ->
+        "Ningún establecimiento de «#{c.giro}» a #{Cifras.cifra(c.radio_m)} m"
 
       "competencia" ->
         "Negocios de «#{c.giro}» a #{Cifras.cifra(c.radio_m)} m: #{cantidad(c)}"

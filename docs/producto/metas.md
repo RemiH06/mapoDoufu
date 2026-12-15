@@ -32,7 +32,7 @@ del ITER. Hasta 5,000 km² por zona. La ZMG son 2,455 lugares y tarda unos 3 s.
 |---|---|---|
 | `censo` | Una proporción del censo por AGEB o del ITER por localidad (tabla abajo) | INEGI reserva el valor (`*`) o el denominador es cero |
 | `densidad` | Personas por km² del AGEB | Es una localidad sin AGEB (el censo no le da área) |
-| `servicio` | Minutos a pie o en auto al servicio más cercano, los ya calculados de `/accesibilidad` | El estado no está calculado, la escuela es de una localidad (solo AGEB) o la parada está en un municipio sin GTFS |
+| `servicio` | Minutos a pie o en auto al servicio más cercano, los ya calculados de `/accesibilidad` | El estado no está calculado, o la parada está en un municipio sin GTFS |
 | `alcance` | Minutos en auto por calle (OSRM, sin tráfico) desde el punto que se elige, o kilómetros en línea recta | OSRM no responde (el criterio entero queda sin dato y lo dice) |
 | `riesgo` | Si hay algún peligro a N m (sitio de agua en rojo, descarga con permiso, RETC, foco de calor del último año), los mismos puntos que cuenta `/riesgos` | Nunca |
 | `competencia` | Negocios de DENUE del giro a 1 km, también los del otro lado del límite de la zona | Nunca; si al otro lado hay un estado sin DENUE, se avisa |
@@ -64,17 +64,23 @@ Proporciones del censo (`metas.PROPORCIONES`):
 |---|---|
 | `p_18a24` | P_18A24 / POBTOT |
 | `p_0a5` | (P_0A2 + P_3A5) / POBTOT; sin dato si INEGI reserva cualquiera de las dos |
+| `p_6a11` | P_6A11 / POBTOT |
+| `p_12a17` | (P_12A14 + P_15A17) / POBTOT |
 | `p_60ymas` | P_60YMAS / POBTOT |
 | `pcon_disc` | PCON_DISC / POBTOT |
 | `psinder` | PSINDER / POBTOT |
 | `pdesocup` | PDESOCUP / PEA |
 | `pocupada` | POCUPADA / P_12YMAS |
 | `sin_auto` | 100 − VPH_AUTOM / TVIVPARHAB |
+| `sin_internet` | 100 − VPH_INTER / TVIVPARHAB |
 | `sin_agua` | VPH_AGUAFV / TVIVPARHAB |
+| `sin_drenaje` | VPH_NODREN / TVIVPARHAB |
 
 ## Plantillas
 
-En `mapo/lib/mapo_web/metas/plantillas.ex`; qué se hace con ellas, en `metas.ex`. Cada criterio tiene un solo valor editable.
+Son 15, en cuatro grupos, un archivo por grupo en `mapo/lib/mapo_web/metas/`: negocios, dónde
+vivir, qué le falta a la gente y la calle. Así salen en la lista; qué se hace con ellas está en
+`metas.ex`. Cada criterio tiene un solo valor editable.
 
 | Plantilla | Pide | Criterios (omisión) | Acetatos que pone |
 |---|---|---|---|
@@ -87,6 +93,22 @@ En `mapo/lib/mapo_web/metas/plantillas.ex`; qué se hace con ellas, en `metas.ex
 | Dónde plantar árboles | Nada | % de la calle bajo copa ≤ el de la zona; calor del suelo, densidad y % de 60 o más ≥ los de la zona | Ninguno |
 | Abrir una guardería | Nada | % de 0 a 5 años, % que trabaja y densidad ≥ los de la zona; ≤ 2 guarderías a 1 km | Área por negocio de guardería |
 | Calle de noche | Nada | % de la calle con alumbrado y % del frente con banqueta ≤ los de la zona; ≤ 10 min a pie a una parada frecuente; densidad ≥ la de la zona | Transporte público |
+| Abrir un consultorio | Nada | % sin afiliación y densidad ≥ los de la zona; > 15 min a pie a un centro de salud; ≤ 5 consultorios médicos a 1 km | Área por negocio de consultorio; Servicios: centro de salud a pie |
+| Revisar antes de rentar o comprar | Nada | A más de 500 m de un peligro de puntos; ≤ 15 min a pie a un supermercado; ≤ 10 a una parada frecuente; calor del suelo ≤ el de la zona | Riesgos; Servicios: supermercado a pie |
+| Cuidar a personas mayores | Nada | % de 60 o más y % con discapacidad ≥ los de la zona; > 15 min a pie a un centro de salud; ningún asilo o centro de día a 1 km | Servicios: centro de salud a pie |
+| Biblioteca o centro comunitario | Nada | % de 12 a 17 años y % de viviendas sin internet ≥ los de la zona; ninguna biblioteca a 1 km; ≤ 10 min a pie a una parada frecuente | Transporte público; Área por negocio de biblioteca |
+| Falta de agua | Nada | % de viviendas sin agua entubada y % sin drenaje ≥ los de la zona; a 1,000 m o menos de un sitio o pozo en rojo o de una descarga | Riesgos |
+| Camino a la escuela | Nada | % de 6 a 11 años ≥ el de la zona; ≤ 15 min a pie a una primaria pública; % del frente con banqueta y % de la calle con alumbrado ≤ los de la zona | Servicios: primaria a pie |
+
+Por qué esos criterios y no otros, medido en la ZMG (2026-12-15):
+
+- **Consultorio sin "60 o más".** Donde hay más gente mayor suele haber consultorios: solo 14 % de
+  esos AGEB tiene 5 o menos a 1 km, contra 76 % de los demás. Con densidad y los dos criterios
+  quedaban 3 de 2,455 lugares.
+- **Personas mayores sin banqueta.** Donde hay más gente mayor hay más banqueta: solo 10 % de
+  esos AGEB está por debajo de la zona, contra 59 % de los demás. Quedaban 12. Que no haya asilo ni centro de día cerca dice más de lo que se pregunta.
+- **Falta de agua sin densidad.** Una localidad sin AGEB no tiene densidad, y es justo donde más
+  falta el agua: todas habrían quedado en "no se sabe".
 
 El buscador reconoce la pregunta que es de una meta y la abre ya llena (`buscador.md`,
 "Preguntas que son de una meta").
@@ -103,8 +125,8 @@ buscador.
   transporte público (sin r5 ni OpenTripPlanner, sesión 27).
 - **Sucursal:** la competencia es la de DENUE; lo informal y lo que abrió
   después de su corte no sale.
-- **Brechas:** DENUE casi no registra escuelas del campo; la primaria solo se
-  calcula desde los AGEB urbanos (`accesibilidad.md`).
+- **Brechas:** son minutos por la calle, sin horarios ni cupo. Las primarias son las públicas del
+  catálogo de la SEP, también las del campo.
 - **Peligros:** el padrón de refugios temporales no está en Mapo; la primaria
   pública más cercana es solo una aproximación. Cercanía no dice causa.
 - **Transporte:** solo en los municipios con GTFS.
@@ -113,6 +135,16 @@ buscador.
   árbol, si hay agua para regarlo ni qué especie conviene.
 - **Guardería:** las de DENUE, públicas y privadas, sin cupo. El censo cuenta a la niñez donde
   vive, y mucha gente la deja cerca de su trabajo.
+- **Consultorio:** el de una farmacia suele contarse en DENUE como farmacia y no sale. No tener
+  afiliación no dice si la gente puede pagar: Mapo no tiene el ingreso por AGEB.
+- **Rentar o comprar:** descarta, no recomienda. No revisa inundaciones, fallas ni la casa; los
+  delitos solo están por municipio, y el calor solo en 23 metrópolis.
+- **Personas mayores:** el censo no dice por AGEB quién vive sin compañía ni quién necesita ayuda.
+- **Biblioteca:** Mapo no tiene un registro de centros comunitarios.
+- **Falta de agua:** el censo dice si hay tubería, no si sale agua: ni cortes, ni tandeo, ni
+  calidad. INEGI reserva el dato donde son muy pocas viviendas (678 de 2,455 lugares en la ZMG).
+- **Camino a la escuela:** mide la calle del AGEB donde vive la niñez, no la ruta de cada quien, y
+  no trae accidentes de tránsito.
 - **Noche:** el alumbrado es el que vio el censo en 2020, no si la luminaria prende. No mide
   seguridad: los delitos solo se publican por municipio.
 
@@ -139,4 +171,4 @@ intersección, flujo en `/mapa`). Contra otro camino en la ZMG: la gente a 10 mi
 a pie de una parada frecuente es la misma que da la curva de `/accesibilidad`
 (4,637,841), y el 12.2 % de 18 a 24 años coincide con la suma directa en SQL
 (12.18 % solo AGEB). Capturas: `scripts/capturas/metas29m.js` y, de las
-cuatro de la sesión 60, `scripts/capturas/buscador60.js <corrida> metas`.
+diez de la sesión 60, `scripts/capturas/buscador60.js <corrida> metas`.

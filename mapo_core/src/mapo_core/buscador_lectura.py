@@ -65,7 +65,7 @@ FUERA = [
         r"|\bdonde (?:es mejor|conviene|puedo|debo) vivir\b(?! sin )|\bse vive mejor\b|\bvivir mejor\b"
         r"|\b(?:mejor(?:es)?|peor(?:es)?) (?:colonias?|municipios?|ciudad(?:es)?)\b(?! (?:para|donde))",
         "Mapo no dice cuál lugar es mejor: no junta los datos en una calificación. Puedes comparar municipios, ordenar "
-        "por un dato o abrir la meta «Vivir sin auto».",
+        "por un dato o abrir las metas «Vivir sin auto» o «Revisar antes de rentar o comprar».",
     ),
     (
         r"\b(?:que|cual(?:es)?|los)(?: es el| son los)? estados?\b",

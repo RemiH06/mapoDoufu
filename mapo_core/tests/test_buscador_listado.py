@@ -104,6 +104,15 @@ def test_metas():
         "dónde falta transporte público": "transporte",
         "quién vive cerca de un peligro": "proteccion_civil",
         "dónde vive gente lejos de un hospital": "brechas",
+        "qué revisar antes de rentar en Zapopan": "rentar",
+        "busco casa en Tonalá": "rentar",
+        "dónde rentar sin coche": "sin_auto",
+        "dónde hace falta cuidar a personas mayores": "mayores",
+        "calles sin banqueta cerca de las escuelas": "escuela",
+        "por dónde caminan a la primaria": "escuela",
+        "quién vive sin agua en El Salto": "agua",
+        "dónde falta drenaje": "agua",
+        "dónde falta un centro comunitario": "biblioteca",
     }
     for texto, meta in casos.items():
         p = _p(texto)
@@ -118,10 +127,31 @@ def test_metas():
     assert (r["plantilla"]["intencion"], r["meta_ofrecida"]) == ("donde_poner", "guarderia")
 
 
+def test_metas_que_solo_se_ofrecen():
+    for texto, rubro, meta in (
+        ("dónde pongo un consultorio en Zapopan", "consultorio_medico", "consultorio"),
+        ("dónde falta una biblioteca en Tonalá", "biblioteca", "biblioteca"),
+        ("dónde pongo un asilo en Guadalajara", "asilo_y_cuidado", "mayores"),
+        ("dónde pongo una farmacia en Zapopan", "farmacia", "sucursal"),
+        ("dónde pongo un consultorio dental en Zapopan", "dentista", "sucursal"),
+    ):
+        r = _entender(texto)
+        assert (r["plantilla"]["intencion"], r["plantilla"]["rubro"], r["meta_ofrecida"]) == (
+            "donde_poner", rubro, meta), texto
+
+
+def test_lo_parecido_a_una_meta_se_queda_como_estaba():
+    assert _p("cuántas escuelas hay en Zapopan")["intencion"] == "cuantos"
+    assert _p("dónde pongo una purificadora de agua en Zapopan")["intencion"] == "donde_poner"
+    assert _p("colonias con más personas mayores")["intencion"] == "listado"
+    assert _entender("cuánto cuesta rentar una casa en Zapopan")["plantilla"]["intencion"] is None
+
+
 def test_las_metas_son_las_de_mapo():
     """Las mismas claves que MapoWeb.Metas.Plantillas; allá hay una prueba igual."""
     assert set(buscador_listado.METAS) == {"restaurante", "sucursal", "brechas", "proteccion_civil", "transporte",
-                                           "sin_auto", "arboles", "guarderia", "noche"}
+                                           "sin_auto", "arboles", "guarderia", "noche", "consultorio", "rentar",
+                                           "mayores", "biblioteca", "agua", "escuela"}
 
 
 def test_lo_que_no_se_contesta_dice_por_que():

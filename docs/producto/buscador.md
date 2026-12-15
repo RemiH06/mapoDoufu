@@ -109,7 +109,7 @@ entendida, se pide lo que falte (la zona, el giro o el punto) y "Abrir en el map
 `/mapa` con eso puesto. No se abre sola: cambiar de pantalla sin avisar confunde, y así se ve qué
 se entendió.
 
-Las que ya se contestaban aquí ("dónde pongo una guardería") se siguen contestando, y la meta se
+Las que ya se contestaban aquí ("dónde pongo una guardería", "un consultorio", "una biblioteca") se siguen contestando, y la meta se
 ofrece abajo con un enlace. Las claves viven en `buscador_listado.METAS`; una prueba revisa que
 sean las de `MapoWeb.Metas`.
 

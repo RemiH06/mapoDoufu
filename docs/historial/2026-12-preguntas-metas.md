@@ -1,6 +1,6 @@
-# Sesión 60: ordenar y comparar lugares en el buscador, y cuatro metas más (diciembre 2026)
+# Sesión 60: ordenar y comparar lugares en el buscador, y diez metas más (diciembre 2026)
 
-2026-12-14. Sin migraciones ni datos nuevos: todo se contesta con lo que ya estaba cargado.
+2026-12-14 y 15. Sin migraciones ni datos nuevos: todo se contesta con lo que ya estaba cargado.
 
 ## Qué se hizo
 
@@ -15,6 +15,9 @@
 - **Cuatro metas en `/mapa`** (`docs/producto/metas.md`): vivir sin auto, dónde plantar árboles,
   abrir una guardería y calle de noche. Con ellas, un criterio nuevo: cómo es la calle del AGEB
   (alumbrado, banqueta, copa y calor del suelo).
+- **Otras seis metas** (2026-12-15), de las ideas que salieron de la misma sesión: abrir un
+  consultorio, revisar antes de rentar o comprar, cuidar a personas mayores, biblioteca o centro
+  comunitario, falta de agua y camino a la escuela. Ya son 15, y la lista va en cuatro grupos.
 - **Una pregunta abre una meta ya llena.** El buscador enseña la meta que entendió, pide lo que falte
   y un botón la abre en `/mapa`.
 
@@ -30,6 +33,9 @@
 - **Se reutiliza lo ya calculado.** Los valores por municipio y colonia salen de `similares_zonas`;
   solo los conteos de puntos y los delitos se calculan al momento, con las mismas reglas de
   `/perfil` y Riesgos. Una cifra no puede salir distinta en dos pantallas.
+- **Los criterios de las seis se midieron antes de fijarlos.** Consultorio y personas mayores
+  cambiaron uno porque, como se habían propuesto, dejaban 3 y 12 lugares en la ZMG
+  (`docs/producto/metas.md`).
 - **La meta se confirma antes de abrirse** (decisión de Remi): cambiar de pantalla sin avisar
   confunde.
 - **Metros, no porcentajes promediados**, en alumbrado y banqueta: una manzana chica no pesa lo mismo
@@ -44,6 +50,8 @@
 - **Puntos que no caían en ninguna colonia:** 223 de las 466 descargas de la ZMG están en zona
   industrial, campo u orilla. La lista los perdía sin decirlo; ahora se dice.
 - **"Más seguro" se leía como el rubro de las aseguradoras**, y "plantar" como florería.
+- **Las metas citaban las primarias como DENUE.** Desde la sesión 32 salen del catálogo de la SEP; la
+  cita y la nota de "Brechas de servicios" seguían con la fuente vieja.
 - **El panel de la pregunta se desbordaba** con los nombres largos de los datos y tapaba
   "Preguntar"; un umbral de 50,000 se escribía `5.0e4`. Los dos salieron en las capturas, no en las
   pruebas.
@@ -55,9 +63,11 @@
 - Con datos reales, cada respuesta tarda de 0.2 a 2.7 s en Jalisco y en la ZMG. Delitos denunciados
   por mil habitantes al año: Guadalajara 24.0 (33,196 casos), Tlaquepaque 18.3, Puerto Vallarta 18.3.
 - Metas en la ZMG, de 2,455 lugares: sin auto 359 (1,272,207 personas), árboles 84 (280,388),
-  guardería 315 (952,018), noche 143 (405,554).
-- Analizador: 129 de 146 preguntas bien, 10 incompletas, 7 mal. Las cinco completas y mal son las
+  guardería 315 (952,018), noche 143 (405,554), consultorio 101 (273,567), rentar 197 (666,559),
+  personas mayores 112 (219,267), biblioteca 500 (1,229,942), agua 55 (122,845), escuela 306
+  (646,492).
+- Analizador: 135 de 152 preguntas bien, 10 incompletas, 7 mal. Las cinco completas y mal son las
   que ya había (`docs/producto/buscador-modelo.md`).
-- `mix precommit`: 754 pruebas y 15 doctests; `pytest` de `mapo_core`: 2775.
+- `mix precommit`: 756 pruebas y 15 doctests; `pytest` de `mapo_core`: 2778.
 - En navegador, escritorio y celular, claro y oscuro, sin errores de la página:
   `scripts/capturas/buscador60.js` (doce preguntas) y la misma con `metas`.

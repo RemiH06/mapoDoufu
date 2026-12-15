@@ -308,7 +308,7 @@ def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> 
     if fuera:
         avisos.append(fuera)
     elif meta:
-        p.intencion, p.meta, p.solo_publicos = "meta", meta, False
+        p.intencion, p.meta, p.solo_publicos, p.edad = "meta", meta, False, None
         if meta != "sucursal":  # La única que lleva giro.
             p.rubro = p.sector = None
             encontrados = [e for e in encontrados if e[2] not in ("rubro", "sector")]
@@ -356,7 +356,7 @@ def interpretar(texto: str, cve_ent: str, municipios: list[tuple[str, str]]) -> 
             {"fragmento": norm[metro[0] : metro[1]], "tipo": "metropoli", "clave": metro[2]["clave"],
              "nombre": metro[2]["nombre"]}
         )
-    ofrecida = listado.meta_ofrecida(norm, p.intencion, bool(p.rubro or p.sector))
+    ofrecida = listado.meta_ofrecida(norm, p.intencion, p.rubro or p.sector)
     return _respuesta(p, avisos, reconocidos, zona, ofrecida)
 
 
