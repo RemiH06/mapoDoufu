@@ -186,6 +186,18 @@ async def test_evaluar_una_zona_de_punta_a_punta(conn, pool_de_una_conexion):
     assert por_id["cerca"]["no"]["lugares"] == 3 and por_id["cerca"]["aviso"] is None
     assert datos["total"] == {"lugares": 3, "personas": 2040, "reservados": 0}
     assert "Primaria pública: más de 15 min a pie" == por_id["escuela"]["texto"]
+    # Para la tabla de lugares: el encabezado corto, el sentido y cómo se llama cada lugar.
+    assert [(c["corto"], c["op"]) for c in datos["criterios"]] == [
+        ("Primaria pública", ">"), ("Densidad", ">="), ("Al punto", "<=")]
+    assert set(datos["municipios"]) == {"14120"}
+    nombres = {f["properties"]["c"]: f["properties"].get("n") for f in datos["plano"]["features"]}
+    assert nombres["141200001"] is None and nombres["141200099"]
+
+
+def test_cada_criterio_tiene_su_encabezado():
+    from mapo_core import metas_calle
+    assert set(metas._CORTO_CENSO) == set(metas.PROPORCIONES)
+    assert set(metas_calle.CORTO) == set(metas_calle._FRASE)
 
 
 def test_censo_suma_dos_grupos_y_uno_reservado_es_sin_dato():

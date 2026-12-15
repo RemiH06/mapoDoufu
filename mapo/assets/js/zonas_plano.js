@@ -22,14 +22,13 @@ export function conZonas(vista, cuando) {
     vista._dibujar("zonas")
     // Sin nada elegido, la ficha sería de una zona que se soltó o se ocultó.
     if (!estado.elegidas.length) vista.map._fichaMapo?.remove()
-    if (enfocar) alcanzarZona(vista, enfocar)
+    if (enfocar) alcanzarZona(vista, agebs(vista).find(f => f.properties.cvegeo === enfocar))
   }))
 }
 
 // Elegida en la tabla: si no cabe en el hueco que dejan los papeles, el plano va
 // a ella sin acercarse más de lo que estaba.
-function alcanzarZona(vista, clave) {
-  const zona = agebs(vista).find(f => f.properties.cvegeo === clave)
+export function alcanzarZona(vista, zona) {
   if (!zona) return
   const {map} = vista, recuadro = bordes(zona), m = vista._margen(recuadro)
   const [[oeste, sur], [este, norte]] = recuadro

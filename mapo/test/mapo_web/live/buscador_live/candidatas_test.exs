@@ -214,8 +214,8 @@ defmodule MapoWeb.BuscadorLive.CandidatasTest do
     evento(view, "tabla_ocultar")
     assert render(view) =~ "Oculto (25)"
     refute render(view) =~ "el enlace no lleva"
-    assert MapoWeb.BuscadorLive.Candidatas.en_enlace?(1..30)
-    refute MapoWeb.BuscadorLive.Candidatas.en_enlace?(1..31)
+    assert MapoWeb.TablaLigada.en_enlace?(1..30)
+    refute MapoWeb.TablaLigada.en_enlace?(1..31)
   end
 
   test "guardar en mapa lleva criterios y todo lo oculto, y al abrirlo regresa", %{

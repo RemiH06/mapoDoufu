@@ -1,5 +1,6 @@
 import {limpio} from "./leyenda"
 import {tablasDeTabla} from "../mapas_chicos"
+import {deMunicipioOculto} from "../municipios_plano"
 
 // Los datos de los acetatos puestos, para descargarlos (docs/producto/descargas.md).
 
@@ -20,21 +21,28 @@ function coleccionesDe(v, ruta = [], salida = []) {
 
 // Lo oculto de una tabla ligada (docs/producto/tablas.md) no se baja, salvo que se
 // pida, y el archivo dice cuántos renglones eran: va en las fuentes de su tabla.
-function conOcultas(fc, claves, incluir) {
-  const fuera = new Set(claves)
-  const visibles = fc.features.filter(f => !fuera.has(f.properties.cvegeo))
+function conOcultas(fc, fuera, incluir) {
+  const visibles = fuera ? fc.features.filter(f => !fuera(f)) : fc.features
   const n = fc.features.length - visibles.length
   if (!n) return {fc, ocultas: 0}
   const una = n === 1
   return {
     fc: incluir
-      ? {...fc, features: fc.features.map(f => ({...f, properties: {...f.properties, oculta: fuera.has(f.properties.cvegeo)}}))}
+      ? {...fc, features: fc.features.map(f => ({...f, properties: {...f.properties, oculta: fuera(f)}}))}
       : {...fc, features: visibles},
     ocultas: n,
     nota: incluir
       ? `Incluye ${n} ${una ? "renglón oculto" : "renglones ocultos"} (columna "oculta").`
       : `Sin ${n} ${una ? "renglón oculto" : "renglones ocultos"} por quien lo descargó.`,
   }
+}
+
+// Qué renglones de un acetato están ocultos: los que dice su tabla o, en Riesgos y
+// Servicios, los de un municipio oculto. La meta lleva su clave en `c`.
+function ocultoEn(acetatos, id) {
+  const claves = new Set(acetatos[id]?.ocultas || [])
+  if (claves.size) return f => claves.has(f.properties.cvegeo ?? f.properties.c)
+  return deMunicipioOculto(acetatos.municipios, id)
 }
 
 const RUTA_VACIA = new Set(["geojson", "datos", "plano", "capas", "features"])
@@ -56,9 +64,10 @@ export function tablasPuestas(servidor, incluirOculto = false) {
     // Con su tabla abierta (Riesgos, Servicios), también lo que bajaba su vista.
     const deTabla = tablasDeTabla(id)
     const fuentes = servidor?.fuentes_por_capa?.[id] || []
+    const fuera = ocultoEn(acetatos, id)
     for (const {ruta, fc: todo} of coleccionesDe(acetatos[id])) {
       if (deTabla.some(t => ruta.includes(t.reemplaza))) continue
-      const {fc, ocultas, nota} = conOcultas(todo, acetatos[id].ocultas || [], incluirOculto)
+      const {fc, ocultas, nota} = conOcultas(todo, fuera, incluirOculto)
       const parte = ruta.filter(r => !RUTA_VACIA.has(r))
       tablas.push({
         id,
@@ -70,8 +79,10 @@ export function tablasPuestas(servidor, incluirOculto = false) {
         fc,
       })
     }
-    for (const t of deTabla)
-      tablas.push({id, nombre: `${id}_${t.nombre}`, titulo: `${titulo}: ${t.titulo}`, fuentes, objetos: t.fc.features.length, fc: t.fc})
+    for (const t of deTabla) {
+      const {fc, ocultas, nota} = conOcultas(t.fc, fuera, incluirOculto)
+      tablas.push({id, nombre: `${id}_${t.nombre}`, titulo: `${titulo}: ${t.titulo}`, fuentes: nota ? [...fuentes, nota] : fuentes, objetos: fc.features.length, ocultas, fc})
+    }
   }
   return tablas
 }

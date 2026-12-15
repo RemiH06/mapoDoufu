@@ -1,5 +1,5 @@
 import {localeCifras} from "./preferencias"
-import {crearPlano, alListo, clics, css, oscuro, escapar, fuente, quitar, indexar, bordes, recuadroDePuntos, ficha} from "./plano"
+import {crearPlano, alListo, clics, css, oscuro, escapar, fuente, quitar, indexar, bordes, recuadroDePuntos, ficha, cifraFicha} from "./plano"
 import {Marcas} from "./marcas"
 import {ESTADOS_BBOX} from "./estados_bbox"
 import {conZona} from "./zona_plano"
@@ -9,6 +9,8 @@ import {prepararHoja} from "./hoja"
 import {margenMesa, margenPapeles} from "./margen_plano"
 import {conEdificios} from "./edificios_3d"
 import {conZonas, pintarZonas} from "./zonas_plano"
+import {conMeta, pintarMeta} from "./meta_plano"
+import {conMunicipios, pintarMunicipios, tocarMunicipio} from "./municipios_plano"
 
 // La url viene del archivo de alguien: solo se vuelve liga si es http(s).
 const valorFicha = (columna, valor) =>
@@ -50,7 +52,8 @@ const valorPrecio = ({fuente, valor, rango_bajo, rango_alto, anio_tabla, cobertu
 // /buscador usa este mismo hook: le manda las mismas capas, mas "puntos"
 // (un punto por negocio) y "pedir_ubicacion" para el punto de partida.
 
-const ENFOQUE = {propios: "consumo", puntos: "comercio", focos: "comercio", zonas: "comercio", coropleta: "demografia", grados: "demografia", calle: "movilidad", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
+// "municipios" no es un acetato: son los renglones de una tabla abierta, encima de todos.
+const ENFOQUE = {municipios: "movilidad", propios: "consumo", puntos: "comercio", focos: "comercio", zonas: "comercio", coropleta: "demografia", grados: "demografia", calle: "movilidad", vivienda: "urbanismo", voronoi: "comercio", coloreado: "urbanismo", isocrona: "movilidad", transporte: "movilidad", riesgos: "laboral", servicios: "movilidad", meta: "seguridad"}
 // Opacidad de la pelicula por clase: mas valor, mas tinta (sin escala del servidor).
 const TINTA_QUINTIL = [0.12, 0.26, 0.42, 0.6, 0.8]
 // Con una paleta, cada clase lleva su color y todas la misma opacidad.
@@ -80,10 +83,6 @@ function clase(valor, cortes) {
 
 const porClase = (valores, otro = 0, prop = "k") => ["match", ["get", prop], ...valores.flatMap((v, k) => [k, v]), otro]
 
-const cifraFicha = v => v === null || v === undefined
-  ? "sin dato"
-  : v.toLocaleString(localeCifras(), {maximumFractionDigits: Math.abs(v) < 10 ? 2 : 1})
-
 export const MapaTecnico = {
   mounted() {
     if (this.el.dataset.mesa) raiz.dataset.piel = this.el.dataset.mesa
@@ -108,6 +107,7 @@ export const MapaTecnico = {
           activo: () => !this._dibujando(),
           cursor: () => this._dibujando() ? "crosshair" : "",
           vacio: lugar => this._clicVacio(lugar),
+          despues: (lugar, f) => tocarMunicipio(this, lugar, !!f),
         })
         this.marcas = new Marcas(map, ml, {push: (e, p) => this.pushEvent(e, p), clic: this.clic})
         this.marcas.activar(false)
@@ -137,12 +137,8 @@ export const MapaTecnico = {
     // Otra escala sobre los mismos datos: se repinta sin reencuadrar.
     for (const id of ["coropleta", "vivienda", "servicios"]) this.handleEvent(`escala_${id}`, cuando(estilo => this._reescalar(id, estilo)))
     this.edificios = conEdificios(this, cuando)
-    // Prender, apagar o resaltar un criterio repinta sin reencuadrar.
-    this.handleEvent("meta_estado", cuando(({activos, resalte}) => {
-      if (!this.datos.meta) return
-      Object.assign(this.datos.meta, {activos, resalte})
-      this._dibujar("meta")
-    }))
+    conMeta(this, cuando)
+    conMunicipios(this, cuando)
     this.handleEvent("capa_puntos", cuando(datos => this._recibir("puntos", datos)))
     this.handleEvent("capa_propios", cuando(capa => {
       this.propias = [...this.propias.filter(c => c.id !== capa.id), capa]
@@ -195,7 +191,8 @@ export const MapaTecnico = {
     this.handleEvent("anotacion_borrada", cuando(({id}) => this.marcas.quitar(id)))
     this.handleEvent("herramienta", cuando(({herramienta}) => this.marcas.usar(herramienta)))
     this.handleEvent("orden_capas", cuando(({orden}) => {
-      this.orden = [...orden, ...this.orden.filter(id => !orden.includes(id))]
+      const puestos = ["municipios", ...orden]
+      this.orden = [...puestos, ...this.orden.filter(id => !puestos.includes(id))]
       this._ordenar()
     }))
     this.handleEvent("color_rutas", cuando(({color}) => {
@@ -673,61 +670,8 @@ export const MapaTecnico = {
     }
   },
 
-  // Meta guiada (docs/producto/metas.md): cada lugar trae sí, no o sin dato en
-  // cada criterio (`k`). Relleno donde se cumplen todos los prendidos; borde
-  // punteado donde ninguno falla pero falta un dato; con un criterio
-  // resaltado, contorno de tinta de texto en los que lo cumplen. Las
-  // localidades sin AGEB van como punto.
-  _meta({geojson, criterios, activos, resalte, punto}, color, p) {
-    const map = this.map
-    const estado = k => {
-      const vs = activos.map(id => k?.[id])
-      if (!vs.length || vs.some(v => v === false)) return 0
-      return vs.every(v => v === true) ? 2 : 1
-    }
-    fuente(map, `${p}f`, indexar(geojson, q => ({e: estado(q.k), r: resalte && q.k?.[resalte] === true ? 1 : 0})))
-    const poligono = ["!=", ["geometry-type"], "Point"], esPunto = ["==", ["geometry-type"], "Point"]
-    const e = n => ["==", ["get", "e"], n]
-    map.addLayer({id: `${p}relleno`, type: "fill", source: `${p}f`, filter: poligono,
-      paint: {"fill-color": color, "fill-opacity": ["case", e(2), oscuro() ? 0.5 : 0.6, 0]}})
-    map.addLayer({id: `${p}borde`, type: "line", source: `${p}f`, filter: ["all", poligono, e(2)],
-      paint: {"line-color": color, "line-width": 0.6, "line-opacity": 0.8}})
-    map.addLayer({id: `${p}falta`, type: "line", source: `${p}f`, filter: ["all", poligono, e(1)],
-      paint: {"line-color": color, "line-width": 1.2, "line-dasharray": [2, 2]}})
-    map.addLayer({id: `${p}resalte`, type: "line", source: `${p}f`, filter: ["all", poligono, ["==", ["get", "r"], 1]],
-      paint: {"line-color": tinta("--text"), "line-width": 1, "line-opacity": 0.85}})
-    map.addLayer({id: `${p}puntos`, type: "circle", source: `${p}f`, filter: esPunto,
-      paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2, 11, 5],
-        "circle-color": color,
-        "circle-opacity": ["case", e(2), 0.85, 0],
-        "circle-stroke-color": ["case", ["==", ["get", "r"], 1], tinta("--text"), color],
-        // Una localidad que no cumple no se dibuja, como un AGEB que no cumple.
-        "circle-stroke-width": ["case", ["==", ["get", "r"], 1], 1.2, e(0), 0, 1],
-      }})
-    if (punto) {
-      fuente(map, `${p}punto-f`, {type: "Feature", properties: {}, geometry: {type: "Point", coordinates: [punto.lon, punto.lat]}})
-      map.addLayer({id: `${p}punto`, type: "circle", source: `${p}punto-f`,
-        paint: {"circle-radius": 7, "circle-color": tinta("--text"), "circle-stroke-color": tinta("--bg"), "circle-stroke-width": 2}})
-    }
-    const abrir = (f, lugar) => {
-      const q = geojson.features[f.properties._i].properties
-      const tipo = q.t === "ageb" ? `AGEB ${escapar(q.c.slice(-4))}` : `Localidad ${escapar(q.c)}`
-      const renglon = c => {
-        const k = q.k?.[c.id], v = q.v?.[c.id]
-        const marca = k === true ? "sí" : k === false ? "no" : "sin dato"
-        const cifra = v === null || v === undefined ? "" : ` (${cifraFicha(v)} ${escapar(c.unidad)})`
-        const apagado = activos.includes(c.id) ? "" : " · apagado"
-        return `<dt>${escapar(c.texto)}</dt><dd>${marca}${cifra}${apagado}</dd>`
-      }
-      ficha(map, this.ml, lugar, `<div class="ficha-alta"><b>${tipo}</b><br>${cifraFicha(q.p)} personas` +
-        `<dl class="ficha-datos ficha-meta">${criterios.map(renglon).join("")}</dl></div>`)
-    }
-    // Todos los lugares toman clic: el que no cumple también dice por qué.
-    map.addLayer({id: `${p}toque`, type: "fill", source: `${p}f`, filter: poligono, paint: {"fill-color": color, "fill-opacity": 0}})
-    this.clic.en(`${p}toque`, abrir)
-    this.clic.en(`${p}puntos`, abrir)
-  },
+  _meta(datos, color, p) { pintarMeta(this, datos, color, p) },
+  _municipios(datos, _color, p) { pintarMunicipios(this, datos, p) },
 
   // Rezago o marginación por AGEB (MapoWeb.MapaLive.Grados): el grado de 1 a 5
   // en cinco clases fijas, el mismo color para el mismo grado en todo el país.

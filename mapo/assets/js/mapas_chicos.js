@@ -74,6 +74,8 @@ export const MapasChicos = {
       this.el.datosTabla = {tipo: this.el.dataset.tipo === "servicios" ? "servicios" : "riesgos", datos}
       this._pedir()
     })
+    // Un municipio oculto en la matriz tampoco se ve en los mapas chicos.
+    this.handleEvent("municipios_tabla", ({ocultas = []}) => { this.ocultas = new Set(ocultas); this._pedir() })
     this.handleEvent("estilo", ({umbral}) => { if (this.datos) { this.datos.umbral = umbral; this._pedir() } })
     // Al mostrarse (la vista cambia) o cambiar de ancho, y con el tema.
     this.tamano = new ResizeObserver(() => this._pedir())
@@ -119,6 +121,9 @@ export const MapasChicos = {
       trazar(c, this.datos.zona, xy)
       c.stroke()
       if (this.el.dataset.tipo !== "servicios") this._peligro(c, lienzo.dataset.clave, xy, true)
+      c.fillStyle = css("--bg")
+      for (const f of this.datos.limites?.features || [])
+        if (this.ocultas?.has(f.properties.cvegeo)) { trazar(c, f.geometry, xy); c.fill("evenodd") }
     }
   },
 

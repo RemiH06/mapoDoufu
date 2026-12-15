@@ -253,6 +253,56 @@ defmodule MapoWeb.MapaLive.TablaRiesgosTest do
     assert has_element?(lv, "#mapa-agua_superficial.activa")
   end
 
+  test "un municipio se elige, en la matriz o en el plano, y se oculta", %{conn: conn} do
+    stub(&por_zona/1)
+    {:ok, lv, _} = live(conn, "/mapa?zona=zm:14.1.01&tabla=1&ver=riesgos")
+    render_async(lv)
+    assert_push_event(lv, "municipios_tabla", %{activa: true, claves: ~w(14039 14051)})
+    # La zona entera no se elige.
+    refute has_element?(lv, "#matriz-zona input")
+
+    lv |> element("#elegir-14051") |> render_click()
+    assert_push_event(lv, "municipios_tabla", %{elegidas: ["14051"], enfocar: "14051"})
+    # Un toque que abrió la ficha de un punto no lo suelta.
+    render_hook(lv, "muni_elegir", %{"clave" => "14051", "plano" => true, "solo" => true})
+    assert has_element?(lv, "#matriz-14051.elegida")
+    render_hook(lv, "muni_elegir", %{"clave" => "99999", "plano" => true})
+    refute has_element?(lv, ".tabla-acciones button", "Ocultar 2")
+
+    lv |> element("#tabla-riesgos .tabla-acciones button", "Ocultar 1") |> render_click()
+    assert_push_event(lv, "municipios_tabla", %{ocultas: ["14051"], elegidas: []})
+    refute has_element?(lv, "#matriz-14051")
+    assert has_element?(lv, "#municipios-cuenta", "2 municipios, 1 oculto.")
+    assert ultima_ruta(lv) =~ "ocultos=14051"
+
+    # En lista no hay renglones que elegir, pero lo oculto se sigue diciendo.
+    lv |> element("#vista-lista") |> render_click()
+    assert_push_event(lv, "municipios_tabla", %{elegible: false, ocultas: ["14051"]})
+    assert has_element?(lv, "#tabla-riesgos .ocultas-titulo", "Oculto (1)")
+    refute has_element?(lv, "#tabla-riesgos .tabla-acciones")
+
+    lv |> element("#ver-tabla-riesgos") |> render_click()
+    assert_push_event(lv, "municipios_tabla", %{activa: false})
+    refute ultima_ruta(lv) =~ "ocultos="
+  end
+
+  test "el enlace regresa los municipios ocultos; uno solo no se elige ni se oculta", %{
+    conn: conn
+  } do
+    stub(&por_zona/1)
+    {:ok, lv, _} = live(conn, "/mapa?zona=zm:14.1.01&tabla=1&ocultos=14039,14120,x&ver=riesgos")
+    render_async(lv)
+    refute has_element?(lv, "#matriz-14039")
+    ruta = ultima_ruta(lv)
+    assert ruta =~ "ocultos=14039"
+    refute ruta =~ "14120"
+
+    {:ok, lv, _} = live(conn, "/mapa?zona=mun:14015&tabla=matriz&ver=riesgos")
+    render_async(lv)
+    refute has_element?(lv, "#tabla-riesgos .tabla-municipios")
+    refute has_element?(lv, "#matriz input")
+  end
+
   test "una zona se deja fija y se compara con la siguiente", %{conn: conn} do
     stub(&por_zona/1)
     {:ok, lv, _} = live(conn, "/mapa?zona=mun:14015&tabla=matriz&ver=riesgos")

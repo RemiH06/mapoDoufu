@@ -1,4 +1,4 @@
-import {menosMovimiento} from "./preferencias"
+import {localeCifras, menosMovimiento} from "./preferencias"
 // El plano de todas las vistas: MapLibre GL sobre el mapa base vectorial de
 // Protomaps recortado a México (docs/fuentes/plano.md), servido por Mapo
 // mismo: ni mosaicos ni letras de terceros. Aquí vive lo que antes repetía
@@ -27,6 +27,10 @@ export function cargar() {
 const raiz = document.documentElement
 export const css = nombre => getComputedStyle(raiz).getPropertyValue(nombre).trim()
 export const oscuro = () => raiz.dataset.theme === "dark"
+
+export const cifraFicha = v => v === null || v === undefined
+  ? "sin dato"
+  : v.toLocaleString(localeCifras(), {maximumFractionDigits: Math.abs(v) < 10 ? 2 : 1})
 
 export const escapar = t => String(t ?? "").replace(/[&<>"']/g, c =>
   ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c])
@@ -247,7 +251,7 @@ export function alcanzar(map, popup) {
 // arriba (como en Leaflet); si no, es un clic en el plano vacío (`vacio`).
 // Mientras se dibuja (`activo()` falso) las capas no toman clics: todo va a
 // `vacio`, para poner la marca o el origen encima de una coropleta.
-export function clics(map, {vacio, activo = () => true, cursor = () => ""} = {}) {
+export function clics(map, {vacio, despues, activo = () => true, cursor = () => ""} = {}) {
   const manejadores = new Map()
   const vivas = () => [...manejadores.keys()].filter(id => map.getLayer(id))
   // Primero el punto exacto; si no toca nada, un cuadro de 5 px alrededor: una
@@ -266,6 +270,7 @@ export function clics(map, {vacio, activo = () => true, cursor = () => ""} = {})
     const f = encima(e.point)
     if (f) manejadores.get(f.layer.id)(f, e.lngLat, e)
     else vacio?.(e.lngLat, e)
+    despues?.(e.lngLat, f)
   })
   let pendiente = null
   map.on("mousemove", e => {

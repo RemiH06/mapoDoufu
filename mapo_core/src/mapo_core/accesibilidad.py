@@ -303,7 +303,7 @@ def metodo(s: Servicio, modo: str) -> str:
 async def lugares_de_zona(cur, z: dict, tolerancia: float) -> list[dict]:
     """Los lugares de una zona (zona.py): cada AGEB urbano con censo cuyo punto de dentro
     cae en ella, con su polígono simplificado, y cada localidad sin AGEB con su punto.
-    `d` es el renglón del censo o del ITER; `lat` y `lon`, el punto que cuenta; `km2`, el
+    `nombre` es el de la localidad (un AGEB no tiene); `d`, el renglón del censo o del ITER; `lat` y `lon`, el punto que cuenta; `km2`, el
     área del AGEB (None en una localidad). `cur` lleva dict_row. También los usa metas.py."""
     sql, params = zona_comun.geom_sql(z)
     # La zona partida en pedazos chicos: punto en polígono contra un municipio entero
@@ -313,14 +313,14 @@ async def lugares_de_zona(cur, z: dict, tolerancia: float) -> list[dict]:
     dentro = "EXISTS (SELECT 1 FROM zs WHERE zs.g && {p} AND ST_Intersects(zs.g, {p}))"
     await cur.execute(
         f"""{zonas_sql}
-           SELECT a.cvegeo AS clave, a.cve_ent, a.cve_mun, 'ageb' AS tipo, c.datos_json AS d,
+           SELECT a.cvegeo AS clave, a.cve_ent, a.cve_mun, NULL AS nombre, 'ageb' AS tipo, c.datos_json AS d,
                   ST_AsGeoJSON(ST_SimplifyPreserveTopology(a.geom, %(tol)s), 5) AS gj,
                   ST_Y(pt.p) AS lat, ST_X(pt.p) AS lon, (ST_Area(a.geom::geography) / 1e6)::float AS km2
            FROM agebs a JOIN fuente_censo_poblacion c ON c.cvegeo = a.cvegeo
                 CROSS JOIN LATERAL (SELECT ST_PointOnSurface(a.geom) AS p OFFSET 0) pt
            WHERE a.geom && (SELECT geom FROM z) AND {dentro.format(p="pt.p")}
            UNION ALL
-           SELECT l.cvegeo, l.cve_ent, l.cve_mun, 'localidad', l.datos, ST_AsGeoJSON(l.geom, 5),
+           SELECT l.cvegeo, l.cve_ent, l.cve_mun, l.nombre, 'localidad', l.datos, ST_AsGeoJSON(l.geom, 5),
                   ST_Y(l.geom), ST_X(l.geom), NULL
            FROM localidades l
            WHERE l.geom && (SELECT geom FROM z) AND {dentro.format(p="l.geom")} AND coalesce(l.pobtot, 1) > 0

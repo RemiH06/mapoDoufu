@@ -249,6 +249,29 @@ defmodule MapoWeb.MapaLive.TablaServiciosTest do
     refute has_element?(lv, "#matriz tr[id^=matriz-fija]")
   end
 
+  test "ocultar un municipio sin volver a consultar; quitar el acetato limpia el plano", %{
+    conn: conn
+  } do
+    stub()
+    {:ok, lv, _} = live(conn, "/mapa?zona=zm:14.1.01&stabla=1&ver=servicios")
+    assert_receive {"/accesibilidad/zona", _}
+    assert_push_event(lv, "municipios_tabla", %{tipo: "servicios", claves: ~w(14039 14051)})
+
+    lv |> element("#elegir-14039") |> render_click()
+    lv |> element("#tabla-servicios .tabla-acciones button", "Ocultar 1") |> render_click()
+    refute has_element?(lv, "#matriz-14039")
+    assert ultima_ruta(lv) =~ "ocultos=14039"
+    refute_received {"/accesibilidad/zona", _}
+
+    # Otros minutos consultan de nuevo y lo oculto se queda.
+    lv |> form("#servicios_capa_form", servicios_capa: %{umbral: "30"}) |> render_submit()
+    assert_receive {"/accesibilidad/zona", _}
+    refute has_element?(lv, "#matriz-14039")
+
+    lv |> element("#servicios_capa_form button[phx-click=quitar_servicios]") |> render_click()
+    assert_push_event(lv, "municipios_tabla", %{activa: false})
+  end
+
   test "un enlace con fijas las consulta al abrir; otro modo las suelta", %{conn: conn} do
     stub()
 

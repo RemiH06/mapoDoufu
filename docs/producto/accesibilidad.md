@@ -129,6 +129,7 @@ Aerilate.
   modo y minutos. Sin la tabla, al plano va solo el servicio pintado y otro vuelve a pedir.
 - Hay una tabla abierta a la vez: abrir la de Riesgos cierra la de Servicios y al revés
   (`MapaLive.Tablas`; comparten eventos e ids).
+- Los municipios de la matriz se eligen y se ocultan, en ella o en el plano (`tablas.md`).
 - La celda dice qué parte del grupo vive a más de los minutos elegidos, con los mismos
   cortes fijos que Riesgos (0, 5, 20 y 50 %) y cuánta gente es. Las fijas van en el enlace
   (`fijas=`) y se consultan al abrirlo; con otro modo se sueltan.
@@ -140,7 +141,7 @@ Aerilate.
 - El plano pinta un servicio a la vez, con la escala del acetato (por omisión, cuatro clases
   relativas al umbral: hasta la mitad, hasta el umbral, hasta el doble y más).
 - Enlace: los del acetato (`zona`, `servicio`, `modo`, `umbral`) más `stabla` (`1`, `lista`,
-  `matriz` o `mapas`) y `fijas`. `/accesibilidad` redirige traduciendo los suyos, también
+  `matriz` o `mapas`), `fijas` y `ocultos` (`tablas.md`). `/accesibilidad` redirige traduciendo los suyos, también
   `ent` y `mun` de antes de la 29b; un modo o umbral raro cae al valor inicial (a pie, 15) y
   un servicio que no va en ese modo se deja al acetato (el primero). Las fijas de un enlace
   cuentan contra 60 consultas por hora por cuenta.

@@ -49,6 +49,32 @@ defmodule MapoWeb.TablaLigadaTest do
     assert Enum.empty?(T.alternar_todas(t, ~w(a b)).elegidas)
   end
 
+  test "un toque que abrió ficha elige, pero no suelta" do
+    {t, "a"} = T.aplicar(T.nueva(), "elegir", %{"clave" => "a", "solo" => true}, ~w(a b))
+    assert {^t, "a"} = T.aplicar(t, "elegir", %{"clave" => "a", "solo" => true}, ~w(a b))
+    {t, nil} = T.aplicar(t, "elegir", %{"clave" => "a", "solo" => false}, ~w(a b))
+    assert Enum.empty?(t.elegidas)
+  end
+
+  test "con otra zona se olvida lo oculto que ya no existe" do
+    assert Enum.to_list(T.limitar(T.nueva(~w(a x)), ~w(a b)).ocultas) == ["a"]
+  end
+
+  test "el enlace lleva lo oculto que cabe; lo demás, solo si el mapa abierto guarda lo mismo" do
+    forma = ~r/\A\d+\z/
+    assert T.a_enlace(T.nueva(), nil) == nil
+    assert T.a_enlace(T.nueva(~w(2 1)), nil) == "1,2"
+    assert T.de_enlace("1,2,1,nada", nil, forma) == ~w(1 2)
+
+    muchas = T.nueva(Enum.map(1..31, &to_string/1))
+    guardadas = T.juntas(muchas.ocultas)
+    assert T.a_enlace(muchas, nil) == nil
+    assert T.a_enlace(muchas, guardadas) == "mapa"
+    assert length(T.de_enlace("mapa", guardadas, forma)) == 31
+    assert length(T.de_enlace(guardadas, nil, forma)) == 30
+    assert T.de_enlace(nil, nil, forma) == []
+  end
+
   test "regresar lo último cierra el apartado" do
     t = T.nueva(["a"]) |> T.desplegar()
     assert t.abierta?

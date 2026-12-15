@@ -21,6 +21,7 @@ defmodule MapoWeb.RiesgosLive.Resultado do
   attr :peligro, :string, default: nil
   attr :fijas, :list, required: true
   attr :max_fijas, :integer, required: true
+  attr :ligada, :any, default: nil, doc: "lo elegido y lo oculto de los municipios"
   attr :fijas_pendientes, :list, required: true
   attr :citando, :string, default: nil
   attr :citas, :list, default: []
@@ -30,9 +31,10 @@ defmodule MapoWeb.RiesgosLive.Resultado do
     ~H"""
     <div id="riesgos-resultado" class="riesgos-resultado">
       <%= if @vista == "matriz" do %>
-        <Cotejo.matriz
+        <MapoWeb.Matriz.matriz
           id="matriz"
           titulo="Peligros por zona"
+          ligada={@ligada}
           columnas={columnas(@resultado)}
           filas={filas(@resultado, @fijas)}
           activa={@peligro}

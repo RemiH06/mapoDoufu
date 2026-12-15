@@ -226,7 +226,7 @@ defmodule MapoWeb.MapasLive.Combinar do
       No entran, porque solo se pintan: {Enum.map_join(@fuera, ", ", &Combinar.nombre/1)}.
     </p>
     <p :if={@ocultas? and @criterios != []} class="secundario">
-      Lo que ocultaste en las zonas candidatas no pasa al cruce: se vuelve a evaluar todo.
+      Lo que ocultaste en un mapa no pasa al cruce: se vuelve a evaluar todo.
     </p>
     """
   end
@@ -432,7 +432,7 @@ defmodule MapoWeb.MapasLive.Combinar do
           puestos: Enum.uniq(Combinar.puestos(pa) ++ Combinar.puestos(pb)),
           criterios: criterios,
           fuera: Enum.uniq(Combinar.sin_cruce(pa) ++ Combinar.sin_cruce(pb)),
-          ocultas?: pa["c_ocultas"] != nil or pb["c_ocultas"] != nil
+          ocultas?: Enum.any?([pa, pb], &(&1["c_ocultas"] || &1["meta_ocultas"]))
         )
         |> revisar_tope()
     end

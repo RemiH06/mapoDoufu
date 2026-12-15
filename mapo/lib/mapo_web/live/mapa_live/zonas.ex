@@ -21,7 +21,9 @@ defmodule MapoWeb.MapaLive.Zonas do
 
   alias Mapo.MapoCore
   alias MapoWeb.BuscadorLive.Candidatas
+  alias MapoWeb.MapaLive.Municipios
   alias MapoWeb.MapaLive.Rubros
+  alias MapoWeb.TablaLigada
 
   @prefijo "c_"
   @ajustes ~w(indicador minimo lejos cerca orden ocultas)
@@ -140,13 +142,17 @@ defmodule MapoWeb.MapaLive.Zonas do
   def a_url(_assigns), do: []
 
   @doc "Los parámetros de la vista con lo oculto completo: lo que guarda un mapa."
-  def para_guardar(%{candidatas: %{}, tabla: %{ocultas: ocultas}} = a) do
-    if Enum.empty?(ocultas),
-      do: a.url_params,
-      else: Keyword.put(a.url_params, :c_ocultas, Candidatas.juntas(ocultas))
+  def para_guardar(a) do
+    for {clave, %{ocultas: ocultas}} <- [
+          c_ocultas: a.candidatas && a.tabla,
+          meta_ocultas: a.meta_resultado && a.meta_tabla,
+          ocultos: Municipios.ligada(a)
+        ],
+        not Enum.empty?(ocultas),
+        reduce: a.url_params do
+      params -> Keyword.put(params, clave, TablaLigada.juntas(ocultas))
+    end
   end
-
-  def para_guardar(a), do: a.url_params
 
   def de_url(socket, %{"candidatas" => que} = params) when is_binary(que) do
     socket = if socket.assigns.cuenta?, do: Rubros.catalogo(socket), else: socket

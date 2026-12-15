@@ -607,8 +607,8 @@ defmodule MapoWeb.PerfilLive.IndexTest do
 
       assert has_element?(lv, "#sim-mun_14120", "1 de 1 se parecen")
       assert has_element?(lv, "#sim-mun_14120 .sim-enlace[href='/perfil?zona=mun:14120']")
+      assert has_element?(lv, "#similares-al-mapa[href='/mapa?zona=mun%3A14039%2C14120']")
       refute has_element?(lv, ".sim-desglose")
-
       lv |> element("#ver-mun_14120") |> render_click()
       assert has_element?(lv, ".sim-desglose .regla-ref")
       assert has_element?(lv, ".sim-desglose tr[data-estado=parecida]", "81.2")

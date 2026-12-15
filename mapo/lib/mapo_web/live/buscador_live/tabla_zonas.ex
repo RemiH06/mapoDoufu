@@ -8,6 +8,7 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
   use MapoWeb, :html
 
   import MapoWeb.Cifras
+  import MapoWeb.TablaLigadaPartes
 
   alias MapoWeb.BuscadorLive.Candidatas
 
@@ -25,7 +26,6 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
       assign(assigns,
         partes: partes,
         n_ocultas: ocultas,
-        elegidas: MapSet.size(assigns.tabla.elegidas),
         todas?:
           partes.listadas != [] and
             Enum.all?(partes.listadas, &(&1["cvegeo"] in assigns.tabla.elegidas))
@@ -33,32 +33,20 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
 
     ~H"""
     <%!-- Con tabindex: al ocultar, el botón se apaga y el foco regresa aquí. --%>
-    <p id="zonas-cuenta" tabindex="-1" role="status" data-lamina-nota={@en_mapa?}>
+    <p id="zonas-cuenta" class="tabla-cuenta" tabindex="-1" role="status" data-lamina-nota={@en_mapa?}>
       <b class="num">{cifra(@zonas["total_candidatas"])}</b>
       de {cifra(@zonas["total"])} AGEB cumplen {if @con_minutos,
         do: "los dos criterios",
         else: "el criterio"}{if @n_ocultas > 0, do: ", #{cuantas(@n_ocultas)}"}.
     </p>
 
-    <div :if={@partes.listadas != []} class="tabla-acciones">
-      <button
-        type="button"
-        class="enlace"
-        phx-click={JS.push("tabla_ocultar") |> JS.focus(to: "#zonas-cuenta")}
-        disabled={@elegidas == 0}
-      >
-        Ocultar{if @elegidas > 0, do: " #{@elegidas}"}
-      </button>
-      <button
-        :if={@elegidas > 0}
-        type="button"
-        class="enlace"
-        phx-click={JS.push("tabla_soltar") |> JS.focus(to: "#zonas-cuenta")}
-      >
-        Quitar la selección
-      </button>
-      <span :if={@elegidas == 0} class="leyenda">Marca un renglón o toca su zona en el plano.</span>
-    </div>
+    <.acciones
+      :if={@partes.listadas != []}
+      id="zonas"
+      evento="tabla_"
+      tabla={@tabla}
+      pista="Marca un renglón o toca su zona en el plano."
+    />
 
     <table :if={@partes.listadas != []} class="cifras tabla-ligada">
       <thead>
@@ -127,76 +115,16 @@ defmodule MapoWeb.BuscadorLive.TablaZonas do
       Se listan {length(@partes.listadas)}; en el plano van todas, con borde.
     </p>
 
-    <.ocultas :if={MapSet.size(@tabla.ocultas) > 0} partes={@partes} tabla={@tabla} />
+    <.ocultas id="zonas" evento="tabla_" tabla={@tabla} filas={ocultas_de(@partes)} />
     """
   end
 
-  attr :partes, :map, required: true
-  attr :tabla, :any, required: true
-
-  # Como una papelera que no se vacía: se ve qué hay sin regresarlo a la tabla.
-  defp ocultas(assigns) do
-    ~H"""
-    <div class="ocultas">
-      <button
-        type="button"
-        class="ocultas-titulo"
-        phx-click="tabla_desplegar"
-        aria-expanded={to_string(@tabla.abierta?)}
-        aria-controls="zonas-ocultas"
-      >
-        <.icon name="hero-eye-slash" class="size-4" /> Oculto ({MapSet.size(@tabla.ocultas)})
-      </button>
-
-      <div :if={@tabla.abierta?} id="zonas-ocultas">
-        <ul>
-          <li :for={f <- @partes.ocultas}>
-            {nombre(f)} · <span class="num">{cifra(f["valor"])}</span>
-            <.mostrar clave={f["cvegeo"]} nombre={nombre(f)} />
-          </li>
-
-          <li :for={clave <- @partes.ausentes}>
-            AGEB {clave} <span class="leyenda">(con estos criterios no cumple)</span>
-            <.mostrar clave={clave} nombre={"AGEB #{clave}"} />
-          </li>
-        </ul>
-
-        <button
-          type="button"
-          class="enlace"
-          phx-click={JS.push("tabla_mostrar") |> JS.focus(to: "#zonas-cuenta")}
-        >
-          Mostrar todo
-        </button>
-      </div>
-
-      <p :if={!Candidatas.en_enlace?(@tabla.ocultas)} class="leyenda">
-        Son más de {Candidatas.max_en_enlace()}: el enlace no lleva lo oculto. Para conservarlo,
-        guárdalo en un mapa.
-      </p>
-    </div>
-    """
-  end
-
-  attr :clave, :string, required: true
-  attr :nombre, :string, required: true
-
-  defp mostrar(assigns) do
-    ~H"""
-    <button
-      type="button"
-      class="enlace"
-      phx-click={JS.push("tabla_mostrar") |> JS.focus(to: "#zonas-cuenta")}
-      phx-value-clave={@clave}
-      aria-label={"Mostrar #{@nombre}"}
-    >
-      Mostrar
-    </button>
-    """
+  defp ocultas_de(partes) do
+    for(f <- partes.ocultas, do: %{clave: f["cvegeo"], nombre: nombre(f), cifra: f["valor"]}) ++
+      for clave <- partes.ausentes do
+        %{clave: clave, nombre: "AGEB #{clave}", nota: "con estos criterios no cumple"}
+      end
   end
 
   defp nombre(f), do: "#{f["municipio"]} · #{f["ageb"]}"
-
-  defp cuantas(1), do: "1 oculta"
-  defp cuantas(n), do: "#{cifra(n)} ocultas"
 end

@@ -9,7 +9,7 @@ abrirlo otro día o seguirlo. La lista está en `/mapas` ("Guardados" en el memb
 acetatos con sus opciones, pregunta, criterios, o el plan de reparto. Al abrir se calcula con los datos del día.
 
 - **Lo oculto va completo**, aunque no quepa en el enlace (`tablas.md`). Ahí el enlace dice
-  `ocultas=mapa` (`c_ocultas` en `/mapa`) y la vista lo lee del mapa guardado.
+  `ocultas=mapa` (`c_ocultas`, `meta_ocultas` y `ocultos` en `/mapa`) y la vista lo lee del mapa guardado.
 - **La fecha de carga de las fuentes** se anota al guardar. Al abrir se compara y, si alguna
   se recargó, se dice cuál y de qué fecha a qué fecha. Solo las que tienen fecha de carga en
   Mapo (`Mapo.Mapas.Versiones`): de riesgos, servicios y transporte no se dice nada.
@@ -58,7 +58,7 @@ Qué cruza y qué no:
 | Acetato | Criterios |
 |---|---|
 | Zonas candidatas | Dos: la gente en el AGEB y los minutos al negocio más cercano del giro. Lo oculto no pasa, y se avisa |
-| Meta | Los prendidos |
+| Meta | Los prendidos. Lo oculto no pasa, y se avisa |
 | Alcance en auto | Uno por alcance: a esos minutos o menos |
 | Servicios | Minutos al servicio. Cerca o lejos lo elige quien cruza |
 | Riesgos | Un criterio: a esa distancia de cualquiera de los peligros que se cuentan por punto (agua, descargas, RETC, focos de calor). Cerca o lejos lo elige quien cruza |

@@ -54,9 +54,34 @@ class Resultado:
     umbral: float | None = None
     aviso: str | None = None
     grupo: tuple[str, str] | None = None
+    corto: str | None = None
 
 
 # ---------------------------------------------------------------- cifras y textos
+
+# El encabezado de cada proporción en la tabla de lugares.
+_CORTO_CENSO = {
+    "p_0a5": "De 0 a 5 años", "p_6a11": "De 6 a 11 años", "p_12a17": "De 12 a 17 años", "p_18a24": "De 18 a 24 años",
+    "p_60ymas": "60 años o más", "pcon_disc": "Con discapacidad", "psinder": "Sin afiliación",
+    "pdesocup": "Desocupada", "pocupada": "Trabaja", "sin_auto": "Sin automóvil", "sin_agua": "Sin agua entubada",
+    "sin_internet": "Sin internet", "sin_drenaje": "Sin drenaje",
+}
+
+
+def titulo_corto(c: dict, r: Resultado) -> str:
+    """Cómo se llama la columna de un criterio, sin su umbral."""
+    if r.corto:
+        return r.corto
+    return {
+        "censo": lambda: _CORTO_CENSO[c["proporcion"]],
+        "densidad": lambda: "Densidad",
+        "gente": lambda: zonas.INDICADORES[c["indicador"]],
+        "servicio": lambda: accesibilidad.SERVICIOS[c["servicio"]].titulo,
+        "alcance": lambda: "Al punto",
+        "riesgo": lambda: f"Peligros a {_n(c['cerca_m'])} m",
+        "calle": lambda: metas_calle.CORTO[c["indicador"]],
+    }[c["tipo"]]()
+
 
 def _n(x: float, decimales: int = 0) -> str:
     return f"{x:,.{decimales}f}"
@@ -335,7 +360,7 @@ async def criterio_competencia(pool: AsyncConnectionPool, lugares: list[dict], c
               f"{_n(len(puntos))} en la zona y alrededor.")
     aviso = "del otro lado del límite hay un estado sin DENUE en Mapo: ahí no se ve la competencia" if sin_denue else None
     return Resultado(valores, [cumple(v, c["op"], c["valor"]) for v in valores], texto, metodo,
-                     {"fuente": "denue"}, umbral=c["valor"], aviso=aviso)
+                     {"fuente": "denue"}, umbral=c["valor"], aviso=aviso, corto=nombre)
 
 
 async def criterio_giro(pool: AsyncConnectionPool, osrm: OSRMClient, lugares: list[dict], c: dict) -> Resultado:
@@ -368,7 +393,7 @@ async def criterio_giro(pool: AsyncConnectionPool, osrm: OSRMClient, lugares: li
               "vive gente, y cuenta el de en medio. Negocios de DENUE del mismo estado. Las localidades sin AGEB quedan "
               "sin dato.")
     return Resultado(valores, [cumple(v, c["op"], umbral) for v in valores], texto, metodo, {"fuente": "denue"},
-                     umbral=umbral, aviso="; ".join(dict.fromkeys(avisos)) or None)
+                     umbral=umbral, aviso="; ".join(dict.fromkeys(avisos)) or None, corto=nombre)
 
 
 # ---------------------------------------------------------------- todo junto
@@ -404,6 +429,9 @@ async def evaluar(pool: AsyncConnectionPool, osrm: OSRMClient, z: dict, criterio
         cur = conn.cursor(row_factory=dict_row)
         tolerancia = 0.0001 if resuelta["km2"] < 5_000 else 0.0004
         lugares = await accesibilidad.lugares_de_zona(cur, z, tolerancia)
+        await cur.execute("SELECT cvegeo, nombre FROM municipios WHERE cvegeo = ANY(%s)",
+                          (sorted({u["cve_ent"] + u["cve_mun"] for u in lugares}),))
+        municipios = {m["cvegeo"]: m["nombre"] for m in await cur.fetchall()}
         resultados: list[Resultado] = []
         for c in criterios:
             if c["tipo"] == "censo":
@@ -428,13 +456,15 @@ async def evaluar(pool: AsyncConnectionPool, osrm: OSRMClient, z: dict, criterio
     salida_criterios = []
     for c, r in zip(criterios, resultados):
         salida_criterios.append({
-            "id": c["id"], "tipo": c["tipo"], "texto": r.texto, "metodo": r.metodo, "cita": r.cita,
+            "id": c["id"], "tipo": c["tipo"], "op": c["op"], "corto": titulo_corto(c, r), "texto": r.texto,
+            "metodo": r.metodo, "cita": r.cita,
             "umbral": r.umbral, "aviso": r.aviso, "grupo_etiqueta": r.grupo and r.grupo[1],
             **({"lat": c["lat"], "lon": c["lon"]} if c["tipo"] == "alcance" else {}),
             **resumen(lugares, r)})
     plano = {"type": "FeatureCollection", "features": [
         {"type": "Feature", "geometry": json.loads(u["gj"]),
          "properties": {"c": u["clave"], "t": u["tipo"], "p": personas(u),
+                        **({"n": u["nombre"]} if u["nombre"] else {}),
                         "k": {c["id"]: r.cumple[i] for c, r in zip(criterios, resultados)},
                         "v": {c["id"]: _redondo(r.valores[i]) for c, r in zip(criterios, resultados)}}}
         for i, u in enumerate(lugares)]}
@@ -443,6 +473,7 @@ async def evaluar(pool: AsyncConnectionPool, osrm: OSRMClient, z: dict, criterio
         "zona": {k: resuelta[k] for k in ("clave", "nombre", "tipo", "estados", "km2") if k in resuelta},
         "total": _cuenta(lugares, list(range(len(lugares)))),
         "agebs": sum(u["tipo"] == "ageb" for u in lugares),
+        "municipios": municipios,
         "criterios": salida_criterios,
         "plano": plano,
     }

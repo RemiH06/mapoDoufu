@@ -124,6 +124,10 @@ defmodule MapoWeb.PerfilSimilares do
           Ninguna tiene datos suficientes para compararla.
         </p>
 
+        <p :if={juntas = juntas(@resultado)} class="sim-al-mapa">
+          <.link navigate={juntas} id="similares-al-mapa" class="enlace">Verlas juntas en el mapa</.link>
+        </p>
+
         <ol class="sim-lista">
           <li
             :for={r <- @resultado["resultados"]}
@@ -133,7 +137,14 @@ defmodule MapoWeb.PerfilSimilares do
             <div class="sim-cab">
               <div class="sim-nombre">
                 <.link patch={@ruta.(r["clave"])} class="sim-enlace">{r["nombre"]}</.link>
-                <small>{r["detalle"]} · {habitantes(r["pobtot"], @resultado["nivel"])}</small>
+                <small>{r["detalle"]} · {habitantes(r["pobtot"], @resultado["nivel"])} ·
+                <.link
+                  navigate={en_mapa([r["clave"]])}
+                  class="enlace"
+                  aria-label={"Ver #{r["nombre"]} en el mapa"}
+                >
+                  Ver en el mapa
+                </.link></small>
               </div>
               <p class="sim-cuenta">
                 <b class="num">{r["parecidas"]}</b> de {r["con_dato"]} se parecen
@@ -180,6 +191,17 @@ defmodule MapoWeb.PerfilSimilares do
       </div>
     </section>
     """
+  end
+
+  defp en_mapa(claves), do: ~p"/mapa?#{[zona: zona(claves)]}"
+
+  # Varios municipios son una zona; las metrópolis, los estados y las colonias, no.
+  defp zona([clave]), do: clave
+  defp zona(claves), do: "mun:" <> Enum.map_join(claves, ",", &String.trim_leading(&1, "mun:"))
+
+  defp juntas(resultado) do
+    claves = Enum.map([resultado["referencia"] | resultado["resultados"]], & &1["clave"])
+    if length(claves) > 1 and Enum.all?(claves, &(&1 =~ ~r/\Amun:\d{5}\z/)), do: en_mapa(claves)
   end
 
   attr :resultado, :map, required: true

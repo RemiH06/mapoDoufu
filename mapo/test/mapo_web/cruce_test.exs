@@ -181,7 +181,7 @@ defmodule MapoWeb.CruceTest do
       assert [%{que: "zonas", opciones: [{"a", de_a}, {"b", _}]}] =
                Combinar.choques(@florerias, b, @catalogo)
 
-      assert de_a =~ "Florería" and de_a =~ "1 ocultas"
+      assert de_a =~ "Florería" and de_a =~ "1 oculta"
       assert {:error, "zonas"} = Combinar.agregar(@florerias, b, "mun:14120", %{})
 
       assert {:ok, %{"c_minimo" => "100"}} =

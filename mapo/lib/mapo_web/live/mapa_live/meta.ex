@@ -21,6 +21,7 @@ defmodule MapoWeb.MapaLive.Meta do
   alias Mapo.Limite
   alias Mapo.MapoCore
   alias MapoWeb.MapaLive.Isocronas
+  alias MapoWeb.MapaLive.TablaMeta
   alias MapoWeb.Metas
 
   @max_isocronas Isocronas.max_isocronas()
@@ -63,7 +64,11 @@ defmodule MapoWeb.MapaLive.Meta do
            ) do
       {:ok, estado} ->
         {:noreply,
-         socket |> assign(meta_fuera: []) |> poner_meta(estado, true) |> sincronizar_url()}
+         socket
+         |> assign(meta_fuera: [])
+         |> TablaMeta.para(estado)
+         |> poner_meta(estado, true)
+         |> sincronizar_url()}
 
       {:error, motivo} ->
         {:noreply, put_flash(socket, :error, motivo)}
@@ -88,7 +93,13 @@ defmodule MapoWeb.MapaLive.Meta do
 
     if a.meta_resultado && Enum.any?(a.meta_resultado["criterios"], &(&1["id"] == id)) do
       fuera = if id in a.meta_fuera, do: a.meta_fuera -- [id], else: a.meta_fuera ++ [id]
-      {:noreply, socket |> assign(meta_fuera: fuera) |> pintar_meta_estado() |> sincronizar_url()}
+
+      {:noreply,
+       socket
+       |> assign(meta_fuera: fuera)
+       |> TablaMeta.depurar()
+       |> pintar_meta_estado()
+       |> sincronizar_url()}
     else
       {:noreply, socket}
     end
@@ -115,6 +126,7 @@ defmodule MapoWeb.MapaLive.Meta do
        meta_fuera: [],
        meta_resalte: nil
      )
+     |> TablaMeta.inicial()
      |> push_event("capa_meta", %{activa: false})
      |> actualizar_mesa()
      |> sincronizar_url()}
@@ -136,7 +148,6 @@ defmodule MapoWeb.MapaLive.Meta do
       true ->
         case MapoCore.metas_evaluar(zona["clave"], Metas.criterios(estado)) do
           {:ok, %{"criterios" => criterios, "plano" => plano} = r} ->
-            lugares = for f <- plano["features"], do: {f["properties"]["p"], f["properties"]["k"]}
             ids = Enum.map(criterios, & &1["id"])
             p = Metas.plantilla(estado.plantilla)
             fuera = Enum.filter(socket.assigns.meta_fuera, &(&1 in ids))
@@ -149,19 +160,12 @@ defmodule MapoWeb.MapaLive.Meta do
               meta_giro: estado.giro || "",
               meta_punto: estado.punto,
               meta_resultado: Map.delete(r, "plano"),
-              meta_lugares: lugares,
+              meta_lugares: Enum.map(plano["features"], & &1["properties"]),
               meta_fuera: fuera,
               meta_resalte: nil
             )
-            |> push_event("capa_meta", %{
-              activa: true,
-              geojson: plano,
-              criterios:
-                for(c <- criterios, do: %{id: c["id"], texto: c["texto"], unidad: unidad_meta(c)}),
-              punto: punto_meta(estado.punto),
-              activos: ids -- fuera,
-              resalte: nil
-            })
+            |> TablaMeta.recibir()
+            |> mandar_meta(plano)
             |> contar_meta()
             |> then(&if(apoyo?, do: apoyo_meta(&1, p, estado), else: &1))
             |> actualizar_mesa()
@@ -172,40 +176,42 @@ defmodule MapoWeb.MapaLive.Meta do
     end
   end
 
+  defp mandar_meta(socket, plano) do
+    a = socket.assigns
+
+    push_event(
+      socket,
+      "capa_meta",
+      Map.merge(TablaMeta.estado(a), %{
+        activa: true,
+        geojson: plano,
+        criterios:
+          for c <- a.meta_resultado["criterios"] do
+            %{id: c["id"], texto: c["texto"], unidad: TablaMeta.unidad(c)}
+          end,
+        punto: punto_meta(a.meta.punto)
+      })
+    )
+  end
+
   defp valores_texto(valores),
     do: Map.new(valores, fn {k, v} -> {k, if(is_nil(v), do: "", else: to_string(v))} end)
 
   defp punto_meta(nil), do: nil
   defp punto_meta({lat, lon}), do: %{lat: lat, lon: lon}
 
-  defp unidad_meta(%{"tipo" => "alcance"} = c), do: if(c["lat"], do: "min en auto", else: "km")
-  defp unidad_meta(%{"tipo" => "servicio"}), do: "min"
-  defp unidad_meta(%{"tipo" => "censo"}), do: "%"
-  defp unidad_meta(%{"tipo" => "densidad"}), do: "personas por km²"
-  defp unidad_meta(%{"cita" => %{"indicador" => "temperatura"}}), do: "°C"
-  defp unidad_meta(%{"tipo" => "calle"}), do: "%"
-  defp unidad_meta(%{"tipo" => "riesgo"}), do: "puntos cerca"
-  defp unidad_meta(%{"tipo" => "gente"}), do: "del censo"
-  defp unidad_meta(%{"tipo" => "giro"}), do: "min en auto"
-  defp unidad_meta(%{"tipo" => "competencia"}), do: "negocios"
-  defp unidad_meta(_c), do: ""
-
   defp contar_meta(socket) do
     a = socket.assigns
-    activos = Enum.map(a.meta_resultado["criterios"], & &1["id"]) -- a.meta_fuera
-    assign(socket, meta_conteo: Metas.interseccion(a.meta_lugares, activos))
+    activos = TablaMeta.activos(a.meta_resultado, a.meta_fuera)
+    lugares = Enum.map(a.meta_lugares, &{&1["p"], &1["k"]})
+    assign(socket, meta_conteo: Metas.interseccion(lugares, activos))
   end
 
   # Prender, apagar o resaltar un criterio no pide nada: el plano ya tiene el sí
   # y el no de cada lugar.
   defp pintar_meta_estado(socket) do
     socket = contar_meta(socket)
-    a = socket.assigns
-
-    push_event(socket, "meta_estado", %{
-      activos: Enum.map(a.meta_resultado["criterios"], & &1["id"]) -- a.meta_fuera,
-      resalte: a.meta_resalte
-    })
+    push_event(socket, "meta_estado", TablaMeta.estado(socket.assigns))
   end
 
   # Los acetatos que explican la meta, con los mismos valores de sus criterios.
@@ -248,8 +254,14 @@ defmodule MapoWeb.MapaLive.Meta do
 
   def meta_de_url(socket, params) do
     case Metas.de_url(params) do
-      {:ok, estado, fuera} -> socket |> assign(meta_fuera: fuera) |> poner_meta(estado, false)
-      :error -> socket
+      {:ok, estado, fuera} ->
+        socket
+        |> assign(meta_fuera: fuera)
+        |> TablaMeta.de_url(params)
+        |> poner_meta(estado, false)
+
+      :error ->
+        socket
     end
   end
 end

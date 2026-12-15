@@ -31,6 +31,7 @@ hasta 760 px y recorre el plano:
   varios municipios es la vista inicial. "Dejarla fija" conserva el renglón de la zona (hasta
   cuatro) para compararla con la siguiente; con otra cercanía se sueltan. Desde la 29 van
 en la URL (`fijas=`, ver `citar.md`) y se consultan al abrir el enlace.
+  Los municipios se eligen y se ocultan, en la matriz o en el plano (`ocultos=`, `tablas.md`).
 - **Mapas:** un mapa chico por peligro, todos con el mismo recuadro.
 
 La tabla abierta queda en la URL de `/mapa` (`tabla=1`, `lista`, `matriz` o `mapas`) y cada

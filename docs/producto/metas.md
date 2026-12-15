@@ -152,7 +152,8 @@ buscador.
 
 La URL guarda `meta` (la plantilla), `meta_val` (`id:valor` separados por coma;
 vacío es "lo de la zona"), `meta_giro`, `meta_punto` (`lat,lon`) y `meta_fuera`
-(los criterios apagados). Todo pasa por `Metas.normalizar/4`: un valor fuera de
+(los criterios apagados). La tabla de lugares suma `meta_orden` (el criterio por el que
+va) y `meta_ocultas` (`tablas.md`). Todo pasa por `Metas.normalizar/4`: un valor fuera de
 rango o un punto fuera de México ignora la meta entera. Los acetatos de apoyo
 van con sus propios parámetros (`citar.md`), así que al abrir un enlace no se
 vuelven a poner.
@@ -161,6 +162,13 @@ vuelven a poner.
 original de cada criterio prendido: CLUES o DENUE de los destinos, el GTFS de
 cada productor, OSM como red, y la fuente de cada peligro. El mapa completo lleva
 la suma, los criterios prendidos y la nota de límites de la plantilla.
+
+## La tabla de lugares
+
+Un renglón por AGEB o localidad que cumple todos los criterios prendidos, ligado al plano: se
+elige en cualquiera de los dos y se puede ocultar (`tablas.md`). Cada criterio trae su
+encabezado corto y su unidad de `mapo_core` (`corto`, de `titulo_corto`). Un cruce de dos mapas
+usa la misma tabla.
 
 ## Pruebas
 

@@ -12,16 +12,16 @@ defmodule MapoWeb.Mapas.Combinar do
   alias Mapo.Mapas.Mapa
   alias Mapo.MapoCore
   alias MapoWeb.BuscadorLive.AlMapa
-  alias MapoWeb.Cifras
   alias MapoWeb.Mapas.Cruce
   alias MapoWeb.MapaLive.Isocronas
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.Rubros
   alias MapoWeb.Metas
+  alias MapoWeb.TablaLigadaPartes
 
   # La primera clave de cada acetato es la que dice que está puesto.
   @acetatos [
-    {"meta", ~w(meta meta_val meta_giro meta_punto meta_fuera cruce)},
+    {"meta", ~w(meta meta_val meta_giro meta_punto meta_fuera cruce meta_orden meta_ocultas)},
     {"isocrona", ~w(alcance)},
     {"riesgos", ~w(riesgos cerca alrededor tabla peligro)},
     {"transporte", ~w(transporte)},
@@ -100,14 +100,14 @@ defmodule MapoWeb.Mapas.Combinar do
     for {k, v} <- [{"zona", zona}, {"ver", ver}], v, into: %{}, do: {k, v}
   end
 
-  # Las zonas fijas son de la tabla que esté abierta: Riesgos o Servicios.
+  # Las zonas fijas y los municipios ocultos son de la tabla que esté abierta: Riesgos o Servicios.
   defp parte(params, id) do
     [puesto | _] = claves = claves(id)
 
     cond do
       !params[puesto] -> %{}
-      id == "riesgos" and params["tabla"] -> Map.take(params, ["fijas" | claves])
-      id == "servicios" and params["stabla"] -> Map.take(params, ["fijas" | claves])
+      id == "riesgos" and params["tabla"] -> Map.take(params, ["fijas", "ocultos" | claves])
+      id == "servicios" and params["stabla"] -> Map.take(params, ["fijas", "ocultos" | claves])
       true -> Map.take(params, claves)
     end
   end
@@ -162,8 +162,17 @@ defmodule MapoWeb.Mapas.Combinar do
 
   defp resumen("meta", p, _catalogo) do
     case Metas.plantilla(p["meta"]) do
-      nil -> p["meta"]
-      m -> junto([m.titulo, p["meta_giro"], p["meta_val"], p["cruce"] && "con otros criterios"])
+      nil ->
+        p["meta"]
+
+      m ->
+        junto([
+          m.titulo,
+          p["meta_giro"],
+          p["meta_val"],
+          p["cruce"] && "con otros criterios",
+          ocultas(p["meta_ocultas"], "o")
+        ])
     end
   end
 
@@ -197,8 +206,11 @@ defmodule MapoWeb.Mapas.Combinar do
     end
   end
 
-  defp ocultas(nil), do: nil
-  defp ocultas(texto), do: "#{texto |> String.split(",") |> length() |> Cifras.cifra()} ocultas"
+  defp ocultas(texto, genero \\ "a")
+  defp ocultas(nil, _genero), do: nil
+
+  defp ocultas(texto, genero),
+    do: texto |> String.split(",") |> length() |> TablaLigadaPartes.cuantas(genero)
 
   defp junto(partes), do: partes |> Enum.reject(&(&1 in [nil, "", "1"])) |> Enum.join(", ")
 end

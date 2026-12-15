@@ -6,10 +6,8 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
   cómo citar cada bloque, con cuánta gente vive dentro y cerca. La zona es la de
   /mapa; la cercanía y el alrededor, los del acetato.
 
-  Elegir un peligro lo deja solo en el plano (el acetato se pone con él) y
-  elegirlo otra vez regresa los que había. El estado vive en `riesgos_tabla` de
-  /mapa y va en el enlace (`tabla`, `peligro`, `fijas`); los eventos le llegan
-  por `MapaLive.Tablas`. Abrirla cierra la de Servicios: hay una a la vez.
+  Elegir un peligro lo deja solo en el plano y elegirlo otra vez regresa los demás.
+  El estado es `riesgos_tabla` de /mapa, va en el enlace y llega por `MapaLive.Tablas`.
   """
 
   use MapoWeb, :html
@@ -23,6 +21,7 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
   alias Mapo.MapoCore
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
+  alias MapoWeb.MapaLive.Municipios
   alias MapoWeb.MapaLive.Riesgos
   alias MapoWeb.RiesgosLive.Campos
   alias MapoWeb.ZonaSelector
@@ -48,13 +47,14 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
     fijas: [],
     fijas_url: [],
     fijas_pendientes: [],
+    ligada: %MapoWeb.TablaLigada{},
     citando: nil,
     citas: [],
     cita_enlace: nil
   }
 
   def vistas, do: @vistas
-  def max_fijas, do: @max_fijas
+  defp max_fijas, do: @max_fijas
 
   attr :tabla, :map, default: nil
   attr :zona, :map, default: nil
@@ -96,6 +96,7 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
         Cada peligro por separado, sin índice. Cercanía no dice causa.
       </p>
 
+      <Municipios.barra :if={@tabla.resultado} tabla={@tabla} resultado={@tabla.resultado} />
       <.resultado
         :if={@tabla.resultado}
         resultado={@tabla.resultado}
@@ -104,6 +105,7 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
         fijas={@tabla.fijas}
         max_fijas={max_fijas()}
         fijas_pendientes={@tabla.fijas_pendientes}
+        ligada={@tabla.ligada}
         citando={@tabla.citando}
         citas={@tabla.citas}
         cita_enlace={@tabla.cita_enlace}
@@ -121,11 +123,14 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
 
   def evento("tabla_riesgos", _params, socket) do
     if socket.assigns.riesgos_tabla,
-      do: {:noreply, socket |> assign(riesgos_tabla: nil) |> sincronizar_url()},
+      do:
+        {:noreply,
+         socket |> assign(riesgos_tabla: nil) |> Municipios.pintar() |> sincronizar_url()},
       else:
         {:noreply,
          socket
          |> assign(riesgos_tabla: @vacia, servicios_tabla: nil, servicios_minutos: nil)
+         |> Municipios.pintar()
          |> consultar()
          |> sincronizar_url()}
   end
@@ -135,7 +140,7 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
 
   def evento("vista", %{"vista" => vista}, socket) when vista in @vistas do
     if socket.assigns.riesgos_tabla.resultado,
-      do: {:noreply, socket |> cambiar(vista: vista) |> sincronizar_url()},
+      do: {:noreply, socket |> cambiar(vista: vista) |> Municipios.pintar() |> sincronizar_url()},
       else: {:noreply, socket}
   end
 
@@ -262,8 +267,13 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
           )
       end
     else
-      nil -> cambiar(socket, resultado: nil, consultada: nil, error: nil)
-      {:error, mensaje} -> cambiar(socket, error: mensaje)
+      nil ->
+        socket
+        |> cambiar(resultado: nil, consultada: nil, error: nil)
+        |> Municipios.pintar()
+
+      {:error, mensaje} ->
+        cambiar(socket, error: mensaje)
     end
   end
 
@@ -295,6 +305,7 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
       citando: nil
     )
     |> mandar_mapas()
+    |> Municipios.recibir()
     |> sincronizar_url()
   end
 
@@ -456,7 +467,8 @@ defmodule MapoWeb.MapaLive.TablaRiesgos do
       @vacia
       | vista: if(tabla in @vistas, do: tabla),
         peligro: if(is_binary(params["peligro"]), do: params["peligro"]),
-        fijas_url: claves
+        fijas_url: claves,
+        ligada: Municipios.de_url(socket, params)
     }
 
     socket |> assign(riesgos_tabla: t) |> consultar() |> pedir_fijas(claves)

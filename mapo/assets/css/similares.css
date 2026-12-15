@@ -110,7 +110,13 @@
     text-decoration-color: var(--line);
     text-underline-offset: 3px;
   }
-  .sim-enlace:hover {
+  .similares .enlace {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+  }
+  .sim-enlace:hover,
+  .similares .enlace:hover {
     text-decoration-color: currentColor;
   }
   .sim-nombre small {

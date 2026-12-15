@@ -23,6 +23,7 @@ defmodule MapoWeb.AccesibilidadLive.Resultado do
   attr :umbral, :integer, required: true
   attr :fijas, :list, default: []
   attr :max_fijas, :integer, required: true
+  attr :ligada, :any, default: nil, doc: "lo elegido y lo oculto de los municipios"
   attr :fijas_pendientes, :list, default: []
   attr :citando, :string, default: nil
   attr :citas, :list, default: []
@@ -34,9 +35,10 @@ defmodule MapoWeb.AccesibilidadLive.Resultado do
     ~H"""
     <div id="accesibilidad-resultado" class="riesgos-resultado">
       <%= if @vista == "matriz" do %>
-        <Cotejo.matriz
+        <MapoWeb.Matriz.matriz
           id="matriz"
           titulo="Servicios por zona"
+          ligada={@ligada}
           columnas={columnas(@resultado)}
           filas={filas(@resultado, @umbral, @fijas)}
           activa={@servicio}

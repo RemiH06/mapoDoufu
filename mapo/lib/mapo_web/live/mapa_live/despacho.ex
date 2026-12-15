@@ -15,14 +15,21 @@ defmodule MapoWeb.MapaLive.Despacho do
   alias MapoWeb.MapaLive.Grados
   alias MapoWeb.MapaLive.Isocronas
   alias MapoWeb.MapaLive.Meta
+  alias MapoWeb.MapaLive.Municipios
   alias MapoWeb.MapaLive.Propios
   alias MapoWeb.MapaLive.Riesgos
   alias MapoWeb.MapaLive.Servicios
+  alias MapoWeb.MapaLive.TablaMeta
   alias MapoWeb.MapaLive.Tablas
   alias MapoWeb.MapaLive.Transporte
   alias MapoWeb.MapaLive.Voronoi
   alias MapoWeb.MapaLive.Vivienda
   alias MapoWeb.MapaLive.Zonas
+
+  # De una tabla ligada al plano (`MapoWeb.TablaLigada.aplicar/4`), cada una con su prefijo.
+  @de_tabla ~w(elegir todas soltar ocultar mostrar desplegar)
+  @de_meta ["meta_orden" | Enum.map(@de_tabla, &"meta_tabla_#{&1}")]
+  @de_municipios Enum.map(@de_tabla, &"muni_#{&1}")
 
   @por_modulo [
     {Calle, ~w(mostrar_calle cambiar_calle quitar_calle)},
@@ -34,6 +41,8 @@ defmodule MapoWeb.MapaLive.Despacho do
     {Grados, ~w(mostrar_grados quitar_grados)},
     {Isocronas, ~w(agregar_isocrona cancelar_isocrona quitar_isocrona)},
     {Meta, ~w(meta_cambiar meta_calcular meta_punto meta_criterio meta_resaltar quitar_meta)},
+    {TablaMeta, @de_meta},
+    {Municipios, @de_municipios},
     {Propios, ~w(agregar_capa quitar_capa pintar_capa fechar_capa ver_fila)},
     {Riesgos, ~w(mostrar_riesgos quitar_riesgos)},
     {Servicios, ~w(cambiar_servicios mostrar_servicios escala_servicios quitar_servicios)},
@@ -46,7 +55,7 @@ defmodule MapoWeb.MapaLive.Despacho do
   ]
 
   # Sin cuenta, lo que no pide nada a mapo_core no cuenta contra el tope por IP.
-  @libres ~w(vista fijar soltar citar)
+  @libres ~w(vista fijar soltar citar) ++ @de_meta ++ @de_municipios
 
   @doc "Evento => módulo que lo atiende."
   def eventos, do: for({m, evs} <- @por_modulo, e <- evs, into: %{}, do: {e, m})

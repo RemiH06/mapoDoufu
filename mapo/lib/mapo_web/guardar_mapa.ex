@@ -17,8 +17,11 @@ defmodule MapoWeb.GuardarMapa do
   alias Mapo.Mapas
   alias Mapo.Mapas.{Mapa, Versiones}
   alias Mapo.Teams
-  alias MapoWeb.BuscadorLive.Candidatas
+  alias MapoWeb.TablaLigada
   alias MapoWeb.ZonaSelector
+
+  # Los parámetros de lo oculto, uno por tabla ligada (docs/producto/tablas.md).
+  @de_ocultas ~w(ocultas c_ocultas meta_ocultas ocultos)
 
   # --- La vista ---
 
@@ -57,7 +60,7 @@ defmodule MapoWeb.GuardarMapa do
 
   @doc """
   El enlace que abre un mapa guardado. Lo oculto que no cabe en el enlace va como
-  `ocultas=mapa` (`c_ocultas` en /mapa): la vista lo lee del mapa.
+  `ocultas=mapa`, con el parámetro de su tabla: la vista lo lee del mapa.
   """
   # Los planes de logística juntos van completos en el mapa: no caben en un enlace.
   def ruta(%Mapa{vista: "logistica/juntos"} = m), do: "/logistica/juntos?mapa=#{m.id}"
@@ -65,7 +68,7 @@ defmodule MapoWeb.GuardarMapa do
   def ruta(%Mapa{} = m) do
     params =
       Map.new(m.params, fn {k, texto} ->
-        if k in ~w(ocultas c_ocultas) and not Candidatas.en_enlace?(String.split(texto, ",")),
+        if k in @de_ocultas and not TablaLigada.en_enlace?(String.split(texto, ",")),
           do: {k, "mapa"},
           else: {k, texto}
       end)
@@ -74,7 +77,8 @@ defmodule MapoWeb.GuardarMapa do
   end
 
   @doc "El enlace sin lo que solo abre quien tiene el mapa, para citar."
-  def ruta_publica(ruta), do: String.replace(ruta, ~r/&(mapa=\d+|(c_)?ocultas=mapa)/, "")
+  def ruta_publica(ruta),
+    do: String.replace(ruta, ~r/&(mapa=\d+|((c_|meta_)?ocultas|ocultos)=mapa)/, "")
 
   attr :class, :string, default: "enlace"
   attr :rest, :global

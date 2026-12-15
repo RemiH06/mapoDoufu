@@ -32,15 +32,16 @@ defmodule MapoWeb.MapaLive.Index do
   alias MapoWeb.Escala
   alias MapoWeb.LecturaCenso
   alias MapoWeb.MapaLive.Anadir
+  alias MapoWeb.MapaLive.CintaMeta
   alias MapoWeb.MapaLive.Cobertura
   alias MapoWeb.MapaLive.Despacho
   alias MapoWeb.MapaLive.Mesa
   alias MapoWeb.MapaLive.Rubros
+  alias MapoWeb.MapaLive.TablaMeta
   alias MapoWeb.MapaLive.TablaRiesgos
   alias MapoWeb.MapaLive.TablaServicios
   alias MapoWeb.MapaLive.Zonas
   alias MapoWeb.Marcas
-  alias MapoWeb.Metas
   alias MapoWeb.Presentes
 
   @capas Mesa.capas()
@@ -184,20 +185,7 @@ defmodule MapoWeb.MapaLive.Index do
           opciones={opciones_servicios(@servicios_opciones, @servicios_meta)}
           tabla={@servicios_tabla}
         />
-        <MapoWeb.MapaLive.CintaMeta.cinta
-          :if={id == "meta"}
-          plantilla={@meta_plantilla && Metas.plantilla(@meta_plantilla)}
-          valores={@meta_valores}
-          giro={@meta_giro}
-          punto={@meta_punto}
-          poniendo?={@meta_poniendo?}
-          resultado={@meta_resultado}
-          fuera={@meta_fuera}
-          resalte={@meta_resalte}
-          conteo={@meta_conteo}
-          lista?={@rubros_catalogo != nil}
-          de_quien={MapoWeb.MapaLive.CintaMeta.de_quien(@meta, @mapa_abierto)}
-        />
+        <CintaMeta.cinta :if={id == "meta"} {CintaMeta.de_cinta(assigns)} />
         <Despacho.citar
           :if={id in @citables and activa?(assigns, id)}
           id={id}
@@ -365,6 +353,7 @@ defmodule MapoWeb.MapaLive.Index do
        cita_enlace: nil
      )
      |> Zonas.inicial()
+     |> TablaMeta.inicial()
      |> MapoWeb.GuardarMapa.montar(&sincronizar_url/1)}
   end
 

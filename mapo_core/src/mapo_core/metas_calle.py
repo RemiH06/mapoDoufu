@@ -28,6 +28,9 @@ _FRASE = {
 # Como se llama si la zona no tiene el dato y no hay cifra que decir.
 _TITULO = {"alumbrado_calle": "Parte de la calle con alumbrado", "banqueta_metros": "Frente con banqueta",
            "dosel": "Calle bajo copa de árbol", "temperatura": "Temperatura del suelo, de día"}
+# El encabezado de su columna en la tabla de lugares.
+CORTO = {"alumbrado_calle": "Con alumbrado", "banqueta_metros": "Con banqueta", "dosel": "Bajo copa",
+         "temperatura": "Calor del suelo"}
 _METODO = {
     "alumbrado_calle": "Metros de calle con alumbrado de cualquier lado, entre los metros con dato (Censo 2020, "
                        "entorno urbano). Dice si había luminaria en 2020, no si prende.",

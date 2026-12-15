@@ -11,7 +11,28 @@ defmodule MapoWeb.MapaLive.CintaMeta do
   import MapoWeb.Cifras
   import MapoWeb.CoreComponents, only: [button: 1]
 
+  alias MapoWeb.MapaLive.TablaMeta
   alias MapoWeb.Metas
+
+  @doc "Lo que necesita `cinta/1`, de los assigns de la vista."
+  def de_cinta(a) do
+    %{
+      plantilla: a.meta_plantilla && Metas.plantilla(a.meta_plantilla),
+      valores: a.meta_valores,
+      giro: a.meta_giro,
+      punto: a.meta_punto,
+      poniendo?: a.meta_poniendo?,
+      resultado: a.meta_resultado,
+      lugares: a.meta_lugares,
+      tabla: a.meta_tabla,
+      orden: a.meta_orden,
+      fuera: a.meta_fuera,
+      resalte: a.meta_resalte,
+      conteo: a.meta_conteo,
+      lista?: a.rubros_catalogo != nil,
+      de_quien: de_quien(a.meta, a.mapa_abierto)
+    }
+  end
 
   attr :plantilla, :map, default: nil
   attr :valores, :map, required: true
@@ -19,6 +40,9 @@ defmodule MapoWeb.MapaLive.CintaMeta do
   attr :punto, :any, default: nil
   attr :poniendo?, :boolean, default: false
   attr :resultado, :map, default: nil
+  attr :lugares, :list, default: []
+  attr :tabla, :any, required: true
+  attr :orden, :string, default: nil
   attr :fuera, :list, default: []
   attr :resalte, :string, default: nil
   attr :conteo, :map, default: nil
@@ -106,6 +130,14 @@ defmodule MapoWeb.MapaLive.CintaMeta do
         <summary>Cambiar la meta o sus valores</summary>
         <.formulario {assigns} />
       </details>
+
+      <TablaMeta.tabla
+        resultado={@resultado}
+        fuera={@fuera}
+        lugares={@lugares}
+        tabla={@tabla}
+        orden={@orden}
+      />
     </div>
 
     <.formulario :if={is_nil(@resultado)} {assigns} />
@@ -210,11 +242,11 @@ defmodule MapoWeb.MapaLive.CintaMeta do
 
   defp grupo(_c), do: ""
 
-  @doc "De qué mapa viene cada criterio de un cruce; en las demás metas, `%{}`."
-  def de_quien(%{plantilla: "cruce", cruce: cruce}, mapa),
+  # De qué mapa viene cada criterio de un cruce; en las demás metas, `%{}`.
+  defp de_quien(%{plantilla: "cruce", cruce: cruce}, mapa),
     do: MapoWeb.Mapas.Cruce.de_quien(cruce, mapa && mapa.origenes)
 
-  def de_quien(_meta, _mapa), do: %{}
+  defp de_quien(_meta, _mapa), do: %{}
 
   defp suma(resultado, fuera, conteo) do
     prendidos = length(resultado["criterios"]) - length(fuera)

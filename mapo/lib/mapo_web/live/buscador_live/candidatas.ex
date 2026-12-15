@@ -41,11 +41,8 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
     "sentido" => "lejos"
   }
 
-  # 13 caracteres por clave: con más, hay navegadores y correos que cortan el enlace.
-  @max_en_enlace 30
   @max_listadas 20
 
-  def max_en_enlace, do: @max_en_enlace
   def max_listadas, do: @max_listadas
 
   def montar(socket, vista \\ %{}) do
@@ -123,7 +120,8 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
   @doc "Los criterios y lo oculto como parámetros, sin el prefijo de la vista."
   def criterios_url(a) do
     c = a.criterios_pedidos
-    ocultas = ocultas_en_enlace(a)
+    guardadas = a.mapa_abierto && a.mapa_abierto.params[a.zonas_vista.prefijo <> "ocultas"]
+    ocultas = TablaLigada.a_enlace(a.tabla, guardadas)
 
     minutos =
       case c do
@@ -143,41 +141,22 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
   end
 
-  # Las que no caben van como `mapa` si el mapa abierto trae justo esas.
-  defp ocultas_en_enlace(%{tabla: %{ocultas: ocultas}} = a) do
-    cond do
-      Enum.empty?(ocultas) ->
-        nil
-
-      en_enlace?(ocultas) ->
-        juntas(ocultas)
-
-      a.mapa_abierto &&
-          a.mapa_abierto.params[a.zonas_vista.prefijo <> "ocultas"] == juntas(ocultas) ->
-        "mapa"
-
-      true ->
-        nil
-    end
-  end
-
-  @doc "Todo lo oculto, quepa o no en el enlace: así va en un mapa guardado."
-  def juntas(ocultas), do: ocultas |> Enum.sort() |> Enum.join(",")
-
   @doc "Todo lo que guarda un mapa: lo del enlace, con la zona siempre y lo oculto completo."
   def para_guardar(%{resultado: nil}), do: []
 
   def para_guardar(a) do
     ajustes = a |> a_url() |> Keyword.drop([:mapa, :ocultas])
-    ocultas = if Enum.empty?(a.tabla.ocultas), do: [], else: [ocultas: juntas(a.tabla.ocultas)]
+
+    ocultas =
+      if Enum.empty?(a.tabla.ocultas),
+        do: [],
+        else: [ocultas: TablaLigada.juntas(a.tabla.ocultas)]
 
     a.texto
     |> Url.params(a.zona, a.resuelta, ajustes ++ ocultas)
     |> Keyword.put_new(:zona, a.zona && a.zona["clave"])
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
   end
-
-  def en_enlace?(ocultas), do: Enum.count(ocultas) <= @max_en_enlace
 
   @doc "Los criterios y lo oculto que trae un enlace, validados; lo raro se ignora."
   def leer(params, catalogo, mapa \\ nil)
@@ -195,10 +174,8 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
       |> poner("indicador", params["indicador"], indicadores)
       |> poner("orden", params["orden"], ["minutos"])
 
-    ocultas =
-      if params["ocultas"] == "mapa",
-        do: claves(mapa && mapa.params["ocultas"]),
-        else: Enum.take(claves(params["ocultas"]), @max_en_enlace)
+    guardadas = mapa && mapa.params["ocultas"]
+    ocultas = TablaLigada.de_enlace(params["ocultas"], guardadas, ~r/\A\d{12}[0-9A-Z]\z/)
 
     %{criterios: criterios, ocultas: ocultas}
   end
@@ -207,15 +184,6 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
 
   defp poner(mapa, clave, valor, validos),
     do: if(valor in validos, do: Map.put(mapa, clave, valor), else: mapa)
-
-  defp claves(texto) when is_binary(texto) do
-    texto
-    |> String.split(",", trim: true)
-    |> Enum.filter(&(&1 =~ ~r/\A\d{12}[0-9A-Z]\z/))
-    |> Enum.uniq()
-  end
-
-  defp claves(_), do: []
 
   # La ruta que se escribe aquí no se vuelve a interpretar (`Url.misma?/2`).
   def escribir_ruta(%{assigns: %{resultado: nil}} = socket), do: socket
@@ -353,13 +321,7 @@ defmodule MapoWeb.BuscadorLive.Candidatas do
   defp estado(socket, enfocar \\ nil),
     do: push_event(socket, "zonas_estado", Map.put(de_tabla(socket), :enfocar, enfocar))
 
-  defp de_tabla(%{assigns: %{tabla: t}}) do
-    %{
-      elegidas: Enum.sort(t.elegidas),
-      ocultas: Enum.sort(t.ocultas),
-      tenues: t.abierta?
-    }
-  end
+  defp de_tabla(%{assigns: %{tabla: t}}), do: TablaLigada.para_plano(t)
 
   # --- Respuestas ---
 

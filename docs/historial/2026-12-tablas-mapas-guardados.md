@@ -20,6 +20,9 @@ Campeche, altura de Saltillo y copa de Guadalajara, sin errores.
   dos, preguntando donde chocan) y cruzar (los criterios de los dos, por lugar).
 - **59d, logística** (`docs/producto/logistica.md`). El plan va en el enlace y se guarda; dos
   planes se ven juntos, cada uno con su flota, o se recalculan en uno. El cálculo se cancela.
+- **59e, la tabla ligada en las demás** (2026-12-15, `docs/producto/tablas.md`). Los lugares de una
+  meta o de un cruce, que solo tenían cifras por criterio; los municipios de las matrices de Riesgos
+  y de Servicios; y en `/perfil`, enlaces de las zonas parecidas al mapa.
 - **El viento del 3D cubre toda la vista** (`4093ca9`, `docs/producto/caminabilidad.md`): era un
   cuadro de 1 km que se quedaba donde se prendió.
 
@@ -53,7 +56,15 @@ Campeche, altura de Saltillo y copa de Guadalajara, sin errores.
   nada y cada plan conserva su flota.
 - **Abrir un plan lo recalcula.** Un mapa guarda parámetros, y los precios cambian.
 
+- **Un municipio oculto se tapa con papel,** no se filtra: los peligros no dicen de qué municipio
+  son y sus polígonos cruzan de uno a otro. El papel da lo mismo en todos los acetatos.
+- **Las zonas parecidas, con enlace y no con plano al lado:** salen de todo el país, y un plano
+  con 12 municipios sueltos dice poco. En `/mapa` ya se comparan con sus acetatos.
+
 ## Bugs que salieron
+
+- **59e:** el renglón elegido de la matriz pintaba sus celdas, cuyo color es la cifra, y dejaba
+  texto blanco sobre rosa. Las pruebas pasaban; salió en la captura.
 
 - Un mapa sin parámetros se guardaba: `validate_change` no corre cuando el valor es el de
   omisión (`%{}`).
@@ -72,6 +83,11 @@ Campeche, altura de Saltillo y copa de Guadalajara, sin errores.
   las 23 con `arboles_relieve.py --paso mascara`: solo cambian celdas que se quedan vacías.
 
 ## Validación
+
+- 59e: `mix precommit`, 766 pruebas y 15 doctests; `pytest`, 2779. En navegador,
+  `tabla59e.js` y `similares59e.js`, y otra vez `zonas59.js` y `combinar59.js`, que dieron lo mismo
+  que antes. ZMG, meta "escuela": 306 lugares; el CSV sin 2 ocultos. Sin Zapopan ni Tlaquepaque,
+  las descargas con permiso bajan de 486 a 265.
 
 - Planes: `scripts/capturas/planes59.js`, en escritorio y celular. Guadalajara 52.6 km y Zapopan
   30.4 km por separado; recalculados en uno, 72.2 km. En escritorio la consola deja dos "Error" de

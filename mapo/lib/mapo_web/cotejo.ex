@@ -302,8 +302,9 @@ defmodule MapoWeb.Cotejo do
   defp metros(m) when m >= 1000, do: "#{cifra(m / 1000, 0)} km"
   defp metros(m), do: "#{m} m"
 
-  defp estado(%{estado: e}), do: e
-  defp estado(_celda), do: "valor"
+  @doc "Cómo se pinta la celda: `valor`, `categoria`, `plana` o `rayada`."
+  def estado(%{estado: e}), do: e
+  def estado(_celda), do: "valor"
 
   ## Componentes
 
@@ -343,81 +344,6 @@ defmodule MapoWeb.Cotejo do
     >
       <b class="num">{@celda.cifra}</b> <small :if={@celda.detalle}>{@celda.detalle}</small>
     </span>
-    """
-  end
-
-  attr :id, :string, required: true
-  attr :titulo, :string, required: true, doc: "el caption, para lectores de pantalla"
-  attr :columnas, :list, required: true, doc: "`%{clave, corto, titulo, inactiva}`"
-  attr :filas, :list, required: true, doc: "`%{id, nombre, nota, gente, celdas, fija}`"
-  attr :activa, :string, default: nil
-
-  @doc "Zonas por columnas: cada celda con su clase y su cifra."
-  def matriz(assigns) do
-    ~H"""
-    <div class="cotejo-matriz" tabindex="0" role="region" aria-label={@titulo}>
-      <table id={@id}>
-        <caption class="sr-only">{@titulo}</caption>
-
-        <thead>
-          <tr>
-            <th scope="col" class="cotejo-zona">Zona</th>
-
-            <th scope="col" class="cotejo-gente">Gente</th>
-
-            <th :for={c <- @columnas} scope="col" class={@activa == c.clave && "activa"}>
-              <button
-                type="button"
-                phx-click="ver"
-                phx-value-clave={c.clave}
-                aria-pressed={to_string(@activa == c.clave)}
-                aria-label={"Ver #{c.titulo}"}
-                title={c.titulo}
-                disabled={Map.get(c, :inactiva, false)}
-              >
-                <.icono nombre={c.clave} /> <span>{c.corto}</span>
-                <small :if={Map.get(c, :unidad)}>{c.unidad}</small>
-              </button>
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr :for={f <- @filas} id={"#{@id}-#{f.id}"} class={f.id == "zona" && "total"}>
-            <th scope="row" class="cotejo-zona">
-              {f.nombre}
-              <small :if={f.nota}>{f.nota}</small>
-              <button
-                :if={Map.get(f, :fija)}
-                type="button"
-                class="cotejo-quitar"
-                phx-click="soltar"
-                phx-value-clave={f.fija}
-                aria-label={"Quitar #{f.nombre} de la matriz"}
-              >
-                ×
-              </button>
-            </th>
-
-            <td class="cotejo-gente num" title={f.gente && "#{cifra(f.gente)} personas"}>
-              {if f.gente, do: corta(f.gente), else: "sin dato"}
-            </td>
-
-            <td
-              :for={c <- @columnas}
-              data-clase={f.celdas[c.clave].clase}
-              data-color={f.celdas[c.clave].color}
-              data-estado={estado(f.celdas[c.clave])}
-              class={@activa == c.clave && "activa"}
-              title={f.celdas[c.clave].titulo}
-            >
-              <b class="num">{f.celdas[c.clave].cifra}</b>
-              <small :if={f.celdas[c.clave].corto}>{f.celdas[c.clave].corto}</small>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
     """
   end
 

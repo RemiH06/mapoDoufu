@@ -158,6 +158,8 @@ y se dice.
 - **Áreas:** población, vivienda, negocios, empleo y salud, servicios a pie, y solo por municipio
   seguridad (promedio de los tres últimos años completos) y hacienda. Sin elegir, todas.
 - **Dónde** (colonias): en todo, en el mismo municipio o en otros. La banda no cambia con esto.
+- **En el mapa:** cada zona trae "Ver en el mapa" y, si todas son municipios, "Verlas juntas en
+  el mapa" las abre en `/mapa` con la del perfil.
 - **Un dato que falta** no cuenta como parecido ni como distinto; con menos de la mitad de los
   datos, la zona no sale.
 - **Desglose:** por variable, las dos cifras, la banda y dónde cae cada una entre el 10 % más

@@ -157,6 +157,7 @@ defmodule MapoWeb.MapaLive.MetaTest do
       "zona" => %{"clave" => "mun:14039", "nombre" => "Guadalajara"},
       "total" => %{"lugares" => 3, "personas" => 3000, "reservados" => 0},
       "agebs" => 3,
+      "municipios" => %{"14039" => "Guadalajara"},
       "criterios" =>
         for c <- criterios do
           {texto, fuente} = Map.get(textos, c["id"], {"Un criterio del cruce", "censo"})
@@ -184,6 +185,8 @@ defmodule MapoWeb.MapaLive.MetaTest do
             %{
               "id" => c["id"],
               "tipo" => c["tipo"],
+              "op" => c["op"],
+              "corto" => "Corto de #{c["id"]}",
               "texto" => texto,
               "metodo" => "Así se mide.",
               "cita" => cita,
@@ -204,7 +207,13 @@ defmodule MapoWeb.MapaLive.MetaTest do
             %{
               "type" => "Feature",
               "geometry" => %{"type" => "Point", "coordinates" => [-103.3, 20.6]},
-              "properties" => %{"c" => clave, "t" => "ageb", "p" => 1000, "k" => k, "v" => %{}}
+              "properties" => %{
+                "c" => clave,
+                "t" => "ageb",
+                "p" => 1000,
+                "k" => k,
+                "v" => %{"sin_auto" => String.to_integer(String.last(clave)) * 10.0}
+              }
             }
           end
       }
@@ -283,6 +292,77 @@ defmodule MapoWeb.MapaLive.MetaTest do
 
     lv |> element("#cinta-meta button[phx-click=quitar_meta]") |> render_click()
     assert_push_event(lv, "capa_meta", %{activa: false})
+  end
+
+  describe "la tabla de lugares" do
+    @enlace "/mapa?zona=mun:14039&meta=transporte&meta_val=densos:,frecuente:10,sin_auto:&ver=meta"
+
+    test "lista los que cumplen, con su cifra o su sí en cada criterio", %{conn: conn} do
+      stub_meta(self())
+      {:ok, lv, _html} = live(conn, @enlace)
+
+      assert has_element?(lv, "#lugares-cuenta", "1 lugar cumple")
+      assert has_element?(lv, "#lugar-1403900010001", "Guadalajara · 0001")
+      assert has_element?(lv, "#lugar-1403900010001 td.num", "10.0")
+      assert has_element?(lv, "#lugar-1403900010001 td.num", "sí")
+      refute has_element?(lv, "#lugar-1403900010002")
+
+      # Apagado el criterio que le faltaba, entra; y su columna sigue ahí, tenue.
+      lv |> element(".meta-prender[phx-value-id=frecuente]") |> render_click()
+      assert has_element?(lv, "#lugar-1403900010002 td.apagada", "sin dato")
+      refute has_element?(lv, "#lugar-1403900010003")
+    end
+
+    test "ordenar por un criterio va en el enlace", %{conn: conn} do
+      stub_meta(self())
+      {:ok, lv, _html} = live(conn, @enlace <> "&meta_fuera=frecuente")
+
+      renglones = fn ->
+        Regex.scan(~r/id="lugar-\d+(\d)"/, render(lv)) |> Enum.map(&List.last/1)
+      end
+
+      assert renglones.() == ["1", "2"]
+
+      # sin_auto es "o más": primero el que más se pasa.
+      lv |> element("#orden-sin_auto") |> render_click()
+      assert renglones.() == ["2", "1"]
+      assert assert_patch(lv) =~ "meta_orden=sin_auto"
+    end
+
+    test "elegir y ocultar: sale de la tabla y del plano, y va en el enlace", %{conn: conn} do
+      stub_meta(self())
+      {:ok, lv, _html} = live(conn, @enlace)
+
+      # Desde el plano: el que no cumple no tiene renglón que elegir.
+      render_hook(lv, "meta_tabla_elegir", %{"clave" => "1403900010003", "plano" => true})
+      refute has_element?(lv, "tr.elegida")
+      render_hook(lv, "meta_tabla_elegir", %{"clave" => "1403900010001", "plano" => true})
+      assert_push_event(lv, "meta_estado", %{elegidas: ["1403900010001"], enfocar: nil})
+      assert_push_event(lv, "a_la_vista", %{id: "lugar-1403900010001"})
+
+      lv |> element("#cinta-meta .tabla-acciones button", "Ocultar 1") |> render_click()
+      assert_push_event(lv, "meta_estado", %{elegidas: [], ocultas: ["1403900010001"]})
+      assert assert_patch(lv) =~ "meta_ocultas=1403900010001"
+      assert has_element?(lv, "#lugares-cuenta", "1 lugar cumple, 1 oculto.")
+      # La suma de la meta no cambia: ocultar no es dejar de cumplir.
+      assert has_element?(lv, ".meta-suma", "Cumplen los 3 criterios prendidos: 1 de 3")
+
+      lv |> element("#cinta-meta .ocultas-titulo") |> render_click()
+      lv |> element("#lugares-ocultas [phx-value-clave='1403900010001']") |> render_click()
+      assert has_element?(lv, "#lugar-1403900010001")
+    end
+
+    test "el enlace regresa lo oculto de la zona y olvida lo ajeno; quitar la meta lo borra", %{
+      conn: conn
+    } do
+      stub_meta(self())
+      {:ok, lv, _html} = live(conn, @enlace <> "&meta_ocultas=1403900010001,1412000010001,x")
+      assert_push_event(lv, "capa_meta", %{ocultas: ["1403900010001"]})
+      assert has_element?(lv, "#cinta-meta .ocultas-titulo", "Oculto (1)")
+
+      lv |> element("#cinta-meta .meta-form button[phx-click=quitar_meta]") |> render_click()
+      refute assert_patch(lv) =~ "meta_ocultas"
+    end
   end
 
   test "sin el punto del restaurante no calcula; con el clic sí", %{conn: conn} do

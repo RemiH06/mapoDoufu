@@ -189,12 +189,12 @@
     font-size: 44px;
     line-height: 1;
   }
-  :is(.respuesta, .cinta-zonas) .cifras {
+  :is(.respuesta, .cinta-zonas, .meta-tabla) .cifras {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
   }
-  :is(.respuesta, .cinta-zonas) .cifras th {
+  :is(.respuesta, .cinta-zonas, .meta-tabla) .cifras th {
     font-family: var(--cond);
     font-weight: 600;
     color: var(--text2);
@@ -202,14 +202,14 @@
     border-bottom: 1.5px solid var(--text);
     padding: 2px 6px 2px 0;
   }
-  :is(.respuesta, .cinta-zonas) .cifras td {
+  :is(.respuesta, .cinta-zonas, .meta-tabla) .cifras td {
     border-bottom: 1px solid var(--line);
     padding: 3px 6px 3px 0;
   }
-  :is(.respuesta, .cinta-zonas) .cifras .num {
+  :is(.respuesta, .cinta-zonas, .meta-tabla) .cifras .num {
     text-align: right;
   }
-  :is(.respuesta, .cinta-zonas) .cifras tfoot td {
+  :is(.respuesta, .cinta-zonas, .meta-tabla) .cifras tfoot td {
     border-top: 1.5px solid var(--text);
     border-bottom: 0;
     font-weight: 600;

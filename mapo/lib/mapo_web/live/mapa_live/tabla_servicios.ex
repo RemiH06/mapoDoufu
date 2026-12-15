@@ -23,6 +23,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
   alias MapoWeb.AccesibilidadLive.Resultado
   alias MapoWeb.Cita
   alias MapoWeb.Cotejo
+  alias MapoWeb.MapaLive.Municipios
   alias MapoWeb.MapaLive.Servicios
 
   @vistas ~w(lista matriz mapas)
@@ -37,6 +38,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
     fijas: [],
     fijas_url: [],
     fijas_pendientes: [],
+    ligada: %MapoWeb.TablaLigada{},
     citando: nil,
     citas: [],
     cita_enlace: nil
@@ -85,6 +87,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
         Cada servicio por separado, con la gente que lo usa, sin índice. {como_se_miden(@meta["modo"])}
       </p>
 
+      <Municipios.barra :if={@meta} tabla={@tabla} resultado={@meta} />
       <Resultado.resultado
         :if={@meta}
         resultado={@meta}
@@ -94,6 +97,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
         fijas={@tabla.fijas}
         max_fijas={@max_fijas}
         fijas_pendientes={@tabla.fijas_pendientes}
+        ligada={@tabla.ligada}
         citando={@tabla.citando}
         citas={@tabla.citas}
         cita_enlace={@tabla.cita_enlace}
@@ -115,7 +119,10 @@ defmodule MapoWeb.MapaLive.TablaServicios do
   def evento("tabla_servicios", _params, socket) do
     if socket.assigns.servicios_tabla do
       {:noreply,
-       socket |> assign(servicios_tabla: nil, servicios_minutos: nil) |> sincronizar_url()}
+       socket
+       |> assign(servicios_tabla: nil, servicios_minutos: nil)
+       |> Municipios.pintar()
+       |> sincronizar_url()}
     else
       {:noreply,
        socket
@@ -130,7 +137,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
 
   def evento("vista", %{"vista" => vista}, socket) when vista in @vistas do
     if socket.assigns.servicios_meta,
-      do: {:noreply, socket |> cambiar(vista: vista) |> sincronizar_url()},
+      do: {:noreply, socket |> cambiar(vista: vista) |> Municipios.pintar() |> sincronizar_url()},
       else: {:noreply, socket}
   end
 
@@ -227,6 +234,7 @@ defmodule MapoWeb.MapaLive.TablaServicios do
       # Para "Descargar": una columna de minutos por servicio calculado.
       titulos: for(s <- r["servicios"], s["calculado"], into: %{}, do: {s["clave"], s["titulo"]})
     })
+    |> Municipios.recibir()
   end
 
   @doc "Una zona fija del enlace, cuando llega de mapo_core."
@@ -283,7 +291,13 @@ defmodule MapoWeb.MapaLive.TablaServicios do
         |> Enum.uniq()
         |> Enum.take(@max_fijas)
 
-      t = %{@vacia | vista: if(v in @vistas, do: v), fijas_url: claves}
+      t = %{
+        @vacia
+        | vista: if(v in @vistas, do: v),
+          fijas_url: claves,
+          ligada: Municipios.de_url(socket, params)
+      }
+
       modo = Accesibilidad.modo(params["modo"])
 
       socket

@@ -16,10 +16,11 @@
     cursor: pointer;
   }
   /* La raya de la orilla dice lo mismo que el color. */
-  .tabla-ligada .elegida td {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  /* En una matriz el fondo de cada cifra ya dice algo: ahí no se toca. */
+  .tabla-ligada .elegida :is(td, th):not(.cotejo-gente ~ td) {
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg));
   }
-  .tabla-ligada .elegida td:first-child {
+  .tabla-ligada .elegida > :first-child {
     box-shadow: inset 3px 0 0 var(--accent);
     padding-left: 8px;
   }
@@ -30,12 +31,19 @@
     gap: 4px 14px;
     min-height: 28px;
   }
+  :is(.tabla-acciones, .ocultas) .enlace {
+    font-family: var(--cond);
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
   .tabla-acciones .enlace:disabled {
     color: var(--text2);
     text-decoration: none;
     cursor: default;
   }
-  #zonas-cuenta:focus {
+  .tabla-cuenta:focus {
     outline: none;
   }
   /* La cinta de /mapa trae la misma tabla que la respuesta de /buscador. */
@@ -47,6 +55,44 @@
   .zonas-giro b {
     font-family: var(--cond);
     font-size: 18px;
+  }
+  /* Muchas columnas en una cinta angosta: se recorre, con el lugar fijo. */
+  .meta-tabla,
+  .tabla-municipios {
+    display: grid;
+    gap: 8px;
+  }
+  .meta-tabla {
+    min-width: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .meta-tabla h3 {
+    font-family: var(--cond);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .tabla-ancha {
+    overflow-x: auto;
+  }
+  .tabla-ancha :is(td, th):first-child {
+    position: sticky;
+    left: 0;
+    background-color: var(--bg);
+    min-width: 150px;
+  }
+  .tabla-ancha th button {
+    min-width: 64px;
+    text-align: right;
+    line-height: 1.15;
+    cursor: pointer;
+  }
+  .tabla-ancha th small {
+    display: block;
+    font-weight: 400;
+  }
+  .tabla-ancha .apagada {
+    color: var(--text2);
   }
   .ocultas {
     display: grid;

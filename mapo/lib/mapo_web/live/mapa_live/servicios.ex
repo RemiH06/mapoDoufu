@@ -20,6 +20,7 @@ defmodule MapoWeb.MapaLive.Servicios do
   alias MapoWeb.Cotejo
   alias MapoWeb.Escala
   alias MapoWeb.Leyenda
+  alias MapoWeb.MapaLive.Municipios
   alias MapoWeb.MapaLive.TablaServicios
 
   attr :form, :any, required: true
@@ -160,6 +161,7 @@ defmodule MapoWeb.MapaLive.Servicios do
        servicios_minutos: nil
      )
      |> push_event("capa_servicios", %{activa: false})
+     |> Municipios.pintar()
      |> sincronizar_url()}
   end
 
