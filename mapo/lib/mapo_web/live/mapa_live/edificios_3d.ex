@@ -77,9 +77,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       </li>
     </ul>
     <p :if={@edificios} class="cinta-texto">
-      Desde el zoom 14, en las metrópolis ya medidas (<.link navigate={
-        ~p"/datos?#{[fuente: "sombra"]}"
-      }>cuáles</.link>). Huellas de Overture con la altura de Google
+      Desde el zoom 14, en las metrópolis ya medidas. Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
     <.hora_3d
@@ -461,7 +459,8 @@ defmodule MapoWeb.MapaLive.Edificios3d do
         calle_sol: @sol_omision,
         calle_viento: false,
         calle_noche: false,
-        calle_clima: nil
+        calle_clima: nil,
+        calle_medidas: nil
       )
 
   @doc "La hora del sol para el enlace: la de omisión no se escribe."

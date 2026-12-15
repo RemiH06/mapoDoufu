@@ -20,6 +20,7 @@ defmodule MapoWeb.MapaLive.Calle do
   alias Mapo.MapoCore
   alias MapoWeb.Escala
   alias MapoWeb.MapaLive.Edificios3d
+  alias MapoWeb.MapaLive.Medidas
 
   # {clave, nombre, unidad, tipo}: :frentes es el % de los frentes de la manzana.
   @indicadores [
@@ -178,7 +179,11 @@ defmodule MapoWeb.MapaLive.Calle do
   attr :resumen, :map, default: nil
   attr :edificios, :boolean, default: false
   attr :sol, :string, default: "dic_09"
-  attr :extras, :map, default: %{viento: false, noche: false}, doc: "lo prendido del 3D"
+
+  attr :extras, :map,
+    default: %{viento: false, noche: false, medidas: nil},
+    doc: "lo prendido del 3D y la lista de metrópolis, si se pidió"
+
   attr :clima, :map, default: nil
 
   def cinta_calle(assigns) do
@@ -236,8 +241,9 @@ defmodule MapoWeb.MapaLive.Calle do
       Uno a la vez y sin juntarlos en un puntaje. Los frentes son lo que vio el censo en
       2020 (solo en localidades de 2,500 habitantes y más), y en metros con las líneas del
       Marco Geoestadístico; el calor, el dosel y los edificios, por manzana en las
-      metrópolis ya medidas (<.link navigate={~p"/datos?#{[fuente: "sombra"]}"}>cuáles</.link>); la traza, la mezcla y el viento, por AGEB.
+      metrópolis ya medidas (<Medidas.cuales medidas={@extras.medidas} />); la traza, la mezcla y el viento, por AGEB.
     </p>
+    <Medidas.lista medidas={@extras.medidas} />
 
     <ul :if={@resumen} class="cinta-clases" aria-label="Clases">
       <li :for={c <- @resumen.clases}>

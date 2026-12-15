@@ -36,6 +36,7 @@ defmodule MapoWeb.MapaLive.Despacho do
     {Edificios3d, ~w(edificios_3d sol_3d viento_3d)},
     {MapoWeb.MapaLive.Centro3d, ~w(centro_3d)},
     {MapoWeb.MapaLive.Noche3d, ~w(noche_3d)},
+    {MapoWeb.MapaLive.Medidas, ~w(calle_medidas quitar_medidas)},
     {Coloreado, ~w(mostrar_coloreado quitar_coloreado)},
     {Coropleta, ~w(cambiar_coropleta mostrar_coropleta escala_coropleta quitar_coropleta)},
     {Grados, ~w(mostrar_grados quitar_grados)},

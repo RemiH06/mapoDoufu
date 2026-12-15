@@ -59,7 +59,7 @@ defmodule MapoWeb.Metas.Vivir do
       punto: nil,
       giro: nil,
       nota:
-        "Sirve para descartar, no para decir cuál zona es mejor. No revisa inundaciones, fallas ni el estado de la casa, y los delitos solo se publican por municipio. El calor del suelo solo está en algunas metrópolis (en Datos se ve cuáles): fuera de ellas, apaga ese criterio.",
+        "Sirve para descartar, no para decir cuál zona es mejor. No revisa inundaciones, fallas ni el estado de la casa, y los delitos solo se publican por municipio. El calor del suelo solo está en algunas metrópolis (el acetato \"Calle a pie\" dice cuáles): fuera de ellas, apaga ese criterio.",
       criterios: [
         %{
           id: "peligro",

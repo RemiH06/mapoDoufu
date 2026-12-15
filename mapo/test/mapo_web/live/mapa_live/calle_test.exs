@@ -94,6 +94,11 @@ defmodule MapoWeb.MapaLive.CalleTest do
       {"/fuentes/carga", _} ->
         Req.Test.json(conn, %{"cargada" => "2026-12-06"})
 
+      {"/caminabilidad/metropolis", _} ->
+        Req.Test.json(conn, %{
+          "metropolis" => [%{"nombre" => "Campeche"}, %{"nombre" => "Guadalajara"}]
+        })
+
       {"/caminabilidad/centro", _} ->
         assert conn.params["zona"] == "mun:14039"
         assert conn.params["oeste"] == "-103.5"
@@ -306,6 +311,18 @@ defmodule MapoWeb.MapaLive.CalleTest do
     stub_estados_y_municipio(&mapo_core/1)
     {:ok, lv, _html} = live(conn, ~p"/mapa?zona=mun:14039&edificios=1")
     assert_push_event(lv, "edificios_3d", %{activa: true})
+  end
+
+  test "dice cuáles metrópolis están medidas, sin cuenta y solo al pedirlo", %{conn: _} do
+    Req.Test.stub(Mapo.MapoCore, &mapo_core/1)
+    {:ok, lv, _html} = live(build_conn(), ~p"/mapa?ver=calle")
+    refute has_element?(lv, "#calle-medidas", "Campeche")
+
+    lv |> element("#calle-cuales") |> render_click()
+    assert has_element?(lv, "#calle-medidas", "2 metrópolis: Campeche, Guadalajara.")
+
+    lv |> element("#calle-cuales[aria-expanded=true]") |> render_click()
+    refute has_element?(lv, "#calle-medidas", "Campeche")
   end
 
   test "al acercar el 3D desde lejos, contesta dónde vive gente; con basura, nada", %{conn: conn} do

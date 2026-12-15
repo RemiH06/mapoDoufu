@@ -17,8 +17,8 @@ fin con Tampico y Ensenada. Cómo agregar un lugar: `docs/producto/caminabilidad
 - **Teselas por lugar**, unidas al final con `tile-join`: 137 segundos en vez de 26 minutos.
 - **Los intermedios se borran** al terminar cada lugar (quedan pocos MB) y la cadena se detiene si al
   disco le quedan menos de 100 GB.
-- **Los textos ya no dicen "23 metrópolis".** Enlazan a la ficha de la capa en `/datos`, que dice qué
-  lugares tienen el dato y sí sale de la base.
+- **Los textos ya no dicen "23 metrópolis".** Qué lugares tienen el dato sale de la base: en la cinta de
+  `/mapa` (abajo) y en `/datos`.
 
 ## Un error que salió de paso: el horario de verano en la frontera
 
@@ -79,3 +79,10 @@ Medido con los 146 municipios de la base de pruebas: Ensenada pasa de 466 a 25 k
 su gente; Chihuahua, de 172 a 27 (100 %). Guadalajara, Zapopan y Tampico no se
 mueven. Tarda 13 ms en el peor caso. Revisado en navegador en los tres tamaños, por enlace y con el
 botón.
+
+## Después: "ver cuáles" en la cinta
+
+Al quitar "23 metrópolis" de los textos, la cinta de "Calle a pie" enlazaba a `/datos`, que pide cuenta:
+quien entraba sin ella llegaba a la pantalla de acceso. Ahora la lista abre ahí mismo, con los nombres
+que salen de la base. Se consulta solo al pedirla (51 ms) y cuenta contra el tope por IP, como lo demás
+de `/mapa` sin cuenta. Revisado sin cuenta en los tres tamaños, en claro y oscuro.

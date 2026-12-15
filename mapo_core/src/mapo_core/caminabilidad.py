@@ -208,6 +208,19 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
             for cvegeo, geom, v, pob in filas if geom is not None]
 
 
+async def medidas(pool: AsyncConnectionPool) -> list[dict]:
+    """Las metrópolis con manzanas en `fuente_sombra_manzana`: `clave` y `nombre` corto ("Tampico",
+    sin "Zona metropolitana de"). Por orden alfabético, sin que cuenten los acentos."""
+    async with pool.connection() as conn:
+        filas = await (await conn.execute(
+            """SELECT s.metropoli, coalesce(regexp_replace(m.nombre,
+                   '^(Zona metropolitana|Zona conurbada|Metrópoli municipal) de (la )?', ''), s.metropoli)
+               FROM (SELECT DISTINCT metropoli FROM fuente_sombra_manzana) s
+               LEFT JOIN metropolis m ON m.clave = s.metropoli""")).fetchall()
+    lista = [{"clave": c, "nombre": n} for c, n in filas]
+    return sorted(lista, key=lambda m: zona_comun.normalizar(m["nombre"]))
+
+
 # Con gente a esta distancia del centro del plano (grados, unos 500 m), el 3D no se mueve.
 CERCA = 0.005
 # Lado del cuadro en que se junta la gente para hallar dónde vive más (grados, unos 2 km).

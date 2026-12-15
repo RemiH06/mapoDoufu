@@ -9,7 +9,7 @@ defmodule MapoWeb.Metas.Calle do
       punto: nil,
       giro: nil,
       nota:
-        "Solo en las metrópolis con copa y calor por manzana (en Datos se ve cuáles). No dice si en la banqueta cabe un árbol, si hay agua para regarlo ni qué especie conviene.",
+        "Solo en las metrópolis con copa y calor por manzana (el acetato \"Calle a pie\" dice cuáles). No dice si en la banqueta cabe un árbol, si hay agua para regarlo ni qué especie conviene.",
       criterios: [
         %{
           id: "copa",

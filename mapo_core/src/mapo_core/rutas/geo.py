@@ -162,6 +162,12 @@ async def caminabilidad_capa(
     return {"type": "FeatureCollection", "features": features}
 
 
+@router.get("/caminabilidad/metropolis")
+async def caminabilidad_metropolis(pool: AsyncConnectionPool = Depends(get_pool)) -> dict:
+    """Las metrópolis con edificios y sombra por manzana, por nombre."""
+    return {"metropolis": await caminabilidad.medidas(pool)}
+
+
 @router.get("/caminabilidad/centro")
 async def caminabilidad_centro(
     zona: str = Query(max_length=6_000),

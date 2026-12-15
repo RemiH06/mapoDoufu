@@ -174,7 +174,7 @@ defmodule MapoWeb.MapaLive.Index do
           resumen={@calle_resumen}
           edificios={@calle_3d}
           sol={@calle_sol}
-          extras={%{viento: @calle_viento, noche: @calle_noche}}
+          extras={%{viento: @calle_viento, noche: @calle_noche, medidas: @calle_medidas}}
           clima={@calle_clima}
         />
         <.cinta_servicios

@@ -112,6 +112,22 @@ async def test_por_manzana_hay_tope(conn, pool_de_una_conexion, monkeypatch):
         await caminabilidad.capa(pool_de_una_conexion, "banqueta", zona_comun.validar("mun:14039"))
 
 
+async def test_las_metropolis_medidas_van_por_nombre(conn, pool_de_una_conexion):
+    """Una vez cada una, sin "Zona metropolitana de", y con su clave si no está en `metropolis`."""
+    await _manzanas(conn)
+    await conn.execute("DELETE FROM metropolis")
+    await conn.execute("INSERT INTO metropolis (clave, nombre, tipo, cvegeos) VALUES"
+                       " ('14.1.01', 'Zona metropolitana de Guadalajara', 'metropolitana', '{14039}'),"
+                       " ('09.1.01', 'Zona metropolitana de la Ciudad de México', 'metropolitana', '{09002}'),"
+                       " ('05.1.01', 'Zona metropolitana de La Laguna', 'metropolitana', '{05035}'),"
+                       " ('28.1.02', 'Zona metropolitana de Tampico', 'metropolitana', '{28038}')")
+    await conn.execute("INSERT INTO fuente_sombra_manzana (cvegeo, metropoli, px_banqueta) VALUES"
+                       " ('0900200010010001', '09.1.01', 1), ('0503500010010001', '05.1.01', 1),"
+                       " ('9900100010010001', '99.1.01', 1)")
+    nombres = [m["nombre"] for m in await caminabilidad.medidas(pool_de_una_conexion)]
+    assert nombres == ["99.1.01", "Ciudad de México", "Guadalajara", "La Laguna"]
+
+
 async def test_el_3d_se_acerca_a_donde_vive_gente(conn, pool_de_una_conexion):
     """Solo la AGEB izquierda tiene edificios medidos: desde el campo lleva ahí; con gente en el
     centro, o sin edificios a la vista, no mueve el plano."""

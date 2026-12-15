@@ -11,6 +11,9 @@ defmodule Mapo.MapoCore.Calle do
   def caminabilidad(indicador, zona),
     do: get("/caminabilidad", [indicador: indicador, zona: zona], receive_timeout: 60_000)
 
+  @doc "Las metrópolis con calor, dosel y edificios por manzana: `%{\"metropolis\" => [%{\"nombre\" => _}]}`."
+  def medidas, do: get("/caminabilidad/metropolis", [], receive_timeout: 10_000)
+
   @doc """
   A dónde acercar los edificios en 3D: `%{"centro" => [lon, lat]}`, donde vive más gente de lo
   que se ve de la zona. `nil` si ya hay gente en el centro del plano o no hay edificios a la
