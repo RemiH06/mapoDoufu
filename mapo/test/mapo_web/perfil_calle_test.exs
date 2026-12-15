@@ -51,7 +51,7 @@ defmodule MapoWeb.PerfilCalleTest do
     assert h =~ "sin dato"
     assert h =~ "158 por km²" and h =~ "312 m"
     # Sin calor ni dosel, se dice dónde sí hay.
-    assert h =~ "Hermosillo"
+    assert h =~ ~s(href="/datos?fuente=ambiente_manzana")
     refute h =~ "Landsat"
   end
 

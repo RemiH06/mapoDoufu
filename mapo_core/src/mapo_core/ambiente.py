@@ -6,6 +6,7 @@ su fuente y su nivel; ninguno se resume en un puntaje."""
 from mapo_core import ambiente_agua as agua
 from mapo_core import ambiente_era5 as era5
 from mapo_core import ambiente_inegi as inegi
+from mapo_core import husos
 from mapo_core import zona as zona_comun
 from mapo_core.perfil import ENTEROS, ConsultaInvalida, filas_de
 
@@ -77,7 +78,7 @@ async def clima_hora(pool, z: dict) -> dict | None:
         muns = [m["cvegeo"] for m in resuelta["municipios"]]
         estados = resuelta["estados"]
         f = await era5.fuente(conn, z["tipo"], muns, estados)
-        return await era5.clima_hora(conn, f, era5.zona_horaria(estados, muns))
+        return await era5.clima_hora(conn, f, husos.de_zona(estados, muns))
 
 
 async def ambiente(pool, z: dict) -> dict | None:

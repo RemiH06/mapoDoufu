@@ -8,7 +8,8 @@ rásteres (`scripts/ambiental/ciudades.sh`), para `mapo_core.caminabilidad`
 
     uv run --script scripts/caminabilidad/ambiente_manzanas.py --ciudades CIUDADES --salida CSV [ciudad ...]
 
-Por manzana del Marco Geoestadístico (API de INEGI, los municipios de cada `ciudad.json`):
+Por manzana del Marco Geoestadístico (las de `lugares.py --paso preparar` o, si no están, las de los
+municipios de cada `ciudad.json`, de la API de INEGI):
 - `lst_c` y `px_lst`: temperatura de superficie media de los píxeles de 30 m con el centro
   dentro (mediana de la temporada seca de 2025) y cuántos son; sin píxel, vacía.
 - `dosel_franja_pct`: % de dosel (10 m) en la franja de 15 m alrededor (banqueta y media
@@ -93,6 +94,8 @@ def temperatura(mz: gpd.GeoDataFrame, ruta: Path) -> tuple[np.ndarray, np.ndarra
     import rasterio
     from rasterio import features
 
+    if not ruta.exists():  # Landsat no tuvo escenas despejadas: sin dato, no cero
+        return np.full(len(mz), np.nan), np.zeros(len(mz))
     with rasterio.open(ruta) as r:
         val = r.read(1, masked=True).filled(np.nan).astype("float32")
         ids = features.rasterize(((g, i + 1) for i, g in enumerate(mz.to_crs(r.crs).geometry)),
@@ -107,8 +110,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ciudades", type=Path, required=True)
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("ciudad", nargs="*", default=["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags",
-                                                            "lag", "mxl", "sal", "chi", "cul", "cue", "mor", "vil", "can", "cam"])
+    ap.add_argument("ciudad", nargs="+")
     a = ap.parse_args()
     partes = []
     for nombre in a.ciudad:

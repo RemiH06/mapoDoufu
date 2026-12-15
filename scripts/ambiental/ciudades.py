@@ -34,10 +34,12 @@ from pathlib import Path
 
 import numpy as np
 
-AQUI = Path(__file__).parent
-MUNICIPIOS = AQUI / "metropolis_2020_municipios.csv"
+AQUI = Path(__file__).resolve().parent
+MUNICIPIOS = AQUI.parents[1] / "mapo_core/src/mapo_core/metropolis_2020.csv"
 FUENTE_METROPOLIS = "https://www.gob.mx/cms/uploads/sedatu/MM2020_06022024.pdf"
 
+# Las del estudio de comparación. Las demás que Mapo lleva por manzana, en
+# scripts/caminabilidad/lugares.csv: de aquí solo usan los pasos `dosel` y `reales`.
 # clave: (clave de la metrópoli en Metrópolis de México 2020, nombre corto, EPSG UTM, grupo)
 CIUDADES = {
     "zmg": ("14.1.01", "Guadalajara", 32613, "objetivo"),
@@ -47,25 +49,6 @@ CIUDADES = {
     "mer": ("31.1.01", "Mérida", 32616, "distinta"),
     "hmo": ("26.2.03", "Hermosillo", 32612, "distinta"),
     "cdmx": ("09.1.01", "Ciudad de México", 32614, "distinta"),
-    # Sesión 38: para llevar calor, dosel y sombra a más metrópolis de Mapo.
-    "qro": ("22.1.01", "Querétaro", 32614, "ampliacion"),
-    "tij": ("02.1.01", "Tijuana", 32611, "ampliacion"),
-    "jua": ("08.2.03", "Juárez", 32613, "ampliacion"),
-    "slp": ("24.1.01", "San Luis Potosí", 32614, "ampliacion"),
-    "tol": ("15.1.01", "Toluca", 32614, "ampliacion"),
-    "ags": ("01.1.01", "Aguascalientes", 32613, "ampliacion"),
-    # Sesión 57: nueve más.
-    "lag": ("05.1.01", "La Laguna", 32613, "ampliacion"),
-    "mxl": ("02.2.03", "Mexicali", 32611, "ampliacion"),
-    "sal": ("05.1.04", "Saltillo", 32614, "ampliacion"),
-    "chi": ("08.1.01", "Chihuahua", 32613, "ampliacion"),
-    "cul": ("25.2.01", "Culiacán", 32613, "ampliacion"),
-    "cue": ("17.1.02", "Cuernavaca", 32614, "ampliacion"),
-    "mor": ("16.1.02", "Morelia", 32614, "ampliacion"),
-    "vil": ("27.1.01", "Villahermosa", 32615, "ampliacion"),
-    "can": ("23.1.01", "Cancún", 32616, "ampliacion"),
-    # 2026-12-13, pedida por Remi.
-    "cam": ("04.2.01", "Campeche", 32615, "ampliacion"),
 }
 
 # Variables del censo 2020 por AGEB (nombres de INEGI) que viajan a la tabla.
@@ -409,7 +392,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", type=Path, required=True)
     ap.add_argument("--paso", required=True, choices=["agebs", "dosel", "reales", "zonal", "colonias", "resumen"])
-    ap.add_argument("--ciudad", choices=list(CIUDADES))
+    ap.add_argument("--ciudad")
     ap.add_argument("--anio", type=int, default=2025)
     ap.add_argument("--meses", default="2025-03,2025-04,2025-05")
     # Con MAPO_CONTENEDOR, MAPO_USUARIO y MAPO_BD, la base de pruebas sirve igual (solo se lee).
@@ -424,6 +407,8 @@ def main() -> None:
         return
     if not a.ciudad:
         sys.exit("--ciudad es obligatorio para este paso")
+    if a.paso not in ("dosel", "reales") and a.ciudad not in CIUDADES:
+        sys.exit(f"{a.ciudad} no está en CIUDADES")
     if a.paso == "agebs":
         paso_agebs(a.base, a.ciudad, a.contenedor, a.usuario, a.bd, a.imu)
     elif a.paso == "dosel":

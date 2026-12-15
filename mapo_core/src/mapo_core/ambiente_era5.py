@@ -139,18 +139,8 @@ async def viento(conn, f: dict, estados: list[str]) -> dict | None:
     return {"horas": tabla, "utc": desfase, "anios": min(r["anios"] for r in filas), "hechos": hechos}
 
 
-# Las seis horas de la sombra y de los edificios en 3D (scripts/caminabilidad/edificios.py,
-# assets/js/sol.js): 21 de junio y de diciembre de 2025 a las 9, 12 y 15 h, hora local con el
-# horario de verano de la frontera. Por estado y, en Juárez, por municipio.
-_ZONAS = {"02": "America/Tijuana", "03": "America/Mazatlan", "18": "America/Mazatlan",
-          "25": "America/Mazatlan", "26": "America/Hermosillo", "23": "America/Cancun"}
-_ZONAS_MUN = {"08037": "America/Ciudad_Juarez"}
 # Las dos temporadas del 3D de /mapa y sus llaves: "dic_09" (mes y hora local, el día 21).
 TEMPORADAS = ((6, "jun"), (12, "dic"))
-
-
-def zona_horaria(estados: list[str], muns: list[str]) -> str:
-    return next((_ZONAS_MUN[m] for m in muns if m in _ZONAS_MUN), None) or         _ZONAS.get(estados[0] if estados else "", "America/Mexico_City")
 
 
 async def clima_hora(conn, f: dict, zona: str) -> dict | None:

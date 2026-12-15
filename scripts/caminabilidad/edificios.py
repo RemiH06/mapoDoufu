@@ -26,19 +26,23 @@ CIUDADES es la salida de `scripts/ambiental/ciudades.sh` (cada ciudad con `ciuda
   sombra de una torre de 100 m con el sol a 14°). Suelo plano y sin árboles.
 - `overture`: cada edificio de Overture en la caja con la altura media de Google dentro de su
   huella (`SALIDA/CIUDAD/edificios.geojsonl`); sin píxel de edificio, sin altura.
-- `teselas`: `SALIDA/edificios.pmtiles` con tippecanoe (en un contenedor de Debian).
+  El que cae en la caja de un lugar anterior de `lugares.csv` se salta: ya está en el suyo.
+
+Las teselas las hace `teselas.sh`.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import subprocess
+import math
 import time
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+
+import lugares
 
 BUCKET = "https://storage.googleapis.com/open-buildings-temporal-data/"
 LISTA = "https://storage.googleapis.com/storage/v1/b/open-buildings-temporal-data/o"
@@ -49,13 +53,6 @@ VENTANA = 2048  # píxeles de 4 m: 8.2 km
 MARGEN = 100  # 400 m
 FRANJA = 1.0  # píxeles: la banqueta es el anillo de 4 m alrededor de la manzana
 HORAS = [(mes, h) for mes in ("06", "12") for h in (9, 12, 15)]
-# Por clave de metrópoli o, si no está, por estado. Tijuana, Mexicali y Juárez cambian de
-# horario en verano: el 21 de junio va con el de verano. Al agregar una, también en `sol.js`.
-ZONA_HORARIA = {"26": "America/Hermosillo", "31": "America/Merida", "02": "America/Tijuana",
-                "25": "America/Mazatlan", "23": "America/Cancun",
-                "08.2.03": "America/Ciudad_Juarez"}
-CIUDADES = ["zmg", "mty", "cdmx", "pue", "leo", "mer", "hmo", "qro", "tij", "jua", "slp", "tol", "ags",
-            "lag", "mxl", "sal", "chi", "cul", "cue", "mor", "vil", "can", "cam"]
 
 
 def _ciudad(ciudades: Path, nombre: str) -> dict:
@@ -81,6 +78,46 @@ def _manifiestos(epsg: int) -> list[str]:
     return [n for n in nombres if n.endswith(f"_EPSG_{epsg}_2023_06_30.json")]
 
 
+def _indice(epsg: int, salida: Path) -> list[dict]:
+    """Los mosaicos de 2023 de una zona UTM con su caja en metros. Se guarda en SALIDA: leer los
+    manifiestos tarda más de un minuto y cada zona tiene decenas de lugares."""
+    import httpx
+
+    guardado = salida / f"mosaicos_{epsg}.json"
+    if guardado.exists():
+        return json.loads(guardado.read_text())
+    indice = []
+    for m in _manifiestos(epsg):
+        d = httpx.get(BUCKET + m, timeout=120).raise_for_status().json()
+        prefijo = d["uriPrefix"].replace("gs://open-buildings-temporal-data/", BUCKET)
+        for fuente in (f for ts in d["tilesets"] for f in ts["sources"]):
+            a, dim = fuente["affineTransform"], fuente["dimensions"]
+            izq, arriba = a["translateX"], a["translateY"]
+            indice.append({"url": prefijo + fuente["uris"][0], "caja": [
+                izq, arriba + dim["height"] * a["scaleY"], izq + dim["width"] * a["scaleX"], arriba]})
+    parcial = guardado.with_suffix(".parcial")
+    parcial.write_text(json.dumps(indice))
+    parcial.rename(guardado)
+    return indice
+
+
+def mosaicos_de(c: dict, salida: Path) -> list[dict]:
+    """Los mosaicos que tocan la caja, con su zona UTM. Google reparte los edificios por zona: si la
+    caja cruza un límite (La Piedad, en los 102°), también los de la vecina."""
+    from pyproj import Transformer
+
+    o, s, e, n = c["caja"]
+    zonas = [c["epsg"]]
+    if c.get("por_manzana"):  # las 23 de antes se calcularon solo con la suya
+        zonas += sorted({lugares.epsg_utm(o), lugares.epsg_utm(e)} - {c["epsg"]})
+    tocan = []
+    for z in zonas:
+        xs, ys = Transformer.from_crs(4326, z, always_xy=True).transform([o, e, o, e], [s, s, n, n])
+        caja = min(xs) - 500, min(ys) - 500, max(xs) + 500, max(ys) + 500
+        tocan += [m | {"epsg": z} for m in _indice(z, salida) if lugares.toca(m["caja"], caja)]
+    return tocan
+
+
 def _abrir(url: str, factor: int):
     """El mosaico en su reducción de `factor` (0.5 m por factor). rasterio da los factores
     del más grueso al más fino, así que el nivel se busca por factor."""
@@ -92,31 +129,17 @@ def _abrir(url: str, factor: int):
 
 
 def paso_mosaicos(c: dict, carpeta: Path) -> None:
-    import httpx
     import rasterio
-    from pyproj import Transformer
 
-    epsg = c["epsg"]
-    t = Transformer.from_crs(4326, epsg, always_xy=True)
-    o, s, e, n = c["caja"]
-    xs, ys = t.transform([o, e, o, e], [s, s, n, n])
-    x0, y0, x1, y1 = min(xs) - 500, min(ys) - 500, max(xs) + 500, max(ys) + 500
-    urls = []
-    for m in _manifiestos(epsg):
-        d = httpx.get(BUCKET + m, timeout=120).raise_for_status().json()
-        prefijo = d["uriPrefix"].replace("gs://open-buildings-temporal-data/", BUCKET)
-        for fuente in (f for ts in d["tilesets"] for f in ts["sources"]):
-            a, dim = fuente["affineTransform"], fuente["dimensions"]
-            izq, arriba = a["translateX"], a["translateY"]
-            der, abajo = izq + dim["width"] * a["scaleX"], arriba + dim["height"] * a["scaleY"]
-            if izq < x1 and der > x0 and abajo < y1 and arriba > y0:
-                urls.append(prefijo + fuente["uris"][0])
+    mosaicos = mosaicos_de(c, carpeta.parent)
+    urls = [m["url"] for m in mosaicos]
     destino = carpeta / "ob"
     destino.mkdir(parents=True, exist_ok=True)
     (carpeta / "ob.json").write_text(json.dumps(urls, indent=1))
     t0 = time.time()
-    for k, u in enumerate(urls):
-        sal = destino / Path(u).name
+    for k, m in enumerate(mosaicos):
+        u, propia = m["url"], m["epsg"] == c["epsg"]
+        sal = destino / (Path(u).name if propia else f"{m['epsg']}_{Path(u).name}")
         if sal.exists():
             continue
         with _abrir(u, 8) as r:
@@ -124,12 +147,29 @@ def paso_mosaicos(c: dict, carpeta: Path) -> None:
             perfil = {"driver": "GTiff", "height": r.height, "width": r.width, "count": 1, "dtype": "uint16",
                       "crs": r.crs, "transform": r.transform, "compress": "deflate", "tiled": True, "nodata": None}
         h = np.where((pres >= PRESENCIA) & (alt > 0), np.round(alt * 10), 0).clip(0, 65535).astype("uint16")
+        if not propia:
+            h, perfil = _a_zona(h, perfil, c["epsg"])
         parcial = sal.with_suffix(".parcial")
         with rasterio.open(parcial, "w", **perfil) as w:
             w.write(h, 1)
         parcial.rename(sal)
         print(f"  {k + 1}/{len(urls)} {time.time() - t0:.0f} s", flush=True)
     print(f"{c['ciudad']}: {len(urls)} mosaicos en {destino}")
+
+
+def _a_zona(h: np.ndarray, perfil: dict, epsg: int) -> tuple[np.ndarray, dict]:
+    """Un mosaico de la zona UTM vecina, llevado a la del lugar para poder unirlo con los suyos."""
+    from rasterio.enums import Resampling
+    from rasterio.transform import array_bounds
+    from rasterio.warp import calculate_default_transform, reproject
+
+    crs = f"EPSG:{epsg}"
+    tr, ancho, alto = calculate_default_transform(perfil["crs"], crs, h.shape[1], h.shape[0],
+                                                  *array_bounds(*h.shape, perfil["transform"]), resolution=RES)
+    otra = np.zeros((alto, ancho), dtype=h.dtype)
+    reproject(h, otra, src_transform=perfil["transform"], src_crs=perfil["crs"], dst_transform=tr, dst_crs=crs,
+              resampling=Resampling.nearest)
+    return otra, perfil | {"height": alto, "width": ancho, "crs": crs, "transform": tr}
 
 
 def _altura(locales: list, caja: tuple) -> tuple[np.ndarray, object]:
@@ -178,8 +218,7 @@ def _sol(c: dict) -> pd.DataFrame:
     import pvlib
 
     o, s, e, n = c["caja"]
-    clave = c["clave_metropoli"]
-    zona = ZONA_HORARIA.get(clave, ZONA_HORARIA.get(clave[:2], "America/Mexico_City"))
+    zona = c.get("huso") or lugares.husos.de_zona([], c["municipios"])
     tiempos = pd.DatetimeIndex([f"2025-{m}-21 {h}:00" for m, h in HORAS], tz=zona)
     return pvlib.solarposition.get_solarposition(tiempos, (s + n) / 2, (o + e) / 2)
 
@@ -263,7 +302,9 @@ def paso_overture(c: dict, carpeta: Path) -> None:
     parcial = salida.with_suffix(".parcial")
     total = con_altura = 0
     t0 = time.time()
-    pasos = 4
+    # Por pedazos de 0.25° o menos: una ciudad grande entera no cabe en la memoria.
+    pasos = min(4, math.ceil(max(e - o, n - s) / 0.25))
+    ajenas = lugares.cajas_antes(c["ciudad"])
     with parcial.open("w") as f:
         for i in range(pasos):
             for j in range(pasos):
@@ -278,7 +319,14 @@ def paso_overture(c: dict, carpeta: Path) -> None:
                 if d.empty:
                     continue
                 g = gpd.GeoSeries.from_wkb(d.wkb.apply(bytes), crs=4326)
-                g = g[g.geom_type.isin(["Polygon", "MultiPolygon"])].reset_index(drop=True)
+                b = g.bounds
+                x, y = (b.minx + b.maxx) / 2, (b.miny + b.maxy) / 2
+                suyo = g.geom_type.isin(["Polygon", "MultiPolygon"])
+                for ao, as_, ae, an in ajenas:
+                    suyo &= ~(x.between(ao, ae, "left") & y.between(as_, an, "left"))
+                g = g[suyo].reset_index(drop=True)
+                if g.empty:
+                    continue
                 u = g.to_crs(c["epsg"])
                 xs, ys = a_utm.transform([bo, be, bo, be], [bs, bs, bn, bn])
                 caja = (min(xs) - 200, min(ys) - 200, max(xs) + 200, max(ys) + 200)
@@ -314,31 +362,13 @@ def paso_overture(c: dict, carpeta: Path) -> None:
     print(f"{c['ciudad']}: {total:,} edificios, {con_altura:,} con altura ({100 * con_altura / max(total, 1):.1f} %)")
 
 
-# ------------------------------------------------------------------ teselas
-
-def paso_teselas(salida: Path, ciudades: list[str], capa: str = "edificios") -> None:
-    """`SALIDA/CAPA.pmtiles` de `SALIDA/CIUDAD/CAPA.geojsonl`; los árboles en 3D usan la misma."""
-    capas = " ".join(f"/d/{c}/{capa}.geojsonl" for c in ciudades)
-    orden = ("apt-get update -qq && apt-get install -y -qq tippecanoe >/dev/null && "
-             f"tippecanoe -o /d/{capa}.parcial.pmtiles --force -l {capa} -Z14 -z16 "
-             f"--no-tile-size-limit --no-feature-limit --simplification=2 -P {capas}")
-    # Con tope de memoria: la VM de WSL es la misma de producción y un exceso la cuelga entera.
-    subprocess.run(["docker", "run", "--rm", "--memory", "3g", "-v", f"{salida}:/d", "debian:trixie-slim",
-                    "sh", "-c", orden],
-                   check=True, stdin=subprocess.DEVNULL)
-    (salida / f"{capa}.parcial.pmtiles").rename(salida / f"{capa}.pmtiles")
-    print(salida / f"{capa}.pmtiles", f"{(salida / f'{capa}.pmtiles').stat().st_size / 1e6:.0f} MB")
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ciudades", type=Path, required=True)
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("--paso", required=True, choices=["mosaicos", "sombra", "overture", "teselas"])
-    ap.add_argument("ciudad", nargs="*", default=CIUDADES)
+    ap.add_argument("--paso", required=True, choices=["mosaicos", "sombra", "overture"])
+    ap.add_argument("ciudad", nargs="+")
     a = ap.parse_args()
-    if a.paso == "teselas":
-        return paso_teselas(a.salida.resolve(), a.ciudad)
     for nombre in a.ciudad:
         c = _ciudad(a.ciudades, nombre)
         carpeta = a.salida / nombre

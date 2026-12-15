@@ -51,8 +51,8 @@ Los indicadores de `calle` son los mismos que pinta "Calle a pie" por manzana
 |---|---|---|
 | `alumbrado_calle` | Metros de calle con alumbrado entre los metros con dato | Entorno urbano del censo |
 | `banqueta_metros` | Metros de frente con banqueta entre los metros con dato | Entorno urbano del censo |
-| `dosel` | Mediana de sus manzanas: parte de la calle bajo copa | 23 metrópolis |
-| `temperatura` | Mediana de sus manzanas: calor del suelo en días despejados, no el del aire | 23 metrópolis |
+| `dosel` | Mediana de sus manzanas: parte de la calle bajo copa | Metrópolis ya calculadas |
+| `temperatura` | Mediana de sus manzanas: calor del suelo en días despejados, no el del aire | Metrópolis ya calculadas |
 
 Los dos primeros suman metros en vez de promediar porcentajes: una manzana de 40 m no pesa
 lo mismo que una de 400. Con menos de la mitad del AGEB medida la cifra sería de unas cuantas
@@ -131,14 +131,14 @@ buscador.
   pública más cercana es solo una aproximación. Cercanía no dice causa.
 - **Transporte:** solo en los municipios con GTFS.
 - **Vivir sin auto:** son minutos por la calle, sin contar cómo está la banqueta ni la sombra.
-- **Árboles:** solo en las 23 metrópolis con copa y calor. No dice si en la banqueta cabe un
+- **Árboles:** solo en las metrópolis con copa y calor (`/datos` dice cuáles). No dice si en la banqueta cabe un
   árbol, si hay agua para regarlo ni qué especie conviene.
 - **Guardería:** las de DENUE, públicas y privadas, sin cupo. El censo cuenta a la niñez donde
   vive, y mucha gente la deja cerca de su trabajo.
 - **Consultorio:** el de una farmacia suele contarse en DENUE como farmacia y no sale. No tener
   afiliación no dice si la gente puede pagar: Mapo no tiene el ingreso por AGEB.
 - **Rentar o comprar:** descarta, no recomienda. No revisa inundaciones, fallas ni la casa; los
-  delitos solo están por municipio, y el calor solo en 23 metrópolis.
+  delitos solo están por municipio, y el calor solo en las metrópolis ya calculadas.
 - **Personas mayores:** el censo no dice por AGEB quién vive sin compañía ni quién necesita ayuda.
 - **Biblioteca:** Mapo no tiene un registro de centros comunitarios.
 - **Falta de agua:** el censo dice si hay tubería, no si sale agua: ni cortes, ni tandeo, ni

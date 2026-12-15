@@ -21,10 +21,6 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
     {"restriccion_peatones", "Paso restringido a peatones"}
   ]
 
-  @metropolis "Guadalajara, Monterrey, Valle de México, Puebla, León, Mérida, Hermosillo, Querétaro,
-               Tijuana, Juárez, San Luis Potosí, Toluca, Aguascalientes, La Laguna, Mexicali, Saltillo,
-               Chihuahua, Culiacán, Cuernavaca, Morelia, Villahermosa y Cancún"
-
   @refs %{
     "entorno" => %{
       clave: "inegi_ceu2020",
@@ -105,8 +101,7 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
         c: c,
         filas: filas(c && c["entorno"]),
         red: c && c["red"],
-        amb: c && c["ambiente"],
-        metropolis: @metropolis
+        amb: c && c["ambiente"]
       )
 
     ~H"""
@@ -225,12 +220,14 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
             </p>
           <% else %>
             <p class="falta">
-              Calor y dosel por manzana solo están para las metrópolis de {@metropolis}.
+              Sin calor ni dosel por manzana en esta zona: solo están en las metrópolis ya medidas (<.link navigate={
+                ~p"/datos?#{[fuente: "ambiente_manzana"]}"
+              }>dónde sí</.link>).
             </p>
           <% end %>
         </section>
 
-        <.edificios s={@c["sombra"]} v={@c["viento"]} metropolis={@metropolis} />
+        <.edificios s={@c["sombra"]} v={@c["viento"]} />
       </div>
       <p :if={is_nil(@c)} class="falta">No hay manzanas del censo en esta zona.</p>
 
@@ -249,7 +246,6 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
 
   attr :s, :map, default: nil
   attr :v, :map, default: nil
-  attr :metropolis, :string, required: true
 
   # Altura, sombra de los edificios sobre la banqueta y viento: sus propias fuentes y su nota.
   defp edificios(assigns) do
@@ -286,7 +282,11 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
           franja de 4 m alrededor de la manzana.
         </p>
       <% else %>
-        <p class="falta">Altura y sombra solo están para las metrópolis de {@metropolis}.</p>
+        <p class="falta">
+          Sin altura ni sombra en esta zona: solo están en las metrópolis ya medidas (<.link navigate={
+            ~p"/datos?#{[fuente: "sombra"]}"
+          }>dónde sí</.link>).
+        </p>
       <% end %>
       <dl :if={@v} class="casillas">
         <.casilla

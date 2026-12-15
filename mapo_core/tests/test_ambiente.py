@@ -3,6 +3,7 @@ base de test con renglones puestos a mano alrededor de un círculo en (-105, 20)
 
 from mapo_core import ambiente_agua as agua
 from mapo_core import ambiente_era5 as era5
+from mapo_core import husos
 
 CIRCULO = {"tipo": "circulo", "lon": -105.0, "lat": 20.0, "radio_m": 1000}
 
@@ -87,7 +88,7 @@ async def test_clima_a_cada_hora_con_el_verano_de_la_frontera(conn):
         "INSERT INTO fuente_era5_hora (nivel, clave, variable, mes, hora_utc, valor, anios, celdas) VALUES"
         " ('estado', '02', 'temperatura', 12, 23, 24.26, 10, 1), ('estado', '02', 'temperatura', 7, 22, 30, 10, 1),"
         " ('estado', '02', 'nubes', 12, 23, 61.6, 10, 1)")
-    zona = era5.zona_horaria(["02"], ["02004"])
+    zona = husos.de_zona(["02"], ["02004"])
     v = await era5.clima_hora(conn, {"nivel": "estado", "claves": ["02"]}, zona)
     # En junio Tijuana va a UTC-7: las 9 h son las 16 UTC, no las 17.
     assert v["horas"]["jun_09"] == {"de": 284, "rumbo": "del oeste", "ms": 4.1}
@@ -98,8 +99,8 @@ async def test_clima_a_cada_hora_con_el_verano_de_la_frontera(conn):
     assert v["horas"]["dic_15"] == {"t": 24.3, "nubes": 62}
     assert not any(k.startswith("jul") for k in v["horas"])
     assert "jun_12" not in v["horas"] and v["anios"] == 10
-    assert era5.zona_horaria(["08"], ["08037"]) == "America/Ciudad_Juarez"
-    assert era5.zona_horaria(["14"], ["14039"]) == "America/Mexico_City"
+    assert husos.de_zona(["08"], ["08037"]) == "America/Ciudad_Juarez"
+    assert husos.de_zona(["14"], ["14039"]) == "America/Mexico_City"
 
 
 async def test_aire_avisa_y_calla_segun_las_horas_fuera_de_rango(conn):

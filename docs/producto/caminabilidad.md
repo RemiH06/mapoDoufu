@@ -364,7 +364,7 @@ apartado más en el documento y los edificios en 3D.
 uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso mosaicos
 uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso sombra
 uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso overture
-uv run --script scripts/caminabilidad/edificios.py --ciudades CIUDADES --salida SALIDA --paso teselas
+bash scripts/caminabilidad/teselas.sh unir    # con un mosaico por lugar: "Agregar lugares"
 python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sombra,viento
 ```
 
@@ -397,7 +397,7 @@ python -m mapo_core.cli ambiental --crudos /crudos/ambiental --fuente sombra,vie
   en huellas de menos de un píxel, el del centro. Sin eso, sin altura (se dibuja plano y en
   gris). 11.5 millones de edificios en unos 40 minutos, 64 % con altura (de 61.5 % en Puebla a
   69.4 % en Hermosillo); a los demás Google no los ve en la mitad de su huella, casi siempre
-  por chicos. `teselas` junta todas en `edificios.pmtiles` con tippecanoe (zoom 14 a 16,
+  por chicos. `teselas.sh` junta todas en `edificios.pmtiles` con tippecanoe (zoom 14 a 16,
   en un contenedor de Debian con tope de 3 GB; 539 MB, unos 5 minutos), que va junto a
   `mexico.pmtiles` en la carpeta del plano (`MAPO_PLANO_DATOS`).
 
@@ -438,11 +438,11 @@ en la mañana; el Valle de México es el más alto y el que más manzanas pegada
 ### Seis metrópolis más (sesión 38)
 
 El 2026-12-07 se sumaron Querétaro, Tijuana, Juárez, San Luis Potosí, Toluca y
-Aguascalientes, con los mismos scripts (`ciudades.sh`, `ambiente_manzanas.py` y los pasos de
+Aguascalientes, con los scripts de entonces (`ciudades.sh`, `ambiente_manzanas.py` y los pasos de
 `edificios.py`), en Pixilate y con tope de 3 GB: una hora de rásteres (Landsat, Sentinel y
 dosel), dos minutos de calor y dosel por manzana, cinco de sombra y unos 25 de Overture. Las
 claves de las 138,036 manzanas casan al 100 % con las de Mapo. Tijuana y Juárez cambian de
-horario en verano: la sombra del 21 de junio va a su hora de verano (`ZONA_HORARIA`). Con las
+horario en verano: la sombra del 21 de junio va a su hora de verano (`mapo_core/husos.py`). Con las
 trece, `edificios.pmtiles` pesa 763 MB.
 
 | Metrópoli | Edificios | Con altura | Sin franja | Área con edificio | Altura media | Sombra dic 9 h |
@@ -461,7 +461,7 @@ horario, y sus casas son bajas.
 ### Nueve metrópolis más (sesión 57)
 
 El 2026-12-12 se sumaron La Laguna, Mexicali, Saltillo, Chihuahua, Culiacán, Cuernavaca,
-Morelia, Villahermosa y Cancún con `metropolis.sh` ("Agregar una metrópoli"), en Pixilate y con
+Morelia, Villahermosa y Cancún con `metropolis.sh` ("Agregar lugares"), en Pixilate y con
 tope de 3 GB: de 20 a 50 minutos por ciudad y otros 20 de teselas. Las claves de las 181,718
 manzanas son las mismas en calor, sombra y copa. Mexicali va con el horario de verano de
 Tijuana, Culiacán con la hora del Pacífico (`America/Mazatlan`) y Cancún con la suya. Con las
@@ -529,7 +529,7 @@ inclina el plano a 55° y lo acerca al zoom 15. Si el plano está a menos de zoo
 su centro no vive nadie (en los municipios grandes suele ser campo), va a donde vive más gente de
 lo que se ve: `GET /caminabilidad/centro` junta las AGEB con edificios medidos en cuadros de unos
 2 km y da la más poblada del cuadro con más gente. Con gente en el centro, no se mueve de ahí.
-Desde un enlace solo se prende la capa (el encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de las 23 metrópolis. En el enlace, `edificios=1`. Cita a
+Desde un enlace solo se prende la capa (el encuadre de la zona llega después). Deja girar el plano con el botón derecho. Solo hay mosaicos de los lugares ya calculados ("Agregar lugares"). En el enlace, `edificios=1`. Cita a
 Overture (ODbL) y a Google. Desde la sesión 46 llevan la luz del sol, su sombra y el viento
 ("Sombra y viento en 3D").
 
@@ -733,9 +733,12 @@ al prender el 3D):
   del 3D). Entre marcas, el acetato se queda en su hora y la leyenda dice en cuál; cambiar de
   temporada sí le cambia el mes (de junio a las 12 h a diciembre a las 12 h).
 - **El sol**, con las fórmulas de la NOAA y su refracción, en el centro del plano. La zona
-  horaria es la de `edificios.py` (Tijuana, Mexicali y Juárez con horario de verano de marzo a
-  noviembre, Sonora sin él, Sinaloa con la del Pacífico, Quintana Roo con la suya, lo demás la del centro), elegida por dónde cae el punto, y su desfase sale de los datos de
-  zonas del navegador (`Intl`). Contra pvlib, en las trece metrópolis de la sesión 46 y las seis horas (en la 57, Cancún,
+  horaria sale de dónde cae el punto, en los polígonos de `assets/js/husos.js`, hechos de la misma
+  tabla que usan la sombra por manzana y el clima (`mapo_core/husos.py`): la frontera norte con su
+  horario de verano (hasta la sesión 62 solo Baja California y Juárez: en Reynosa, Matamoros,
+  Nuevo Laredo, Piedras Negras y Acuña, junio salía corrido una hora), Sonora sin él, el Pacífico,
+  Quintana Roo y lo demás con la del centro. De las 64,808 AGEB urbanas, 9 caen en el huso del
+  vecino, junto al límite. El desfase sale de los datos de zonas del navegador (`Intl`). Contra pvlib, en las trece metrópolis de la sesión 46 y las seis horas (en la 57, Cancún,
   Culiacán y Mexicali a cuatro horas, también en centésimas de grado): la
   elevación difiere menos de 0.01° y el azimut menos de 0.02°, salvo Mérida a mediodía de
   junio (0.09°, con el sol a 87.5°, donde el azimut casi no mueve la sombra). MapLibre ilumina
@@ -791,7 +794,7 @@ copa como columna desde el suelo). Salen de la misma `copa.tif` de 4 m de la som
 
 ```bash
 A="uv run --script scripts/caminabilidad/arboles_relieve.py --ciudades CIUDADES --salida SALIDA"
-$A --paso arboles; $A --paso teselas   # SALIDA/arboles.pmtiles, junto a edificios.pmtiles
+$A --paso arboles   # el mosaico, con teselas.sh ("Agregar lugares")
 ```
 
 - **Solo cerca de la calle:** la copa a 60 m o menos de una manzana. La caja de la ZMG trae
@@ -820,7 +823,7 @@ calle, de cualquier lado (el mismo alumbrado de la calle de "Calles en metros").
 ```bash
 uv run --script scripts/caminabilidad/calles.py --paso lineas --marco CRUDOS/marco/2020 \
   --entorno CRUDOS/entorno --ciudades CIUDADES --salida SALIDA
-uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
+bash scripts/caminabilidad/teselas.sh unir
 ```
 
 - **Líneas:** la línea de cada frente de calle del Marco Geoestadístico 2020 en los municipios
@@ -865,32 +868,53 @@ uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA
 
 (Por número de líneas, no por metros: en metros, la ZMG da 78.7 %.)
 
-## Agregar una metrópoli
+## Agregar lugares
 
-1. Su renglón en `CIUDADES` de `scripts/ambiental/ciudades.py` (clave de Metrópolis de México
-   2020 y zona UTM) y su clave corta en `CIUDADES` de `scripts/caminabilidad/edificios.py` y
-   `ambiente_manzanas.py`. Los AGEB y las manzanas de sus estados ya deben estar en la base.
-2. Si no va con la hora del centro, su zona en `ZONA_HORARIA` de `edificios.py` y en
-   `zonaHoraria` de `mapo/assets/js/sol.js`; sin eso la sombra sale corrida una hora. La del
-   clima (`_ZONAS` de `ambiente_era5.py`) ya cubre los estados.
-3. En Pixilate, todo en orden y con tope de memoria:
+Desde la sesión 62 no hay listas a mano. `scripts/caminabilidad/lugares.csv` trae las 92
+metrópolis con su clave, caja, zona UTM y huso, generada de la base con
+`lugares.py --paso lista`; los scripts y los polígonos de huso del plano salen de ahí y de
+`mapo_core/husos.py`.
+
+**Una metrópoli puede ser varios lugares.** La caja de una sola pieza no sirve cuando el
+municipio es enorme: la de Ensenada mide 11,500 km² para 397 mil personas. Se parte por
+localidades urbanas y se juntan las cercanas mientras la caja de ambas cueste menos que las dos
+por separado (cada lugar cuenta como 150 km² más). Las 69 que faltaban pasan de 92,200 km² a
+34,600, en 139 lugares. El mayor lleva la clave de la metrópoli (`02.2.02`) y los demás, un
+número (`02.2.02-2`). En la base todos van con la clave de su metrópoli. Las 23 de antes quedan
+enteras y no se vuelven a calcular.
+
+1. Los AGEB, las manzanas y el censo de sus estados ya deben estar en la base. Al agregar
+   metrópolis, `lugares.py --paso lista`; si cambia un huso, `mapo_core/husos.py` y
+   `lugares.py --paso husos` (rehace `mapo/assets/js/husos.js`).
+2. En Pixilate, desde una copia de `scripts/` y `mapo_core/src` que nadie toque a media corrida,
+   y de preferencia de noche:
 
    ```bash
-   systemd-run --user --unit=metropolis -p MemoryMax=3G \
-     bash scripts/caminabilidad/metropolis.sh ciudad ...
+   systemd-run --user --unit=lugares -p MemoryMax=3G \
+     bash scripts/caminabilidad/metropolis.sh CLAVE ...
    ```
 
-   Corre de los rásteres a las manchas de copa, junta los CSV de todas en `juntos/` y rehace
-   `edificios.pmtiles`, `arboles.pmtiles` y `alumbrado.pmtiles`. Se puede relanzar. Al terminar,
-   mirar en el log cuántas manzanas quedaron sin dato de copa y de edificios.
+   Se puede relanzar. Antes de calcular mira qué parte de la gente ve cada fuente
+   (`fuentes.json`): si CHMv2 ve a menos de 10 %, no baja la copa y queda "sin dato". Al
+   terminar cada lugar deja `listo.json` (fecha, versión de cada fuente y qué vio) y borra sus
+   intermedios. Se para sola si a C: le quedan menos de 100 GB.
+3. `bash scripts/caminabilidad/metropolis.sh juntar`: los tres CSV en `juntos/`, con las
+   metrópolis que tengan todos sus lugares terminados, y los tres mosaicos en `teselas/`. Cada
+   lugar hace su mosaico al calcularse y aquí solo se unen (`tile-join`).
 4. A mano: los CSV a `caminabilidad/` de los crudos y
    `cli ambiental --fuente ambiente_manzana,sombra,sombra_total`; los `.pmtiles`, a la carpeta
-   del plano. Al final, los textos que dicen cuántas metrópolis hay.
+   del plano. Los textos no dicen cuántas metrópolis hay: mandan a `/datos`, que lo saca de la
+   base.
+
+Un edificio que cae en la caja de dos lugares va solo en el mosaico del primero de la lista. Si
+la caja cruza un límite de zona UTM (La Piedad y Uruapan, en los 102°), se leen también los
+mosaicos de Google de la zona vecina.
 
 ## Lo que falta
 
-1. Calor, dosel, altura y sombra en más metrópolis (hay 23): cómo, en "Agregar una metrópoli".
+1. Calor, dosel, altura y sombra en las metrópolis que faltan y en las localidades fuera de ellas:
+   cómo, en "Agregar lugares".
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
-3. Edificios en 3D fuera de las 23 metrópolis: los mosaicos y las teselas son por ciudad;
+3. Edificios en 3D en lo demás: los mosaicos y las teselas son por lugar;
    el país entero serían unos 60 millones de edificios.

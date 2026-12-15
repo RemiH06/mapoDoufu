@@ -7,7 +7,6 @@
     uv run --script scripts/caminabilidad/calles.py --paso frentes --marco MARCO --entorno ENTORNO --salida SALIDA [ent ...]
     uv run --script scripts/caminabilidad/calles.py --paso lineas --marco MARCO --entorno ENTORNO --salida SALIDA \
         --ciudades CIUDADES [ciudad ...]
-    uv run --script scripts/caminabilidad/calles.py --paso teselas --salida SALIDA [ciudad ...]
 
 MARCO es la carpeta `marco/2020` de los crudos ambientales (scripts/crudos-ambientales.tsv);
 cada estado tarda segundos.
@@ -25,13 +24,15 @@ cada estado tarda segundos.
   `scripts/ambiental/ciudades.sh`, con su `ciudad.json`), en grados, con `l` = 1 si su calle
   tiene alumbrado de cualquier lado, 0 si no y sin `l` si el censo no lo especificó. Salida
   `SALIDA/CIUDAD/alumbrado.geojsonl`.
-- `teselas`: `SALIDA/alumbrado.pmtiles` con tippecanoe, como `edificios.py --paso teselas`.
+
+Las teselas las hace `teselas.sh`.
 """
 from __future__ import annotations
 
 import argparse
 import io
 import json
+import sqlite3
 import sys
 import time
 import zipfile
@@ -115,8 +116,13 @@ def paso_lineas(a, ciudades: list[str]) -> None:
 
     # Los municipios de cada metrópoli, por estado: una metrópoli puede cruzar estados (CDMX).
     por_ent: dict[str, dict[str, set[str]]] = {}
+    # Un lugar que es parte de su metrópoli lleva solo los frentes de sus manzanas.
+    manzanas: dict[str, set[str]] = {}
     for nombre in ciudades:
         c = json.loads((a.ciudades / nombre / "ciudad.json").read_text())
+        if c.get("por_manzana"):
+            with sqlite3.connect(a.ciudades / nombre / "manzanas.gpkg") as db:  # un GeoPackage es SQLite
+                manzanas[nombre] = {f[0] for f in db.execute("SELECT cvegeo FROM manzanas")}
         for mun in c["municipios"]:
             por_ent.setdefault(mun[:2], {}).setdefault(nombre, set()).add(mun[2:])
     salidas = {}
@@ -139,6 +145,8 @@ def paso_lineas(a, ciudades: list[str]) -> None:
         geoms = shapely.to_geojson(shapely.set_precision(f.geometry.values, 1e-6))
         for nombre, mis in cuales.items():
             dentro = f.CVE_MUN.isin(mis).to_numpy()
+            if nombre in manzanas:
+                dentro = dentro & f.cvegeo.isin(manzanas[nombre]).to_numpy()
             for g, l in zip(geoms[dentro], f.l.to_numpy()[dentro]):
                 props = '{"l":1}' if l == "1" else '{"l":0}' if l == "3" else "{}"
                 salidas[nombre].write(f'{{"type":"Feature","properties":{props},"geometry":{g}}}\n')
@@ -151,25 +159,18 @@ def paso_lineas(a, ciudades: list[str]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--paso", required=True, choices=["frentes", "lineas", "teselas"])
+    ap.add_argument("--paso", required=True, choices=["frentes", "lineas"])
     ap.add_argument("--marco", type=Path, help="carpeta con los zips EE_nombre.zip del Marco 2020")
     ap.add_argument("--entorno", type=Path, help="carpeta con los zips del Entorno Urbano")
     ap.add_argument("--ciudades", type=Path, help="salida de ciudades.sh (lineas)")
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("ent", nargs="*", help="estados (frentes) o metrópolis (lineas, teselas); todos si no se dan")
+    ap.add_argument("ent", nargs="*", help="estados (frentes; todos si no se dan) o lugares (lineas)")
     a = ap.parse_args()
-    if a.paso != "frentes":
-        sys.path.insert(0, str(Path(__file__).parent))
-        import edificios as ed
-
-        ciudades = a.ent or ed.CIUDADES
-        if a.paso == "teselas":
-            return ed.paso_teselas(a.salida.resolve(), ciudades, "alumbrado")
-    if not (a.marco and a.entorno) or (a.paso == "lineas" and not a.ciudades):
-        sys.exit("faltan --marco, --entorno o --ciudades")
+    if not (a.marco and a.entorno) or (a.paso == "lineas" and not (a.ciudades and a.ent)):
+        sys.exit("faltan --marco, --entorno, --ciudades o los lugares")
     a.nombres = {p.name[:2]: p.stem[3:] for p in a.marco.glob("??_*.zip")}
     if a.paso == "lineas":
-        return paso_lineas(a, ciudades)
+        return paso_lineas(a, a.ent)
     for ent in a.ent or sorted(ABR):
         if ent not in a.nombres:
             sys.exit(f"falta el zip del Marco de {ent} en {a.marco}")

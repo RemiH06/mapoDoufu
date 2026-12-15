@@ -77,7 +77,9 @@ defmodule MapoWeb.MapaLive.Edificios3d do
       </li>
     </ul>
     <p :if={@edificios} class="cinta-texto">
-      Desde el zoom 14, en las 23 metrópolis. Huellas de Overture con la altura de Google
+      Desde el zoom 14, en las metrópolis ya medidas (<.link navigate={
+        ~p"/datos?#{[fuente: "sombra"]}"
+      }>cuáles</.link>). Huellas de Overture con la altura de Google
       Open Buildings (2023); el error es el mediano contra OSM en Guadalajara.
     </p>
     <.hora_3d
@@ -136,8 +138,7 @@ defmodule MapoWeb.MapaLive.Edificios3d do
     <p :if={@viento} class="cinta-texto">
       <strong :if={!(@ahora && @ahora["ms"])}>Sin viento de ERA5 a esa hora.</strong>
       El viento promedia sus dos componentes: si cambia de rumbo de un día a otro se cancelan, y
-      sale más bajo que el viento de cada día. Todas las partículas llevan el rumbo de la zona; van
-      {@acelerado} veces más rápido (de lejos, más) y de cerca rodean los edificios sin física. El
+      sale más bajo que el viento de cada día. Todas las partículas llevan el rumbo de la zona; van {@acelerado} veces más rápido (de lejos, más) y de cerca rodean los edificios sin física. El
       viento de cada calle no se conoce: la cifra que cuenta es la de cada AGEB, del Global Wind Atlas.
     </p>
     """
