@@ -67,6 +67,40 @@ Qué cruza y qué no:
 Lo que piden los dos va una vez. Caben 12 criterios. Dos giros a la vez se resuelven con el
 cruce; en "Agregar" hay que escoger uno, porque `/mapa` tiene una sola copia de cada acetato.
 
+## Mapas ligados
+
+Un mapa puede seguir a otro, propio o de un equipo, en una sola dirección: lo que pasa en el
+original llega al que lo sigue; lo que se hace en este no toca el original. "Hacer uno que lo
+siga", en `/mapas`, o "Hacer un mapa que siga a este", en el papel de "Guardar en mapa".
+
+Para qué sirve: una base de equipo con lo de cada quien encima; los mismos criterios en varias
+ciudades; la versión limpia de un mapa de trabajo. Combinar es otra cosa: un combinado no cambia.
+
+- **Nada llega solo.** Al abrirlo, y en `/mapas`, se dice qué partes cambiaron en el original.
+  "Traer los cambios" las trae y guarda. Con cambios propios sin guardar, primero se guardan.
+- **Se sigue por partes,** que se eligen al ligar. Lo que no se sigue empieza igual y es propio.
+
+| Vista | Partes |
+|---|---|
+| `/mapa` | La zona, cada acetato con sus opciones, lo oculto |
+| `/buscador` | La zona, la pregunta con sus criterios, lo oculto |
+| `/logistica` | Las paradas (o la zona de reparto), la flota con sus opciones |
+
+- **Lo que se toca es propio:** cambiar, quitar o agregar algo en el que sigue hace propia esa
+  parte, y traer cambios no la pisa. "Volver a lo del original" la regresa. Deshacerlo a mano también.
+- **Un acetato nuevo** en el original también llega.
+- **Lo oculto va aparte de su acetato,** para que ocultar en la versión limpia no suelte los
+  criterios. Son lugares de la zona: con otra zona, no se sigue.
+- **No cuenta como cambio** cómo se está viendo: la cinta abierta, el orden de la tabla.
+- **Si el original se borra o se pierde el acceso,** se queda con lo último que trajo y lo dice,
+  sin distinguir entre los dos. Si el acceso regresa, se vuelve a seguir.
+- **El acceso se revisa cada vez,** no solo al ligar. Trae cambios solo el dueño del que sigue.
+- **No hay ciclos:** ligar siempre hace un mapa nuevo; uno que ya existe no se puede ligar.
+- **Una copia** de un mapa ligado no sigue a nadie.
+
+Se sigue a un mapa de la misma vista: un plan de reparto no puede seguir la zona de un mapa. Dos
+planes "juntos" tampoco se siguen.
+
 ## Combinar dos planes de reparto
 
 Dos hojas de ruta se ven juntas, cada una con su flota y su color, o se recalculan en un solo
@@ -83,5 +117,10 @@ reparto.
 - `MapoWeb.Mapas.Combinar` (choques y zonas), `MapoWeb.Mapas.Cruce` (de un mapa a sus criterios
   y su texto en el enlace) y `MapasLive.Combinar` (la pantalla). Los planes de reparto, en `MapasLive.Planes`,
   `LogisticaLive.Url` (el plan como enlace) y `LogisticaLive.Juntos`.
-- Revisión en navegador: `scripts/capturas/guardar59.js`, `zonas59.js`, `combinar59.js` y
-  `planes59.js`.
+- Mapas ligados: `MapoWeb.Mapas.Seguir` parte los parámetros y hace la mezcla de tres (el mapa, el
+  original y `base`, cómo estaba la última vez que se trajo). `mapas.sigue_id` es el original y
+  `mapas.sigue` guarda `nombre`, `propias` y `base`. Qué parámetro es de qué acetato sale de
+  `Mapas.Combinar`; una prueba avisa si uno nuevo de `/mapa` no es de ninguno. La pantalla es
+  `MapasLive.Seguir` y el bloque del papel, `MapoWeb.Mapas.Ligado`.
+- Revisión en navegador: `scripts/capturas/guardar59.js`, `zonas59.js`, `combinar59.js`,
+  `planes59.js`, `seguir61.js` y `ciudades61.js`.

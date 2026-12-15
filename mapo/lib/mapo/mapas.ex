@@ -56,22 +56,28 @@ defmodule Mapo.Mapas do
   def mio?(_scope, _mapa), do: false
 
   @doc "Guarda uno nuevo. `attrs` con claves de texto."
-  def crear(%Scope{} = scope, attrs) do
+  def crear(%Scope{} = scope, attrs), do: crear(scope, attrs, %Mapa{})
+
+  defp crear(scope, attrs, %Mapa{} = base) do
     if Repo.aggregate(from(m in Mapa, where: m.user_id == ^scope.user.id), :count) >=
          @max_por_cuenta do
       {:error, "Llegaste a #{@max_por_cuenta} mapas guardados. Borra alguno para guardar otro."}
     else
-      %Mapa{user_id: scope.user.id}
+      %{base | user_id: scope.user.id}
       |> Mapa.changeset(con_equipo(scope, attrs))
       |> Repo.insert()
       |> con_asociados()
     end
   end
 
-  def actualizar(%Scope{} = scope, %Mapa{} = mapa, attrs) do
+  def actualizar(%Scope{} = scope, %Mapa{} = mapa, attrs), do: cambiar(scope, mapa, attrs, [])
+
+  # `ligado` (a quién sigue) nunca viene de un formulario.
+  defp cambiar(scope, mapa, attrs, ligado) do
     if mio?(scope, mapa) do
       mapa
       |> Mapa.changeset(scope |> con_equipo(attrs) |> Map.delete("origenes"))
+      |> Ecto.Changeset.change(ligado)
       |> Repo.update()
       |> con_asociados()
     else
@@ -80,15 +86,38 @@ defmodule Mapo.Mapas do
   end
 
   @doc "Una copia propia, sin compartir, que dice de cuál salió."
-  def duplicar(%Scope{} = scope, %Mapa{} = mapa, nombre) do
-    crear(scope, %{
+  def duplicar(%Scope{} = scope, %Mapa{} = mapa, nombre),
+    do: crear(scope, copia(mapa, nombre))
+
+  @doc """
+  Uno propio que sigue a `original`, si todavía lo puede ver. Siempre es nuevo: así
+  nadie puede acabar siguiéndose a sí mismo, ni por cadena. `sigue`, de
+  `MapoWeb.Mapas.Seguir`.
+  """
+  def seguir(%Scope{} = scope, %Mapa{} = original, nombre, sigue) do
+    if obtener(scope, original.id),
+      do: crear(scope, copia(original, nombre), %Mapa{sigue_id: original.id, sigue: sigue}),
+      else: {:error, "Ya no se puede ver el original."}
+  end
+
+  defp copia(mapa, nombre) do
+    %{
       "nombre" => nombre,
       "vista" => mapa.vista,
       "params" => mapa.params,
       "versiones" => mapa.versiones,
       "origenes" => [origen(mapa)]
-    })
+    }
   end
+
+  @doc "Lo que se trajo del original, con lo que hay que recordar de él."
+  def traer(%Scope{} = scope, %Mapa{} = mapa, params, versiones, sigue) do
+    cambiar(scope, mapa, %{"params" => params, "versiones" => versiones}, sigue: sigue)
+  end
+
+  @doc "Se queda como está y ya no sigue a nadie."
+  def dejar_de_seguir(%Scope{} = scope, %Mapa{} = mapa),
+    do: cambiar(scope, mapa, %{}, sigue: nil, sigue_id: nil)
 
   @doc "Lo que una copia o un combinado recuerda de cada original."
   def origen(%Mapa{} = m) do

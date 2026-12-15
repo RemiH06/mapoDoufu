@@ -7,7 +7,7 @@
 - [requisitos.md](producto/requisitos.md): requerimientos funcionales y no funcionales, con su estado.
 - [buscador.md](producto/buscador.md): intenciones y parámetros del modo buscador, ordenar y comparar lugares por un dato, zonas candidatas y la tabla de rubros de DENUE.
 - [tablas.md](producto/tablas.md): tablas ligadas al plano, elegir renglones en cualquiera de los dos y ocultar sin borrar.
-- [mapas-guardados.md](producto/mapas-guardados.md): guardar lo puesto en el buscador o el mapa, abrirlo, compartirlo con un equipo y copiarlo.
+- [mapas-guardados.md](producto/mapas-guardados.md): guardar lo puesto en el buscador o el mapa, abrirlo, compartirlo con un equipo, copiarlo, combinarlo con otro y hacer uno que lo siga.
 - [buscador-modelo.md](producto/buscador-modelo.md): propuesta de un modelo chico que traduzca preguntas a la plantilla del buscador, medida con 102 preguntas y descartada (sesión 51).
 - [actualizacion.md](producto/actualizacion.md): la revisión de cada mañana (5:00): qué fuentes se recargan solas, cómo se detecta un cambio (huella), los chequeos antes de reemplazar, el correo de avisos y el orden con el respaldo.
 - [pipeline-datos.md](producto/pipeline-datos.md): dónde se rompe la obtención y lectura de cada fuente, cómo detectarlo sin una persona y qué hacer; base para automatizar.
@@ -186,6 +186,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 58: tres puntos habitados por AGEB en las zonas candidatas, diciembre 2026](historial/2026-12-puntos-ageb.md)
 - [Sesión 59: tablas ligadas al plano, mapas guardados y combinados, diciembre 2026](historial/2026-12-tablas-mapas-guardados.md)
 - [Sesión 60: ordenar y comparar lugares en el buscador, y diez metas más, diciembre 2026](historial/2026-12-preguntas-metas.md)
+- [Sesión 61: mapas ligados, uno que sigue a otro, diciembre 2026](historial/2026-12-mapas-ligados.md)
 
 ## Gaiarda
 

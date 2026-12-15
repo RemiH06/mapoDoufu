@@ -35,6 +35,60 @@
   .guardar-mapa .boton {
     justify-self: start;
   }
+  /* A qué mapa sigue y cómo va cada parte (MapoWeb.Mapas.Ligado). */
+  .ligado {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  #ligado-cambios {
+    display: grid;
+    gap: 8px;
+  }
+  .ligado summary {
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .ligado details {
+    justify-self: stretch;
+  }
+  .ligado ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ligado li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ligado li > :first-child {
+    flex: 1 1 auto;
+  }
+  .ligado .enlace {
+    min-height: 32px;
+    font-size: 14px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .ligado p .enlace {
+    font-size: inherit;
+  }
+  .ligado .enlace:disabled {
+    color: var(--text2);
+    text-decoration: none;
+    cursor: default;
+  }
+  .lista-fila .mapa-nuevo {
+    color: var(--accent);
+  }
   .guardar-mapa .leyenda {
     font-size: 14px;
     color: var(--text2);

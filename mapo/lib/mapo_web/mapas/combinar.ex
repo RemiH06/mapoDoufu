@@ -42,6 +42,13 @@ defmodule MapoWeb.Mapas.Combinar do
   def en_mapa(%Mapa{vista: "buscador", params: p}, catalogo), do: AlMapa.params(p, catalogo)
   def en_mapa(%Mapa{params: p}, _catalogo), do: p
 
+  def acetatos, do: Enum.map(@acetatos, &elem(&1, 0))
+
+  @doc "El acetato de un parámetro, o `nil` si no es de ninguno."
+  def acetato_de(clave) do
+    Enum.find_value(@acetatos, fn {id, claves} -> if clave in claves, do: id end)
+  end
+
   def nombre("zona"), do: "Zona"
   def nombre(acetato), do: Mesa.capas()[acetato].nombre
 

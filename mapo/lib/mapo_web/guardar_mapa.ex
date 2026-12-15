@@ -17,6 +17,7 @@ defmodule MapoWeb.GuardarMapa do
   alias Mapo.Mapas
   alias Mapo.Mapas.{Mapa, Versiones}
   alias Mapo.Teams
+  alias MapoWeb.Mapas.{Ligado, Seguir}
   alias MapoWeb.TablaLigada
   alias MapoWeb.ZonaSelector
 
@@ -46,6 +47,8 @@ defmodule MapoWeb.GuardarMapa do
         {:cont, socket}
 
       mapa = Mapas.obtener(scope, id) ->
+        aviso = Ligado.aviso(scope, mapa)
+        socket = if aviso, do: put_flash(socket, :info, aviso), else: socket
         {:cont, assign(socket, mapa_abierto: mapa)}
 
       true ->
@@ -116,7 +119,8 @@ defmodule MapoWeb.GuardarMapa do
   end
 
   @impl true
-  def mount(socket), do: {:ok, assign(socket, error: nil, cambios: [], mapa: nil, equipos: nil)}
+  def mount(socket),
+    do: {:ok, assign(socket, error: nil, cambios: [], mapa: nil, equipos: nil, original: nil)}
 
   @impl true
   def update(assigns, socket) do
@@ -136,7 +140,11 @@ defmodule MapoWeb.GuardarMapa do
       )
       |> assign_new(:equipos_cuenta, fn -> Teams.list_teams(assigns.scope) end)
 
-    {:ok, if(mapa && (antes == nil or antes.id != mapa.id), do: revisar(socket), else: socket)}
+    {:ok,
+     if(mapa && (antes == nil or antes.id != mapa.id),
+       do: socket |> assign(original: Seguir.original(assigns.scope, mapa)) |> revisar(),
+       else: socket
+     )}
   end
 
   # ¿Se recargó alguna fuente desde que se guardó? Aparte, para no detener la vista.
@@ -190,7 +198,28 @@ defmodule MapoWeb.GuardarMapa do
     )
   end
 
+  def handle_event("traer", _params, %{assigns: %{mapa: %Mapa{}, igual?: true} = a} = socket),
+    do: reabrir(socket, Seguir.traer(a.scope, a.mapa.id), "Listo: trae lo último del original.")
+
+  def handle_event(
+        "volver",
+        %{"parte" => parte},
+        %{assigns: %{mapa: %Mapa{}, igual?: true} = a} = socket
+      ) do
+    aviso = "#{Seguir.nombre(parte)}: otra vez como en el original."
+    reabrir(socket, Seguir.volver(a.scope, a.mapa.id, parte), aviso)
+  end
+
+  def handle_event("dejar_de_seguir", _params, %{assigns: %{mapa: %Mapa{}} = a} = socket),
+    do: listo(socket, Mapas.dejar_de_seguir(a.scope, a.mapa))
+
   def handle_event(_evento, _params, socket), do: {:noreply, socket}
+
+  # La vista se arma desde su enlace: con otros parámetros, se abre otra vez.
+  defp reabrir(socket, {:ok, mapa}, aviso),
+    do: {:noreply, socket |> put_flash(:info, aviso) |> push_navigate(to: ruta(mapa))}
+
+  defp reabrir(socket, {:error, mensaje}, _aviso), do: {:noreply, assign(socket, error: mensaje)}
 
   defp listo(socket, {:ok, mapa}) do
     send(self(), {:mapa_guardado, mapa})
@@ -245,6 +274,16 @@ defmodule MapoWeb.GuardarMapa do
           </button>
           <p :if={not @mio?} class="leyenda">
             Es de {@mapa.user.email}. Para cambiarlo, guarda una copia.
+          </p>
+          <Ligado.ligado
+            :if={@mio? and @mapa.sigue != nil}
+            mapa={%{@mapa | params: @params}}
+            original={@original}
+            guardado?={@igual?}
+            target={@myself}
+          />
+          <p :if={Seguir.se_sigue?(@mapa)} class="leyenda">
+            <.link navigate={~p"/mapas/#{@mapa.id}/seguir"}>Hacer un mapa que siga a este</.link>
           </p>
         </div>
 

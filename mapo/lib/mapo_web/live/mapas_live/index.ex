@@ -11,6 +11,7 @@ defmodule MapoWeb.MapasLive.Index do
   alias Mapo.Mapas
   alias Mapo.Teams
   alias MapoWeb.GuardarMapa
+  alias MapoWeb.Mapas.{Ligado, Seguir}
 
   @vistas %{
     "buscador" => "Buscador",
@@ -45,6 +46,7 @@ defmodule MapoWeb.MapasLive.Index do
               <div>
                 <.link navigate={GuardarMapa.ruta(m)} class="lista-enlace">{m.nombre}</.link>
                 <div class="secundario">{detalle(m)}</div>
+                <div :if={@nuevos[m.id]} class="secundario mapa-nuevo">{@nuevos[m.id]}</div>
               </div>
 
               <details class="mapa-opciones" phx-mounted={JS.ignore_attributes(["open"])}>
@@ -83,6 +85,13 @@ defmodule MapoWeb.MapasLive.Index do
                     >
                       Duplicar
                     </button>
+                    <.link
+                      :if={Seguir.se_sigue?(m)}
+                      navigate={~p"/mapas/#{m.id}/seguir"}
+                      class="boton chico-doc"
+                    >
+                      Hacer uno que lo siga
+                    </.link>
                     <button
                       type="button"
                       class="boton chico-doc borrar"
@@ -108,9 +117,18 @@ defmodule MapoWeb.MapasLive.Index do
                 <.link navigate={GuardarMapa.ruta(m)} class="lista-enlace">{m.nombre}</.link>
                 <div class="secundario">{detalle(m)} · {m.user.email}</div>
               </div>
-              <button type="button" class="boton chico-doc" phx-click="duplicar" phx-value-id={m.id}>
-                Copiar a los tuyos
-              </button>
+              <div class="doc-botones">
+                <button type="button" class="boton chico-doc" phx-click="duplicar" phx-value-id={m.id}>
+                  Copiar a los tuyos
+                </button>
+                <.link
+                  :if={Seguir.se_sigue?(m)}
+                  navigate={~p"/mapas/#{m.id}/seguir"}
+                  class="boton chico-doc"
+                >
+                  Seguir
+                </.link>
+              </div>
             </li>
           </ul>
         </div>
@@ -139,8 +157,25 @@ defmodule MapoWeb.MapasLive.Index do
 
   defp cargar(socket) do
     scope = socket.assigns.current_scope
-    {mios, ajenos} = scope |> Mapas.listar() |> Enum.split_with(&Mapas.mio?(scope, &1))
-    assign(socket, mios: mios, ajenos: ajenos)
+    todos = Mapas.listar(scope)
+    {mios, ajenos} = Enum.split_with(todos, &Mapas.mio?(scope, &1))
+    assign(socket, mios: mios, ajenos: ajenos, nuevos: nuevos(mios, todos))
+  end
+
+  # Qué hay de nuevo en el original de cada mapa ligado. El original está en la lista
+  # si se puede ver.
+  defp nuevos(mios, todos) do
+    por_id = Map.new(todos, &{&1.id, &1})
+    for m <- mios, m.sigue, texto = nuevo(m, por_id[m.sigue_id]), into: %{}, do: {m.id, texto}
+  end
+
+  defp nuevo(_mapa, nil), do: "Ya no se puede ver el original: se queda con lo último que trajo"
+
+  defp nuevo(mapa, original) do
+    case mapa |> Seguir.estados(original) |> Seguir.cambios() do
+      [] -> nil
+      cambios -> "Cambió el original: #{Ligado.nombres(cambios)}"
+    end
   end
 
   @impl true
@@ -179,7 +214,7 @@ defmodule MapoWeb.MapasLive.Index do
       @vistas[m.vista],
       m.team && "compartido con #{m.team.name}",
       "guardado el #{fecha(m.updated_at)}",
-      origenes(m.origenes)
+      if(m.sigue, do: "sigue a #{m.sigue["nombre"]}", else: origenes(m.origenes))
     ]
     |> Enum.filter(& &1)
     |> Enum.join(" · ")

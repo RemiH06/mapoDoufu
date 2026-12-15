@@ -148,6 +148,7 @@ defmodule Mapo.Accounts.Exportar do
               "parametros" => m.params,
               "fuentes_cargadas" => m.versiones,
               "salio_de" => m.origenes,
+              "sigue_a" => m.sigue["nombre"],
               "equipo" => t.name,
               "creado" => m.inserted_at,
               "guardado" => m.updated_at

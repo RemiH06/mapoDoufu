@@ -2,7 +2,9 @@ defmodule Mapo.Mapas.Mapa do
   @moduledoc """
   Un mapa guardado: los parámetros de una vista (los de su enlace), cuándo se
   habían cargado sus fuentes y, si es copia o salió de otros, de cuáles
-  (docs/producto/mapas-guardados.md).
+  (docs/producto/mapas-guardados.md). Uno ligado dice a cuál `sigue`: el nombre del
+  original, las partes `propias` y `base`, cómo estaban las demás al traerlas
+  (`MapoWeb.Mapas.Seguir`). Con `sigue` y sin `sigue_id`, el original se borró.
   """
 
   use Ecto.Schema
@@ -19,6 +21,8 @@ defmodule Mapo.Mapas.Mapa do
     field :params, :map, default: %{}
     field :versiones, :map, default: %{}
     field :origenes, {:array, :map}, default: []
+    field :sigue, :map
+    belongs_to :original, Mapo.Mapas.Mapa, foreign_key: :sigue_id
     belongs_to :user, Mapo.Accounts.User
     belongs_to :team, Mapo.Teams.Team
 
