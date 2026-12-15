@@ -84,6 +84,8 @@ Campeche, altura de Saltillo y copa de Guadalajara, sin errores.
 
 ## Validación
 
+- 59e en producción (`7ad6520`, 2026-12-15), sin cuenta: elegir y ocultar en la meta, en Riesgos y en
+  Servicios. La descarga y `/perfil` no se revisaron ahí.
 - 59e: `mix precommit`, 766 pruebas y 15 doctests; `pytest`, 2779. En navegador,
   `tabla59e.js` y `similares59e.js`, y otra vez `zonas59.js` y `combinar59.js`, que dieron lo mismo
   que antes. ZMG, meta "escuela": 306 lugares; el CSV sin 2 ocultos. Sin Zapopan ni Tlaquepaque,
