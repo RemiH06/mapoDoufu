@@ -37,9 +37,9 @@ _METODO = {
     "banqueta_metros": "Metros de frente de manzana con banqueta, entre los metros con dato (Censo 2020, entorno "
                        "urbano). No dice su ancho ni su estado.",
     "dosel": "Mediana de las manzanas: parte de la franja de calle bajo copa de árbol (Meta y WRI). Solo en "
-             "algunas metrópolis.",
+             "algunas ciudades.",
     "temperatura": "Mediana de las manzanas: temperatura de la superficie en días despejados (Landsat), no la del aire. "
-                   "Solo en algunas metrópolis.",
+                   "Solo en algunas ciudades.",
 }
 
 

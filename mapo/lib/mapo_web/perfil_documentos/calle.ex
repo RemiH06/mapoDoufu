@@ -4,7 +4,7 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
   (docs/producto/caminabilidad.md). Lo que vio el censo en cada frente de manzana
   (Entorno Urbano 2020), la red de calles de OpenStreetMap y la mezcla de negocios
   del DENUE por AGEB, el calor, el dosel, la altura de los edificios y su sombra
-  por manzana en las metrópolis con rásteres, y el viento por AGEB. Uno de los papeles de `/perfil` (`MapoWeb.PerfilDocumentos`).
+  por manzana en las ciudades con rásteres, y el viento por AGEB. Uno de los papeles de `/perfil` (`MapoWeb.PerfilDocumentos`).
   """
 
   use MapoWeb, :html
@@ -220,7 +220,7 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
             </p>
           <% else %>
             <p class="falta">
-              Sin calor ni dosel por manzana en esta zona: solo están en las metrópolis ya medidas (<.link navigate={
+              Sin calor ni dosel por manzana en esta zona: solo están en las ciudades ya medidas (<.link navigate={
                 ~p"/datos?#{[fuente: "ambiente_manzana"]}"
               }>dónde sí</.link>).
             </p>
@@ -283,7 +283,7 @@ defmodule MapoWeb.PerfilDocumentos.Calle do
         </p>
       <% else %>
         <p class="falta">
-          Sin altura ni sombra en esta zona: solo están en las metrópolis ya medidas (<.link navigate={
+          Sin altura ni sombra en esta zona: solo están en las ciudades ya medidas (<.link navigate={
             ~p"/datos?#{[fuente: "sombra"]}"
           }>dónde sí</.link>).
         </p>

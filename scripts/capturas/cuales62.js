@@ -16,7 +16,7 @@ const { BASE, conectado, quieto, porCadaVista, carpeta } = require("./comun");
     await quieto(p, 3000);
     const t0 = Date.now();
     await p.locator("#calle-cuales").click();
-    await p.locator("#calle-medidas strong").waitFor({ timeout: 20000 });
+    await p.locator("#calle-medidas strong").first().waitFor({ timeout: 20000 });
     console.log(tn, modo, Date.now() - t0, "ms:", await p.locator("#calle-medidas").innerText());
     await p.screenshot({ path: path.join(dir, `${tn}-${modo}.png`) });
     await p.locator("#calle-cuales").click();

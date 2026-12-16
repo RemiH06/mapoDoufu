@@ -336,7 +336,8 @@ la manzana o la AGEB, el valor con su unidad y la gente. En el enlace, `calle=<i
 cita es la de la fuente del indicador: el entorno urbano del censo, Landsat (USGS), el dosel
 de Meta y WRI, OpenStreetMap o DENUE, con la fecha de la tabla.
 
-**Qué metrópolis están medidas:** "ver cuáles", en el texto de la cinta, abre la lista con sus nombres
+**Qué ciudades están medidas:** "ver cuáles", en el texto de la cinta, abre la lista: las metrópolis
+corridas y aparte, por estado, las ciudades fuera de ellas
 (`MapoWeb.MapaLive.Medidas`, `GET /caminabilidad/metropolis`). Sale de `fuente_sombra_manzana`, así
 que crece sola al cargar más lugares, y no pide cuenta, a diferencia de `/datos`.
 
@@ -887,8 +888,8 @@ bash scripts/caminabilidad/teselas.sh unir
 ## Agregar lugares
 
 Desde la sesión 62 no hay listas a mano. `scripts/caminabilidad/lugares.csv` trae las 92
-metrópolis con su clave, caja, zona UTM y huso, generada de la base con
-`lugares.py --paso lista`; los scripts y los polígonos de huso del plano salen de ahí y de
+metrópolis y las 311 localidades de 15 mil habitantes o más fuera de ellas, con su clave, caja, zona
+UTM y huso, generada de la base con `lugares.py --paso lista`; los scripts y los polígonos de huso del plano salen de ahí y de
 `mapo_core/husos.py`.
 
 **Una metrópoli puede ser varios lugares.** La caja de una sola pieza no sirve cuando el
@@ -898,6 +899,11 @@ por separado (cada lugar cuenta como 150 km² más). Las 69 que faltaban pasan d
 34,600, en 139 lugares. El mayor lleva la clave de la metrópoli (`02.2.02`) y los demás, un
 número (`02.2.02-2`). En la base todos van con la clave de su metrópoli. Las 23 de antes quedan
 enteras y no se vuelven a calcular.
+
+**Una localidad es un solo lugar**, con su clave de INEGI de 9 dígitos (`040030001`, Ciudad del
+Carmen). Los habitantes son los de sus AGEB urbanas. Solo entran sus manzanas, no las de otra
+localidad que caiga en la caja. En la base, la columna `metropoli` trae esa clave: nunca se confunde
+con la de una metrópoli, que lleva puntos (`02.2.02`). Van al final de la lista.
 
 1. Los AGEB, las manzanas y el censo de sus estados ya deben estar en la base. Al agregar
    metrópolis, `lugares.py --paso lista`; si cambia un huso, `mapo_core/husos.py` y
@@ -915,11 +921,11 @@ enteras y no se vuelven a calcular.
    terminar cada lugar deja `listo.json` (fecha, versión de cada fuente y qué vio) y borra sus
    intermedios. Se para sola si a C: le quedan menos de 100 GB.
 3. `bash scripts/caminabilidad/metropolis.sh juntar`: los tres CSV en `juntos/`, con las
-   metrópolis que tengan todos sus lugares terminados, y los tres mosaicos en `teselas/`. Cada
+   metrópolis y localidades que tengan todos sus lugares terminados, y los tres mosaicos en `teselas/`. Cada
    lugar hace su mosaico al calcularse y aquí solo se unen (`tile-join`).
 4. A mano: los CSV a `caminabilidad/` de los crudos y
    `cli ambiental --fuente ambiente_manzana,sombra,sombra_total`; los `.pmtiles`, a la carpeta
-   del plano. Los textos no dicen cuántas metrópolis hay: la lista sale de la base.
+   del plano. Los textos no dicen cuántas ciudades hay: la lista sale de la base.
 
 Un edificio que cae en la caja de dos lugares va solo en el mosaico del primero de la lista. Si
 la caja cruza un límite de zona UTM (La Piedad y Uruapan, en los 102°), se leen también los
@@ -927,8 +933,8 @@ mosaicos de Google de la zona vecina.
 
 ## Lo que falta
 
-1. Calor, dosel, altura y sombra en las localidades fuera de las metrópolis:
-   cómo, en "Agregar lugares".
+1. Calor, dosel, altura y sombra en las localidades de menos de 15 mil habitantes, y calcular las
+   311 de 15 mil o más: cómo, en "Agregar lugares".
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
 3. Edificios en 3D en lo demás: los mosaicos y las teselas son por lugar;

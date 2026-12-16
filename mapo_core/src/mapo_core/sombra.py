@@ -40,6 +40,13 @@ def leer(ruta: Path, columnas: list[str] = COLUMNAS) -> list[list]:
     return filas
 
 
+def cuantos(claves) -> dict:
+    """De las claves de la columna `metropoli`, cuántas son metrópolis y cuántas localidades."""
+    unicas = set(claves)
+    sueltas = sum(k.isdigit() for k in unicas)
+    return {"metropolis": len(unicas) - sueltas, "localidades": sueltas}
+
+
 async def cargar(crudos: Path) -> dict:
     ruta = crudos / ARCHIVO
     if not ruta.exists():
@@ -48,7 +55,7 @@ async def cargar(crudos: Path) -> dict:
     if len(filas) < MINIMO:
         raise c.CrudoFaltante(f"solo {len(filas)} manzanas con sombra")
     n = await c.reemplazar("fuente_sombra_manzana", COLUMNAS, filas)
-    return {"manzanas": n, "metropolis": len({f[1] for f in filas})}
+    return {"manzanas": n, **cuantos(f[1] for f in filas)}
 
 
 async def cargar_total(crudos: Path) -> dict:
@@ -59,4 +66,4 @@ async def cargar_total(crudos: Path) -> dict:
     if len(filas) < MINIMO:
         raise c.CrudoFaltante(f"solo {len(filas)} manzanas con sombra de árboles y relieve")
     n = await c.reemplazar("fuente_sombra_total_manzana", COLUMNAS_TOTAL, filas)
-    return {"manzanas": n, "metropolis": len({f[1] for f in filas})}
+    return {"manzanas": n, **cuantos(f[1] for f in filas)}

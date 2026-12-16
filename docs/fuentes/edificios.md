@@ -74,7 +74,7 @@ contiene su centro.
   otra fuente apareció en la sesión 35: Open Buildings 2.5D Temporal de Google cubre México
   con altura a 4 m, validada en la ZMG contra los edificios de OSM con altura (error
   absoluto mediano de 1.2 m; subestima los de 12 a 30 m). Desde la sesión 37 los edificios
-  de Overture de las metrópolis ya calculadas (cuáles, en `/datos`) llevan esa altura y se ven en 3D en `/mapa` (acetato "Calle
+  de Overture de las ciudades ya calculadas (cuáles, en `/datos`) llevan esa altura y se ven en 3D en `/mapa` (acetato "Calle
   a pie"). Ver `../producto/caminabilidad.md`, "Altura de edificios" y "En Mapo (sesión 37)".
 
 ## Límites

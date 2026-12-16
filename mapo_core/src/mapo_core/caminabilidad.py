@@ -6,7 +6,7 @@ separado y con su método, nunca un puntaje que los junte.
 
 - Por manzana: el entorno urbano de INEGI (`entorno_urbano.py`), y la temperatura de superficie,
   el dosel (`scripts/caminabilidad/ambiente_manzanas.py`) y la sombra de los edificios
-  (`sombra.py`) donde hay rásteres: las metrópolis terminadas de
+  (`sombra.py`) donde hay rásteres: los lugares terminados de
   `scripts/caminabilidad/lugares.csv`.
 - Por AGEB: cruces de calles por km² y calles sin salida (OSM,
   `scripts/caminabilidad/nodos_red.py`), perímetro mediano de sus manzanas y la mezcla de sus
@@ -171,7 +171,7 @@ async def cargar_ambiente(crudos: Path) -> dict:
         raise c.CrudoFaltante(f"solo {len(filas)} manzanas con temperatura y dosel")
     n = await c.reemplazar("fuente_ambiente_manzana", ["cvegeo", "metropoli", "lst_c", "px_lst", "dosel_franja_pct",
                                                       "dosel_manzana_pct"], filas)
-    return {"manzanas": n, "metropolis": len({f[1] for f in filas})}
+    return {"manzanas": n, **sombra.cuantos(f[1] for f in filas)}
 
 
 # ---------------------------------------------------------------- /mapa
@@ -208,17 +208,24 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
             for cvegeo, geom, v, pob in filas if geom is not None]
 
 
-async def medidas(pool: AsyncConnectionPool) -> list[dict]:
-    """Las metrópolis con manzanas en `fuente_sombra_manzana`: `clave` y `nombre` corto ("Tampico",
-    sin "Zona metropolitana de"). Por orden alfabético, sin que cuenten los acentos."""
+async def medidas(pool: AsyncConnectionPool) -> dict:
+    """Dónde hay edificios y sombra por manzana: `metropolis` (`clave` y `nombre` corto, "Tampico", sin
+    "Zona metropolitana de") y `localidades` fuera de ellas, con su `estado`. La columna `metropoli`
+    trae la clave de una o la de INEGI, de 9 dígitos, de la otra. Por nombre, sin que cuenten los
+    acentos; las localidades, por estado."""
     async with pool.connection() as conn:
         filas = await (await conn.execute(
-            """SELECT s.metropoli, coalesce(regexp_replace(m.nombre,
-                   '^(Zona metropolitana|Zona conurbada|Metrópoli municipal) de (la )?', ''), s.metropoli)
+            """SELECT s.metropoli, regexp_replace(coalesce(m.nombre, l.nombre, s.metropoli),
+                   '^(Zona metropolitana|Zona conurbada|Metrópoli municipal) de (la )?| \\[.*\\]$', ''), e.nombre
                FROM (SELECT DISTINCT metropoli FROM fuente_sombra_manzana) s
-               LEFT JOIN metropolis m ON m.clave = s.metropoli""")).fetchall()
-    lista = [{"clave": c, "nombre": n} for c, n in filas]
-    return sorted(lista, key=lambda m: zona_comun.normalizar(m["nombre"]))
+               LEFT JOIN metropolis m ON m.clave = s.metropoli
+               LEFT JOIN localidades l ON l.cvegeo = s.metropoli
+               LEFT JOIN entidades e ON e.cve_ent = left(s.metropoli, 2)""")).fetchall()
+    orden = zona_comun.normalizar
+    metropolis = [{"clave": c, "nombre": n} for c, n, _ in filas if not c.isdigit()]
+    localidades = [{"clave": c, "nombre": n, "estado": e or ""} for c, n, e in filas if c.isdigit()]
+    return {"metropolis": sorted(metropolis, key=lambda m: orden(m["nombre"])),
+            "localidades": sorted(localidades, key=lambda m: (orden(m["estado"]), orden(m["nombre"])))}
 
 
 # Con gente a esta distancia del centro del plano (grados, unos 500 m), el 3D no se mueve.

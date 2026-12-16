@@ -96,7 +96,12 @@ defmodule MapoWeb.MapaLive.CalleTest do
 
       {"/caminabilidad/metropolis", _} ->
         Req.Test.json(conn, %{
-          "metropolis" => [%{"nombre" => "Campeche"}, %{"nombre" => "Guadalajara"}]
+          "metropolis" => [%{"nombre" => "Campeche"}, %{"nombre" => "Guadalajara"}],
+          "localidades" => [
+            %{"nombre" => "Arandas", "estado" => "Jalisco"},
+            %{"nombre" => "Tequila", "estado" => "Jalisco"},
+            %{"nombre" => "Ciudad Valles", "estado" => "San Luis Potosí"}
+          ]
         })
 
       {"/caminabilidad/centro", _} ->
@@ -313,13 +318,17 @@ defmodule MapoWeb.MapaLive.CalleTest do
     assert_push_event(lv, "edificios_3d", %{activa: true})
   end
 
-  test "dice cuáles metrópolis están medidas, sin cuenta y solo al pedirlo", %{conn: _} do
+  test "dice cuáles ciudades están medidas, sin cuenta y solo al pedirlo", %{conn: _} do
     Req.Test.stub(Mapo.MapoCore, &mapo_core/1)
     {:ok, lv, _html} = live(build_conn(), ~p"/mapa?ver=calle")
     refute has_element?(lv, "#calle-medidas", "Campeche")
 
     lv |> element("#calle-cuales") |> render_click()
-    assert has_element?(lv, "#calle-medidas", "2 metrópolis: Campeche, Guadalajara.")
+    assert has_element?(lv, "#calle-medidas", "2 metrópolis:")
+    assert has_element?(lv, "#calle-medidas p", "Campeche, Guadalajara.")
+    assert has_element?(lv, "#calle-medidas p", "3 ciudades fuera de ellas")
+    assert has_element?(lv, "#calle-medidas li", "Arandas, Tequila.")
+    assert has_element?(lv, "#calle-medidas li", "Ciudad Valles.")
 
     lv |> element("#calle-cuales[aria-expanded=true]") |> render_click()
     refute has_element?(lv, "#calle-medidas", "Campeche")

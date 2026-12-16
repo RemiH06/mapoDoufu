@@ -1,7 +1,7 @@
 defmodule MapoWeb.MapaLive.Medidas do
   @moduledoc """
-  "¿Cuáles?" en la cinta de "Calle a pie": las metrópolis con calor, dosel y edificios por
-  manzana, con su nombre, sin pedir cuenta (`/datos` sí la pide). Salen de la base, así que la
+  "¿Cuáles?" en la cinta de "Calle a pie": las metrópolis y las demás ciudades con
+  calor, dosel y edificios por manzana, con su nombre, sin pedir cuenta (`/datos` sí la pide). Salen de la base, así que la
   lista crece sola al cargar más. Se consulta solo al pedirla (docs/producto/caminabilidad.md).
   """
 
@@ -11,7 +11,7 @@ defmodule MapoWeb.MapaLive.Medidas do
 
   alias Mapo.MapoCore
 
-  attr :medidas, :list, default: nil
+  attr :medidas, :map, default: nil
 
   @doc "El botón, dentro del texto de la cinta."
   def cuales(assigns) do
@@ -27,22 +27,46 @@ defmodule MapoWeb.MapaLive.Medidas do
     """
   end
 
-  attr :medidas, :list, default: nil
+  attr :medidas, :map, default: nil
 
   def lista(assigns) do
     ~H"""
-    <p id="calle-medidas" class="cinta-texto" hidden={@medidas == nil} aria-live="polite">
+    <div id="calle-medidas" class="cinta-texto space-y-1" hidden={@medidas == nil} aria-live="polite">
       <%= if @medidas do %>
-        <strong>{length(@medidas)} metrópolis:</strong> {Enum.join(@medidas, ", ")}.
+        <p>
+          <strong>{length(@medidas.metropolis)} metrópolis:</strong>
+          {Enum.join(@medidas.metropolis, ", ")}.
+        </p>
+        <%= if @medidas.estados != [] do %>
+          <p>
+            <strong>{@medidas.ciudades} ciudades fuera de ellas</strong>, por estado:
+          </p>
+          <ul class="space-y-1">
+            <li :for={{estado, nombres} <- @medidas.estados}>
+              <strong>{estado}:</strong> {Enum.join(nombres, ", ")}.
+            </li>
+          </ul>
+        <% end %>
       <% end %>
-    </p>
+    </div>
     """
   end
 
   def evento("calle_medidas", _params, socket) do
     case MapoCore.Calle.medidas() do
-      {:ok, %{"metropolis" => lista}} ->
-        {:noreply, assign(socket, calle_medidas: Enum.map(lista, & &1["nombre"]))}
+      {:ok, %{"metropolis" => metropolis, "localidades" => localidades}} ->
+        # Ya vienen por estado: solo se juntan las seguidas.
+        estados =
+          for [%{"estado" => e} | _] = grupo <- Enum.chunk_by(localidades, & &1["estado"]),
+              do: {e, Enum.map(grupo, & &1["nombre"])}
+
+        medidas = %{
+          metropolis: Enum.map(metropolis, & &1["nombre"]),
+          ciudades: length(localidades),
+          estados: estados
+        }
+
+        {:noreply, assign(socket, calle_medidas: medidas)}
 
       _ ->
         {:noreply, put_flash(socket, :error, "No se pudo traer la lista. Intenta de nuevo.")}

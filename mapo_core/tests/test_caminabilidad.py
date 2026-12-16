@@ -112,8 +112,9 @@ async def test_por_manzana_hay_tope(conn, pool_de_una_conexion, monkeypatch):
         await caminabilidad.capa(pool_de_una_conexion, "banqueta", zona_comun.validar("mun:14039"))
 
 
-async def test_las_metropolis_medidas_van_por_nombre(conn, pool_de_una_conexion):
-    """Una vez cada una, sin "Zona metropolitana de", y con su clave si no está en `metropolis`."""
+async def test_las_ciudades_medidas_van_por_nombre(conn, pool_de_una_conexion):
+    """Una vez cada una, sin "Zona metropolitana de", con su clave si no está en `metropolis`; lo de 9
+    dígitos es una localidad y va aparte, con su estado."""
     await _manzanas(conn)
     await conn.execute("DELETE FROM metropolis")
     await conn.execute("INSERT INTO metropolis (clave, nombre, tipo, cvegeos) VALUES"
@@ -123,8 +124,16 @@ async def test_las_metropolis_medidas_van_por_nombre(conn, pool_de_una_conexion)
                        " ('28.1.02', 'Zona metropolitana de Tampico', 'metropolitana', '{28038}')")
     await conn.execute("INSERT INTO fuente_sombra_manzana (cvegeo, metropoli, px_banqueta) VALUES"
                        " ('0900200010010001', '09.1.01', 1), ('0503500010010001', '05.1.01', 1),"
-                       " ('9900100010010001', '99.1.01', 1)")
-    nombres = [m["nombre"] for m in await caminabilidad.medidas(pool_de_una_conexion)]
+                       " ('9900100010010001', '99.1.01', 1), ('1403900020010001', '140390002', 1),"
+                       " ('9900100020010001', '990010002', 1)")
+    await conn.execute("INSERT INTO localidades (cvegeo, cve_ent, cve_mun, cve_loc, nombre, datos, geom) VALUES"
+                       " ('140390002', '14', '039', '0002', 'Las Lomas [Fraccionamiento]', '{}',"
+                       " ST_SetSRID(ST_MakePoint(-103.3, 20.6), 4326)) ON CONFLICT (cvegeo) DO UPDATE"
+                       " SET nombre = excluded.nombre")
+    r = await caminabilidad.medidas(pool_de_una_conexion)
+    assert [(m["nombre"], m["estado"]) for m in r["localidades"]] == [("990010002", ""), ("Las Lomas", "Jalisco")]
+    assert sombra.cuantos(m["clave"] for k in r.values() for m in k) == {"metropolis": 4, "localidades": 2}
+    nombres = [m["nombre"] for m in r["metropolis"]]
     assert nombres == ["99.1.01", "Ciudad de México", "Guadalajara", "La Laguna"]
 
 

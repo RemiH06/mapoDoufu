@@ -19,11 +19,14 @@ cuál), de `mapo_core/metropolis_2020.csv` y de `mapo_core/husos.py`.
   ambas cueste menos que las dos por separado, con FIJO km² de costo por lugar; dos que se tocan
   siempre se juntan. El más poblado lleva la clave de la metrópoli; los demás, `CLAVE-2`, `-3`...
   Las 23 de antes de la sesión 62 (HECHAS) van enteras y primero, con su clave corta.
+  Después, las localidades de GENTE_MIN habitantes o más fuera de las metrópolis, cada una un lugar
+  con su clave de INEGI de 9 dígitos. Van al final: un edificio en dos cajas es del primero de la lista.
 - `husos`: `mapo/assets/js/husos.js`, los polígonos de donde no rige la hora del centro.
 - `preparar`: `CIUDADES/LUGAR/ciudad.json` y `manzanas.gpkg` (las de sus municipios con un punto
-  dentro de la caja, con su gente).
+  dentro de la caja, o las de la localidad, con su gente).
 - `juntar`: los tres CSV por manzana de todos los lugares en `T/juntos/`, sin claves repetidas y con
-  las mismas manzanas en los tres. Solo entran las metrópolis con todos sus lugares terminados.
+  las mismas manzanas en los tres. Solo entran las metrópolis y localidades con todos sus
+  lugares terminados.
 """
 from __future__ import annotations
 
@@ -51,6 +54,7 @@ HECHAS = {"14.1.01": "zmg", "19.1.01": "mty", "09.1.01": "cdmx", "21.1.01": "pue
           "05.1.04": "sal", "08.1.01": "chi", "25.2.01": "cul", "17.1.02": "cue", "16.1.02": "mor",
           "27.1.01": "vil", "23.1.01": "can", "04.2.01": "cam"}
 MARGEN = 0.01  # grados alrededor de las AGEB
+GENTE_MIN = 15_000  # de una localidad fuera de metrópoli, en sus AGEB urbanas
 FIJO = 150.0  # km²: lo que cuesta un lugar más, por chico que sea
 LADOS = ("oeste", "sur", "este", "norte")
 CAMPOS = ["lugar", "clave", "nombre", "epsg", "huso", *LADOS, "gente"]
@@ -128,13 +132,13 @@ def partir(cajas: list[tuple], fijo: float = FIJO) -> list[tuple]:
         cajas = [c for k, c in enumerate(cajas) if k not in (i, j)] + [u]
 
 
-def _lugares_de(clave: str, nombre: str, agebs: list[tuple]) -> list[dict]:
-    """Los renglones de la lista de una metrópoli; `agebs` trae (cvegeo, caja, gente)."""
+def _lugares_de(clave: str, nombre: str, agebs: list[tuple], fijo: float = FIJO) -> list[dict]:
+    """Los renglones de la lista de una metrópoli o una localidad; `agebs` trae (cvegeo, caja, gente)."""
     locs: dict[str, tuple] = {}
     for cvegeo, (o, s, e, n), _ in agebs:
         c = (o - MARGEN, s - MARGEN, e + MARGEN, n + MARGEN)
         locs[cvegeo[:9]] = _une(locs[cvegeo[:9]], c) if cvegeo[:9] in locs else c
-    cajas = partir(list(locs.values()), math.inf if clave in HECHAS else FIJO)
+    cajas = partir(list(locs.values()), math.inf if clave in HECHAS else fijo)
     partes = []
     for c in cajas:
         dentro = [(a, (x[0] + x[2]) / 2, g) for a, x, g in agebs if toca(x, c)]
@@ -160,22 +164,33 @@ def paso_lista() -> None:
                        "LEFT JOIN fuente_censo_poblacion c ON c.cvegeo = a.cvegeo ORDER BY a.cvegeo"):
         agebs.setdefault(r["cvegeo"][:5], []).append(
             (r["cvegeo"], tuple(float(r[k]) for k in "osen"), int(r["gente"])))
-    hechas, nuevas = [], []
+    hechas, nuevas, sueltas = [], [], []
     for clave, m in _metropolis().items():
         suyas = [a for mun in m["municipios"] for a in agebs.get(mun, [])]
         if not suyas:
             sys.exit(f"{clave}: la base no tiene AGEB de {m['municipios']}")
         (hechas if clave in HECHAS else nuevas).append(_lugares_de(clave, m["nombre"], suyas))
-    # De la metrópoli más grande a la más chica: el orden en que se calculan.
-    for grupo in (hechas, nuevas):
+    en_metropoli = {mun for m in _metropolis().values() for mun in m["municipios"]}
+    nombres = {r["cvegeo"]: r["nombre"] for r in consultar("SELECT cvegeo, nombre FROM localidades")}
+    locs: dict[str, list] = {}
+    for mun, suyas in agebs.items():
+        for a in suyas if mun not in en_metropoli else []:
+            locs.setdefault(a[0][:9], []).append(a)
+    for clave, suyas in locs.items():
+        if sum(g for *_, g in suyas) >= GENTE_MIN:
+            sueltas.append(_lugares_de(clave, nombres[clave], suyas, math.inf))
+    # De la más grande a la más chica: el orden en que se calculan.
+    for grupo in (hechas, nuevas, sueltas):
         grupo.sort(key=lambda filas: -sum(f["gente"] for f in filas))
     with open(LISTA, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, CAMPOS, lineterminator="\n")
         w.writeheader()
-        w.writerows(r for grupo in (hechas, nuevas) for filas in grupo for r in filas)
-    planas = [r for filas in nuevas for r in filas]
-    km2 = sum(_km2([r[k] for k in LADOS]) for r in planas)
-    print(f"{LISTA}: {len(hechas)} metrópolis hechas y {len(nuevas)} nuevas en {len(planas)} lugares, {km2:,.0f} km²")
+        w.writerows(r for grupo in (hechas, nuevas, sueltas) for filas in grupo for r in filas)
+    print(f"{LISTA}: {len(hechas)} metrópolis de antes de la sesión 62")
+    for que, grupo in (("metrópolis", nuevas), ("localidades", sueltas)):
+        planas = [r for filas in grupo for r in filas]
+        km2, gente = sum(_km2([r[k] for k in LADOS]) for r in planas), sum(r["gente"] for r in planas)
+        print(f"  {len(grupo)} {que} en {len(planas)} lugares, {km2:,.0f} km², {gente:,} personas")
 
 
 # ------------------------------------------------------------------ husos
@@ -214,6 +229,12 @@ def paso_husos() -> None:
 
 # ------------------------------------------------------------------ preparar
 
+def _de_quien(clave: str) -> str:
+    """El filtro de `manzanas` de una metrópoli (sus municipios) o de una localidad (9 dígitos)."""
+    muns = [clave[:5]] if clave.isdigit() else _metropolis()[clave]["municipios"]
+    return (f"cve_ent || cve_mun IN ({_lista_sql(muns)})"
+            + (f" AND left(cvegeo, 9) = '{clave}'" if clave.isdigit() else ""))
+
 def paso_preparar(ciudades: Path, lugar: str) -> None:
     import geopandas as gpd
 
@@ -227,7 +248,7 @@ def paso_preparar(ciudades: Path, lugar: str) -> None:
     # por igual la de la AGEB. Solo sirve para decir qué parte de la gente ve cada fuente.
     filas = consultar(
         "WITH m AS (SELECT cvegeo, ageb, pobtot, geom, sum(pobtot) OVER a AS suma, count(*) OVER a AS n "
-        f"FROM manzanas WHERE cve_ent || cve_mun IN ({_lista_sql(_metropolis()[r['clave']]['municipios'])}) "
+        f"FROM manzanas WHERE {_de_quien(r['clave'])} "
         "WINDOW a AS (PARTITION BY ageb)) "
         "SELECT m.cvegeo, ST_AsHEXEWKB(m.geom) AS g, round(CASE WHEN coalesce(m.suma, 0) > 0 "
         "THEN coalesce(m.pobtot, 0) ELSE coalesce(c.pobtot, 0)::numeric / m.n END, 2) AS gente "
@@ -252,7 +273,7 @@ def paso_preparar(ciudades: Path, lugar: str) -> None:
 # ------------------------------------------------------------------ juntar
 
 def _unir(salida: Path, previa: Path, saltar: set[str], fuentes: list[Path]) -> set[str]:
-    """Los renglones de `previa` cuya metrópoli no esté en `saltar` y los de todas las `fuentes`."""
+    """Los renglones de `previa` cuya metrópoli o localidad no esté en `saltar` y los de todas las `fuentes`."""
     vistas: set[str] = set()
     campos: list[str] = []
     parcial = salida.with_suffix(".parcial")
@@ -298,7 +319,7 @@ def paso_juntar(trabajo: Path, edificios: Path, crudos: Path) -> None:
                   ("sombra_total_manzanas", lambda x: edificios / x / "sombra_total_manzanas.csv"))]
     if not claves[0] == claves[1] == claves[2]:
         sys.exit("los tres CSV no tienen las mismas manzanas")
-    print(f"{len(completas)} metrópolis nuevas en {len(nombres)} lugares"
+    print(f"{len(completas)} metrópolis y localidades en {len(nombres)} lugares"
           + (f"; a medias, fuera: {', '.join(a_medias)}" if a_medias else ""))
 
 

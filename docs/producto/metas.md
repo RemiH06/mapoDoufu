@@ -138,7 +138,7 @@ buscador.
 - **Consultorio:** el de una farmacia suele contarse en DENUE como farmacia y no sale. No tener
   afiliación no dice si la gente puede pagar: Mapo no tiene el ingreso por AGEB.
 - **Rentar o comprar:** descarta, no recomienda. No revisa inundaciones, fallas ni la casa; los
-  delitos solo están por municipio, y el calor solo en las metrópolis ya calculadas.
+  delitos solo están por municipio, y el calor solo en las ciudades ya calculadas.
 - **Personas mayores:** el censo no dice por AGEB quién vive sin compañía ni quién necesita ayuda.
 - **Biblioteca:** Mapo no tiene un registro de centros comunitarios.
 - **Falta de agua:** el censo dice si hay tubería, no si sale agua: ni cortes, ni tandeo, ni

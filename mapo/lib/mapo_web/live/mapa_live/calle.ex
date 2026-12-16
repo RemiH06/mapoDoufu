@@ -116,7 +116,7 @@ defmodule MapoWeb.MapaLive.Calle do
   @grupos [
     metros: "Calles en metros (censo 2020 y Marco Geoestadístico)",
     frentes: "Frentes de manzana (censo 2020)",
-    manzana: "Calor, árboles y edificios (solo en metrópolis medidas)",
+    manzana: "Calor, árboles y edificios (solo en ciudades medidas)",
     ageb: "Traza, negocios y viento (por AGEB)"
   ]
 
@@ -182,7 +182,7 @@ defmodule MapoWeb.MapaLive.Calle do
 
   attr :extras, :map,
     default: %{viento: false, noche: false, medidas: nil},
-    doc: "lo prendido del 3D y la lista de metrópolis, si se pidió"
+    doc: "lo prendido del 3D y la lista de ciudades, si se pidió"
 
   attr :clima, :map, default: nil
 
@@ -241,7 +241,7 @@ defmodule MapoWeb.MapaLive.Calle do
       Uno a la vez y sin juntarlos en un puntaje. Los frentes son lo que vio el censo en
       2020 (solo en localidades de 2,500 habitantes y más), y en metros con las líneas del
       Marco Geoestadístico; el calor, el dosel y los edificios, por manzana en las
-      metrópolis ya medidas (<Medidas.cuales medidas={@extras.medidas} />); la traza, la mezcla y el viento, por AGEB.
+      ciudades ya medidas (<Medidas.cuales medidas={@extras.medidas} />); la traza, la mezcla y el viento, por AGEB.
     </p>
     <Medidas.lista medidas={@extras.medidas} />
 
