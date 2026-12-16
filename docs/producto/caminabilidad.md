@@ -518,6 +518,12 @@ mosaico. En las 23, 5 % de las manzanas se quedan sin dato de copa (cuántas por
 sombra de edificios sube hasta 2 puntos, y 4 en Saltillo, que es la que más localidades
 alejadas tiene.
 
+### Las 69 que faltaban (sesión 62)
+
+Con ellas son las 92 metrópolis, 1,203,587 manzanas (`docs/historial/2026-12-metropolis-92.md`, con la
+tabla por metrópoli). En Minatitlán y Coatzacoalcos falta la temperatura en 48 y 24 % de las manzanas:
+el USGS no la publica ahí ni en días despejados.
+
 ### API, acetato y documento
 
 `GET /caminabilidad` acepta además `altura` (m), `sombra_jun_09` a `sombra_dic_15` (% de la
@@ -913,8 +919,7 @@ enteras y no se vuelven a calcular.
    lugar hace su mosaico al calcularse y aquí solo se unen (`tile-join`).
 4. A mano: los CSV a `caminabilidad/` de los crudos y
    `cli ambiental --fuente ambiente_manzana,sombra,sombra_total`; los `.pmtiles`, a la carpeta
-   del plano. Los textos no dicen cuántas metrópolis hay: mandan a `/datos`, que lo saca de la
-   base.
+   del plano. Los textos no dicen cuántas metrópolis hay: la lista sale de la base.
 
 Un edificio que cae en la caja de dos lugares va solo en el mosaico del primero de la lista. Si
 la caja cruza un límite de zona UTM (La Piedad y Uruapan, en los 102°), se leen también los
@@ -922,7 +927,7 @@ mosaicos de Google de la zona vecina.
 
 ## Lo que falta
 
-1. Calor, dosel, altura y sombra en las metrópolis que faltan y en las localidades fuera de ellas:
+1. Calor, dosel, altura y sombra en las localidades fuera de las metrópolis:
    cómo, en "Agregar lugares".
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
