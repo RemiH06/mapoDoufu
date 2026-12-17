@@ -894,8 +894,8 @@ bash scripts/caminabilidad/teselas.sh unir
 ## Agregar lugares
 
 Desde la sesión 62 no hay listas a mano. `scripts/caminabilidad/lugares.csv` trae las 92
-metrópolis y las 311 localidades de 15 mil habitantes o más fuera de ellas, con su clave, caja, zona
-UTM y huso, generada de la base con `lugares.py --paso lista`; los scripts y los polígonos de huso del plano salen de ahí y de
+metrópolis y las 3,136 localidades con gente en AGEB urbanas fuera de ellas (de mayor a menor), con su
+clave, caja, zona UTM y huso, generada de la base con `lugares.py --paso lista`; los scripts y los polígonos de huso del plano salen de ahí y de
 `mapo_core/husos.py`.
 
 **Una metrópoli puede ser varios lugares.** La caja de una sola pieza no sirve cuando el
@@ -940,7 +940,7 @@ mosaicos de Google de la zona vecina.
 ## Lo que falta
 
 1. Calor, dosel, altura y sombra en las localidades de menos de 15 mil habitantes (766 de 5 a 15 mil
-   y 2,075 más chicas): cómo, en "Agregar lugares".
+   y 2,059 más chicas): en la lista y calculándose desde el 2026-12-17.
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
 3. Edificios en 3D en lo demás: los mosaicos y las teselas son por lugar;

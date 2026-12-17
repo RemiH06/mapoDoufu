@@ -19,7 +19,7 @@ cuál), de `mapo_core/metropolis_2020.csv` y de `mapo_core/husos.py`.
   ambas cueste menos que las dos por separado, con FIJO km² de costo por lugar; dos que se tocan
   siempre se juntan. El más poblado lleva la clave de la metrópoli; los demás, `CLAVE-2`, `-3`...
   Las 23 de antes de la sesión 62 (HECHAS) van enteras y primero, con su clave corta.
-  Después, las localidades de GENTE_MIN habitantes o más fuera de las metrópolis, cada una un lugar
+  Después, las localidades con gente en AGEB urbanas fuera de las metrópolis, cada una un lugar
   con su clave de INEGI de 9 dígitos. Van al final: un edificio en dos cajas es del primero de la lista.
 - `husos`: `mapo/assets/js/husos.js`, los polígonos de donde no rige la hora del centro.
 - `preparar`: `CIUDADES/LUGAR/ciudad.json` y `manzanas.gpkg` (las de sus municipios con un punto
@@ -54,7 +54,7 @@ HECHAS = {"14.1.01": "zmg", "19.1.01": "mty", "09.1.01": "cdmx", "21.1.01": "pue
           "05.1.04": "sal", "08.1.01": "chi", "25.2.01": "cul", "17.1.02": "cue", "16.1.02": "mor",
           "27.1.01": "vil", "23.1.01": "can", "04.2.01": "cam"}
 MARGEN = 0.01  # grados alrededor de las AGEB
-GENTE_MIN = 15_000  # de una localidad fuera de metrópoli, en sus AGEB urbanas
+GENTE_MIN = 1  # en sus AGEB urbanas: todas. Van por gente, así que las de antes no se mueven
 FIJO = 150.0  # km²: lo que cuesta un lugar más, por chico que sea
 LADOS = ("oeste", "sur", "este", "norte")
 CAMPOS = ["lugar", "clave", "nombre", "epsg", "huso", *LADOS, "gente"]
