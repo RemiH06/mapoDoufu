@@ -189,6 +189,7 @@ Qué se construyó en cada etapa, por qué así y qué bugs reales aparecieron.
 - [Sesión 61: mapas ligados, uno que sigue a otro, diciembre 2026](historial/2026-12-mapas-ligados.md)
 - [Sesión 62a: la cadena lista para el resto del país, y el horario de verano de la frontera, diciembre 2026](historial/2026-12-pais-al-detalle.md)
 - [Sesión 62b: calor, dosel, sombra y 3D en las 92 metrópolis, diciembre 2026](historial/2026-12-metropolis-92.md)
+- [Sesión 62c: las 311 ciudades de 15 mil habitantes o más fuera de metrópoli, diciembre 2026](historial/2026-12-localidades-311.md)
 
 ## Gaiarda
 

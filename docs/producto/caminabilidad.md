@@ -525,6 +525,12 @@ Con ellas son las 92 metrópolis, 1,203,587 manzanas (`docs/historial/2026-12-me
 tabla por metrópoli). En Minatitlán y Coatzacoalcos falta la temperatura en 48 y 24 % de las manzanas:
 el USGS no la publica ahí ni en días despejados.
 
+### Las 311 ciudades fuera de metrópoli (sesión 62c)
+
+Las localidades de 15 mil habitantes o más que no son parte de una metrópoli: 248,080 manzanas, 1,451,667
+con las metrópolis, el 89 % de la gente que vive en AGEB urbanas (`docs/historial/2026-12-localidades-311.md`).
+Sombrerete y Progreso casi no traen temperatura, por el mismo hueco del USGS.
+
 ### API, acetato y documento
 
 `GET /caminabilidad` acepta además `altura` (m), `sombra_jun_09` a `sombra_dic_15` (% de la
@@ -933,8 +939,8 @@ mosaicos de Google de la zona vecina.
 
 ## Lo que falta
 
-1. Calor, dosel, altura y sombra en las localidades de menos de 15 mil habitantes, y calcular las
-   311 de 15 mil o más: cómo, en "Agregar lugares".
+1. Calor, dosel, altura y sombra en las localidades de menos de 15 mil habitantes (766 de 5 a 15 mil
+   y 2,075 más chicas): cómo, en "Agregar lugares".
 2. Validar la sombra (sesión 41) con edificios muy altos. Revisada a ojo en Guadalajara
    (2026-12-09): con casas cuadra; con torres no se pudo decir.
 3. Edificios en 3D en lo demás: los mosaicos y las teselas son por lugar;
