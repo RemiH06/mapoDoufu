@@ -1,12 +1,14 @@
 defmodule MapoWeb.MapaLive.Medidas do
   @moduledoc """
-  "¿Cuáles?" en la cinta de "Calle a pie": las metrópolis y las demás ciudades con
-  calor, dosel y edificios por manzana, con su nombre, sin pedir cuenta (`/datos` sí la pide). Salen de la base, así que la
-  lista crece sola al cargar más. Se consulta solo al pedirla (docs/producto/caminabilidad.md).
+  "¿Cuáles?" en la cinta de "Calle a pie": las metrópolis con calor, dosel y edificios por manzana,
+  con su nombre, y las localidades fuera de ellas contadas por estado (con nombre, las más grandes),
+  sin pedir cuenta (`/datos` sí la pide). Salen de la base, así que la lista crece sola al cargar
+  más. Se consulta solo al pedirla (docs/producto/caminabilidad.md).
   """
 
   use MapoWeb, :html
 
+  import MapoWeb.Cifras, only: [cifra: 1]
   import Phoenix.LiveView
 
   alias Mapo.MapoCore
@@ -39,11 +41,17 @@ defmodule MapoWeb.MapaLive.Medidas do
         </p>
         <%= if @medidas.estados != [] do %>
           <p>
-            <strong>{@medidas.ciudades} ciudades fuera de ellas</strong>, por estado:
+            <strong>{cifra(@medidas.localidades)} localidades fuera de ellas</strong>. Por estado,
+            cuántas son y, con nombre, las de 15 mil habitantes o más:
           </p>
           <ul class="space-y-1">
-            <li :for={{estado, nombres} <- @medidas.estados}>
-              <strong>{estado}:</strong> {Enum.join(nombres, ", ")}.
+            <li :for={e <- @medidas.estados}>
+              <%= if e["grandes"] == [] do %>
+                <strong>{e["estado"]} ({cifra(e["cuantas"])}).</strong>
+              <% else %>
+                <strong>{e["estado"]} ({cifra(e["cuantas"])}):</strong>
+                {Enum.join(e["grandes"], ", ")}.
+              <% end %>
             </li>
           </ul>
         <% end %>
@@ -54,15 +62,10 @@ defmodule MapoWeb.MapaLive.Medidas do
 
   def evento("calle_medidas", _params, socket) do
     case MapoCore.Calle.medidas() do
-      {:ok, %{"metropolis" => metropolis, "localidades" => localidades}} ->
-        # Ya vienen por estado: solo se juntan las seguidas.
-        estados =
-          for [%{"estado" => e} | _] = grupo <- Enum.chunk_by(localidades, & &1["estado"]),
-              do: {e, Enum.map(grupo, & &1["nombre"])}
-
+      {:ok, %{"metropolis" => metropolis, "localidades" => estados}} ->
         medidas = %{
           metropolis: Enum.map(metropolis, & &1["nombre"]),
-          ciudades: length(localidades),
+          localidades: estados |> Enum.map(& &1["cuantas"]) |> Enum.sum(),
           estados: estados
         }
 

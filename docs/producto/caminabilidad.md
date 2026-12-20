@@ -337,7 +337,8 @@ cita es la de la fuente del indicador: el entorno urbano del censo, Landsat (USG
 de Meta y WRI, OpenStreetMap o DENUE, con la fecha de la tabla.
 
 **Qué ciudades están medidas:** "ver cuáles", en el texto de la cinta, abre la lista: las metrópolis
-corridas y aparte, por estado, las ciudades fuera de ellas
+corridas y aparte, por estado, cuántas localidades hay fuera de ellas y, con nombre, las de 15 mil
+habitantes o más (son más de 3 mil: nombrarlas todas no se lee)
 (`MapoWeb.MapaLive.Medidas`, `GET /caminabilidad/metropolis`). Sale de `fuente_sombra_manzana`, así
 que crece sola al cargar más lugares, y no pide cuenta, a diferencia de `/datos`.
 

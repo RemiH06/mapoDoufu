@@ -164,7 +164,7 @@ async def caminabilidad_capa(
 
 @router.get("/caminabilidad/metropolis")
 async def caminabilidad_metropolis(pool: AsyncConnectionPool = Depends(get_pool)) -> dict:
-    """Las metrópolis y las localidades fuera de ellas con edificios y sombra por manzana."""
+    """Las metrópolis con edificios y sombra por manzana, y las localidades fuera de ellas por estado."""
     return await caminabilidad.medidas(pool)
 
 

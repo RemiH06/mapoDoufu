@@ -32,6 +32,7 @@ NODOS = "caminabilidad/nodos_red.csv.gz"
 AMBIENTE = "caminabilidad/ambiente_manzanas.csv"
 MINIMO_NODOS = 3_000_000  # el país, el 2026-12-06: 5.3 millones
 MINIMO_AMBIENTE = 750_000  # con las 23 primeras metrópolis, 755 mil
+GRANDE = 15_000  # habitantes: de aquí para arriba, "ver cuáles" nombra la localidad
 # Dos nodos a esta distancia o menos son el mismo cruce: una avenida de dos cuerpos o una
 # glorieta dan varios. Lo mismo que consolidate_intersections de OSMnx.
 JUNTAR_M = 12
@@ -210,22 +211,29 @@ async def capa(pool: AsyncConnectionPool, indicador: str, zona: dict) -> list[di
 
 async def medidas(pool: AsyncConnectionPool) -> dict:
     """Dónde hay edificios y sombra por manzana: `metropolis` (`clave` y `nombre` corto, "Tampico", sin
-    "Zona metropolitana de") y `localidades` fuera de ellas, con su `estado`. La columna `metropoli`
-    trae la clave de una o la de INEGI, de 9 dígitos, de la otra. Por nombre, sin que cuenten los
-    acentos; las localidades, por estado."""
+    "Zona metropolitana de") por nombre, y `localidades` fuera de ellas contadas por `estado`: `cuantas`
+    son y `grandes`, los nombres de las de GRANDE habitantes o más (son miles: no se nombran todas). La
+    columna `metropoli` trae la clave de una o la de INEGI, de 9 dígitos, de la otra. Sin que cuenten
+    los acentos."""
     async with pool.connection() as conn:
         filas = await (await conn.execute(
             """SELECT s.metropoli, regexp_replace(coalesce(m.nombre, l.nombre, s.metropoli),
-                   '^(Zona metropolitana|Zona conurbada|Metrópoli municipal) de (la )?| \\[.*\\]$', ''), e.nombre
+                   '^(Zona metropolitana|Zona conurbada|Metrópoli municipal) de (la )?| \\[.*\\]$', ''), e.nombre,
+                   l.pobtot
                FROM (SELECT DISTINCT metropoli FROM fuente_sombra_manzana) s
                LEFT JOIN metropolis m ON m.clave = s.metropoli
                LEFT JOIN localidades l ON l.cvegeo = s.metropoli
                LEFT JOIN entidades e ON e.cve_ent = left(s.metropoli, 2)""")).fetchall()
     orden = zona_comun.normalizar
-    metropolis = [{"clave": c, "nombre": n} for c, n, _ in filas if not c.isdigit()]
-    localidades = [{"clave": c, "nombre": n, "estado": e or ""} for c, n, e in filas if c.isdigit()]
+    metropolis = [{"clave": c, "nombre": n} for c, n, *_ in filas if not c.isdigit()]
+    estados: dict[str, list] = {}
+    for clave, nombre, estado, gente in filas:
+        if clave.isdigit():
+            estados.setdefault(estado or "", []).append((nombre, gente or 0))
     return {"metropolis": sorted(metropolis, key=lambda m: orden(m["nombre"])),
-            "localidades": sorted(localidades, key=lambda m: (orden(m["estado"]), orden(m["nombre"])))}
+            "localidades": [{"estado": e, "cuantas": len(suyas),
+                             "grandes": sorted((n for n, g in suyas if g >= GRANDE), key=orden)}
+                            for e, suyas in sorted(estados.items(), key=lambda x: orden(x[0]))]}
 
 
 # Con gente a esta distancia del centro del plano (grados, unos 500 m), el 3D no se mueve.

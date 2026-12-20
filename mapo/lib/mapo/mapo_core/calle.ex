@@ -11,7 +11,7 @@ defmodule Mapo.MapoCore.Calle do
   def caminabilidad(indicador, zona),
     do: get("/caminabilidad", [indicador: indicador, zona: zona], receive_timeout: 60_000)
 
-  @doc "Dónde hay calor, dosel y edificios por manzana: `metropolis` y `localidades` (con su `estado`)."
+  @doc "Dónde hay calor, dosel y edificios por manzana: `metropolis` y `localidades` (contadas por estado)."
   def medidas, do: get("/caminabilidad/metropolis", [], receive_timeout: 10_000)
 
   @doc """

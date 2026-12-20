@@ -114,7 +114,7 @@ async def test_por_manzana_hay_tope(conn, pool_de_una_conexion, monkeypatch):
 
 async def test_las_ciudades_medidas_van_por_nombre(conn, pool_de_una_conexion):
     """Una vez cada una, sin "Zona metropolitana de", con su clave si no está en `metropolis`; lo de 9
-    dígitos es una localidad y va aparte, con su estado."""
+    dígitos es una localidad: se cuenta en su estado y solo las grandes llevan nombre."""
     await _manzanas(conn)
     await conn.execute("DELETE FROM metropolis")
     await conn.execute("INSERT INTO metropolis (clave, nombre, tipo, cvegeos) VALUES"
@@ -125,14 +125,16 @@ async def test_las_ciudades_medidas_van_por_nombre(conn, pool_de_una_conexion):
     await conn.execute("INSERT INTO fuente_sombra_manzana (cvegeo, metropoli, px_banqueta) VALUES"
                        " ('0900200010010001', '09.1.01', 1), ('0503500010010001', '05.1.01', 1),"
                        " ('9900100010010001', '99.1.01', 1), ('1403900020010001', '140390002', 1),"
-                       " ('9900100020010001', '990010002', 1)")
-    await conn.execute("INSERT INTO localidades (cvegeo, cve_ent, cve_mun, cve_loc, nombre, datos, geom) VALUES"
-                       " ('140390002', '14', '039', '0002', 'Las Lomas [Fraccionamiento]', '{}',"
-                       " ST_SetSRID(ST_MakePoint(-103.3, 20.6), 4326)) ON CONFLICT (cvegeo) DO UPDATE"
-                       " SET nombre = excluded.nombre")
+                       " ('9900100020010001', '990010002', 1), ('1403900030010001', '140390003', 1)")
+    await conn.execute("INSERT INTO localidades (cvegeo, cve_ent, cve_mun, cve_loc, nombre, pobtot, datos, geom)"
+                       " SELECT v.*, '{}', ST_SetSRID(ST_MakePoint(-103.3, 20.6), 4326) FROM (VALUES"
+                       " ('140390002', '14', '039', '0002', 'Las Lomas [Fraccionamiento]', 15000),"
+                       " ('140390003', '14', '039', '0003', 'El Rancho', 14999)) v"
+                       " ON CONFLICT (cvegeo) DO UPDATE SET nombre = excluded.nombre, pobtot = excluded.pobtot")
     r = await caminabilidad.medidas(pool_de_una_conexion)
-    assert [(m["nombre"], m["estado"]) for m in r["localidades"]] == [("990010002", ""), ("Las Lomas", "Jalisco")]
-    assert sombra.cuantos(m["clave"] for k in r.values() for m in k) == {"metropolis": 4, "localidades": 2}
+    assert r["localidades"] == [{"estado": "", "cuantas": 1, "grandes": []},
+                                {"estado": "Jalisco", "cuantas": 2, "grandes": ["Las Lomas"]}]
+    assert sombra.cuantos(["14.1.01", "140390002", "990010002", "990010002"]) == {"metropolis": 1, "localidades": 2}
     nombres = [m["nombre"] for m in r["metropolis"]]
     assert nombres == ["99.1.01", "Ciudad de México", "Guadalajara", "La Laguna"]
 
