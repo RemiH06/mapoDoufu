@@ -44,7 +44,6 @@ de una metrópoli: del 77 al 89 % de la gente que vive en AGEB urbanas. Son 248,
   Cosamaloapan.
 - CHMv2 (copa) ve a más del 10 % de la gente en todas.
 
-## Lo que sigue
+## Lo que siguió
 
-Las localidades de menos de 15 mil habitantes: 766 de 5 a 15 mil (6.2 millones de personas) y 2,075
-más chicas (5.1 millones). Con el tiempo medido, unas 23 y 60 horas. Por decidir.
+Las 2,825 localidades de menos de 15 mil habitantes, el 2026-12-21: `2026-12-localidades-2825.md`.
