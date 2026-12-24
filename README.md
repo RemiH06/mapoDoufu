@@ -20,72 +20,119 @@
 
 Mapo es un sistema de apoyo a decisiones construido sobre datos
 abiertos de México. A partir de información geoespacial, demográfica,
-económica y de seguridad, ayuda a responder preguntas que ya traen una
-decisión implícita: dónde conviene abrir un negocio, en qué colonias
-buscar cierto perfil de población, o dónde le faltan servicios
-públicos al gobierno.
+económica, ambiental y de seguridad, ayuda a responder preguntas que ya
+traen una decisión implícita: dónde conviene abrir un negocio, qué
+revisar antes de rentar en una colonia, o dónde faltan servicios
+públicos.
 
-Se construye sobre Gaiarda, el proyecto hermano que descarga y
-organiza esos datos. Gaiarda contesta qué hay; Mapo contesta qué
-conviene hacer con eso.
+Está en línea en **[mapo.remlam.dev](https://mapo.remlam.dev)**. El
+[mapa](https://mapo.remlam.dev/mapa) se abre sin cuenta, con un tope de
+consultas por hora; lo demás pide crear una.
+
+Mapo nunca da un puntaje único: muestra cada criterio por separado, con
+su fuente, y si falta un dato, lo dice. Quien pregunta decide.
 
 **Mapo, powered by Gaiarda.**
 
-Ofrece dos formas de consultarlo:
+## Qué se puede hacer
 
-- **Modo técnico**: mapas personalizables, con capas y estadísticas
-  cruzadas de múltiples fuentes, isócronas y otras vistas espaciales.
-- **Modo buscador**: preguntas simples en lenguaje natural acotado
-  (por ejemplo, "¿dónde pongo una floristería?"), resueltas por un
-  sistema experto sobre los mismos datos del modo técnico, sin generar
-  texto libre.
+- **Mapa** (`/mapa`): capas que se enciman sobre un mismo plano (censo,
+  negocios, vivienda, transporte público, riesgos, acceso a servicios,
+  alcances en auto, la calle a pie). Incluye 15 metas guiadas, como
+  abrir un restaurante, vivir sin auto o plantar árboles, y edificios
+  en 3D con la sombra según la hora y la temporada.
+- **Buscador** (`/buscador`): preguntas en español común, como "¿dónde
+  pongo una floristería en Zapopan?" o "compara Zapopan con
+  Guadalajara". Las resuelve un sistema experto sobre los mismos datos
+  del mapa, sin generar texto libre; lo que no reconoce, lo dice.
+- **Perfil** (`/perfil`): la ficha de cualquier zona, desde un estado
+  hasta una colonia o un polígono dibujado, y las zonas que se le
+  parecen.
+- **Logística** (`/logistica`): rutas de reparto con flota mixta, varios
+  depósitos, horarios, combustible y casetas.
+- **Datos** (`/datos`): qué fuentes hay en cada estado y municipio, y
+  qué parte cubren.
+- **Trabajo en equipo**: marcas en tiempo real sobre el mismo plano,
+  mapas guardados que se comparten y se combinan, y archivos propios
+  para cruzarlos con las fuentes públicas.
+- **Salidas**: láminas en PNG, PDF o SVG, datos en CSV, XLSX, GeoJSON,
+  GeoPackage, Shapefile, GeoParquet y otros, y cómo citar cada fuente.
 
-La documentación completa (producto, arquitectura, fuentes de datos e
-historial) vive en [`docs/`](docs/README.md).
+## Datos y cobertura
+
+Los datos vienen de INEGI, CONAPO, CONEVAL, SESNSP, IMSS, SEP, Conagua,
+OpenStreetMap y Copernicus, entre otras fuentes. Cada una tiene su
+documento en [`docs/fuentes/`](docs/README.md#fuentes-de-datos), con su
+origen, cómo se carga y sus problemas conocidos.
+
+La cobertura es nacional, pero no pareja. El censo, los negocios y la
+accesibilidad a pie y en auto cubren los 32 estados. Calor, árboles y
+sombra por manzana se calcularon para las 92 metrópolis y las otras
+3,136 localidades urbanas, con "sin dato" donde la fuente no alcanza a
+ver. El transporte público con horarios depende de que la ciudad
+publique los suyos.
 
 ## Estructura del repositorio
 
 ```
 .
-├── mapo/          → app Elixir + Phoenix (LiveView). Sesiones,
-│                     autenticación, colaboración en tiempo real sobre
-│                     el mismo mapa. La cara al usuario.
-├── mapo_core/     → servicio Python. Datos y motor de decisión:
-│                     fuentes de INEGI y SESNSP, VRP (logística de
-│                     múltiples vehículos), isócronas, Voronoi.
-├── design/        → logo y demos de los temas metro/elixir.
+├── mapo/          → app Elixir + Phoenix LiveView. La cara al usuario:
+│                     pantallas, cuentas, equipos y colaboración en
+│                     tiempo real.
+├── mapo_core/     → servicio Python + FastAPI. Carga de fuentes y
+│                     cálculo: buscador, rutas (VRP), isócronas,
+│                     Voronoi, accesibilidad.
+├── scripts/       → preparación de datos, pruebas, capturas y respaldos.
+├── estudios/      → análisis en notebook, aparte de la app.
+├── design/        → logo y prototipos visuales.
 ├── docs/          → documentación.
 └── docker-compose.yml
 ```
 
 `mapo` y `mapo_core` se comunican por HTTP y comparten la misma
-Postgres con PostGIS. El código de descarga de datos viene de Gaiarda,
-copiado y adaptado dentro de `mapo_core`: Mapo no depende de que
-Gaiarda esté corriendo.
+Postgres con PostGIS. El código base para descargar datos viene de
+Gaiarda, el proyecto hermano, copiado y adaptado dentro de `mapo_core`:
+Mapo no necesita que Gaiarda esté corriendo.
 
 ## Arranque rápido
 
-```bash
-docker compose up
-```
+Solo hace falta Docker.
 
-Levanta la base de datos (Postgres con PostGIS), el servicio de datos
-y decisión en Python, y la aplicación Elixir/Phoenix en
-`http://localhost:1864`. Cómo cargar datos y correr los tests:
-[`docs/desarrollo.md`](docs/desarrollo.md).
+1. Levanta la base de datos, `mapo_core` y la app:
 
-## Identidad visual
+   ```bash
+   docker compose up -d
+   ```
 
-Dos temas, con el mismo lenguaje visual, pensados para partes
-distintas del producto:
+2. Crea las tablas de la app:
 
-- **metro**: tema principal, usado en prácticamente toda la
-  aplicación.
-- **elixir** (sin relación con el lenguaje Elixir): reservado para el
-  apartado de análisis de mapas y datos, y para cualquier dashboard.
+   ```bash
+   docker compose exec mapo mix ecto.migrate
+   ```
 
-Ambos incluyen modo claro/oscuro y animaciones de fondo, que se pueden
-desactivar desde configuración. Ver `design/`.
+3. Carga datos. La base arranca vacía; para empezar con un estado (14 es
+   Jalisco):
+
+   ```bash
+   docker compose exec mapo_core python -m mapo_core.cli estados
+   docker compose exec mapo_core python -m mapo_core.cli municipios --estado 14
+   docker compose exec mapo_core python -m mapo_core.cli agebs --estado 14
+   docker compose exec mapo_core python -m mapo_core.cli censo_poblacion --estado 14
+   docker compose exec mapo_core python -m mapo_core.cli denue --estado 14
+   ```
+
+4. Abre `http://localhost:1864`. Los correos de desarrollo, como el de
+   confirmar la cuenta, llegan a `http://localhost:1864/dev/mailbox`.
+
+El mapa base se descarga aparte (1.2 GB); sin él, el plano sale vacío,
+pero las capas funcionan. Ese paso, las demás fuentes y las pruebas
+están en [`docs/desarrollo.md`](docs/desarrollo.md); producción, en
+[`docs/despliegue.md`](docs/despliegue.md).
+
+## Documentación
+
+El índice está en [`docs/README.md`](docs/README.md): producto,
+arquitectura, fuentes, guías e historial de lo construido.
 
 ## Licencia
 
